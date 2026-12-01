@@ -3,7 +3,19 @@ const dpO=d=>`<span class="dp d${d}">${['','سهل','متوسط','صعب'][d]||'
 // Online rooms: each player on their own phone. The room owner's phone runs the game
 // and relays messages through a public ntfy topic (plain HTTPS, works inside the hosted viewer).
 function initOnline(X){
-const {esc,shuffle,norm,Q,CATS,shell,sfx,app,avh,avOK}=X;
+const {esc,shuffle,norm,Q,CATS,shell:shellRaw,sfx,app,avh,avOK}=X;
+// Re-render guard: the host heartbeat and every state tick call view(). Skip the DOM swap when the markup is
+// identical, and when it did change keep what the player was typing (value, focus, caret) and don't replay entry animations.
+function shell(inner,o){
+  const a=app();const same=a.__on&&a.firstElementChild===a.__on;
+  if(same&&a.__oh===inner)return;
+  let keep=null;const ae=document.activeElement;
+  if(same&&ae&&ae.id&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')&&a.contains(ae))keep={id:ae.id,v:ae.value,s:ae.selectionStart,e:ae.selectionEnd};
+  a.classList.toggle('rr',!!same);
+  shellRaw(inner,o);
+  a.__oh=inner;a.__on=a.firstElementChild;
+  if(keep){const n=document.getElementById(keep.id);if(n&&n.tagName===ae.tagName&&!n.value){n.value=keep.v;try{n.focus();n.setSelectionRange(keep.s,keep.e)}catch(e){}}}
+}
 const SERVERS=['ntfy.envs.net','ntfy.adminforge.de','ntfy.sh'];
 const ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const rid=n=>Array.from({length:n},()=>ALPH[Math.floor(Math.random()*ALPH.length)]).join('');
