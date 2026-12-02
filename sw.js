@@ -1,11 +1,23 @@
-const CACHE='daghdagh-v162';
+const CACHE='daghdagh-v163';
 const ASSETS=['./','./index.html','./js/modes/rank-lists2.js?v=1','./apple-touch-icon.png','./assets/icon-192.png','./assets/icon-512.png','./assets/icon-maskable-512.png','./css/ptr.css?v=2','./js/ui/ptr.js?v=1','./js/ui/arcade-timer.js?v=2','./js/ui/roomchip.js?v=1','./css/base.css?v=100','./css/theme.css?v=133','./css/dark.css?v=100','./css/modes.css?v=132','./js/modes/rank-lists.js?v=132','./js/modes/modes.js?v=134','./js/data/flags1.js?v=100','./js/data/flags2.js?v=100','./js/data/flags3.js?v=100','./js/data/avatars.js?v=100','./js/data/category-groups.js?v=100','./js/data/audit-fix.js?v=100','./js/data/qx.js?v=133','./js/data/questions/qb2a.js?v=100','./js/data/questions/qb3a.js?v=100','./js/data/questions/qb4a.js?v=100','./js/data/questions/qb5a.js?v=100','./js/data/questions/qb6a.js?v=100','./js/data/questions/qb7a.js?v=100','./js/data/questions/qb8a.js?v=100','./js/data/questions/qb9a.js?v=100','./js/data/questions/qb10a.js?v=100','./js/data/questions/qb11a.js?v=100','./js/data/questions/qb12a.js?v=100','./js/data/questions/qb13a.js?v=100','./js/data/questions/qb14a.js?v=100','./js/data/questions/qb15a.js?v=100','./js/data/questions/qb16a.js?v=100','./js/data/questions/qb17a.js?v=100','./js/data/questions/qb18a.js?v=100','./js/data/questions/qb19a.js?v=100','./js/data/questions/qb20a.js?v=100','./js/data/questions/qb21a.js?v=100','./js/data/questions/qb22a.js?v=100','./js/data/questions/qb23a.js?v=100','./js/data/questions/qb24a.js?v=100','./js/data/questions/qb25a.js?v=100','./js/data/questions/qb25b.js?v=100','./js/data/questions/qb26a.js?v=100','./js/data/questions/qb27a.js?v=100','./js/data/questions/qb28a.js?v=100','./js/data/questions/qb29a.js?v=100','./js/data/questions/qb30a.js?v=100','./js/data/questions/qb31a.js?v=100','./js/data/questions/qb32a.js?v=100','./js/data/questions/qb33a.js?v=100','./js/data/questions/qb34a.js?v=100','./js/data/questions/qb35a.js?v=100','./js/data/questions/qb36a.js?v=100','./js/data/questions/qb37a.js?v=100','./js/data/questions/qb38a.js?v=100','./js/data/questions/qb39a.js?v=100','./js/data/questions/qb40a.js?v=100','./js/data/questions/qb41a.js?v=100','./js/data/questions/qb42a.js?v=100','./js/data/questions/qb43a.js?v=100','./js/data/questions/qtmdb.js?v=100','./js/data/questions/qfb1.js?v=100','./js/data/questions/qfb2.js?v=100','./js/data/questions/qfb3.js?v=100','./js/data/badwords.js?v=100','./js/data/imposter-words.js?v=100','./js/data/questions/qb1a.js?v=100','./js/data/questions/qb1b.js?v=100','./js/data/questions/qb1c.js?v=100','./js/data/extra-categories.js?v=100','./js/data/core-questions.js?v=100','./js/lib/util.js?v=100','./js/lib/store.js?v=100','./js/lib/sound.js?v=100','./js/online/online.js?v=138','./js/online/friends.js?v=135','./js/ui/logo.js?v=100','./js/ui/icons.js?v=132','./js/ui/arcade.js?v=3','./css/arcade.css?v=11','./js/game/question-picker.js?v=100','./js/game/report.js?v=100','./js/auth/auth.js?v=132','./js/app/app.js?v=133','./js/main.js?v=100','./manifest.json','./assets/icon.svg','./assets/logo.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting();});
+// Code (html/js/css) is network-first so a deploy shows on the next normal load; images/fonts stay cache-first.
+const isCode=r=>{const u=new URL(r.url);return r.mode==='navigate'||r.destination==='document'||r.destination==='script'||r.destination==='style'||/\.(html|js|css)$/.test(u.pathname)||u.pathname.endsWith('/');};
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const url=new URL(e.request.url);
   const media=['image','font','style'].includes(e.request.destination);
   if(url.origin!==location.origin&&!media)return; // let ntfy etc. go to network
-  e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(r=>{if(r&&(r.ok||r.type==='opaque')){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return r;}).catch(()=>hit)));
+  const put=r=>{if(r&&(r.ok||r.type==='opaque')){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return r;};
+  if(url.origin===location.origin&&isCode(e.request)){
+    e.respondWith(new Promise(res=>{
+      let done=false;const fb=()=>caches.match(e.request,{ignoreSearch:false}).then(h=>h||caches.match(e.request,{ignoreSearch:true}));
+      const t=setTimeout(()=>fb().then(h=>{if(h&&!done){done=true;res(h)}}),5000);
+      fetch(e.request,{cache:'no-cache'}).then(r=>{clearTimeout(t);if(done)return;done=true;res(put(r));}).catch(()=>{clearTimeout(t);if(!done){done=true;fb().then(h=>res(h||Response.error()))}});
+    }));
+    return;
+  }
+  e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(put).catch(()=>hit)));
 });
