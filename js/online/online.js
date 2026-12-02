@@ -22,7 +22,7 @@ const rid=n=>Array.from({length:n},()=>ALPH[Math.floor(Math.random()*ALPH.length
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ME={id:(()=>{try{let v=localStorage.getItem('lo3ba_pid');if(!/^[A-Z2-9]{8}$/.test(v||'')){v=rid(8);localStorage.setItem('lo3ba_pid',v);}return v;}catch(e){return rid(8);}})(),name:'',av:'',g:''};
 const LIM={q:20,wr:45,vt:30,rv:7};
-let NET=null,S=null,H=null,room=null,off=0,uiTimer=null,hostTimer=null,mine={},msg='',lobbyCfg={mode:'classic',cats:(JSON.parse(localStorage.getItem('lo3ba_cats')||'[]')||[]).filter(k=>CATS[k]).slice(0,6),diff:0,n:10,maxP:8,appr:false};
+let hpOpen=false;let NET=null,S=null,H=null,room=null,off=0,uiTimer=null,hostTimer=null,mine={},msg='',lobbyCfg={mode:'classic',cats:(JSON.parse(localStorage.getItem('lo3ba_cats')||'[]')||[]).filter(k=>CATS[k]).slice(0,6),diff:0,n:10,maxP:8,appr:false};
 let wdT=null;let IW=null;let joinTries=0,joinT=null,lastSt=0,qrOn=false;
 
 // ---------- transport ----------
@@ -148,7 +148,7 @@ function leave(quiet){
   clearInterval(wdT);wdT=null;
   if(NET){NET.close();NET=null}
   clearInterval(uiTimer);clearInterval(hostTimer);clearTimeout(joinT);uiTimer=hostTimer=joinT=null;
-  S=null;H=null;room=null;mine={};
+  S=null;H=null;room=null;mine={};['hpb','hpp'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});
 }
 function lobbyView(){
   X.setTab&&X.setTab('online');
@@ -558,6 +558,7 @@ function view(){
     d.innerHTML=`<span style="flex:1">${esc(p.name)} عايز يدخل اللعبة</span><button class="btn sm" data-o="ok" data-v="${esc(p.id)}">قبول</button><button class="btn sm ghost" data-o="no" data-v="${esc(p.id)}">رفض</button>`;
     document.body.appendChild(d);
   }
+  hostPop();
 }
 function view0(){
   if(!S||!room)return;
@@ -597,11 +598,41 @@ function hostBoard(){
   if(!mine.hb)return `<div class="hbw"><button class="btn sm ghost" data-o="hb">🎛️ لوحة المضيف</button></div>`;
   return `<div class="hbw hbo"><button class="btn sm ghost" data-o="hb">إخفاء اللوحة ▲</button><div class="hbr"><button class="btn sm" data-o="hskip">⏭️ تخطي السؤال</button><button class="btn sm ghost" data-o="hend">🛑 إنهاء اللعبة</button><button class="btn sm ghost" data-o="closeall">اقفل الغرفة للكل</button></div>${S.pl.filter(p=>p.i!==ME.id).map(p=>`<div class="rk"><span class="who">${avh(p.a)}${esc(p.n)}</span><button class="btn sm ghost" data-o="kick" data-v="${p.i}">طرد ✖</button></div>`).join('')||'<small>مفيش لاعبين تانيين</small>'}</div>`;
 }
-function hostKick(id){const h=H,i=h.players.findIndex(p=>p.id===id);if(i<=0)return;h.players.splice(i,1);delete h.ans[id];NET.send({t:'kick',to:id,why:'صاحب الغرفة طردك.'});
+function hostKick(id){const h=H,i=h.players.findIndex(p=>p.id===id);if(i<=0)return;h.players.splice(i,1);delete h.ans[id];if(h.fakes)delete h.fakes[id];if(h.votes)delete h.votes[id];
+  if(h.rk){const r=h.rk;if(r.own)r.own=r.own.map(o=>o===i?-1:(o>i?o-1:o));if(r.turn>i)r.turn--;if(r.turn>=h.players.length)r.turn=0;}
+NET.send({t:'kick',to:id,why:'صاحب الغرفة طردك.'});
   if(h.ph==='q'&&h.players.length&&h.players.every(p=>h.ans[p.id]))return hostReveal();
   if(h.ph==='wr'&&h.players.length&&h.players.every(p=>h.fakes[p.id]))return hostVoteStart();
   if(h.ph==='vt'&&h.players.length&&h.players.every(p=>h.votes[p.id]!==undefined))return hostReveal();
   hostBroadcast();}
+function hostAbsent(){const h=H;if(!h||!h.pr)return [];return h.players.filter(p=>!p.bot&&p.id!==ME.id&&h.pr.indexOf(p.id)<0);}
+function hostTakeover(oldId,newId){const h=H;if(!h||h.ph==='lobby'||h.ph==='fin')return;const pi=h.pending.findIndex(x=>x.id===newId);const p=h.players.find(x=>x.id===oldId);if(pi<0||!p||oldId===ME.id)return;
+  h.pending.splice(pi,1);p.id=newId;
+  ['ans','fakes','votes','hel'].forEach(k=>{if(h[k]&&Object.prototype.hasOwnProperty.call(h[k],oldId)){h[k][newId]=h[k][oldId];delete h[k][oldId];}});
+  if(Array.isArray(h.owners))h.owners=h.owners.map(a=>Array.isArray(a)?a.map(x=>x===oldId?newId:x):a);
+  NET.send({t:'kick',to:oldId,why:'اللاعب ده دخل من جهاز تاني.'});hostBroadcast();}
+function hostPop(){
+  const h=H;if(!room||!room.host||!h||h.ph==='lobby'||h.ph==='fin'||room.tv||(X.catsOpen&&X.catsOpen())){['hpb','hpp'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});return;}
+  const ab=hostAbsent(),abIds=ab.map(p=>p.id);
+  const ic='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.8c1.7.7 3 2.4 3 5.2"/></svg>';
+  const b=document.createElement('button');b.id='hpb';b.setAttribute('data-o','hp');b.setAttribute('aria-label','اللاعبين');
+  b.style.cssText='position:fixed;top:66px;right:6px;z-index:60;width:36px;height:36px;border:3px solid #151515;border-radius:10px;background:#fff;color:#151515;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:2px 2px 0 #151515';
+  b.innerHTML=ic+((h.pending.length||ab.length)?`<i style="position:absolute;top:-7px;left:-7px;min-width:16px;height:16px;border-radius:8px;background:${h.pending.length?'#e8402c':'#ffd23f'};color:${h.pending.length?'#fff':'#151515'};border:2px solid #151515;font:800 10px/12px inherit;font-style:normal;text-align:center">${h.pending.length||ab.length}</i>`:'');
+  let d=null;
+  if(hpOpen){
+  const x='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const pend=h.pending.map(q=>`<div class="hpr hpq"><span class="hpn">${esc(q.name)} <small>عايز يدخل</small></span><span class="hpa"><button class="btn sm" data-o="ok" data-v="${esc(q.id)}">قبول</button><button class="btn sm ghost" data-o="no" data-v="${esc(q.id)}">رفض</button></span>${ab.map(a=>`<button class="btn sm ghost hps" data-o="same" data-v="${esc(q.id)}" data-w="${esc(a.id)}">نفس ${esc(a.name)} (${a.score|0} نقطة)</button>`).join('')}</div>`).join('');
+  const rows=h.players.map(p=>{const away=abIds.indexOf(p.id)>=0;return `<div class="hpr"><span class="hpn">${avh(p.av||'','avl')}<b>${esc(p.name)}</b>${p.id===ME.id?' <small>(انت)</small>':''}${away?' <em>مش متصل</em>':''}</span>${p.id===ME.id||p.bot&&false?'':`<button class="btn sm ghost hpk" data-o="kick" data-v="${esc(p.id)}" aria-label="طرد">${x}</button>`}</div>`}).join('');
+  d=document.createElement('div');d.id='hpp';d.onclick=e=>{if(e.target===d){hpOpen=false;view();}};
+  d.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(21,21,21,.55);display:flex;align-items:center;justify-content:center;padding:12px';
+  d.innerHTML=`<style>#hpp .hpc{background:#fff;color:#151515;border:3px solid #151515;border-radius:14px;box-shadow:4px 4px 0 #151515;width:100%;max-width:340px;max-height:78vh;overflow:auto;padding:10px}html.dk #hpp .hpc{background:#25252d;color:#f1ede2;border-color:#f1ede2;box-shadow:4px 4px 0 #f1ede2}#hpp h3{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between;align-items:center}#hpp .hpr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:6px 0;border-top:2px dashed rgba(128,128,128,.4)}#hpp .hpn{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;min-width:0}#hpp .hpn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}#hpp .hpn em{font-style:normal;font-size:11px;background:#ffd23f;color:#151515;border:2px solid #151515;border-radius:8px;padding:0 5px}#hpp .hpa{display:flex;gap:6px}#hpp .hps{flex:1 1 100%;font-size:12px}#hpp .hpn .avl{width:28px;height:28px}#hpp .hpk{padding:4px 8px}</style><div class="hpc" data-o="hpin"><h3><span>اللاعبين</span><button class="btn sm ghost" data-o="hp0" aria-label="قفل">${x}</button></h3>${pend}${rows}</div>`;
+  }
+  const sig=b.outerHTML+(d?d.innerHTML:'');
+  if(window.__hpsig===sig&&document.getElementById('hpb')&&!!document.getElementById('hpp')===!!d)return;
+  window.__hpsig=sig;
+  ['hpb','hpp'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});
+  document.body.appendChild(b);if(d)document.body.appendChild(d);
+}
 function lobbyRoom(host){
   const c=lobbyCfg,hc=H?H.cfg:c;
   const cfgHtml=host?`<h3 id="rsettings">نوع اللعب</h3><div class="chips"><button class="chip ${hc.mode==='classic'?'on':''}" data-o="mode" data-v="classic">🎯 سباق إجابات</button><button class="chip ${hc.mode==='bluff'?'on':''}" data-o="mode" data-v="bluff">🎭 بلوف</button><button class="chip ${hc.mode==='imp'?'on':''}" data-o="mode" data-v="imp">🕵️ برا السرب</button><button class="chip ${hc.mode==='rk'?'on':''}" data-o="mode" data-v="rk">🔟 رتّب القايمة</button></div>
@@ -730,6 +761,10 @@ document.addEventListener('click',e=>{
     case 'mp':H.cfg.maxP=Math.max(2,Math.min(H.cfg.crowd?20:16,H.cfg.maxP+(+v)));return hostBroadcast();
     case 'appr':H.cfg.appr=v==='1';return hostBroadcast();
     case 'cats':return X.catsBrowser({get:()=>H.cfg.cats,set:c=>{H.cfg.cats=c;try{localStorage.setItem('lo3ba_cats',JSON.stringify(c))}catch(e){}},onDone:()=>hostBroadcast()});
+    case 'hp':hpOpen=true;return view();
+    case 'hp0':hpOpen=false;return view();
+    case 'hpin':return;
+    case 'same':return hostTakeover(t.dataset.w,v);
     case 'ok':{const i=H.pending.findIndex(x=>x.id===v);if(i<0)return;const pj=H.pending.splice(i,1)[0];let nm=pj.name,k=2;while(H.players.some(x=>x.name===nm))nm=pj.name.slice(0,12)+' '+k++;{const np={id:pj.id,name:nm,av:pj.av,score:0,right:0};H.players.push(np);tmPlace(np);}return hostBroadcast();}
     case 'no':{const i=H.pending.findIndex(x=>x.id===v);if(i<0)return;const pj=H.pending.splice(i,1)[0];NET.send({t:'kick',to:pj.id,why:'صاحب الغرفة رفض طلبك.'});return view();}
     case 'diff':H.cfg.diff=+v;return hostBroadcast();
