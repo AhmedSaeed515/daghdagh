@@ -12,8 +12,10 @@ function shell(inner,o){
   let keep=null;const ae=document.activeElement;
   if(same&&ae&&ae.id&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')&&a.contains(ae))keep={id:ae.id,v:ae.value,s:ae.selectionStart,e:ae.selectionEnd};
   a.classList.toggle('rr',!!same);
-  const so=document.getElementById('scr'),st0=(same&&so)?so.scrollTop:0;
+  const so=document.getElementById('scr'),st0=(same&&so)?so.scrollTop:0,sc0=(same&&so)?so.className:'',sz0=(same&&so&&so.firstElementChild)?so.firstElementChild.style.zoom:'';
   shellRaw(inner,o);
+  try{if(document.getElementById('frinv')&&window.FR&&FR.fill)FR.fill();}catch(e){}
+  if(same&&sc0){const n=document.getElementById('scr');if(n){['free','fit'].forEach(c=>{if(sc0.split(' ').indexOf(c)>=0)n.classList.add(c);});if(sz0&&n.firstElementChild)n.firstElementChild.style.zoom=sz0;if(st0)n.scrollTop=st0;}}
   if(st0){const fix=()=>{const n=document.getElementById('scr');if(n&&Math.abs(n.scrollTop-st0)>0&&a.__oh===inner)n.scrollTop=st0;};fix();requestAnimationFrame(()=>{fix();requestAnimationFrame(fix);});setTimeout(fix,120);}
   a.__oh=inner;a.__on=a.firstElementChild;
   if(keep){const n=document.getElementById(keep.id);if(n&&n.tagName===ae.tagName&&!n.value){n.value=keep.v;try{n.focus();n.setSelectionRange(keep.s,keep.e)}catch(e){}}}
