@@ -122,7 +122,7 @@ function rList_(){
 }
 function rSaveNames(){document.querySelectorAll('.rn').forEach(i=>{R.names[+i.dataset.k]=i.value.trim().slice(0,12)||('لاعب '+(+i.dataset.k+1));});}
 function rGo(){
-  rSaveNames();R.li=pickList();R.score=Array(R.n).fill(0);rReset('');rView();
+  rSaveNames();R.used=[];R.li=pickList();R.score=Array(R.n).fill(0);rReset('');rView();
 }
 const col=k=>TC[k%TC.length];
 function rReset(msg){
@@ -131,8 +131,15 @@ function rReset(msg){
   R.turn=0;R.over=false;R.fail=0;R.hint='';R.hinted=[];R.vote=null;R.mo=-1;R.msg=msg||'';
 }
 function rSwap(){
-  const all=LISTS(),old=R.li;let cand=all.map((l,i)=>i).filter(i=>i!==old&&((R.cat||'all')==='all'||RC[all[i].id]===R.cat));
+  const all=LISTS(),old=R.li;R.used=R.used||[];if(!R.used.includes(old))R.used.push(old);
+  let seen=[];try{seen=JSON.parse(localStorage.getItem(seenK)||'[]')}catch(e){}
+  const inC=i=>i!==old&&((R.cat||'all')==='all'||RC[all[i].id]===R.cat);
+  let cand=all.map((l,i)=>i).filter(i=>inC(i)&&!R.used.includes(i)&&!seen.includes(all[i].id));
+  if(!cand.length)cand=all.map((l,i)=>i).filter(i=>inC(i)&&!R.used.includes(i));
+  if(!cand.length)cand=all.map((l,i)=>i).filter(i=>inC(i)&&!R.used.slice(-3).includes(i));
+  if(!cand.length)cand=all.map((l,i)=>i).filter(inC);
   if(!cand.length)cand=all.map((l,i)=>i).filter(i=>i!==old);if(!cand.length)return;
+  R.score=Array(R.n).fill(0);
   R.li=cand[Math.floor(Math.random()*cand.length)];rReset('السؤال اتغير، كمّلوا القايمة الجديدة');
   try{const s=JSON.parse(localStorage.getItem(seenK)||'[]');s.push(LISTS()[R.li].id);localStorage.setItem(seenK,JSON.stringify(s))}catch(e){}
   rView();
