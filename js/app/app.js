@@ -72,7 +72,7 @@ function pfClick(t){
   if(k==='save'&&pfValid()){store.set('myname',PF.name);store.set('myav',PF.av);PF=null;if(window.LGAuth)LGAuth.push();if(window.FR&&FR.sync)FR.sync();return home();}
 }
 const SLOGAN='العب، اتحدّى، دغدغ';
-const JR=(()=>{const m=/[?&]r=([1-3][A-Za-z2-9]{4})(?![A-Za-z0-9])/.exec(location.search);return m?m[1].toUpperCase():''})();
+const JR=(()=>{const m=/[?&#]r=([1-4][A-Za-z2-9]{4})(?![A-Za-z0-9])/.exec(location.search+location.hash);return m?m[1].toUpperCase():''})();
 function linkJoin(){
   try{history.replaceState(null,'',location.pathname)}catch(e){}
   if(profileOk()){ONL.joinCode(JR);return;}
