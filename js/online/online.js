@@ -454,8 +454,17 @@ function rkVoteEnd(force){
 }
 function rkSwap(){
   const h=H,k=h.rk;const all=window.RANK_LISTS||[];const RK=window.__rk,rc=h.cfg.rc||'all';
-  let cand=all.filter(l=>l.id!==k.li&&(rc==='all'||!RK||RK.RC[l.id]===rc));if(!cand.length)cand=all.filter(l=>l.id!==k.li);
+  h.usedL=h.usedL||[];if(!h.usedL.includes(k.li))h.usedL.push(k.li);
+  let seen=[];try{seen=JSON.parse(localStorage.getItem(RKSEEN)||'[]')}catch(e){}
+  const inCat=l=>l.id!==k.li&&(rc==='all'||!RK||RK.RC[l.id]===rc);
+  let cand=all.filter(l=>inCat(l)&&!h.usedL.includes(l.id)&&!seen.includes(l.id));
+  if(!cand.length)cand=all.filter(l=>inCat(l)&&!h.usedL.includes(l.id));
+  if(!cand.length)cand=all.filter(l=>inCat(l)&&!h.usedL.slice(-3).includes(l.id));
+  if(!cand.length)cand=all.filter(l=>inCat(l));
+  if(!cand.length)cand=all.filter(l=>l.id!==k.li);
   const L=(cand.length?shuffle(cand):all)[0]||rkL();
+  // changing the question starts a new game: everyone's score goes back to zero
+  h.players.forEach(p=>{p.score=0;p.right=0});
   h.usedL=h.usedL||[];h.usedL.push(L.id);rkLast=L.id;
   try{const s2=JSON.parse(localStorage.getItem(RKSEEN)||'[]');s2.push(L.id);localStorage.setItem(RKSEEN,JSON.stringify(s2))}catch(e){}
   k.li=L.id;k.found=Array(L.items.length).fill(0);k.own=Array(L.items.length).fill(-1);k.turn=0;k.fail=0;k.hint='';k.hinted=[];k.mk=0;k.mo=-1;
