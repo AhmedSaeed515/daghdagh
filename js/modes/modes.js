@@ -146,10 +146,12 @@ function rSwap(){
 }
 function rHint(){
   const L=LISTS()[R.li];const miss=[];L.items.forEach((al,i)=>{if(!R.found[i])miss.push(i)});if(!miss.length)return;
-  const cand=miss.filter(i=>!R.hinted.includes(i));const pool=cand.length?cand:miss;
+  const CL=(window.RANK_CLUES&&window.RANK_CLUES[L.id])||[];
+  const fresh=miss.filter(i=>!R.hinted.includes(i)),withC=fresh.filter(i=>CL[i]);
+  const pool=withC.length?withC:(fresh.length?fresh:miss);
   const p=pool[Math.floor(Math.random()*pool.length)];R.hinted.push(p);
-  const d=String(L.disp[p]).replace(/^ال/,'');
-  R.hint='تلميح: العنصر رقم '+(p+1)+' بيبدأ بحرف «'+d.charAt(0)+'» وطوله '+Array.from(d).length+' حروف';
+  const wc=String(L.disp[p]).trim().split(/\s+/).length;
+  R.hint='تلميح (العنصر رقم '+(p+1)+'): '+(CL[p]||('اسمه '+(wc>1?wc+' كلمات':'كلمة واحدة')));
   R.fail=0;rView();
 }
 function rVoteOpen(){if(R.over)return;R.vote={by:R.turn,v:{}};rView();}
