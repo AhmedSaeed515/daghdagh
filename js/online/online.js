@@ -161,7 +161,7 @@ function leave(quiet){
   clearInterval(wdT);wdT=null;
   if(NET){NET.close();NET=null}
   clearInterval(uiTimer);clearInterval(hostTimer);clearTimeout(joinT);uiTimer=hostTimer=joinT=null;
-  S=null;H=null;room=null;mine={};['hpb','hpp'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});
+  S=null;H=null;room=null;mine={};mfLobbySeen=null;mfLobbyPanel='';qrOn=false;document.getElementById('mfl-dialog')?.remove();['hpb','hpp'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});
 }
 function lobbyView(){
   X.setTab&&X.setTab('online');
@@ -274,6 +274,7 @@ function applyState(s,now,seq){
 function pubState(extra){
   const h=H;
   const s={code:room.code,mp:h.cfg.maxP,ph:h.ph,r:h.r,n:(h.ph!=='lobby'&&h.items&&h.items.length?h.items.length:h.cfg.n),mode:h.cfg.mode,cats:h.cfg.cats,diff:h.cfg.diff,tn:h.cfg.teams|0,pl:h.players.map(p=>({i:p.id,b:p.bot?1:0,o:p.own||'',n:(p.bot?'🤖 ':'')+p.name,s:p.score,a:p.av||'',h:hpMask(p),tm:p.tm})),ends:h.ends,lim:h.lim||0};
+  if(h.cfg.mode==='mf')s.dt=h.cfg.dt||60;
   if(h.cfg.mode==='imp'){s.th=h.iw?h.iw.theme:'';s.rn=h.rounds;if(h.ph==='ir'){s.imp=h.players.findIndex(p=>p.id===h.iw.imp);s.word=h.iw.word;s.iv=h.players.map(p=>{const k=h.iv[p.id];return k===undefined?-1:k});s.gain=h.gain;}return Object.assign(s,extra||{});}
   if(h.cfg.mode==='rk'&&h.rk){const k=h.rk,L=rkL();s.rt=h.cfg.rt||30;s.rcs=(h.cfg.rcs||[]).slice();
     s.rk={id:L.id,t:L.t,n:L.items.length,f:L.items.map((_,i)=>(k.found[i]||k.over)?L.disp[i]:''),x:k.found.slice(),o:k.own.slice(),tu:k.turn,m:k.msg,mk:k.mk,mo:k.mo||-1,ov:k.over?1:0,h:k.hint||'',hp:k.hp||0,hu:k.hu||0,hb:(!k.over&&k.fail>=2*h.players.length)?1:0,v:k.vote?{by:(h.players[k.vote.by]||{}).name||'',y:Object.values(k.vote.v).filter(x=>x).length}:null};return Object.assign(s,extra||{});}
@@ -1265,7 +1266,8 @@ function view0(){
   const host=room.host;
   if(room.tv)return (S.mode==='rk'&&S.ph==='rk')?rkView(false,true):(S.mode==='ld'&&S.ph!=='lobby'&&S.ph!=='fin')?ldView(false,true):(S.mode==='mf'&&S.ph!=='lobby'&&S.ph!=='fin')?mfView(false,true):(S.mode==='cl'&&S.ph!=='lobby'&&S.ph!=='fin')?clView(false,true):(S.mode==='kd'&&S.ph!=='lobby'&&S.ph!=='fin')?kdView(false,true):tvView();
   if(X.catsOpen&&X.catsOpen())return;
-  if(S.ph==='lobby')return lobbyRoom(host);
+  if(S.ph!=='lobby'||S.mode!=='mf'){document.getElementById('mfl-dialog')?.remove();mfLobbySeen=null;mfLobbyPanel='';}
+  if(S.ph==='lobby')return S.mode==='mf'?mfLobby(host):lobbyRoom(host);
   if(S.ph==='fin')return finView();
   if(S.mode==='imp')return impView(host);
   if(S.mode==='kd')return kdView(host);
@@ -1338,6 +1340,51 @@ function hostPop(){
   window.__hpsig=sig;
   ['hpb','hpp'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});
   document.body.appendChild(b);if(d)document.body.appendChild(d);
+}
+// The arcade marquee is the Mafia lobby only. Room controls reuse the existing actions.
+const mfLobbySvg=(path,size=16)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">${path}</svg>`;
+const mfLobbyGear=mfLobbySvg('<path d="M2 4h12M2 8h12M2 12h12"/><path d="M5 2v4m6 0v4m-5 0v4" stroke-width="2.4"/>');
+const mfLobbyPlus=mfLobbySvg('<path d="M3 8h10M8 3v10"/>');
+const mfLobbyPlay=mfLobbySvg('<path fill="currentColor" stroke="none" d="M3 8l9-5v10z"/>');
+const mfLobbyEye='<svg class="mfl-eye" aria-hidden="true" width="126" height="45" viewBox="0 0 126 45" shape-rendering="crispEdges"><path fill="#ffdf77" d="M0 18h12v-6h12V6h18V0h42v6h18v6h12v6h12v9h-12v6h-12v6H84v6H42v-6H24v-6H12v-6H0z"/><path fill="#211313" d="M48 8h30v6h6v18h-6v6H48v-6h-6V14h6z"/><path fill="#ff683f" d="M55 15h17v15H55z"/><path fill="#fff5bf" d="M57 15h6v6h-6z"/></svg>';
+let mfLobbySeen=null,mfLobbyPanel='';
+const mfLobbyNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function mfLobby(host){
+  const n=S.pl.length,cap=S.mp||16,ready=S.pl.filter(p=>!p.b).length>=5,dt=S.dt||60;
+  const owner=hostPid(),players=new Set(S.pl.map(p=>p.i));
+  const prev=mfLobbySeen&&mfLobbySeen.code===S.code?mfLobbySeen.players:null;
+  const joined=prev?S.pl.filter(p=>!prev.has(p.i)).map(p=>p.i):[];
+  const cfg=host&&H?H.cfg:null,requests=host&&H?H.pending:[];
+  const seats=Array.from({length:Math.max(n,Math.min(6,cap))},(_,i)=>{
+    const p=S.pl[i];
+    return p?`<div class="mfl-seat" role="listitem" data-mfl-player="${esc(p.i)}"><div class="mfl-portrait">${avh(p.a)}${p.i===owner?'<i class="mfl-host-mark" aria-label="المضيف"></i>':''}</div><b title="${esc(p.n)}">${esc(p.n)}</b></div>`:`<div class="mfl-seat mfl-empty" role="listitem" aria-label="مكان فاضي"><div class="mfl-portrait" aria-hidden="true">${mfLobbyPlus}</div><b>فاضي</b></div>`;
+  }).join('');
+  const panel=mfLobbyPanel==='settings'&&cfg?`<div class="mfl-sheet"><strong>وقت النقاش</strong><div class="mfl-picks">${[45,60,90].map(t=>`<button data-o="mft" data-v="${t}" aria-pressed="${dt===t}">${mfLobbyNum(t)} ثانية</button>`).join('')}</div><div class="mfl-setting"><b>الحد الأقصى للاعبين</b><span class="mfl-picks"><button data-o="mp" data-v="-1" aria-label="قلّل الحد" ${cap<=Math.max(5,n)?'disabled':''}>−</button><b>${mfLobbyNum(cap)}</b><button data-o="mp" data-v="1" aria-label="زوّد الحد" ${cap>=16?'disabled':''}>+</button></span></div><strong>مين يقدر ينضم؟</strong><div class="mfl-picks"><button data-o="appr" data-v="0" aria-pressed="${!cfg.appr}">أي حد معاه الكود</button><button data-o="appr" data-v="1" aria-pressed="${!!cfg.appr}">بموافقتي</button></div><div class="mfl-picks"><button data-o="chgame">تغيير اللعبة</button><button data-o="closeall">اقفل الغرفة للكل</button></div></div>`:mfLobbyPanel==='players'?`<div class="mfl-sheet"><strong>إدارة اللاعبين</strong>${requests.map(p=>`<div class="mfl-setting"><span>${esc(p.name)} عايز يدخل</span><span class="mfl-picks"><button data-o="ok" data-v="${esc(p.id)}">قبول</button><button data-o="no" data-v="${esc(p.id)}">رفض</button></span></div>`).join('')}${S.pl.map(p=>`<div class="mfl-setting"><b>${esc(p.n)}</b>${p.i===ME.id?'<button data-o="editme">تعديل اسمي وصورتي</button>':host&&p.i!==owner?`<button data-o="kick" data-v="${esc(p.i)}">شيل من الغرفة</button>`:''}</div>`).join('')}</div>`:mfLobbyPanel==='invite'?`<div class="mfl-sheet"><div class="mfl-picks"><button data-o="invite">شارك اللينك</button><button data-o="qr" aria-expanded="${qrOn}">${qrOn?'إخفاء QR':'إظهار QR'}</button></div>${qrOn?`<div class="mfl-qr">${qrHtml(joinUrl(),140)}<small>صوّر الكود عشان تدخل</small></div>`:''}${window.FR&&FR.box?FR.box():''}</div>`:'';
+  const oldStrip=app().querySelector('.mfl-strip'),oldLeft=oldStrip?.scrollLeft||0;
+  shell(`<section class="mfl">
+    <div class="mfl-marquee"><div class="mfl-bulbs" aria-hidden="true"></div><div class="mfl-board"><span class="mfl-signal"><i></i> الغرفة مفتوحة</span><h1>المافيا</h1><p>ليل. شك. تصويت.</p>${mfLobbyEye}<div class="mfl-code"><div><small>كود الغرفة</small><b class="code" dir="ltr">${esc(S.code)}</b></div><button data-o="mflpanel" data-v="invite" aria-expanded="${mfLobbyPanel==='invite'}">${mfLobbyPlus} دعوة</button></div></div><div class="mfl-bulbs" aria-hidden="true"></div></div>
+    <div class="mfl-roster"><div class="mfl-roster-head"><h2>اللاعبين على الخط</h2><span aria-live="polite" aria-atomic="true"><bdi dir="ltr"><b>${mfLobbyNum(n)}</b> / ${mfLobbyNum(cap)}</bdi></span></div><div class="mfl-strip" role="list" tabindex="0" aria-label="اللاعبين في الغرفة">${seats}</div>${n>6?'<small class="mfl-swipe">اسحب الشريط عشان تشوف باقي اللاعبين</small>':''}</div>
+    <div class="mfl-note"><span class="mfl-signal ${ready?'':'mfl-hold'}"><i></i>${ready?'جاهزين نبدأ':'اللعبة محتاجة ٥ لاعبين'}</span><span>${esc((S.pl.find(p=>p.i===owner)||{}).n||'')} <small>المضيف</small></span></div>
+    ${host?`<button class="mfl-config" data-o="mflpanel" data-v="settings" aria-expanded="${mfLobbyPanel==='settings'}"><span>${mfLobbyGear} الإعدادات</span><b>النقاش: ${mfLobbyNum(dt)} ثانية</b></button>`:`<div class="mfl-guestconfig">وقت النقاش <b>${mfLobbyNum(dt)} ثانية</b></div>`}
+    ${host?`<button class="mfl-start" data-o="start" ${ready?'':'disabled'}>${mfLobbyPlay} ابدأ اللعبة</button>`:'<div class="mfl-wait">مستني صاحب الغرفة يبدأ</div>'}
+    <div class="mfl-tools"><button data-o="mflpanel" data-v="players" aria-expanded="${mfLobbyPanel==='players'}">${host?'إدارة اللاعبين':'اللاعبين وتعديل اسمي'}${requests.length?` (${mfLobbyNum(requests.length)})`:''}</button><button data-o="leave">خروج</button></div>
+  </section>`);
+  mfLobbySeen={code:S.code,players};
+  const strip=app().querySelector('.mfl-strip');
+  if(strip&&prev)strip.scrollLeft=oldLeft;
+  if(joined.length){
+    if(strip&&n>6&&oldLeft>=-2)strip.scrollLeft=-(strip.scrollWidth-strip.clientWidth);
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      strip?.querySelectorAll('[data-mfl-player]').forEach(el=>{if(joined.includes(el.dataset.mflPlayer)){el.animate([{transform:'translateY(7px) scale(.9)',opacity:.4},{transform:'translateY(0) scale(1)',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.8,.25,1)'});el.firstElementChild.animate([{boxShadow:'0 0 0 8px #ffd26b77'},{boxShadow:'0 0 0 0 #ffd26b00'}],{duration:650});}});
+    }
+  }
+  const sheet=document.getElementById('mfl-dialog');
+  if(!panel){if(sheet){sheet.close();sheet.remove();}return;}
+  if(sheet&&sheet.dataset.content===panel)return;
+  const dlg=sheet||document.createElement('dialog');dlg.id='mfl-dialog';dlg.className='mfl-dialog';dlg.dataset.content=panel;
+  dlg.innerHTML=`<div class="mfl-dialog-head"><b>${mfLobbyPanel==='settings'?'إعدادات المافيا':mfLobbyPanel==='players'?'اللاعبين':'دعوة للغرفة'}</b><button data-o="mflpanel" data-v="${mfLobbyPanel}" aria-label="قفل">×</button></div>${panel}`;
+  if(!sheet){document.body.appendChild(dlg);dlg.addEventListener('cancel',e=>{e.preventDefault();mfLobbyPanel='';qrOn=false;view();});dlg.showModal();}
+  if(mfLobbyPanel==='invite'&&window.FR&&FR.fill)FR.fill();
 }
 function lobbyRoom(host){
   const c=lobbyCfg,hc=H?H.cfg:c;
@@ -1472,6 +1519,7 @@ document.addEventListener('click',e=>{
     case 'kdn':if(H&&H.ph==='kd'){kdNext();}return;
     case 'kdfin':if(H&&H.ph==='kd'){H.ph='fin';H.ends=0;hostBroadcast();view();}return;
     case 'mfflip':{MF.seen=1;const el=document.querySelector('.roleflip');if(el){el.classList.add('flipped');setTimeout(()=>{try{view()}catch(e){}},750);}else view();return;}
+    case 'mflpanel':if(!S||S.ph!=='lobby'||S.mode!=='mf')return;mfLobbyPanel=mfLobbyPanel===v?'':v;qrOn=false;return view();
     case 'mft':H.cfg.dt=+v;return hostBroadcast();
     case 'chgame':{leave();if(X.games)return X.games();return X.home();}
     case 'mk':return mfPickSend(+t.dataset.k);
@@ -1493,7 +1541,7 @@ document.addEventListener('click',e=>{
     case 'hend':if(H&&H.ph!=='lobby'&&H.ph!=='fin'){H.ph='fin';H.ends=0;hostBroadcast();}return;
     case 'qr':qrOn=!qrOn;return view();
     case 'tosettings':{const e=document.getElementById('rsettings');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});return;}
-    case 'mp':H.cfg.maxP=Math.max(2,Math.min(H.cfg.crowd?20:16,H.cfg.maxP+(+v)));return hostBroadcast();
+    case 'mp':H.cfg.maxP=Math.max(H.cfg.mode==='mf'?Math.max(5,H.players.length):2,Math.min(H.cfg.mode==='mf'?16:H.cfg.crowd?20:16,H.cfg.maxP+(+v)));return hostBroadcast();
     case 'appr':H.cfg.appr=v==='1';return hostBroadcast();
     case 'cats':return X.catsBrowser({get:()=>H.cfg.cats,set:c=>{H.cfg.cats=c;try{localStorage.setItem('lo3ba_cats',JSON.stringify(c))}catch(e){}},onDone:()=>hostBroadcast()});
     case 'hp':hpOpen=true;return view();
@@ -1512,7 +1560,7 @@ document.addEventListener('input',e=>{if(e.target.id==='orans')rkSug();});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='orans'){e.preventDefault();rkSend(e.target.value);return;}if(e.target.id==='ofake')doFake();if(e.target.id==='clcap'){e.preventDefault();clCapSend(e.target.value);}if(e.target.id==='kdq'){e.preventDefault();kdSendGuess(e.target.value);}if(e.target.id==='kdpick'){e.preventDefault();kdPickLocal(e.target.value);}if(e.target.id==='oname'||e.target.id==='ocode'){const c=(document.getElementById('ocode')||{}).value;c?join():create();}});
 document.addEventListener('change',e=>{if(e.target.id==='orng'&&H&&H.ph==='lobby'){H.cfg.n=Math.max(10,Math.min(30,+e.target.value||10));hostBroadcast();}});
 (function(){const m=/[?&]tv=([A-Za-z0-9]{5})/.exec(location.search);if(m)setTimeout(()=>tvCode(m[1]),400);})();
-return {open,leave,joinCode,create,join,hostClosed,hostStart:()=>hostStart(),debug:()=>({S,H,room}),mf:()=>({role:MF.role,mates:MF.mates,res:MF.res}),createGame:(m)=>{lobbyCfg.mode=m||'classic';if(lobbyCfg.mode==='ld'&&lobbyCfg.maxP>LDMAX)lobbyCfg.maxP=LDMAX;return create();}};
+return {open,leave,joinCode,create,join,hostClosed,hostStart:()=>hostStart(),debug:()=>({S,H,room}),mf:()=>({role:MF.role,mates:MF.mates,res:MF.res}),createGame:(m)=>{lobbyCfg.mode=m||'classic';if(lobbyCfg.mode==='ld'&&lobbyCfg.maxP>LDMAX)lobbyCfg.maxP=LDMAX;if(lobbyCfg.mode==='mf')lobbyCfg.maxP=Math.min(16,Math.max(5,lobbyCfg.maxP));return create();}};
 }
 
 ;
