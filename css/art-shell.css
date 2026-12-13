@@ -432,3 +432,11 @@ html.art .lg .art-board .ldcard.clcard button.btn:disabled{background:var(--art-
 html.art .lg .clgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}
 html.art .lg .clk{padding:9px 0;font:900 17px/1 inherit}
 @media (max-height:620px){html.art .lg .clgrid{gap:3px}html.art .lg .clk{padding:6px 0;font:900 15px/1 inherit}}
+/* Mafia in-round: the board is the card, the panel inside it is flat, and the picker rows are hairlines */
+html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)){min-height:calc(100dvh - 150px)}
+html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)) .qbox{background:transparent}
+html.art .lg .art-board .opt{border:1px solid var(--art-ink);box-shadow:none;border-radius:12px;background:var(--art-white);color:var(--art-ink)}
+html.art .lg .art-board .opt:active{background:var(--art-red);color:var(--art-white);border-color:var(--art-red)}
+html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)) .ldp{flex:0 0 auto}
+html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)) .roleflip .rfi{aspect-ratio:auto;height:min(30dvh,200px)}
+html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)) .roleflip{margin:2px auto 4px}
