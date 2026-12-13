@@ -1476,7 +1476,7 @@ function tvView(){
   let opts='';
   if(S.o&&S.ph!=='wr')opts=`<div class="opts">${S.o.map((o,k)=>`<div class="opt ${S.ph==='rv'&&k===S.right?'right':''}" style="cursor:default">${esc(o)}</div>`).join('')}</div>`;
   else opts='<p class="center">اللاعبين بيكتبوا إجابات مزيفة...</p>';
-  shell(`${S.ph==='rv'?'':bar}${tmb}${sb}${meta}${qbox(q.t)}${opts}`,);
+  shell(`<div class="tvboard">${S.ph==='rv'?'':bar}${tmb}${sb}${meta}${qbox(q.t)}${opts}</div>`,);
 }
 function impView(host){
   const my=myIndex(),isI=IW&&IW.r===S.r;const bar=`<div class="bar"><i id="obar"></i></div>`;
