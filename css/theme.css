@@ -421,7 +421,8 @@ html,body{background:#efece3!important}
 .lg .llr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .lg .ll{position:relative;font:inherit;font-weight:800;font-size:13px;padding:14px 4px 8px;background:#fff;color:#151515;border:3px solid #151515;box-shadow:3px 3px 0 #151515;cursor:pointer}
 .lg .ll.on{background:#ff4a36}
-.lg .ll:disabled{opacity:.4;box-shadow:none}
+.lg .ll:disabled{opacity:1;background:#e7e4db;color:#9b968b;border-color:#b6b1a5;box-shadow:none;filter:grayscale(1);cursor:not-allowed;pointer-events:none;text-decoration:line-through}
+.lg .ll:disabled .llc{background:#b6b1a5;color:#fff}
 .lg .llc{position:absolute;top:-12px;inset-inline-start:-8px;width:26px;height:26px;border-radius:50%;background:#151515;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}
 .lg .sbox{margin-top:14px;text-align:start}
 .lg .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
