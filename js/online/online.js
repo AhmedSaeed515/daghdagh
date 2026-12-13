@@ -1266,8 +1266,8 @@ function view0(){
   const host=room.host;
   if(room.tv)return (S.mode==='rk'&&S.ph==='rk')?rkView(false,true):(S.mode==='ld'&&S.ph!=='lobby'&&S.ph!=='fin')?ldView(false,true):(S.mode==='mf'&&S.ph!=='lobby'&&S.ph!=='fin')?mfView(false,true):(S.mode==='cl'&&S.ph!=='lobby'&&S.ph!=='fin')?clView(false,true):(S.mode==='kd'&&S.ph!=='lobby'&&S.ph!=='fin')?kdView(false,true):tvView();
   if(X.catsOpen&&X.catsOpen())return;
-  if(S.ph!=='lobby'||S.mode!=='mf'){document.getElementById('mfl-dialog')?.remove();mfLobbySeen=null;mfLobbyPanel='';}
-  if(S.ph==='lobby')return S.mode==='mf'?mfLobby(host):lobbyRoom(host);
+  if(S.ph!=='lobby'||!['mf','ld'].includes(S.mode)){document.getElementById('mfl-dialog')?.remove();mfLobbySeen=null;mfLobbyPanel='';}
+  if(S.ph==='lobby')return ['mf','ld'].includes(S.mode)?mfLobby(host):lobbyRoom(host);
   if(S.ph==='fin')return finView();
   if(S.mode==='imp')return impView(host);
   if(S.mode==='kd')return kdView(host);
@@ -1350,31 +1350,34 @@ const mfLobbySky=`<svg class="mfl-sky" aria-hidden="true" viewBox="0 0 320 146" 
 let mfLobbySeen=null,mfLobbyPanel='';
 const mfLobbyNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 function mfLobby(host){
-  const n=S.pl.length,cap=S.mp||16,ready=S.pl.filter(p=>!p.b).length>=5,dt=S.dt||60;
+  const dice=S.mode==='ld',min=dice?2:5,max=dice?LDMAX:16,modeTitle=dice?'كذّاب الزهر':'المافيا';
+  const n=S.pl.length,cap=Math.min(S.mp||max,max),ready=S.pl.filter(p=>!p.b).length>=min,dt=dice?(S.lt||30):(S.dt||60);
   const owner=hostPid(),players=new Map(S.pl.map(p=>[p.i,p]));
-  const prev=mfLobbySeen?.code===S.code?mfLobbySeen.slots:null;
+  const prev=mfLobbySeen?.code===S.code&&mfLobbySeen.mode===S.mode?mfLobbySeen.slots:null;
   const slots=Array.from({length:cap},(_,i)=>players.has(prev?.[i])?prev[i]:null);
   const placed=new Set(slots.filter(Boolean));
   for(const id of players.keys()){if(!placed.has(id)){const i=slots.indexOf(null);if(i<0)slots.push(id);else slots[i]=id;}}
   const count=Math.max(Math.min(6,cap),slots.findLastIndex(Boolean)+1,prev?Math.min(cap,mfLobbySeen.visible):0);
-  const visible=Math.min(slots.length,Math.ceil(count/3)*3);
+  const visible=dice?Math.min(slots.length,slots.findLastIndex(Boolean)>=6?8:6):Math.min(slots.length,Math.ceil(count/3)*3);
   const cfg=host&&H?H.cfg:null,requests=host&&H?H.pending:[];
   const seats=slots.slice(0,visible).map((id,i)=>{
     const player=players.get(id);
-    return player?`<div class="mfl-seat" role="listitem" data-mfl-slot="${i}" data-mfl-player="${esc(id)}"><div class="mfl-portrait">${avh(player.a)}${id===owner?'<i class="mfl-host-mark" aria-label="المضيف"></i>':''}</div><b title="${esc(player.n)}">${esc(player.n)}</b></div>`:`<div class="mfl-seat mfl-empty" role="listitem" data-mfl-slot="${i}" aria-label="شباك فاضي"><div class="mfl-portrait" aria-hidden="true"><span></span></div><b>فاضي</b></div>`;
+    return player?`<div class="mfl-seat" role="listitem" data-mfl-slot="${i}" data-mfl-player="${esc(id)}"><div class="mfl-portrait">${avh(player.a)}${id===owner?'<i class="mfl-host-mark" aria-label="المضيف"></i>':''}</div><b title="${esc(player.n)}">${esc(player.n)}</b></div>`:`<div class="mfl-seat mfl-empty" role="listitem" data-mfl-slot="${i}" aria-label="${dice?'كرسي فاضي':'شباك فاضي'}"><div class="mfl-portrait" aria-hidden="true"><span></span></div><b>فاضي</b></div>`;
   }).join('');
-  const panel=mfLobbyPanel==='settings'&&cfg?`<div class="mfl-sheet"><strong>وقت النقاش</strong><div class="mfl-picks">${[45,60,90].map(t=>`<button data-o="mft" data-v="${t}" aria-pressed="${dt===t}">${mfLobbyNum(t)} ثانية</button>`).join('')}</div><div class="mfl-setting"><b>الحد الأقصى للاعبين</b><span class="mfl-picks"><button data-o="mp" data-v="-1" aria-label="قلّل الحد" ${cap<=Math.max(5,n)?'disabled':''}>−</button><b>${mfLobbyNum(cap)}</b><button data-o="mp" data-v="1" aria-label="زوّد الحد" ${cap>=16?'disabled':''}>+</button></span></div><strong>مين يقدر ينضم؟</strong><div class="mfl-picks"><button data-o="appr" data-v="0" aria-pressed="${!cfg.appr}">أي حد معاه الكود</button><button data-o="appr" data-v="1" aria-pressed="${!!cfg.appr}">بموافقتي</button></div><div class="mfl-picks"><button data-o="chgame">تغيير اللعبة</button><button data-o="closeall">اقفل الغرفة للكل</button></div></div>`:mfLobbyPanel==='players'?`<div class="mfl-sheet"><strong>إدارة اللاعبين</strong>${requests.map(p=>`<div class="mfl-setting"><span>${esc(p.name)} عايز يدخل</span><span class="mfl-picks"><button data-o="ok" data-v="${esc(p.id)}">قبول</button><button data-o="no" data-v="${esc(p.id)}">رفض</button></span></div>`).join('')}${S.pl.map(p=>`<div class="mfl-setting"><b>${esc(p.n)}</b>${p.i===ME.id?'<button data-o="editme">تعديل اسمي وصورتي</button>':host&&p.i!==owner?`<button data-o="kick" data-v="${esc(p.i)}">شيل من الغرفة</button>`:''}</div>`).join('')}</div>`:mfLobbyPanel==='invite'?`<div class="mfl-sheet"><div class="mfl-picks"><button data-o="invite">شارك اللينك</button><button data-o="qr" aria-expanded="${qrOn}">${qrOn?'إخفاء QR':'إظهار QR'}</button></div>${qrOn?`<div class="mfl-qr">${qrHtml(joinUrl(),140)}<small>صوّر الكود عشان تدخل</small></div>`:''}${window.FR&&FR.box?FR.box():''}</div>`:'';
+  const panel=mfLobbyPanel==='settings'&&cfg?`<div class="mfl-sheet"><strong>${dice?'وقت الدور':'وقت النقاش'}</strong><div class="mfl-picks">${(dice?[20,30,45]:[45,60,90]).map(t=>`<button data-o="${dice?'ldt':'mft'}" data-v="${t}" aria-pressed="${dt===t}">${mfLobbyNum(t)} ثانية</button>`).join('')}</div><div class="mfl-setting"><b>الحد الأقصى للاعبين</b><span class="mfl-picks"><button data-o="mp" data-v="-1" aria-label="قلّل الحد" ${cap<=Math.max(min,n)?'disabled':''}>−</button><b>${mfLobbyNum(cap)}</b><button data-o="mp" data-v="1" aria-label="زوّد الحد" ${cap>=max?'disabled':''}>+</button></span></div><strong>مين يقدر ينضم؟</strong><div class="mfl-picks"><button data-o="appr" data-v="0" aria-pressed="${!cfg.appr}">أي حد معاه الكود</button><button data-o="appr" data-v="1" aria-pressed="${!!cfg.appr}">بموافقتي</button></div><div class="mfl-picks"><button data-o="chgame">تغيير اللعبة</button><button data-o="closeall">اقفل الغرفة للكل</button></div></div>`:mfLobbyPanel==='players'?`<div class="mfl-sheet"><strong>إدارة اللاعبين</strong>${requests.map(p=>`<div class="mfl-setting"><span>${esc(p.name)} عايز يدخل</span><span class="mfl-picks"><button data-o="ok" data-v="${esc(p.id)}">قبول</button><button data-o="no" data-v="${esc(p.id)}">رفض</button></span></div>`).join('')}${S.pl.map(p=>`<div class="mfl-setting"><b>${esc(p.n)}</b>${p.i===ME.id?'<button data-o="editme">تعديل اسمي وصورتي</button>':host&&p.i!==owner?`<button data-o="kick" data-v="${esc(p.i)}">شيل من الغرفة</button>`:''}</div>`).join('')}</div>`:mfLobbyPanel==='invite'?`<div class="mfl-sheet"><div class="mfl-picks"><button data-o="invite">شارك اللينك</button><button data-o="qr" aria-expanded="${qrOn}">${qrOn?'إخفاء QR':'إظهار QR'}</button></div>${qrOn?`<div class="mfl-qr">${qrHtml(joinUrl(),140)}<small>صوّر الكود عشان تدخل</small></div>`:''}${window.FR&&FR.box?FR.box():''}</div>`:'';
+  const mflTools=`<div class="mfl-tools"><button data-o="mflpanel" data-v="players" aria-expanded="${mfLobbyPanel==='players'}">${host?'إدارة اللاعبين':'اللاعبين وتعديل اسمي'}${requests.length?` (${mfLobbyNum(requests.length)})`:''}</button><button data-o="leave">خروج</button></div>`;
   const oldStrip=app().querySelector('.mfl-strip'),oldTop=oldStrip?.scrollTop||0;
-  shell(`<section class="mfl">
-    <div class="mfl-scene">${mfLobbySky}<div class="mfl-nighttitle"><small>المدينة بعد نص الليل</small><h1>المافيا</h1><p>أول ما النور يطفي، اللعبة تبدأ.</p></div></div>
+  shell(`<section class="mfl ${dice?'ddl':''}">
+    ${dice?`<div class="ddl-heading"><small>غرفة لعب أونلاين</small><h1>كذّاب الزهر</h1></div><div class="ddl-meta"><span><b>${mfLobbyNum(n)} من ${mfLobbyNum(cap)}</b> لاعبين</span><b class="ddl-status ${n>=cap?'is-full':ready?'is-ready':''}"><i></i>${n>=cap?'الغرفة كاملة':ready?'جاهزين نبدأ':'مستنيين لاعبين'}</b></div><div class="ddl-stage ${visible>6?'ddl-eight':''}"><div class="ddl-table" aria-hidden="true"><div class="ddl-felt"><svg viewBox="0 0 96 54" width="84" height="47" shape-rendering="crispEdges"><path fill="#31501c" d="M4 44h89v5H4z"/><path fill="#f7e3b1" d="M12 8h29v5h5v28h-5v5H12v-5H7V13h5zM58 5h26v5h5v28h-5v5H58v-5h-5V10h5z"/><path fill="#182520" d="M15 15h5v5h-5zm17 0h5v5h-5zm-9 10h5v5h-5zm-8 10h5v5h-5zm17 0h5v5h-5zM61 13h5v5h-5zm15 0h5v5h-5zM61 29h5v5h-5zm15 0h5v5h-5z"/></svg><b>ترابيزة الزهر</b></div></div><div class="mfl-strip" role="list" aria-label="كراسي اللاعبين">${seats}</div></div>`:`<div class="mfl-scene">${mfLobbySky}<div class="mfl-nighttitle"><small>المدينة بعد نص الليل</small><h1>المافيا</h1><p>أول ما النور يطفي، اللعبة تبدأ.</p></div></div>`}
     <div class="mfl-code"><div><small>كود الغرفة</small><b class="code" dir="ltr">${esc(S.code)}</b></div><button data-o="mflpanel" data-v="invite" aria-expanded="${mfLobbyPanel==='invite'}">${mfLobbyPlus} دعوة</button></div>
-    <div class="mfl-roster"><div class="mfl-roster-head"><h2>أهل الحارة</h2><span aria-live="polite" aria-atomic="true"><b>${mfLobbyNum(n)}</b> في الغرفة · الحد ${mfLobbyNum(cap)}</span></div><div class="mfl-strip" role="list" tabindex="0" aria-label="شبابيك اللاعبين">${seats}</div>${visible>6?'<small class="mfl-swipe">انزل جوّه المبنى عشان تشوف باقي الشبابيك</small>':''}<div class="mfl-street" aria-hidden="true"></div></div>
-    <div class="mfl-note"><span class="mfl-signal ${ready?'':'mfl-hold'}"><i></i>${ready?'جاهزين نبدأ':'اللعبة محتاجة ٥ لاعبين'}</span><span>${esc((S.pl.find(p=>p.i===owner)||{}).n||'')} <small>المضيف</small></span></div>
-    ${host?`<button class="mfl-config" data-o="mflpanel" data-v="settings" aria-expanded="${mfLobbyPanel==='settings'}"><span>${mfLobbyGear} الإعدادات</span><b>النقاش: ${mfLobbyNum(dt)} ثانية</b></button>`:`<div class="mfl-guestconfig">وقت النقاش <b>${mfLobbyNum(dt)} ثانية</b></div>`}
+    ${dice?'':`<div class="mfl-roster"><div class="mfl-roster-head"><h2>أهل الحارة</h2><span aria-live="polite" aria-atomic="true"><b>${mfLobbyNum(n)}</b> في الغرفة · الحد ${mfLobbyNum(cap)}</span></div><div class="mfl-strip" role="list" tabindex="0" aria-label="شبابيك اللاعبين">${seats}</div>${visible>6?'<small class="mfl-swipe">انزل جوّه المبنى عشان تشوف باقي الشبابيك</small>':''}<div class="mfl-street" aria-hidden="true"></div></div>`}
+    ${dice?'':`<div class="mfl-note"><span class="mfl-signal ${ready?'':'mfl-hold'}"><i></i>${ready?'جاهزين نبدأ':'اللعبة محتاجة ٥ لاعبين'}</span><span>${esc((S.pl.find(p=>p.i===owner)||{}).n||'')} <small>المضيف</small></span></div>`}
+    ${host?`<button class="mfl-config" data-o="mflpanel" data-v="settings" aria-expanded="${mfLobbyPanel==='settings'}"><span>${mfLobbyGear} الإعدادات</span><b>${dice?'الدور':'النقاش'}: ${mfLobbyNum(dt)} ثانية</b></button>`:`<div class="mfl-guestconfig">${dice?'وقت الدور':'وقت النقاش'} <b>${mfLobbyNum(dt)} ثانية</b></div>`}
+    ${dice?mflTools:''}
     ${host?`<button class="mfl-start" data-o="start" ${ready?'':'disabled'}>${mfLobbyPlay} ابدأ اللعبة</button>`:'<div class="mfl-wait">مستني صاحب الغرفة يبدأ</div>'}
-    <div class="mfl-tools"><button data-o="mflpanel" data-v="players" aria-expanded="${mfLobbyPanel==='players'}">${host?'إدارة اللاعبين':'اللاعبين وتعديل اسمي'}${requests.length?` (${mfLobbyNum(requests.length)})`:''}</button><button data-o="leave">خروج</button></div>
+    ${dice?'':mflTools}
   </section>`);
-  mfLobbySeen={code:S.code,slots,visible};
+  mfLobbySeen={code:S.code,mode:S.mode,slots,visible};
   const strip=app().querySelector('.mfl-strip');
   if(strip&&prev&&strip!==oldStrip){
     strip.scrollTop=oldTop;
@@ -1391,7 +1394,7 @@ function mfLobby(host){
   if(!panel){if(sheet){sheet.close();sheet.remove();}return;}
   if(sheet&&sheet.dataset.content===panel)return;
   const dlg=sheet||document.createElement('dialog');dlg.id='mfl-dialog';dlg.className='mfl-dialog';dlg.dataset.content=panel;
-  dlg.innerHTML=`<div class="mfl-dialog-head"><b>${mfLobbyPanel==='settings'?'إعدادات المافيا':mfLobbyPanel==='players'?'اللاعبين':'دعوة للغرفة'}</b><button data-o="mflpanel" data-v="${mfLobbyPanel}" aria-label="قفل">×</button></div>${panel}`;
+  dlg.innerHTML=`<div class="mfl-dialog-head"><b>${mfLobbyPanel==='settings'?'إعدادات '+modeTitle:mfLobbyPanel==='players'?'اللاعبين':'دعوة للغرفة'}</b><button data-o="mflpanel" data-v="${mfLobbyPanel}" aria-label="قفل">×</button></div>${panel}`;
   if(!sheet){document.body.appendChild(dlg);dlg.addEventListener('cancel',e=>{e.preventDefault();mfLobbyPanel='';qrOn=false;view();});dlg.showModal();}
   if(mfLobbyPanel==='invite'&&window.FR&&FR.fill)FR.fill();
 }
@@ -1528,7 +1531,7 @@ document.addEventListener('click',e=>{
     case 'kdn':if(H&&H.ph==='kd'){kdNext();}return;
     case 'kdfin':if(H&&H.ph==='kd'){H.ph='fin';H.ends=0;hostBroadcast();view();}return;
     case 'mfflip':{MF.seen=1;const el=document.querySelector('.roleflip');if(el){el.classList.add('flipped');setTimeout(()=>{try{view()}catch(e){}},750);}else view();return;}
-    case 'mflpanel':if(!S||S.ph!=='lobby'||S.mode!=='mf')return;mfLobbyPanel=mfLobbyPanel===v?'':v;qrOn=false;return view();
+    case 'mflpanel':if(!S||S.ph!=='lobby'||!['mf','ld'].includes(S.mode))return;mfLobbyPanel=mfLobbyPanel===v?'':v;qrOn=false;return view();
     case 'mft':H.cfg.dt=+v;return hostBroadcast();
     case 'chgame':{leave();if(X.games)return X.games();return X.home();}
     case 'mk':return mfPickSend(+t.dataset.k);
@@ -1550,7 +1553,7 @@ document.addEventListener('click',e=>{
     case 'hend':if(H&&H.ph!=='lobby'&&H.ph!=='fin'){H.ph='fin';H.ends=0;hostBroadcast();}return;
     case 'qr':qrOn=!qrOn;return view();
     case 'tosettings':{const e=document.getElementById('rsettings');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});return;}
-    case 'mp':H.cfg.maxP=Math.max(H.cfg.mode==='mf'?Math.max(5,H.players.length):2,Math.min(H.cfg.mode==='mf'?16:H.cfg.crowd?20:16,H.cfg.maxP+(+v)));return hostBroadcast();
+    case 'mp':H.cfg.maxP=Math.max(H.cfg.mode==='mf'?Math.max(5,H.players.length):H.cfg.mode==='ld'?Math.max(2,H.players.length):2,Math.min(H.cfg.mode==='mf'?16:H.cfg.mode==='ld'?LDMAX:H.cfg.crowd?20:16,H.cfg.maxP+(+v)));return hostBroadcast();
     case 'appr':H.cfg.appr=v==='1';return hostBroadcast();
     case 'cats':return X.catsBrowser({get:()=>H.cfg.cats,set:c=>{H.cfg.cats=c;try{localStorage.setItem('lo3ba_cats',JSON.stringify(c))}catch(e){}},onDone:()=>hostBroadcast()});
     case 'hp':hpOpen=true;return view();
