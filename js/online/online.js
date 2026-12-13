@@ -983,7 +983,7 @@ function clAlive(){return H.players.filter(p=>p.alive);}
 function clHp(hp,max){
   const HX='<svg viewBox="0 0 12 12" class="hx"><path d="M6 10.6C3 8.1 1 6.4 1 4.2 1 2.7 2.2 1.6 3.6 1.6c1 0 1.9.5 2.4 1.3.5-.8 1.4-1.3 2.4-1.3C9.8 1.6 11 2.7 11 4.2c0 2.2-2 3.9-5 6.4z" fill="currentColor"/></svg>';
   const HL='<svg viewBox="0 0 12 12" class="hx off"><path d="M6 10.6C3 8.1 1 6.4 1 4.2 1 2.7 2.2 1.6 3.6 1.6c1 0 1.9.5 2.4 1.3.5-.8 1.4-1.3 2.4-1.3C9.8 1.6 11 2.7 11 4.2c0 2.2-2 3.9-5 6.4z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
-  let o='';for(let i=0;i<(max||4);i++)o+=i<(hp|0)?HX:HL;return '<span class="hpk">'+o+'</span>';
+  let o='';for(let i=0;i<(max||4);i++)o+=i<(hp|0)?HX:HL;return '<i class="hpk">'+o+'</i>';
 }
 function clStart(){
   const h=H;h.players=h.players.filter(p=>!p.bot);
@@ -1047,6 +1047,7 @@ function clSend(ch){if(!S||S.mode!=='cl'||S.ph!=='cl'||!S.cl)return;if(room.host
 function clChal(){if(!S||S.mode!=='cl'||S.ph!=='cl'||!S.cl)return;if(room.host)clChallenge(ME.id);else NET.send({t:'clc',id:ME.id});}
 function clCapSend(txt){if(!S||S.mode!=='cl'||S.ph!=='cl'||!S.cl)return;const x=String(txt||'').trim();if(!x)return;mine.cap=x;if(room.host)clCapital(ME.id,x);else NET.send({t:'clk',id:ME.id,x});view();}
 function clView(host,tv){
+  ldCss();
   const k=S.cl,my=myIndex(),pc=i=>RKC[i%RKC.length];
   const pills=S.pl.map((p,i)=>`<div class="ldp ${k.t===i&&k.al[i]?'on':''} ${k.al?'' :''}" style="--tc:${pc(i)}"><span>${esc(p.n)}</span><b>${clHp(k.hp[i],4)}</b></div>`).join('');
   const head=`<div class="ldpills">${pills}</div>`;
@@ -1058,23 +1059,23 @@ function clView(host,tv){
   let body='';
   if(k.st==='letter'){
     const meT=k.t===my&&k.al[my];
-    body=`<div class="ldcard"><div class="ldlast">الحروف اللي اتكتبت</div>
+    body=`<div class="ldcard clcard"><div class="ldlast">الحروف اللي اتكتبت</div>
       <div class="clword">${k.px?esc(k.px):'<span class="ph">ابدأ بحرف</span>'}</div>
-      <div class="ldlast">${meT?'دورك: ضيف حرف، أو قول «مش دولة» لو الحروف مش بداية دولة':'دور '+esc((S.pl[k.t]||{}).n||'')+'...'}</div>
+      ${meT?`<div class="ldlast">دورك: ضيف حرف، أو قول «مش دولة» لو الحروف مش بداية دولة</div>`:(k.al[my]?`<div class="clwait"><span class="dots"><i></i><i></i><i></i></span><b>مستني ${esc((S.pl[k.t]||{}).n||'')} يكتب حرف</b></div>`:`<div class="clwait"><b>إنت خرجت من اللعبة</b><span>بتتفرج على الباقي</span></div>`)}
       ${meT?`<div class="clgrid">${CL_LET.split('').map(c=>`<button class="clk" data-o="clk" data-v="${c}">${c}</button>`).join('')}</div>
       <button class="btn ch" data-o="clc" ${k.px?'':'disabled'}>مش دولة</button>`:''}
       ${k.last?`<div class="ldlast">${esc(k.last.why)}</div>`:''}</div>`;
   }else if(k.st==='capital'){
     const meT=k.t===my&&k.al[my];
-    body=`<div class="ldcard"><div class="ldlast">الدولة اتكملت</div><div class="clword">${esc(k.capName||'')}</div>
-      <div class="ldlast">${meT?'اكتب عاصمتها':'دور '+esc((S.pl[k.t]||{}).n||'')+' يكتب العاصمة...'}</div>
+    body=`<div class="ldcard clcard"><div class="ldlast">الدولة اتكملت</div><div class="clword">${esc(k.capName||'')}</div>
+      ${meT?`<div class="ldlast">اكتب عاصمتها</div>`:(k.al[my]?`<div class="clwait"><span class="dots"><i></i><i></i><i></i></span><b>مستني ${esc((S.pl[k.t]||{}).n||'')} يكتب العاصمة</b></div>`:`<div class="clwait"><b>إنت خرجت من اللعبة</b><span>بتتفرج على الباقي</span></div>`)}
       ${meT?`<div class="rin"><input class="mdin" id="clcap" maxlength="24" placeholder="العاصمة" autocomplete="off"><button class="btn" data-o="clsend">ابعت</button></div>`:''}</div>`;
   }else if(k.st==='res'){
     const L=k.last||{};
-    body=`<div class="ldcard"><div class="res ${L.why==='عاصمة صح'?'good':'bad'}">${esc((S.pl[L.i]||{}).n||'')} ${esc(L.why||'')}${L.cap?' — العاصمة: '+esc(L.cap):''}</div>
+    body=`<div class="ldcard clcard"><div class="res ${L.why==='عاصمة صح'?'good':'bad'}">${esc((S.pl[L.i]||{}).n||'')} ${esc(L.why||'')}${L.cap?' — العاصمة: '+esc(L.cap):''}</div>
       ${L.ex?`<div class="ldlast">دول بالحروف دي: ${L.ex.map(esc).join('، ')}</div>`:''}
       ${L.out?'<div class="ldlast">وخرج من اللعبة</div>':''}
-      ${host?'<button class="btn big" data-o="cln">الجولة الجاية</button>':''}</div>`;
+      ${host?'<button class="btn big" data-o="cln">الجولة الجاية</button>':`<div class="clwait"><span class="dots"><i></i><i></i><i></i></span><b>مستني صاحب الغرفة يبدأ الجولة الجاية</b></div>`}</div>`;
   }
   shell(`${bar}${head}${body}`);
 }
