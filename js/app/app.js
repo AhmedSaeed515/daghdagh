@@ -23,7 +23,7 @@ function tabsHtml(){
   return `<div class="tabs">${t('home','الرئيسية')}${t('friends','صحابي')}${t('me','حسابي')}</div>`;
 }
 
-let LASTSCR=null;function shell(inner,{back=true,nav=false,title=''}={}){const _a=app(),_k=title+'|'+nav;const _o=document.getElementById('scr'),_st=(_k===LASTSCR&&_o)?_o.scrollTop:0;if(_k!==LASTSCR){LASTSCR=_k;_a.classList.remove('enter');void _a.offsetWidth;_a.classList.add('enter');}_a.innerHTML=`<div class="top">${back?'<button class="icon" data-act="back" aria-label="رجوع">→</button>':'<span></span>'}${title?`<div class="tlt">${title}</div>`:`<div class="logo"><img src="assets/logo.svg" alt="" width="34" height="34" style="vertical-align:middle;margin-inline-end:8px"><b>دغدغ</b></div>`}<button class="icon" data-act="sound">${store.get('sound',true)?IC.on:IC.off}</button></div><div class="scr${nav?' hasnav':''}" id="scr"><div class="scin" id="scin">${inner}</div></div>${nav?tabsHtml():''}`;if(_st){const _n=document.getElementById('scr');if(_n)_n.scrollTop=_st;}requestAnimationFrame(()=>{fitScr();if(_st){const _n=document.getElementById('scr');if(_n)_n.scrollTop=_st;}});}
+let LASTSCR=null,LASTENTRY=null;function shell(inner,{back=true,nav=false,title='',scrollKey=''}={}){const _a=app();_a.classList.toggle('art-result-screen',inner.includes('class="art-result-page"'));const _entry=title+'|'+nav,_k=_entry+'|'+scrollKey;const _o=document.getElementById('scr'),_st=(_k===LASTSCR&&_o)?_o.scrollTop:0;LASTSCR=_k;if(_entry!==LASTENTRY){LASTENTRY=_entry;_a.classList.remove('enter');void _a.offsetWidth;_a.classList.add('enter');}_a.innerHTML=`<div class="top">${back?'<button class="icon" data-act="back" aria-label="رجوع">→</button>':'<span></span>'}${title?`<div class="tlt">${title}</div>`:`<div class="logo"><img src="assets/logo.svg" alt="" width="34" height="34" style="vertical-align:middle;margin-inline-end:8px"><b>دغدغ</b></div>`}<button class="icon" data-act="sound">${store.get('sound',true)?IC.on:IC.off}</button></div><div class="scr${nav?' hasnav':''}" id="scr"><div class="scin" id="scin">${inner}</div></div>${nav?tabsHtml():''}`;if(_st){const _n=document.getElementById('scr');if(_n)_n.scrollTop=_st;}requestAnimationFrame(()=>{fitScr();if(_st){const _n=document.getElementById('scr');if(_n)_n.scrollTop=_st;}});}
 function fitScr(){const s=document.getElementById('scr'),n=document.getElementById('scin');if(!s||!n)return;n.style.zoom='';s.classList.remove('fit');if(n.querySelector('.search,.catsec,.avgrid,.sbox')){s.classList.add('free');return;}s.classList.remove('free');const cs=getComputedStyle(s),av=s.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),h=n.getBoundingClientRect().height;if(h>av+1){const z=av/h;if(z<(n.querySelector('.hero,.rgrid,.jgrid,.jlls,.mdp')?.55:.78)){s.classList.add('free');return;}s.classList.add('fit');n.style.zoom=z.toFixed(3);}}
 addEventListener('resize',()=>requestAnimationFrame(fitScr));
 const AVS=Object.keys(window.AVSVG||{});
@@ -38,7 +38,7 @@ function statsBox(){const st=store.get('stats',{gp:0,w:0,l:0,d:0,vs:{}});const v
 return `<div class="sbox"><h3>📊 سجل نتايجي</h3><div class="sg"><div><b>${st.gp}</b><small>لعبت</small></div><div class="w"><b>${st.w}</b><small>فزت</small></div><div class="l"><b>${st.l}</b><small>خسرت</small></div><div><b>${st.d||0}</b><small>تعادل</small></div></div>${vs.length?`<div class="svs">${vs.map(([n,v])=>`<div class="rk"><span class="who">${esc(n)}</span><span>فزت ${v.w} • خسرت ${v.l}${v.d?' • تعادل '+v.d:''}</span></div>`).join('')}</div>`:'<p style="color:var(--mut);font-size:13px">العب أونلاين مع صحابك وهتظهر هنا نتايجك ضد كل واحد. بتتحفظ على جهازك بس.</p>'}</div>`;}
 function welcome(){
   TAB='';clearTimer();
-  shell(`<div class="panel pf center wl"><div class="hero center">${HomeLogo.markup}<h1>دغدغ</h1></div><h2>أهلاً بيك!</h2><p>سجّل دخول عشان اسمك وأفاتارك وكرسيك في اللعب يتحفظوا على حسابك.</p>
+  shell(`<div class="panel pf center wl art-welcome"><div class="art-hero">${artPixel}<div><small>دغدغ</small><h1>أهلاً بيك!</h1></div></div><p>سجّل دخول عشان اسمك وأفاتارك وكرسيك في اللعب يتحفظوا على حسابك.</p>
   <button class="btn big" data-lga="google">ادخل بحساب جوجل</button><div id="lgaMsg" class="lga-msg"></div>
   <button class="btn ghost" data-lga="open">ادخل بالإيميل</button>
   <button class="link" data-act="guest">كمّل من غير حساب</button></div>`);
@@ -72,6 +72,7 @@ function pfClick(t){
   if(k==='save'&&pfValid()){store.set('myname',PF.name);store.set('myav',PF.av);PF=null;if(window.LGAuth)LGAuth.push();if(window.FR&&FR.sync)FR.sync();return home();}
 }
 const SLOGAN='العب، اتحدّى، دغدغ';
+const artPixel=`<svg class="art-pixel" aria-hidden="true" viewBox="0 0 160 128" shape-rendering="crispEdges"><path fill="#080808" d="M38 25h82v8h15v12h12v19h9v18h-8v14h-17v-8h-20v-8H52v8H31v8H14V82H6V64h9V45h12V33h11z"/><path fill="#fff" d="M40 36h80v8h12v11h10v18h-15l-7-8H44l-8 8H20V55h10V44h10z"/><path fill="#c6371a" d="M45 49h9v8h8v9h-8v8h-9v-8h-8v-9h8zM110 50h8v8h-8zm11 11h8v8h-8z"/><path fill="#080808" d="M70 52h6v5h-6zm14 0h6v5h-6z"/><path fill="#080808" d="M15 12h7v7h-7zm114 3h7v7h-7zM67 104h8v8h-8zM37 113h7v7h-7zM147 32h7v7h-7z"/><path fill="#fff" d="M58 16h6v6h-6zM108 103h6v6h-6z"/></svg>`;
 const JR=(()=>{const m=/[?&#]r=([1-4][A-Za-z2-9]{4})(?![A-Za-z0-9])/.exec(location.search+location.hash);return m?m[1].toUpperCase():''})();
 function linkJoin(){
   try{history.replaceState(null,'',location.pathname)}catch(e){}
@@ -82,20 +83,19 @@ function games(){
   clearTimer();G=null;if(typeof ONL!=='undefined'&&ONL)ONL.leave();TAB='games';
   const T=window.MODE_TILES||{},order=['classic','rk','ld','mf','cl','kd'];
   const tiles=order.filter(k=>T[k]).map(k=>`<button class="gcard" data-act="pickmode" data-v="${k}"><span class="gpv">${T[k].svg}</span><b>${T[k].name}</b><small>${T[k].tag}</small></button>`).join('');
-  shell(`<div class="ghead"><h2>اختار لعبتك</h2><p class="gsub">كل لعبة بتفتح غرفة بكود خاص، وأصحابك يدخلوا بنفس الكود.</p></div><div class="ggrid">${tiles}</div><p class="ghint">دوس على اللعبة وهتفتحلك الغرفة على طول.</p>`,{title:'الألعاب',nav:true});
+  shell(`<div class="ghead art-games-head"><small>دغدغ مع صحابك</small><h1>اختار لعبتك</h1><p class="gsub">كل لعبة ليها كود غرفة تبعته لصحابك.</p></div><div class="ggrid">${tiles}</div><p class="ghint">دوس على اللعبة وهتفتحلك الغرفة على طول.</p>`,{title:'الألعاب',nav:true});
 }
 function home(){
   clearTimer();G=null;if(typeof ONL!=='undefined'&&ONL)ONL.leave();
   TAB='home';
   const nc=Object.keys(CATS).length;
-  shell(`<div class="hero center">${HomeLogo.markup}<p class="slg">${SLOGAN}</p><div class="pill who">${avh(store.get('myav',''))}أهلاً ${esc(store.get('myname',''))}</div></div>
-  <div class="hometabs"><button class="ht on" data-act="htab" data-v="room">${IC.plus}اعمل غرفة</button><button class="ht" data-act="htab" data-v="code">${IC.hash}ادخل الكود</button></div>
-  <div class="htp on" id="htp-room"><button class="cta" data-act="games">${IC.plus}اعمل غرفة جديدة</button><p class="hthint">الغرفة بتتفتح على طول، وابعت الكود لأصحابك عشان يدخلوا معاك.</p></div>
+  shell(`<div class="art-hero art-home">${artPixel}<div><small>أهلاً ${esc(store.get('myname',''))}</small><h1>العب مع صحابك</h1><p>${SLOGAN}</p></div></div>
+  <div class="hometabs"><button class="ht on" data-act="games" data-v="room">${IC.plus}اعمل غرفة</button><button class="ht" data-act="htab" data-v="code">${IC.hash}ادخل الكود</button></div>
+  <div class="htp on" id="htp-room"><p class="hthint">الغرفة بتتفتح على طول، وابعت الكود لأصحابك عشان يدخلوا معاك.</p></div>
   <div class="htp" id="htp-code"><div class="coderow"><span class="cic">${IC.hash}</span><input id="ocode" maxlength="5" placeholder="اكتب كود الغرفة" autocomplete="off" spellcheck="false"></div><button class="cta" data-act="joincode">ادخل الغرفة</button></div>
   <div id="frstrip"></div>
   <p class="slg hstat" style="text-align:center;color:var(--mut);font-size:13px">${Q.length} سؤال • ${nc} فئة • سباق إجابات ورتّب القايمة مع صحابك أونلاين</p>
-  <div class="foot"><button class="link" data-act="howto">إزاي ألعب؟</button> · <button class="link" data-act="install">ثبّتها كتطبيق 📲</button></div>`,{back:false,nav:true});
-  HomeLogo.animate();
+  <div class="foot"><button class="link" data-act="howto">إزاي ألعب؟</button> · <button class="link" data-act="install">ثبّتها كتطبيق</button></div>`,{back:false,nav:true});
   frStrip();
 }
 function frStrip(){
@@ -185,9 +185,9 @@ function renderClassic(res){
   const it=G.items[G.i],p=G.players[G.turn];
   const L=p.lifes;
   const opts=it.opts.map((o,k)=>{let cls='opt';if(it.removed.includes(k))cls+=' gone';if(res){if(o===it.right)cls+=' right';else if(k===res.pick)cls+=' wrong';}return `<button class="${cls}" data-pick="${k}" ${res||it.removed.includes(k)?'disabled':''}>${esc(o)}</button>`}).join('');
-  shell(`${scoreboard()}<div class="qmeta"><span>${CATS[it.cat]}</span>${dpill(it.diff)}<span>${G.i+1}/${G.n}</span></div><div class="barw"><div class="bar"><i id="bar"></i></div><span class="spdl" id="spdl">سرعة +${PTS[it.diff]||10}</span></div>
+  shell(`<section class="art-round">${scoreboard()}<div class="qmeta"><span>${CATS[it.cat]}</span>${dpill(it.diff)}<span>${G.i+1}/${G.n}</span></div><div class="barw"><div class="bar"><i id="bar"></i></div><span class="spdl" id="spdl">سرعة +${PTS[it.diff]||10}</span></div>
   ${qbox(it.text)}<div class="opts">${opts}</div>
-  ${res?`<div class="res ${res.ok?'good':'bad'}">${res.msg}</div>${res.ok?`<div class="sbrk"><span>أساسي <b>${res.base}</b></span><span>سرعة <b>${res.spd}</b></span><span class="tot">النقط <b>${res.base+res.spd}</b></span></div>`:''}<button class="btn big" data-act="nextq">${G.i+1>=G.n?'النتيجة':'السؤال الجاي'}</button>`:`<div class="llbox"><div class="llt">🛟 وسائل مساعدة</div><div class="llr"><button class="ll" data-life="half" ${L.half?'':'disabled'}><b class="llc">${L.half?1:0}</b>✂️ 50/50</button><button class="ll" data-life="skip" ${L.skip?'':'disabled'}><b class="llc">${L.skip?1:0}</b>⏭️ تخطي</button><button class="ll" data-life="time" ${L.time?'':'disabled'}><b class="llc">${L.time?1:0}</b>⏱️ +10ث</button></div></div><button class="btn ghost big idk" data-act="idk">مش عارف</button>`}`);
+  ${res?`<div class="res ${res.ok?'good':'bad'}">${res.msg}</div>${res.ok?`<div class="sbrk"><span>أساسي <b>${res.base}</b></span><span>سرعة <b>${res.spd}</b></span><span class="tot">النقط <b>${res.base+res.spd}</b></span></div>`:''}<button class="btn big" data-act="nextq">${G.i+1>=G.n?'النتيجة':'السؤال الجاي'}</button>`:`<div class="llbox"><div class="llt">🛟 وسائل مساعدة</div><div class="llr"><button class="ll" data-life="half" ${L.half?'':'disabled'}><b class="llc">${L.half?1:0}</b>✂️ 50/50</button><button class="ll" data-life="skip" ${L.skip?'':'disabled'}><b class="llc">${L.skip?1:0}</b>⏭️ تخطي</button><button class="ll" data-life="time" ${L.time?'':'disabled'}><b class="llc">${L.time?1:0}</b>⏱️ +10ث</button></div></div><button class="btn ghost big idk" data-act="idk">مش عارف</button>`}</section>`);
   updateBar();
 }
 function remaining(){const it=G.items[G.i];return Math.max(0,it.limit-(Date.now()-it.t0)/1000);}
@@ -263,10 +263,10 @@ function finish(){
   const sorted=G.players.map((p,i)=>({...p,i})).sort((a,b)=>b.score-a.score);
   const top=sorted[0];const tie=sorted.length>1&&sorted[1].score===top.score;
   const maxPts=G.mode==='bluff'?'':'';
-  sfx.win();shell(`<div class="panel center"><div class="big-emoji trophy">${tie?'🤝':'🏆'}</div><h2>${tie?'تعادل!':'الفائز: '+esc(top.name)}</h2>
+  sfx.win();shell(`<div class="art-result-page">${artPixel}<h1>${tie?'تعادل':'فوز!'}</h1>${tie?'':`<h2>الفائز: ${esc(top.name)}</h2>`}
   <div class="rank">${sorted.map((p,k)=>`<div class="rk"><span class="who">${k+1}. ${avh(store.get('myav',''))}${esc(p.name)}</span><span>${p.score} نقطة • ${p.right} صح${G.mode==='classic'?` • أطول ستريك ${p.best}`:''}</span></div>`).join('')}</div>
   <button class="btn big" data-act="again">العب تاني</button><button class="btn ghost" data-act="home">القائمة</button></div>`);
-  window.__last={mode:G.mode,scores:G.players.map(p=>p.score)};setTimeout(()=>window.burst&&window.burst(40),250);
+  window.__last={mode:G.mode,scores:G.players.map(p=>p.score)};
 }
 
 // ---------- navigation history ----------

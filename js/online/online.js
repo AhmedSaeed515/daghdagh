@@ -21,12 +21,13 @@ function shell(inner,o){
   let keep=null;const ae=document.activeElement;
   if(same&&ae&&ae.id&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')&&a.contains(ae))keep={id:ae.id,v:ae.value,s:ae.selectionStart,e:ae.selectionEnd};
   a.classList.toggle('rr',!!same);
-  const so=document.getElementById('scr'),st0=(same&&so)?so.scrollTop:0,sc0=(same&&so)?so.className:'',sz0=(same&&so&&so.firstElementChild)?so.firstElementChild.style.zoom:'';
+  const scrollKey=o?.scrollKey||'',keepLayout=same&&a.__osk===scrollKey;
+  const so=document.getElementById('scr'),st0=(keepLayout&&so)?so.scrollTop:0,sc0=(keepLayout&&so)?so.className:'',sz0=(keepLayout&&so&&so.firstElementChild)?so.firstElementChild.style.zoom:'';
   shellRaw(inner,o);
   try{if(document.getElementById('frinv')&&window.FR&&FR.fill)FR.fill();}catch(e){}
   if(same&&sc0){const n=document.getElementById('scr');if(n){['free','fit'].forEach(c=>{if(sc0.split(' ').indexOf(c)>=0)n.classList.add(c);});if(sz0&&n.firstElementChild)n.firstElementChild.style.zoom=sz0;if(st0)n.scrollTop=st0;}}
   if(st0){const fix=()=>{const n=document.getElementById('scr');if(n&&Math.abs(n.scrollTop-st0)>0&&a.__oh===inner)n.scrollTop=st0;};fix();requestAnimationFrame(()=>{fix();requestAnimationFrame(fix);});setTimeout(fix,120);}
-  a.__oh=inner;a.__on=a.firstElementChild;
+  a.__oh=inner;a.__on=a.firstElementChild;a.__osk=scrollKey;
   if(keep){const n=document.getElementById(keep.id);if(n&&n.tagName===ae.tagName&&!n.value){n.value=keep.v;try{n.focus();n.setSelectionRange(keep.s,keep.e)}catch(e){}}}
 }
 const SERVERS=['ntfy.envs.net','ntfy.adminforge.de','ntfy.sh'];
@@ -1275,9 +1276,9 @@ function view0(){
   if(S.mode==='mf')return mfView(host);
   if(S.mode==='ld')return ldView(host);
   if(S.mode==='rk')return rkView(host);
-  const q=S.q,cat=CATS[q.c]||'';
-  const meta=`<div class="qmeta"><span>${cat}</span>${dpO(q.d)}<span>${S.r+1}/${S.n}</span></div>`;
-  const bar=(S.ph==='rv')?'':`<div class="bar"><i id="obar"></i></div>`;
+  const q=S.q,cat=(CATS[q.c]||'').replace(/^[^\p{L}\p{N}]+/u,'');
+  const meta=`<div class="qmeta"><span>${cat}</span>${dpO(q.d)}<bdi dir="ltr">${S.r+1}/${S.n}</bdi></div>`;
+  const bar=(S.ph==='rv')?'':`<div class="art-time" role="timer" aria-label="الثواني المتبقية"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><b id="art-time-value"></b><span>ث</span></div><div class="bar"><i id="obar"></i></div>`;
   let body='';
   if(S.ph==='q'){
     const my0=myIndex(),hm=my0>=0?(S.pl[my0].h||0):0,hd=mine.hide||[],U=mine.used||{};
@@ -1291,18 +1292,18 @@ function view0(){
   }else if(S.ph==='rv'){
     const my=myIndex();
     const rows=S.pl.map((p,i)=>({p,i,pt:S.pt[i],pk:S.pk[i]})).sort((a,b)=>b.pt-a.pt);
-    const opts=S.o.map((o,k)=>{let cls='opt';if(k===S.right)cls+=' right';else if(S.pk[my]===k)cls+=' wrong';const by=S.by&&S.by[k]&&S.by[k].length?`<small>كتبها: ${S.by[k].map(j=>esc(S.pl[j].n)).join('، ')}</small>`:(S.by&&k!==S.right?'<small>إجابة جاهزة من اللعبة</small>':'');const vs=S.pl.filter((p,i)=>S.pk[i]===k).map(p=>esc(p.n));return `<div class="${cls}" style="cursor:default">${esc(o)}${by}${vs.length?`<small>اختارها: ${vs.join('، ')}</small>`:''}</div>`}).join('');
+    const opts=S.o.map((o,k)=>{let cls='opt';if(k===S.right)cls+=' right';else if(S.pk[my]===k)cls+=' wrong';const by=S.by&&S.by[k]&&S.by[k].length?`<small>كتبها: ${S.by[k].map(j=>esc(S.pl[j].n)).join('، ')}</small>`:(S.by&&k!==S.right?'<small>إجابة جاهزة من اللعبة</small>':'');const vs=S.pl.filter((p,i)=>S.pk[i]===k).map(p=>esc(p.n));return `<div class="${cls}" style="cursor:default">${esc(o)}${k===S.right?'<small class="art-reveal-icon">الإجابة الصح</small>':S.pk[my]===k?'<small class="art-reveal-icon">إجابتك</small>':''}${by}${vs.length?`<small>اختارها: ${vs.join('، ')}</small>`:''}</div>`}).join('');
     const ok=S.pt[my]>0;
     body=`${qbox(q.t)}<div class="opts">${opts}</div><div class="res ${ok?'good':'bad'}">${S.pk[my]<0?(S.sk&&S.sk[my]?'استخدمت تخطي. ':'ملحقتش تجاوب. '):''}${ok?`صح! +${S.pt[my]} نقطة${S.ps&&S.ps[my]?` (أساسي ${S.pb[my]} + سرعة ${S.ps[my]})`:''}${S.dx&&S.dx[my]?' (×٢)':''}`:'مفيش نقط الجولة دي'}</div>
-    <div class="rank">${rows.map(x=>`<div class="rk"><span class="who">${avh(x.p.a)}${esc(x.p.n)}</span><span>+${x.pt}</span></div>`).join('')}</div>${room.host?'<button class="btn big" data-o="skip">التالي ⏭️</button>':'<div class="center" style="color:var(--mut)">الجولة الجاية بعد ثواني...</div>'}`;
+    <div class="rank" ${rows.length>2?'tabindex="0" role="region" aria-label="ترتيب الجولة"':''}>${rows.map(x=>`<div class="rk"><span class="who">${avh(x.p.a)}${esc(x.p.n)}</span><span>+${x.pt}</span></div>`).join('')}</div>${room.host?'<button class="btn big" data-o="skip">التالي</button>':'<div class="center" style="color:var(--mut)">الجولة الجاية بعد ثواني...</div>'}`;
   }
   const hb=host?hostBoard():'';
-  shell(`${sbHtml()}${meta}${bar}${body}${hb}`);
+  shell(`<section class="art-round${S.ph==='rv'?' art-reveal':''}">${sbHtml()}${meta}${bar}${body}${hb}</section>`,{scrollKey:`round:${S.r}:${S.ph}`});
   updateBar();
 }
 function hostBoard(){
-  if(!mine.hb)return `<div class="hbw"><button class="btn sm ghost" data-o="hb">🎛️ لوحة المضيف</button></div>`;
-  return `<div class="hbw hbo"><button class="btn sm ghost" data-o="hb">إخفاء اللوحة ▲</button><div class="hbr"><button class="btn sm" data-o="hskip">⏭️ تخطي السؤال</button><button class="btn sm ghost" data-o="hend">🛑 إنهاء اللعبة</button><button class="btn sm ghost" data-o="closeall">اقفل الغرفة للكل</button></div>${S.pl.filter(p=>p.i!==ME.id).map(p=>`<div class="rk"><span class="who">${avh(p.a)}${esc(p.n)}</span><button class="btn sm ghost" data-o="kick" data-v="${p.i}">طرد ✖</button></div>`).join('')||'<small>مفيش لاعبين تانيين</small>'}</div>`;
+  if(!mine.hb)return `<div class="hbw"><button class="btn sm ghost" data-o="hb">لوحة المضيف</button></div>`;
+  return `<div class="hbw hbo"><button class="btn sm ghost" data-o="hb">إخفاء اللوحة ▲</button><div class="hbr"><button class="btn sm" data-o="hskip">تخطي السؤال</button><button class="btn sm ghost" data-o="hend">إنهاء اللعبة</button><button class="btn sm ghost" data-o="closeall">اقفل الغرفة للكل</button></div>${S.pl.filter(p=>p.i!==ME.id).map(p=>`<div class="rk"><span class="who">${avh(p.a)}${esc(p.n)}</span><button class="btn sm ghost" data-o="kick" data-v="${p.i}">طرد ✖</button></div>`).join('')||'<small>مفيش لاعبين تانيين</small>'}</div>`;
 }
 function hostKick(id){const h=H,i=h.players.findIndex(p=>p.id===id);if(i<=0)return;h.players.splice(i,1);delete h.ans[id];if(h.fakes)delete h.fakes[id];if(h.votes)delete h.votes[id];
   if(h.rk){const r=h.rk;if(r.own)r.own=r.own.map(o=>o===i?-1:(o>i?o-1:o));if(r.turn>i)r.turn--;if(r.turn>=h.players.length)r.turn=0;}
@@ -1339,7 +1340,9 @@ function hostPop(){
   if(window.__hpsig===sig&&document.getElementById('hpb')&&!!document.getElementById('hpp')===!!d)return;
   window.__hpsig=sig;
   ['hpb','hpp'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});
-  document.body.appendChild(b);if(d)document.body.appendChild(d);
+  const hostBar=document.querySelector('html.art .art-round .hbw');
+  if(hostBar)hostBar.appendChild(b);else document.body.appendChild(b);
+  if(d)document.body.appendChild(d);
 }
 // The night-city scene is the Mafia lobby only. Room controls reuse the existing actions.
 const mfLobbySvg=(path,size=16)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">${path}</svg>`;
@@ -1473,12 +1476,12 @@ function finView(){
     return shell(`<div class="panel center finwin"><i class="cf"></i><i class="cf"></i><i class="cf"></i><i class="cf"></i><i class="cf"></i><i class="cf"></i><div class="big-emoji">${city?'🏙️':'🔪'}</div><h2>${city?'المدينة كسبت':'المافيا كسبت'}</h2><div class="rank">${rows.map(x=>`<div class="rk"><span class="who">${avh(x.p.a)}${esc(x.p.n)}</span><span>${MFN[x.r]||''}</span></div>`).join('')}</div>${room.host?'<button class="btn big" data-o="again">العب تاني بنفس الغرفة</button>':'<p class="warn">صاحب الغرفة ممكن يبدأ لعبة جديدة...</p>'}<button class="btn ghost" data-o="leave">خروج</button></div>`,);
   }
   const rows=S.pl.map((p,i)=>({p,i})).sort((a,b)=>b.p.s-a.p.s);const tie=rows.length>1&&rows[0].p.s===rows[1].p.s;
-  sfx.win();shell(`<div class="panel center finwin"><i class="cf"></i><i class="cf"></i><i class="cf"></i><i class="cf"></i><i class="cf"></i><i class="cf"></i><div class="big-emoji trophy">${tie?'🤝':'🏆'}</div><h2>${tie?'تعادل!':'الفائز: '+esc(rows[0].p.n)}</h2>${S.tn?(()=>{const t=tmTotals(S.pl,S.tn).map((v,k)=>({v,k})).sort((a,b)=>b.v-a.v);return `<div class="rank">${t.map((x,j)=>`<div class="rk" style="border-inline-start:6px solid ${TM[x.k][1]}"><span class="who">${j+1}. فريق ${TM[x.k][0]}</span><span>${x.v} نقطة</span></div>`).join('')}</div>`;})():''}<div class="rank">${rows.map((x,k)=>`<div class="rk"><span class="who">${k+1}. ${avh(x.p.a)}${esc(x.p.n)}${x.p.i===ME.id?' (أنت)':''}</span><span>${x.p.s} ${S.mode==='ld'?'زهر':'نقطة'}</span></div>`).join('')}</div>
+  sfx.win();shell(`<div class="art-result-page"><svg aria-hidden="true" class="art-pixel" viewBox="0 0 96 77" shape-rendering="crispEdges"><path fill="#080808" d="M21 5h55v10h15v25H77v8H60v13h12v11H26V61h12V48H20v-8H7V15h14z"/><path fill="#fff" d="M26 10h44v22H59v11H37V32H26zM12 21h10v13H12zm64 0h10v13H76zM43 48h12v17h12v3H31v-3h12z"/><path fill="#080808" d="M47 12h4v8h8v5h-8v8h-4v-8h-8v-5h8z"/></svg><h1>${tie?'تعادل':'فوز!'}</h1>${tie?'':`<h2>الفائز: ${esc(rows[0].p.n)}</h2>`}${S.tn?(()=>{const t=tmTotals(S.pl,S.tn).map((v,k)=>({v,k})).sort((a,b)=>b.v-a.v);return `<div class="rank">${t.map((x,j)=>`<div class="rk" style="border-inline-start:6px solid ${TM[x.k][1]}"><span class="who">${j+1}. فريق ${TM[x.k][0]}</span><span>${x.v} نقطة</span></div>`).join('')}</div>`;})():''}<div class="rank">${rows.map((x,k)=>`<div class="rk"><span class="who">${k+1}. ${avh(x.p.a)}${esc(x.p.n)}${x.p.i===ME.id?' (أنت)':''}</span><span>${x.p.s} ${S.mode==='ld'?'زهر':'نقطة'}</span></div>`).join('')}</div>
   ${room.host?'<button class="btn big" data-o="again">العب تاني بنفس الغرفة</button>':'<p class="warn">صاحب الغرفة ممكن يبدأ جولة جديدة...</p>'}<button class="btn ghost" data-o="leave">خروج</button></div>`);
 }
 function updateBar(){
   const b=document.getElementById('obar');if(!b||!S)return;
-  const r=remain(),tot=S.lim||20;b.style.width=Math.min(100,r/tot*100)+'%';b.className=r<6?'low':'';b.setAttribute('data-s',Math.ceil(r));
+  const r=remain(),tot=S.lim||20;b.style.width=Math.min(100,r/tot*100)+'%';b.className=r<6?'low':'';const seconds=Math.ceil(r),value=document.getElementById('art-time-value');if(value){if(value.textContent!==String(seconds))value.textContent=seconds;value.parentNode.classList.toggle('low',r<6);}else b.setAttribute('data-s',seconds);
 }
 function startUi(){
   if(uiTimer)return;
