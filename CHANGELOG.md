@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.1.5] - 2026-12-13
+
+### Fixed
+- Tab screens no longer put content under the fixed bottom nav: the screen body keeps a nav-height bottom pad, and on short phones the profile and friends cards tighten so their last card ends above the nav instead of behind it (measured at 320: cards end at 455, nav starts at 482).
+
 ## [3.1.4] - 2026-12-13
 
 ### Changed
