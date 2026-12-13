@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.1] - 2026-12-13
+
+### Changed
+- كولدر and حروف الدول boards: the content card and the letter tiles lose their 2px frames and hard offset shadows for a hairline, a paper fill and the card radius the rest of the app uses.
+
 ## [3.3.0] - 2026-12-13
 
 ### Changed

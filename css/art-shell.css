@@ -416,3 +416,5 @@ html.art .lg .mfl-roster .mfl-strip:has(> :nth-child(9)) .mfl-portrait .av{width
 html.art.arc .lg .mfl-roster .mfl-strip:has(> :nth-child(9)) .mfl-portrait{width:43px;height:41px}
 html.art.arc .lg .mfl-roster .mfl-strip:has(> :nth-child(9)) .mfl-portrait .av{width:32px;height:32px;transform:none}
 html.art.arc .lg .mfl-portrait .av{transform:none}
+html.art .lg .art-board .ldcard.clcard{border:1px solid var(--art-ink);box-shadow:none;border-radius:16px;background:var(--art-white)}
+html.art .lg .art-board .clk{border:1px solid var(--art-ink);box-shadow:none;border-radius:10px;background:var(--art-paper);color:var(--art-ink)}
