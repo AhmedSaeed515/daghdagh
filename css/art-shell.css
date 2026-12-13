@@ -440,3 +440,4 @@ html.art .lg .art-board .opt:active{background:var(--art-red);color:var(--art-wh
 html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)) .ldp{flex:0 0 auto}
 html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)) .roleflip .rfi{aspect-ratio:auto;height:min(30dvh,200px)}
 html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)) .roleflip{margin:2px auto 4px}
+html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)) .ldpills{margin-top:26px}
