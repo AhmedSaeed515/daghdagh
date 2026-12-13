@@ -195,13 +195,27 @@ function join(){
   return joinCode(code);
 }
 // A pixel-font code is easy to misread, so accept the obvious misreadings of the same code:
-// S/5, B/8, O/0, I/1, L/1. The literal reading is tried first, then the folded one.
+// S/5, B/8, O/0, I/1, L/1, in either direction, and try every reading until a room answers.
 const CODE_FOLD={'S':'5','B':'8','O':'0','I':'1','L':'1'};
 const CODE_OK=c=>/^[1-4][A-Z2-9]{4}$/.test(c);
 function codeCands(raw){
   const up=String(raw||'').trim().replace(/\s+/g,'').toUpperCase();
-  const fold=up.replace(/[SBOIL]/g,c=>CODE_FOLD[c]||c);
-  const out=[];for(const c of [up,fold])if(CODE_OK(c)&&out.indexOf(c)<0)out.push(c);
+  const subs=[];
+  for(let i=0;i<up.length;i++){
+    const ch=up[i],alts=[];
+    if(CODE_FOLD[ch])alts.push(CODE_FOLD[ch]);
+    if(ch==='5')alts.push('S');
+    if(ch==='8')alts.push('B');
+    if(ch==='1'&&i>0)alts.push('L');
+    if(alts.length)subs.push([i,alts]);
+  }
+  const out=[];const gen=(i,cur)=>{
+    if(out.length>=24)return;
+    if(i===subs.length){if(CODE_OK(cur)&&out.indexOf(cur)<0)out.push(cur);return}
+    gen(i+1,cur);
+    for(const a of subs[i][1])gen(i+1,cur.slice(0,subs[i][0])+a+cur.slice(subs[i][0]+1));
+  };
+  gen(0,up);
   return out;
 }
 function joinCode(code){
@@ -215,7 +229,7 @@ function joinCode(code){
 }
 function sendJoin(){
   if(!room||room.host||S)return;
-  if(joinTries===2&&room.cands&&room.candI+1<room.cands.length){
+  if(joinTries===1&&room.cands&&room.candI+1<room.cands.length){
     room.candI++;room.code=room.cands[room.candI];room.t0=Date.now();joinTries=0;
     try{NET.close()}catch(e){} NET=connect(room.code);
     const h=document.querySelector('.panel.center h2');if(h)h.textContent='بدخّلك الغرفة '+room.code+'...';
