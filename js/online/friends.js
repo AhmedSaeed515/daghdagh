@@ -41,7 +41,7 @@ function view(){
  const reqs=FR.filter(f=>f.status==='pending'&&!f.mine),out=FR.filter(f=>f.status==='pending'&&f.mine),fl=FR.filter(f=>f.status==='accepted');
  const rm=curRoom();
  const row=(f,btns)=>`<div class="rk"><span class="who" style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px">${f.other?av(f.other.avatar)+E(f.other.name):'<span style="color:var(--mut)">طلب مبعوت</span>'}</span><span style="display:flex;gap:6px">${btns}</span></div>`;
- shell(`<div class="panel center"><div class="frico"><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14c2.8 0 4.5 1.9 4.5 5"/></svg></div><h2>صحابي</h2>
+ shell(`<div class="panel center"><div class="frico"><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14c2.8 0 4.5 1.9 4.5 5"/></svg></div>
   ${ME?`<p>كودك: <b style="font-size:26px;letter-spacing:3px;direction:ltr;display:inline-block" id="mycode">${E(ME.code)}</b></p><p style="color:var(--mut);font-size:13px">ادي الكود ده لصاحبك يضيفك.</p>`:'<p>بحمّل...</p>'}
   ${msg?`<p style="color:var(--acc)">${E(msg)}</p>`:''}
   <input id="frcode" maxlength="6" placeholder="كود صاحبك" autocomplete="off" style="direction:ltr;text-align:center;text-transform:uppercase"><button class="btn big" data-fr="add">ضيف صاحب</button></div>

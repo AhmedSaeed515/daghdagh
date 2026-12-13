@@ -284,3 +284,13 @@ html.art.arc .lg .art-board .rp:not(.on){filter:none;opacity:1}
 html.art.arc .lg .art-board .rp.out{opacity:.6}
 html.art .lg .art-board .rp b{font-size:24px}
 html.art .lg .art-board .rp i{color:var(--art-white)}
+/* صحابي: sections and rows get the same card and row language as the rest. */
+html.art .lg .frico{color:var(--art-red);display:flex;justify-content:center;margin:4px 0 2px}
+html.art .lg .frico svg{width:44px;height:44px}
+html.art .lg .panel.center>h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:0 0 4px}
+html.art .lg .sbox{background:var(--art-white);border:1px solid var(--art-ink);border-radius:var(--art-card);padding:12px;margin:10px 0;box-shadow:none}
+html.art .lg .sbox h3{font-size:15px;font-weight:700;margin:0 0 8px;color:var(--art-ink);text-align:start}
+html.art .lg .sbox .rk{background:var(--art-paper);border:0;border-radius:14px;padding:8px 10px;margin:0 0 6px;box-shadow:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
+html.art .lg .sbox .rk:last-child{margin-bottom:0}
+html.art .lg .sbox .rk .who{font-size:14px;font-weight:600}
+html.art .lg .sbox .btn{min-height:36px;padding:0 14px;font-size:13px}
