@@ -78,13 +78,19 @@ function linkJoin(){
   if(profileOk()){enterRoomNav(()=>ONL.joinCode(JR));return;}
   shell(`<div class="panel center"><div class="big-emoji">🎮</div><h2>اتدعيت للعب!</h2><p>اكتب اسمك بس وادخل الغرفة ${esc(JR)}.</p><input id="ljname" maxlength="14" placeholder="اسمك" autocomplete="off"><button class="btn big" data-act="lj">ادخل الغرفة</button><button class="btn ghost" data-act="back2home">لأ، رجوع</button></div>`,{back:false,title:'دعوة'});
 }
+function games(){
+  clearTimer();G=null;if(typeof ONL!=='undefined'&&ONL)ONL.leave();TAB='games';
+  const T=window.MODE_TILES||{},order=['classic','rk','ld','mf'];
+  const tiles=order.filter(k=>T[k]).map(k=>`<button class="gcard" data-act="pickmode" data-v="${k}"><span class="gpv">${T[k].svg}</span><b>${T[k].name}</b><small>${T[k].tag}</small></button>`).join('');
+  shell(`<div class="ghead"><h2>اختار لعبتك</h2><p class="gsub">كل لعبة بتفتح غرفة بكود خاص، وأصحابك يدخلوا بنفس الكود.</p></div><div class="ggrid">${tiles}</div><p class="ghint">دوس على اللعبة وهتفتحلك الغرفة على طول.</p>`,{title:'الألعاب',nav:true});
+}
 function home(){
   clearTimer();G=null;if(typeof ONL!=='undefined'&&ONL)ONL.leave();
   TAB='home';
   const nc=Object.keys(CATS).length;
   shell(`<div class="hero center">${HomeLogo.markup}<p class="slg">${SLOGAN}</p><div class="pill who">${avh(store.get('myav',''))}أهلاً ${esc(store.get('myname',''))}</div></div>
   <div class="hometabs"><button class="ht on" data-act="htab" data-v="room">${IC.plus}اعمل غرفة</button><button class="ht" data-act="htab" data-v="code">${IC.hash}ادخل الكود</button></div>
-  <div class="htp on" id="htp-room"><button class="cta" data-act="newroom">${IC.plus}اعمل غرفة جديدة</button><p class="hthint">الغرفة بتتفتح على طول، وابعت الكود لأصحابك عشان يدخلوا معاك.</p></div>
+  <div class="htp on" id="htp-room"><button class="cta" data-act="games">${IC.plus}اعمل غرفة جديدة</button><p class="hthint">الغرفة بتتفتح على طول، وابعت الكود لأصحابك عشان يدخلوا معاك.</p></div>
   <div class="htp" id="htp-code"><div class="coderow"><span class="cic">${IC.hash}</span><input id="ocode" maxlength="5" placeholder="اكتب كود الغرفة" autocomplete="off" spellcheck="false"></div><button class="cta" data-act="joincode">ادخل الغرفة</button></div>
   <div id="frstrip"></div>
   <p class="slg hstat" style="text-align:center;color:var(--mut);font-size:13px">${Q.length} سؤال • ${nc} فئة • سباق إجابات ورتّب القايمة مع صحابك أونلاين</p>
@@ -308,6 +314,8 @@ document.addEventListener('click',e=>{
   switch(t.dataset.act){
     case 'online':return openOnline();
     case 'htab':return htab(t.dataset.v);
+    case 'games':return games();
+    case 'pickmode':return enterRoomNav(()=>ONL.createGame(t.dataset.v));
     case 'newroom':return enterRoomNav(()=>ONL.create());
     case 'joincode':return enterRoomNav(()=>ONL.join());
     case 'gotsolo':return enterRoomNav(()=>ONL.create());
@@ -352,7 +360,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='fake')bluffSend();});
 
-const ONL=initOnline({picker,app,esc,shuffle,norm,Q,CATS,shell,sfx,home,store,catsBrowser,avh,avOK,setTab:k=>{TAB=k},catsOpen:()=>!!catBr});
+const ONL=initOnline({picker,app,esc,shuffle,norm,Q,CATS,shell,sfx,home,store,catsBrowser,avh,avOK,setTab:k=>{TAB=k},catsOpen:()=>!!catBr,games:()=>games()});
 window.__picker=picker;window.__catsBrowser=catsBrowser;window.__CFG=CFG;window.__sfx=sfx;window.__ONL=ONL;window.__lgHome=home;window.shell=shell;window.CATS=CATS;
 JR?linkJoin():(profileOk()?home():((window.LGAuth&&!localStorage.getItem('lo3ba_guest')&&!localStorage.getItem('lo3ba_acct'))?welcome():profileForm(true)));
 }
