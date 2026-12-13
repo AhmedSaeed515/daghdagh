@@ -1,0 +1,41 @@
+/* Art direction: shared tokens; game illustrations keep their own palettes. */
+html.art{--art-red:#c6371a;--art-paper:#f7f6f9;--art-ink:#080808;--art-raised:#0d0d0d;--art-white:#fff;--art-gap:16px;--art-card:24px;--art-pill:999px;--art-family:Inter,Cairo,system-ui,sans-serif;--art-title:32px;--art-transition:background-color .12s linear}
+html.art,html.art body,html.art.arc,html.art.arc body,html.art.arc.dk,html.art.arc.dk body{background:var(--art-paper)!important;color-scheme:light;font-family:var(--art-family)}
+html.art body::after,html.art #arcbg{display:none}
+html.art .lg{--bg:var(--art-paper);--card:var(--art-white);--card2:var(--art-white);--card3:var(--art-paper);--y:var(--art-red);--y2:var(--art-ink);--p:var(--art-ink);--g:var(--art-ink);--b:var(--art-ink);--v:var(--art-ink);--ac:var(--art-red);--ac2:var(--art-ink);--ok:var(--art-ink);--bad:var(--art-red);--tx:var(--art-ink);--mut:var(--art-raised);--line:var(--art-ink);--ink:var(--art-ink);background:var(--art-paper)!important;color:var(--art-ink);font-family:var(--art-family);border-radius:0;padding:0}
+html.art .lg-app{padding-inline:var(--art-gap)}
+html.art .lg .top{min-height:44px;margin-bottom:var(--art-gap);gap:8px}
+html.art .lg .logo{gap:5px}html.art .lg .logo img{width:38px;height:38px;box-shadow:none}html.art .lg .logo b,html.art .lg .tlt{color:var(--art-ink);font-weight:600;background:none}
+html.art .lg .icon{border:1px solid var(--art-ink);border-radius:50%;background:var(--art-paper);color:var(--art-ink);box-shadow:none;transform:none;flex:0 0 42px;height:42px;transition:var(--art-transition)}
+html.art .lg .icon:active{background:var(--art-ink);color:var(--art-white)}
+html.art .lg .rchip{box-shadow:none;border:1px solid var(--art-ink);border-radius:var(--art-pill);background:var(--art-white);color:var(--art-ink);font-family:var(--art-family)}
+html.art .lg .rchip span{font-family:var(--art-family);font-variant-numeric:tabular-nums}
+html.art .lg :is(.panel,.gcard,.roomc,.qbox,.q,.res){box-shadow:none;border-radius:var(--art-card);border:0}
+html.art .lg .panel{background:var(--art-white);color:var(--art-ink);padding:var(--art-gap)}
+html.art .lg :is(.btn,.cta){box-shadow:none;border:1px solid var(--art-ink);border-radius:var(--art-pill);background:var(--art-ink);color:var(--art-white);font-weight:700;transform:none;transition:var(--art-transition)}
+html.art .lg :is(.btn.big,.cta){width:100%;min-height:44px}
+html.art .lg :is(.btn,.cta):active:not(:disabled){box-shadow:none;transform:none;background:var(--art-red);color:var(--art-white);border-color:var(--art-red)}
+html.art .lg .btn.ghost{background:transparent;color:var(--art-ink)}
+html.art .lg .btn:disabled{background:var(--art-paper);color:var(--art-ink);opacity:.5;box-shadow:none}
+html.art .lg :is(h1,.art-headline){font-size:var(--art-title);line-height:.95;font-weight:600;letter-spacing:-.01em;text-transform:uppercase;text-shadow:none}
+html.art .lg :is(button,input,[tabindex]):focus-visible{outline:2px solid var(--art-red);outline-offset:2px}
+/* Preserve the illustrated night scene. Outer surface and all actions follow the shell. */
+html.art .lg .mfl{border:0;border-radius:var(--art-card);background:#0d0d0d;padding-inline:12px;gap:6px}
+html.art .lg .mfl-scene{margin-inline:-12px}
+html.art .lg .mfl-nighttitle h1{font-size:var(--art-title);line-height:1.28;color:var(--art-white);margin:4px 0}
+html.art .lg .mfl-nighttitle small{color:var(--art-white);background:var(--art-red);border-radius:var(--art-pill);padding-inline:8px}
+html.art .lg .mfl-code{border:1px solid #ffffff55;border-radius:12px;box-shadow:none;background:#15191e;color:var(--art-white)}
+html.art .lg .mfl-code .code{color:var(--art-white);font-family:var(--art-family);font-weight:700;font-variant-numeric:tabular-nums}
+html.art .lg .mfl-code button,html.art .lg .mfl-config{border-radius:var(--art-pill);background:transparent;border:1px solid #ffffff88;color:var(--art-white);transition:var(--art-transition)}
+html.art .lg .mfl-config b{color:var(--art-white)}
+html.art .lg .mfl :is(.mfl-config,.mfl-code button):active{background:var(--art-red)}
+html.art .lg .mfl-tools button{color:var(--art-white)}
+html.art .lg .mfl button.mfl-start{border:1px solid var(--art-white);border-radius:var(--art-pill);background:var(--art-ink);color:var(--art-white);box-shadow:none;transform:none;min-height:44px;transition:var(--art-transition)}
+html.art .lg .mfl button.mfl-start:disabled{opacity:.5}
+html.art .lg .mfl button.mfl-start:active:not(:disabled){background:var(--art-red);transform:none}
+html.art .mfl-dialog{box-shadow:none;border-radius:var(--art-card);border:1px solid var(--art-ink);background:var(--art-white);color:var(--art-ink);font-family:var(--art-family)}
+html.art .mfl-dialog-head{color:var(--art-ink);border-color:var(--art-paper)}
+html.art .mfl-dialog button{border:1px solid var(--art-ink);border-radius:var(--art-pill);background:var(--art-white);color:var(--art-ink)}
+html.art .mfl-dialog button[aria-pressed=true],html.art .mfl-dialog button:active{background:var(--art-red);border-color:var(--art-red);color:var(--art-white)}
+@media(max-width:345px){html.art{--art-title:30px}}
+@media(prefers-reduced-motion:reduce){html.art{--art-transition:none}}
