@@ -1059,23 +1059,23 @@ function clView(host,tv){
   let body='';
   if(k.st==='letter'){
     const meT=k.t===my&&k.al[my];
-    body=`<div class="ldcard"><div class="ldlast">الحروف اللي اتكتبت</div>
+    body=`<div class="ldcard clcard"><div class="ldlast">الحروف اللي اتكتبت</div>
       <div class="clword">${k.px?esc(k.px):'<span class="ph">ابدأ بحرف</span>'}</div>
-      <div class="ldlast">${meT?'دورك: ضيف حرف، أو قول «مش دولة» لو الحروف مش بداية دولة':'دور '+esc((S.pl[k.t]||{}).n||'')+'...'}</div>
+      ${meT?`<div class="ldlast">دورك: ضيف حرف، أو قول «مش دولة» لو الحروف مش بداية دولة</div>`:(k.al[my]?`<div class="clwait"><span class="dots"><i></i><i></i><i></i></span><b>مستني ${esc((S.pl[k.t]||{}).n||'')} يكتب حرف</b></div>`:`<div class="clwait"><b>إنت خرجت من اللعبة</b><span>بتتفرج على الباقي</span></div>`)}
       ${meT?`<div class="clgrid">${CL_LET.split('').map(c=>`<button class="clk" data-o="clk" data-v="${c}">${c}</button>`).join('')}</div>
       <button class="btn ch" data-o="clc" ${k.px?'':'disabled'}>مش دولة</button>`:''}
       ${k.last?`<div class="ldlast">${esc(k.last.why)}</div>`:''}</div>`;
   }else if(k.st==='capital'){
     const meT=k.t===my&&k.al[my];
-    body=`<div class="ldcard"><div class="ldlast">الدولة اتكملت</div><div class="clword">${esc(k.capName||'')}</div>
-      <div class="ldlast">${meT?'اكتب عاصمتها':'دور '+esc((S.pl[k.t]||{}).n||'')+' يكتب العاصمة...'}</div>
+    body=`<div class="ldcard clcard"><div class="ldlast">الدولة اتكملت</div><div class="clword">${esc(k.capName||'')}</div>
+      ${meT?`<div class="ldlast">اكتب عاصمتها</div>`:(k.al[my]?`<div class="clwait"><span class="dots"><i></i><i></i><i></i></span><b>مستني ${esc((S.pl[k.t]||{}).n||'')} يكتب العاصمة</b></div>`:`<div class="clwait"><b>إنت خرجت من اللعبة</b><span>بتتفرج على الباقي</span></div>`)}
       ${meT?`<div class="rin"><input class="mdin" id="clcap" maxlength="24" placeholder="العاصمة" autocomplete="off"><button class="btn" data-o="clsend">ابعت</button></div>`:''}</div>`;
   }else if(k.st==='res'){
     const L=k.last||{};
-    body=`<div class="ldcard"><div class="res ${L.why==='عاصمة صح'?'good':'bad'}">${esc((S.pl[L.i]||{}).n||'')} ${esc(L.why||'')}${L.cap?' — العاصمة: '+esc(L.cap):''}</div>
+    body=`<div class="ldcard clcard"><div class="res ${L.why==='عاصمة صح'?'good':'bad'}">${esc((S.pl[L.i]||{}).n||'')} ${esc(L.why||'')}${L.cap?' — العاصمة: '+esc(L.cap):''}</div>
       ${L.ex?`<div class="ldlast">دول بالحروف دي: ${L.ex.map(esc).join('، ')}</div>`:''}
       ${L.out?'<div class="ldlast">وخرج من اللعبة</div>':''}
-      ${host?'<button class="btn big" data-o="cln">الجولة الجاية</button>':''}</div>`;
+      ${host?'<button class="btn big" data-o="cln">الجولة الجاية</button>':`<div class="clwait"><span class="dots"><i></i><i></i><i></i></span><b>مستني صاحب الغرفة يبدأ الجولة الجاية</b></div>`}</div>`;
   }
   shell(`${bar}${head}${body}`);
 }
