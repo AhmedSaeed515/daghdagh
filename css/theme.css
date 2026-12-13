@@ -449,3 +449,34 @@ html,body{height:100%;overflow:hidden;position:fixed;width:100%;inset:0}
 .turnflash.go{animation:turnfl .5s ease-out 1}
 @keyframes turnfl{0%{opacity:0}18%{opacity:.68}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.turnflash.go{animation-duration:.25s}@keyframes turnfl{0%{opacity:0}25%{opacity:.28}100%{opacity:0}}}
+
+/* new home: two tabs, compact code row, friends strip, fork screen */
+.lg .hometabs{display:flex;gap:10px;margin:2px 0 14px}
+.lg .hometabs .ht{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:#151515;border:3px solid #151515;box-shadow:4px 4px 0 #151515;border-radius:0;font:inherit;font-weight:900;font-size:17px;padding:14px 4px;cursor:pointer}
+.lg .hometabs .ht svg{width:22px;height:22px;flex:0 0 22px}
+.lg .hometabs .ht.on{background:#ff4a36}
+.lg .hometabs .ht:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #151515}
+.lg .htp{display:none}
+.lg .htp.on{display:block}
+.lg .htp .cta{margin:0;font-size:21px;gap:10px}
+.lg .hthint{color:#3b3a34;font-size:13.5px;font-weight:700;line-height:1.6;margin:12px 2px 0;text-align:center}
+.lg .coderow{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid #151515;box-shadow:4px 4px 0 #151515;padding:0 12px;height:56px;margin-bottom:14px}
+.lg .coderow .cic{flex:0 0 24px;display:flex;align-items:center;justify-content:center;color:#151515}
+.lg .coderow input{flex:1;min-width:0;border:0!important;box-shadow:none!important;background:transparent!important;height:50px;padding:0;font-size:20px;font-weight:900;letter-spacing:5px;text-align:center;direction:ltr;text-transform:uppercase}
+.lg .frsec{margin-top:18px}
+.lg .frhead{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
+.lg .frhead b{font-size:16px;font-weight:900;color:#151515}
+.lg .frhead .link{font-size:12px;font-weight:800;color:#5c5a52;text-decoration:none}
+.lg .frrow{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.lg .frc{flex:0 0 84px;background:#fff;border:3px solid #151515;box-shadow:3px 3px 0 #151515;border-radius:0;font:inherit;color:#151515;padding:8px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.lg .frc:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #151515}
+.lg .frc b{font-size:12.5px;font-weight:900;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg .frc small{font-size:10.5px;font-weight:800;color:#5c5a52}
+.lg .frc .av{width:38px;height:38px}
+.lg .forknote{color:#3b3a34;font-size:15px;font-weight:800;line-height:1.7;margin:2px 2px 16px;text-align:center}
+.lg .forkcard{min-height:104px;margin-bottom:16px}
+
+.lg .cta svg{width:24px;height:24px;flex:0 0 24px}
+.lg .hometabs .ht svg{width:22px;height:22px;flex:0 0 22px}
+.lg .mode .ic svg{width:26px;height:26px}
+.lg .coderow .cic svg{width:22px;height:22px}

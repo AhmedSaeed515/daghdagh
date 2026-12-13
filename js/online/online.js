@@ -519,7 +519,7 @@ function rkView(host,tv){
   else foot=`${k.h?`<div class="rhint">${esc(k.h)}</div>`:''}<div class="rmsg"${k.mo>=0?` style="background:${pc(k.mo)};color:#fff"`:''}>${esc(k.m||'')}</div><div class="res wait">دور ${esc(S.pl[k.tu].n)}...</div>${links}`;
   shell(`${over?'':'<div class="bar"><i id="obar"></i></div>'}<div class="rsb ${cls}">${cards}</div><div class="rhd"><div class="rt">${esc(k.t)}</div><div class="rc"><span class="rbar"><i style="width:${Math.round(100*nf/n)}%"></i></span><b>${nf}/${n}</b></div></div><div class="rgrid ${n>12?'dense':n>8?'mid':''}">${slots}</div>${foot}${hintPop(k)}`);
   if(k.hu&&k.hu>Date.now()+off){clearTimeout(rkHT);rkHT=setTimeout(()=>{try{view()}catch(e){}},k.hu-(Date.now()+off)+80);}
-  if(meT&&!over&&!k.v){const el=document.getElementById('orans');if(el)setTimeout(()=>{try{el.focus()}catch(e){}},50);}
+  if(!over&&typeof turnWatch==='function')turnWatch(k.tu);
   const on=document.querySelector('.rsb .rp.on');if(on&&cnt>4&&on.scrollIntoView)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
 }
 // ---------- imposter mode ----------
@@ -795,7 +795,7 @@ document.addEventListener('input',e=>{if(e.target.id==='orans')rkSug();});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='orans'){e.preventDefault();rkSend(e.target.value);return;}if(e.target.id==='ofake')doFake();if(e.target.id==='oname'||e.target.id==='ocode'){const c=(document.getElementById('ocode')||{}).value;c?join():create();}});
 document.addEventListener('change',e=>{if(e.target.id==='orng'&&H&&H.ph==='lobby'){H.cfg.n=Math.max(10,Math.min(30,+e.target.value||10));hostBroadcast();}});
 (function(){const m=/[?&]tv=([A-Za-z0-9]{5})/.exec(location.search);if(m)setTimeout(()=>tvCode(m[1]),400);})();
-return {open,leave,joinCode,hostClosed,hostStart:()=>hostStart(),debug:()=>({S,H,room})};
+return {open,leave,joinCode,create,join,hostClosed,hostStart:()=>hostStart(),debug:()=>({S,H,room})};
 }
 
 ;

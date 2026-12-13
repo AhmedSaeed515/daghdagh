@@ -13,3 +13,14 @@ function turnAlert(color) {
   } catch (e) {}
 }
 window.turnAlert = turnAlert;
+
+// Fires once each time the turn actually changes (not on the first render).
+var __turnLast = null, __turnInit = false;
+function turnWatch(key) {
+  if (key === undefined || key === null) return;
+  if (!__turnInit) { __turnInit = true; __turnLast = key; return; }
+  if (key === __turnLast) return;
+  __turnLast = key;
+  turnAlert();
+}
+window.turnWatch = turnWatch;
