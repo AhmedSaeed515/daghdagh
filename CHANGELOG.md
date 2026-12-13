@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.4] - 2026-12-13
+
+### Changed
+- The حروف الدول letter grid now takes its columns, gap, margin and tile metrics from the art layer instead of the shared animation sheet, so a change there cannot move the board silently. Verified pixel-identical in the grid region before and after.
+
 ## [3.3.3] - 2026-12-13
 
 ### Fixed

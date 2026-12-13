@@ -428,3 +428,7 @@ html.art .lg .art-board .ldp.on .hpk .hx{color:var(--art-white)}
 html.art .lg .art-board .ldp.on .hpk .hx.off{color:rgba(255,255,255,.45)}
 html.art .lg .ldp.on{animation:none}
 html.art .lg .art-board .ldcard.clcard button.btn:disabled{background:var(--art-paper);color:var(--art-ink);border-color:rgba(8,8,8,.25);opacity:.5}
+/* letter grid spacing lives in the art layer, not the shared animation sheet */
+html.art .lg .clgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}
+html.art .lg .clk{padding:9px 0;font:900 17px/1 inherit}
+@media (max-height:620px){html.art .lg .clgrid{gap:3px}html.art .lg .clk{padding:6px 0;font:900 15px/1 inherit}}
