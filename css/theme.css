@@ -490,3 +490,5 @@ html,body{height:100%;overflow:hidden;position:fixed;width:100%;inset:0}
 .lg .top>.logo,.lg .top>.tlt{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:0 1 auto}
 .lg .top>.rchip{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:345px){.lg .top{gap:6px}.lg .top>.logo b{display:none}}
+/* the header title gets its own surface so background sprites never sit under it */
+.lg .tlt{background:var(--card2);border:2.5px solid var(--line);border-radius:12px;padding:4px 14px;max-width:100%}
