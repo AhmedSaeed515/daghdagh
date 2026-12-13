@@ -1171,8 +1171,8 @@ document.addEventListener('click',e=>{
     case 'ldnx':if(H&&H.ph==='lr')ldNextRound();return;
     case 'mft':H.cfg.dt=+v;return hostBroadcast();
     case 'chgame':{leave();if(X.games)return X.games();return X.home();}
-    case 'mk':return mfPickSend(+v);
-    case 'mv':return mfVoteSend(+v);
+    case 'mk':return mfPickSend(+t.dataset.k);
+    case 'mv':return mfVoteSend(+t.dataset.k);
     case 'mfn':if(H&&H.ph==='mf')mfNext();return;
     case 'start':return hostStart();
     case 'again':{const h=H;h.rk=null;h.ld=null;h.mf=null;h.ph='lobby';h.r=0;h.items=[];h.ends=0;h.players.forEach(p=>{p.score=0;p.right=0});hpReset();return hostBroadcast();}
