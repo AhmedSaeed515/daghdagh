@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.1.0] - 2026-12-13
+
+### Changed
+- One visual language across the app: red, off-white and ink, one type family, 24px cards, full-width black pill buttons. Covers the welcome screen, home, game picker, settings, the classic round (question, reveal, final) and the Mafia and dice lobbies.
+- The old arcade layer now sits behind that structure: pixel rockets, stars and the paper texture, with the rocket layer kept behind every control so nothing draws over a button.
+- Lobby player counts read as Arabic numbers inside a sentence (١ من ٨) instead of the slash form; the category count follows the same rule.
+
 ## [3.0.0] - 2026-11-25
 
 ### Changed

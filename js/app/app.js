@@ -129,6 +129,7 @@ function installView(){
 function setup(){return openOnline();}
 
 // ---------- category browser ----------
+const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 let catBr=null,catQ='',catF='all',catG='';
 function catsBrowser(o){catBr=o;catQ='';catF='all';catG='';catsView();}
 function catGroupsList(){const used=new Set();const g=CAT_GROUPS.map(x=>({...x,keys:x.keys.filter(k=>CATS[k]&&!used.has(k)&&used.add(k))}));const rest=Object.keys(CATS).filter(k=>!used.has(k));if(rest.length)g.push({id:'ot',name:'أخرى',keys:rest});return g.filter(x=>x.keys.length);}
@@ -137,8 +138,8 @@ document.querySelectorAll('.catc').forEach(c=>{const on=sel.includes(c.dataset.c
 document.querySelectorAll('.catsec').forEach(s=>{if(!s.querySelector('.catc')){s.remove();return;}const g=catGroupsList().find(x=>x.name===s.querySelector('h3').textContent);const n=s.querySelector('.cathd span');if(g&&n)n.textContent=g.keys.filter(k=>sel.includes(k)).length+'/'+g.keys.length;});
 const cs=document.querySelector('[data-catf="sel"]');if(cs)cs.textContent='المختارة ('+sel.length+')';
 const an=document.querySelector('[data-act="catsall2"]');if(an)an.textContent=sel.length?'إلغاء الكل':'🎲 اختار 6 عشوائي';
-const sc=document.getElementById('catcount');if(sc)sc.textContent=sel.length+' / '+MAXCATS+' مختارة';
-const d=document.querySelector('[data-act="catsdone"]');if(d){d.disabled=sel.length<MINCATS;d.textContent=sel.length<MINCATS?'اختار فئة واحدة على الأقل':`اعتمد ${sel.length} فئة`;}}
+const sc=document.getElementById('catcount');if(sc)sc.textContent=arNum(sel.length)+' من '+arNum(MAXCATS)+' مختارة';
+const d=document.querySelector('[data-act="catsdone"]');if(d){d.disabled=sel.length<MINCATS;d.textContent=sel.length<MINCATS?'اختار فئة واحدة على الأقل':`اعتمد ${arNum(sel.length)} فئة`;}}
 function catsView(){
   if(!catBr)return;TAB=catBr.tab||'';
   const sel=catBr.get();const allOn=sel.length>=Object.keys(CATS).length;
@@ -156,7 +157,7 @@ function catsView(){
   shell(`<div class="search"><input id="catq" placeholder="ابحث عن فئة..." value="${esc(catQ)}" autocomplete="off"></div>
   <div class="chips"><button class="chip ${catF==='all'?'on':''}" data-catf="all">تصفح (${Object.keys(CATS).length})</button><button class="chip ${catF==='sel'?'on':''}" data-catf="sel">المختارة (${sel.length})</button><select id="catg" class="catsel" aria-label="المجموعة">${opts}</select><button class="chip alln" data-act="catsall2">${sel.length?'إلغاء الكل':'🎲 اختار 6 عشوائي'}</button></div>
   <div class="catlist">${secs||'<p class="center" style="color:var(--mut);margin-top:24px">مفيش فئات مطابقة</p>'}</div>
-  <div class="footbar catbar"${catBr.tab?' style="bottom:66px"':''}><div class="catinfo"><b id="catcount">${sel.length} / ${MAXCATS} مختارة</b><button class="catrev" data-catf="sel">راجع اختياراتك</button></div><button class="btn big" data-act="catsdone" ${sel.length<MINCATS?'disabled':''}>${sel.length<MINCATS?'اختار فئة واحدة على الأقل':`اعتمد ${sel.length} فئة`}</button></div>`,{title:'الفئات',nav:!!catBr.tab});
+  <div class="footbar catbar"${catBr.tab?' style="bottom:66px"':''}><div class="catinfo"><b id="catcount">${arNum(sel.length)} من ${arNum(MAXCATS)} مختارة</b><button class="catrev" data-catf="sel">راجع اختياراتك</button></div><button class="btn big" data-act="catsdone" ${sel.length<MINCATS?'disabled':''}>${sel.length<MINCATS?'اختار فئة واحدة على الأقل':`اعتمد ${sel.length} فئة`}</button></div>`,{title:'الفئات',nav:!!catBr.tab});
 }
 
 // ---------- profile ----------
