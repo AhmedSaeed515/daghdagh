@@ -104,11 +104,6 @@ function htab(k){
   if(r)r.classList.toggle('on',k==='room');if(c)c.classList.toggle('on',k==='code');
   fitScr();
 }
-function forkView(){
-  shell(`<div class="forknote">الغرفة اتفتحت. اختار تلعب فردي ولا تحدي فرق؟</div>
-  <button class="mode forkcard" data-act="gotsolo"><span class="ic">${IC.target}</span><span class="tx"><b>فردي</b><small>كل واحد من موبايله بكود الغرفة. سباق إجابات أو رتّب القايمة.</small></span><span class="ch">‹</span></button>
-  <button class="mode forkcard" data-act="gotteam"><span class="ic">${IC.list}</span><span class="tx"><b>تحدي الفرق</b><small>فريقين على جهاز واحد، لوحة فئات ٦×٦ ونقاط ١٠٠ لحد ٦٠٠.</small></span><span class="ch">‹</span></button>`,{title:'نوع اللعب'});
-}
 function howto(){shell(`<div class="panel"><h2>إزاي ألعب؟</h2>
 <p><b>🌐 فردي:</b> واحد يعمل غرفة ويبعت الكود لصحابه، وكل واحد يدخل بموبايله. صاحب الغرفة يختار نوع اللعب (سباق إجابات أو رتّب القايمة) والفئات (من فئة لـ 6) وعدد الأسئلة من 10 لـ 30. صاحب الغرفة لازم يسيب شاشته مفتوحة.</p>
 <p><b>🏆 تحدي الفرق:</b> فريقين على نفس الجهاز، لوحة فئات 6×6 وكل خلية بنقط من 100 لـ 600.</p>
@@ -307,10 +302,9 @@ document.addEventListener('click',e=>{
   switch(t.dataset.act){
     case 'online':return openOnline();
     case 'htab':return htab(t.dataset.v);
-    case 'newroom':return forkView();
+    case 'newroom':return ONL.create();
     case 'joincode':return ONL.join();
     case 'gotsolo':return ONL.create();
-    case 'gotteam':return window.Modes.team();
     case 'chalfr':{const oid=t.dataset.v;ONL.create().then(()=>{try{window.FR&&FR.invite&&FR.invite(oid)}catch(e){}}).catch(()=>{});return;}
     case 'friends':return FR.open();
     case 'catsopen':return catsBrowser({get:()=>CFG.cats,set:c=>{CFG.cats=c;store.set('cats',c);},onDone:()=>home(),tab:'home'});
