@@ -371,6 +371,9 @@ html,body{background:#efece3!important}
 .opt.gone{opacity:.25;text-decoration:line-through}
 .qr{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0;color:#151515}
 .qr img{background:#fff;border:3px solid #151515;padding:4px;image-rendering:pixelated}
+.qr .qrimg{background:#fff;border:3px solid #151515;padding:4px;box-sizing:content-box}
+.qr .qrimg svg{display:block;width:100%;height:100%}
+.qr .qrfallback{display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;font-size:12px}
 .qr small{font-size:12px}
 .hbw{margin-top:14px}
 .hbo{border:3px solid #151515;background:#fff;padding:10px;box-shadow:4px 4px 0 #151515}
@@ -440,3 +443,9 @@ html,body{height:100%;overflow:hidden;position:fixed;width:100%;inset:0}
 @media (max-height:700px){.lg .hero{margin:4px 0 8px}.lg .q{padding:10px;font-size:19px;margin:6px 0}.lg .opt{padding:10px;font-size:16px}.lg .opts{gap:7px}}
 
 #app.rr .roomc .code,#app.rr .pl{animation:none!important}
+
+/* turn change: full-screen colour flash (paired with a short haptic and a quiet tone) */
+.turnflash{position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:0;background:#ff4a36}
+.turnflash.go{animation:turnfl .5s ease-out 1}
+@keyframes turnfl{0%{opacity:0}18%{opacity:.68}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.turnflash.go{animation-duration:.25s}@keyframes turnfl{0%{opacity:0}25%{opacity:.28}100%{opacity:0}}}

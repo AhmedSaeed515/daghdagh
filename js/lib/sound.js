@@ -9,6 +9,7 @@ class Sound {
   beep(f, d = 0.12, type = 'sine') { this.tone(f, 0, d, type, 0.25); }
   tap() { this.tone(520, 0, 0.06, 'triangle', 0.18, 380); }
   tick() { this.tone(880, 0, 0.04, 'square', 0.08); }
+  turn() { this.tone(740, 0, 0.06, 'triangle', 0.16); this.tone(988, 0.085, 0.09, 'triangle', 0.14); }
   ok() { this.tone(660, 0, 0.12, 'triangle', 0.3); this.tone(880, 0.1, 0.12, 'triangle', 0.3); this.tone(1175, 0.2, 0.22, 'triangle', 0.3); window.burst && window.burst(14); }
   bad() { this.tone(220, 0, 0.18, 'sawtooth', 0.22, 150); this.tone(150, 0.16, 0.28, 'sawtooth', 0.22, 90); window.shake && window.shake(); }
   round() { this.tone(523, 0, 0.14, 'sine', 0.28); this.tone(659, 0.14, 0.14, 'sine', 0.28); this.tone(784, 0.28, 0.3, 'sine', 0.28); }
