@@ -1360,8 +1360,9 @@ function mfLobby(host){
   const slots=Array.from({length:cap},(_,i)=>players.has(prev?.[i])?prev[i]:null);
   const placed=new Set(slots.filter(Boolean));
   for(const id of players.keys()){if(!placed.has(id)){const i=slots.indexOf(null);if(i<0)slots.push(id);else slots[i]=id;}}
-  const count=Math.max(Math.min(6,cap),slots.findLastIndex(Boolean)+1,prev?Math.min(cap,mfLobbySeen.visible):0);
-  const visible=dice?cap:Math.min(slots.length,Math.ceil(count/3)*3);
+  const cols=cap<=6?3:cap<=12?4:6;
+  // Every window for the configured max stays on screen at once, so the panel never scrolls.
+  const visible=cap;
   const cfg=host&&H?H.cfg:null,requests=host&&H?H.pending:[];
   const diceSeats=[[],[],[[50,13],[50,85]],[[72,13],[28,13],[50,85]],[[73,13],[27,13],[27,85],[73,85]],[[77,13],[50,9],[23,13],[29,85],[71,85]],[[79,13],[50,9],[21,13],[21,83],[50,88],[79,83]],[[78,13],[50,9],[22,13],[9,49],[22,83],[50,88],[78,83]],[[78,13],[50,9],[22,13],[9,49],[22,83],[50,88],[78,83],[91,49]]];
   const seats=slots.slice(0,visible).map((id,i)=>{
@@ -1371,21 +1372,19 @@ function mfLobby(host){
   }).join('');
   const panel=mfLobbyPanel==='settings'&&cfg?`<div class="mfl-sheet"><strong>${dice?'وقت الدور':'وقت النقاش'}</strong><div class="mfl-picks">${(dice?[20,30,45]:[45,60,90]).map(t=>`<button data-o="${dice?'ldt':'mft'}" data-v="${t}" aria-pressed="${dt===t}">${mfLobbyNum(t)} ثانية</button>`).join('')}</div><div class="mfl-setting"><b>الحد الأقصى للاعبين</b><span class="mfl-picks"><button data-o="mp" data-v="-1" aria-label="قلّل الحد" ${cap<=Math.max(min,n)?'disabled':''}>−</button><b>${mfLobbyNum(cap)}</b><button data-o="mp" data-v="1" aria-label="زوّد الحد" ${cap>=max?'disabled':''}>+</button></span></div><strong>مين يقدر ينضم؟</strong><div class="mfl-picks"><button data-o="appr" data-v="0" aria-pressed="${!cfg.appr}">أي حد معاه الكود</button><button data-o="appr" data-v="1" aria-pressed="${!!cfg.appr}">بموافقتي</button></div><div class="mfl-picks"><button data-o="chgame">تغيير اللعبة</button><button data-o="closeall">اقفل الغرفة للكل</button></div></div>`:mfLobbyPanel==='players'?`<div class="mfl-sheet"><strong>إدارة اللاعبين</strong>${requests.map(p=>`<div class="mfl-setting"><span>${esc(p.name)} عايز يدخل</span><span class="mfl-picks"><button data-o="ok" data-v="${esc(p.id)}">قبول</button><button data-o="no" data-v="${esc(p.id)}">رفض</button></span></div>`).join('')}${S.pl.map(p=>`<div class="mfl-setting"><b>${esc(p.n)}</b>${p.i===ME.id?'<button data-o="editme">تعديل اسمي وصورتي</button>':host&&p.i!==owner?`<button data-o="kick" data-v="${esc(p.i)}">شيل من الغرفة</button>`:''}</div>`).join('')}</div>`:mfLobbyPanel==='invite'?`<div class="mfl-sheet"><div class="mfl-picks"><button data-o="invite">شارك اللينك</button><button data-o="qr" aria-expanded="${qrOn}">${qrOn?'إخفاء QR':'إظهار QR'}</button></div>${qrOn?`<div class="mfl-qr">${qrHtml(joinUrl(),140)}<small>صوّر الكود عشان تدخل</small></div>`:''}${window.FR&&FR.box?FR.box():''}</div>`:'';
   const mflTools=`<div class="mfl-tools"><button data-o="mflpanel" data-v="players" aria-expanded="${mfLobbyPanel==='players'}">${host?'إدارة اللاعبين':'اللاعبين وتعديل اسمي'}${requests.length?` (${mfLobbyNum(requests.length)})`:''}</button><button data-o="leave">خروج</button></div>`;
-  const oldStrip=app().querySelector('.mfl-strip'),oldTop=oldStrip?.scrollTop||0;
   shell(`<section class="mfl ${dice?'ddl':''}">
     ${dice?`<div class="ddl-heading"><small>غرفة لعب أونلاين</small><h1>كذّاب الزهر</h1></div><div class="ddl-meta"><span><b>${mfLobbyNum(n)} من ${mfLobbyNum(cap)}</b> لاعبين</span><b class="ddl-status ${n>=cap?'is-full':ready?'is-ready':''}"><i></i>${n>=cap?'الغرفة كاملة':ready?'جاهزين نبدأ':'مستنيين لاعبين'}</b></div><div class="ddl-stage" data-capacity="${cap}"><img class="ddl-model" src="assets/dice-poker-table.svg?v=1" alt="" draggable="false"><div class="mfl-strip" role="list" aria-label="كراسي اللاعبين">${seats}</div></div>`:`<div class="mfl-scene">${mfLobbySky}<div class="mfl-nighttitle"><small>المدينة بعد نص الليل</small><h1>المافيا</h1><p>أول ما النور يطفي، اللعبة تبدأ.</p></div></div>`}
     <div class="mfl-code"><div><small>كود الغرفة</small><b class="code" dir="ltr">${esc(S.code)}</b></div><button data-o="mflpanel" data-v="invite" aria-expanded="${mfLobbyPanel==='invite'}">${mfLobbyPlus} دعوة</button></div>
-    ${dice?'':`<div class="mfl-roster"><div class="mfl-roster-head"><h2>أهل الحارة</h2><span aria-live="polite" aria-atomic="true"><b>${mfLobbyNum(n)}</b> في الغرفة · الحد ${mfLobbyNum(cap)}</span></div><div class="mfl-strip" role="list" tabindex="0" aria-label="شبابيك اللاعبين">${seats}</div>${visible>6?'<small class="mfl-swipe">انزل جوّه المبنى عشان تشوف باقي الشبابيك</small>':''}<div class="mfl-street" aria-hidden="true"></div></div>`}
+    ${dice?'':`<div class="mfl-roster"><div class="mfl-roster-head"><h2>أهل الحارة</h2><span aria-live="polite" aria-atomic="true"><b>${mfLobbyNum(n)}</b> في الغرفة · الحد ${mfLobbyNum(cap)}</span></div><div class="mfl-strip" role="list" aria-label="شبابيك اللاعبين" data-cols="${cols}">${seats}</div><div class="mfl-street" aria-hidden="true"></div></div>`}
     ${dice?'':`<div class="mfl-note"><span class="mfl-signal ${ready?'':'mfl-hold'}"><i></i>${ready?'جاهزين نبدأ':'اللعبة محتاجة ٥ لاعبين'}</span><span>${esc((S.pl.find(p=>p.i===owner)||{}).n||'')} <small>المضيف</small></span></div>`}
     ${host?`<button class="mfl-config" data-o="mflpanel" data-v="settings" aria-expanded="${mfLobbyPanel==='settings'}"><span>${mfLobbyGear} الإعدادات</span><b>${dice?'الدور':'النقاش'}: ${mfLobbyNum(dt)} ثانية</b></button>`:`<div class="mfl-guestconfig">${dice?'وقت الدور':'وقت النقاش'} <b>${mfLobbyNum(dt)} ثانية</b></div>`}
     ${dice?mflTools:''}
     ${host?`<button class="mfl-start" data-o="start" ${ready?'':'disabled'}>${mfLobbyPlay} ابدأ اللعبة</button>`:'<div class="mfl-wait">مستني صاحب الغرفة يبدأ</div>'}
     ${dice?'':mflTools}
   </section>`);
-  mfLobbySeen={code:S.code,mode:S.mode,slots,visible};
+  mfLobbySeen={code:S.code,mode:S.mode,slots};
   const strip=app().querySelector('.mfl-strip');
-  if(strip&&prev&&strip!==oldStrip){
-    strip.scrollTop=oldTop;
+  if(strip&&prev){
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
       strip.querySelectorAll('[data-mfl-slot]').forEach(el=>{
         const i=Number(el.dataset.mflSlot),before=prev[i],after=slots[i];

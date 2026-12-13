@@ -190,6 +190,43 @@ html.art.arc .art-result-page h1{text-shadow:3px 3px #992e1b}
 html.art.arc .lg .art-result-page .rank{outline:2px solid #151515;outline-offset:-2px}
 /* Classic's new timer replaces .atm, so give it the same arcade dimming. */
 html.art.arc body:has(.art-round,.art-result-page) #arcbg{opacity:.3}
+
+/* The rocket field stays out of the header band so the wordmark and mascot always read. */
+html.art.arc body::before{content:'';position:fixed;left:0;right:0;top:0;height:92px;z-index:1;pointer-events:none;background:#efece3 radial-gradient(#d8d3c4 2px,transparent 2.2px) 0 0/16px 16px;-webkit-mask-image:linear-gradient(#000 65%,transparent);mask-image:linear-gradient(#000 65%,transparent)}
+html.art.arc.dk body::before{background:#0a1226}
+/* Mafia roster: every window for the current max-players value fits, no inner scroll. */
+html.art.arc .lg .mfl-roster .mfl-strip{overflow:hidden;max-height:none;scrollbar-width:none;grid-auto-rows:70px;gap:0 6px}
+html.art.arc .lg .mfl-roster .mfl-strip::-webkit-scrollbar{display:none}
+html.art.arc .lg .mfl-roster .mfl-strip[data-cols="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+html.art.arc .lg .mfl-roster .mfl-strip[data-cols="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+html.art.arc .lg .mfl-roster .mfl-strip[data-cols="5"]{grid-template-columns:repeat(5,minmax(0,1fr))}
+html.art.arc .lg .mfl-roster .mfl-strip[data-cols="6"]{grid-template-columns:repeat(6,minmax(0,1fr))}
+/* Three rows (9 to 16 windows): smaller windows, names still legible. */
+html.art.arc .lg .mfl-roster .mfl-strip:has(> :nth-child(9)){grid-auto-rows:46px}
+html.art.arc .lg .mfl-roster .mfl-strip:has(> :nth-child(9)) .mfl-portrait{width:30px;height:28px;border-width:2px}
+/* The avatar has to live inside the pixel frame: at 9+ windows the frame is smaller
+   than the default 35px avatar box, so let it fill the frame instead of spilling. */
+html.art.arc .lg .mfl-roster .mfl-strip:has(> :nth-child(9)) .mfl-portrait .av{width:100%;height:100%;transform:none}
+html.art.arc .lg .mfl-roster .mfl-strip:has(> :nth-child(9)) .mfl-seat{padding-top:1px;gap:1px}
+html.art.arc .lg .mfl-roster .mfl-strip:has(> :nth-child(9)) .mfl-seat b{font-size:9px;line-height:1.5;padding-inline:3px}
+/* Avatars sit fully inside the pixel frame, with the sill below the frame.
+   Scaling the portrait leaves the frame box alone, so the name keeps its width. */
+html.art.arc .lg .mfl-portrait .av{transform:scale(.86)}
+@media(max-height:620px){
+  html.art.arc .lg .mfl-roster .mfl-strip{grid-auto-rows:64px}
+  html.art.arc .lg .mfl-roster .mfl-strip:has(> :nth-child(9)){grid-auto-rows:42px}
+  html.art.arc .lg .mfl-roster .mfl-strip:has(> :nth-child(9)) .mfl-portrait{width:28px;height:26px}
+}
+@media(max-height:540px){
+  html.art.arc .lg .mfl-roster .mfl-strip{grid-auto-rows:58px}
+  html.art.arc .lg .mfl-roster .mfl-strip:has(> :nth-child(9)){grid-auto-rows:38px}
+  html.art.arc .lg .mfl-roster .mfl-strip:has(> :nth-child(9)) .mfl-portrait{width:25px;height:23px}
+  html.art.arc .lg .mfl-roster .mfl-strip:has(> :nth-child(9)) .mfl-seat b{font-size:8px}
+}
+/* 16 windows on a 320 phone: give the name its full width back. */
+@media(max-width:345px){
+  html.art.arc .lg .mfl-roster .mfl-strip:has(> :nth-child(9)) .mfl-seat b{font-size:8.5px;padding-inline:1px;letter-spacing:-.2px}
+}
 @media(max-width:345px){
   html.art .lg .top>.logo b{display:inline;font-size:19px}
   html.art .lg .top>.logo img{width:28px;height:28px;margin-inline-end:3px!important}
