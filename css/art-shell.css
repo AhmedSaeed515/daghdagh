@@ -427,3 +427,4 @@ html.art.arc .lg .ldp.on{outline:0}
 html.art .lg .art-board .ldp.on .hpk .hx{color:var(--art-white)}
 html.art .lg .art-board .ldp.on .hpk .hx.off{color:rgba(255,255,255,.45)}
 html.art .lg .ldp.on{animation:none}
+html.art .lg .art-board .ldcard.clcard button.btn:disabled{background:var(--art-paper);color:var(--art-ink);border-color:rgba(8,8,8,.25);opacity:.5}

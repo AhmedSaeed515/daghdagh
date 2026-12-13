@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.3] - 2026-12-13
+
+### Fixed
+- حروف الدول: the مش دولة button in its disabled state was showing as a grey bar because the new primary rule beat the disabled rule. It now uses the standard disabled treatment (paper fill, ink text, half opacity) and turns into the ink pill once a letter is typed.
+
 ## [3.3.2] - 2026-12-13
 
 ### Changed
