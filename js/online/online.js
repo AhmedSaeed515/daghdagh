@@ -1341,41 +1341,50 @@ function hostPop(){
   ['hpb','hpp'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});
   document.body.appendChild(b);if(d)document.body.appendChild(d);
 }
-// The arcade marquee is the Mafia lobby only. Room controls reuse the existing actions.
+// The night-city scene is the Mafia lobby only. Room controls reuse the existing actions.
 const mfLobbySvg=(path,size=16)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">${path}</svg>`;
 const mfLobbyGear=mfLobbySvg('<path d="M2 4h12M2 8h12M2 12h12"/><path d="M5 2v4m6 0v4m-5 0v4" stroke-width="2.4"/>');
 const mfLobbyPlus=mfLobbySvg('<path d="M3 8h10M8 3v10"/>');
 const mfLobbyPlay=mfLobbySvg('<path fill="currentColor" stroke="none" d="M3 8l9-5v10z"/>');
-const mfLobbyEye='<svg class="mfl-eye" aria-hidden="true" width="126" height="45" viewBox="0 0 126 45" shape-rendering="crispEdges"><path fill="#ffdf77" d="M0 18h12v-6h12V6h18V0h42v6h18v6h12v6h12v9h-12v6h-12v6H84v6H42v-6H24v-6H12v-6H0z"/><path fill="#211313" d="M48 8h30v6h6v18h-6v6H48v-6h-6V14h6z"/><path fill="#ff683f" d="M55 15h17v15H55z"/><path fill="#fff5bf" d="M57 15h6v6h-6z"/></svg>';
+const mfLobbySky=`<svg class="mfl-sky" aria-hidden="true" viewBox="0 0 320 146" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges"><path fill="#29374b" d="M20 26h9v-8h24v8h9v9h8v25h-8v9h-9v8H29v-8h-9v-9h-8V35h8z"/><path fill="#fff0aa" d="M28 29h8v-8h16v8h8v8h8v19h-8v8h-8v8H35v-8h-8v-8h-8V37h9z"/><path fill="#edb766" d="M20 46h16v8h8v10h-9v-8H20zm26-17h13v9H46z"/><path fill="#203244" d="M0 116h10v-15h13v-19h14v19h18v17h11v-13h28v12h12V93h20v-9h19v15h23v15h15V87h9v-8h20v8h14v36h20V91h13V73h7V62h4v11h12v33h13v-7h15v20h10v27H0z"/><path fill="#ab8351" d="M8 113h5v5H8zm18-14h5v5h-5zm90 4h6v4h-6zm14-12h4v5h-4zm64-2h5v4h-5zm19 11h5v5h-5zm46-17h6v5h-6zm14 14h5v5h-5zm31 13h5v5h-5z"/><path fill="#efbd7d" d="M94 22h3v3h-3zm99 3h4v4h-4zm98 17h4v4h-4zM82 56h4v3h-4zm244 1h3v3h-3z"/></svg>`;
 let mfLobbySeen=null,mfLobbyPanel='';
 const mfLobbyNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 function mfLobby(host){
   const n=S.pl.length,cap=S.mp||16,ready=S.pl.filter(p=>!p.b).length>=5,dt=S.dt||60;
-  const owner=hostPid(),players=new Set(S.pl.map(p=>p.i));
-  const prev=mfLobbySeen&&mfLobbySeen.code===S.code?mfLobbySeen.players:null;
-  const joined=prev?S.pl.filter(p=>!prev.has(p.i)).map(p=>p.i):[];
+  const owner=hostPid(),players=new Map(S.pl.map(p=>[p.i,p]));
+  const prev=mfLobbySeen?.code===S.code?mfLobbySeen.slots:null;
+  const slots=Array.from({length:cap},(_,i)=>players.has(prev?.[i])?prev[i]:null);
+  const placed=new Set(slots.filter(Boolean));
+  for(const id of players.keys()){if(!placed.has(id)){const i=slots.indexOf(null);if(i<0)slots.push(id);else slots[i]=id;}}
+  const count=Math.max(Math.min(6,cap),slots.findLastIndex(Boolean)+1,prev?Math.min(cap,mfLobbySeen.visible):0);
+  const visible=Math.min(slots.length,Math.ceil(count/3)*3);
   const cfg=host&&H?H.cfg:null,requests=host&&H?H.pending:[];
-  const seats=Array.from({length:Math.max(n,Math.min(6,cap))},(_,i)=>{
-    const p=S.pl[i];
-    return p?`<div class="mfl-seat" role="listitem" data-mfl-player="${esc(p.i)}"><div class="mfl-portrait">${avh(p.a)}${p.i===owner?'<i class="mfl-host-mark" aria-label="المضيف"></i>':''}</div><b title="${esc(p.n)}">${esc(p.n)}</b></div>`:`<div class="mfl-seat mfl-empty" role="listitem" aria-label="مكان فاضي"><div class="mfl-portrait" aria-hidden="true">${mfLobbyPlus}</div><b>فاضي</b></div>`;
+  const seats=slots.slice(0,visible).map((id,i)=>{
+    const player=players.get(id);
+    return player?`<div class="mfl-seat" role="listitem" data-mfl-slot="${i}" data-mfl-player="${esc(id)}"><div class="mfl-portrait">${avh(player.a)}${id===owner?'<i class="mfl-host-mark" aria-label="المضيف"></i>':''}</div><b title="${esc(player.n)}">${esc(player.n)}</b></div>`:`<div class="mfl-seat mfl-empty" role="listitem" data-mfl-slot="${i}" aria-label="شباك فاضي"><div class="mfl-portrait" aria-hidden="true"><span></span></div><b>فاضي</b></div>`;
   }).join('');
   const panel=mfLobbyPanel==='settings'&&cfg?`<div class="mfl-sheet"><strong>وقت النقاش</strong><div class="mfl-picks">${[45,60,90].map(t=>`<button data-o="mft" data-v="${t}" aria-pressed="${dt===t}">${mfLobbyNum(t)} ثانية</button>`).join('')}</div><div class="mfl-setting"><b>الحد الأقصى للاعبين</b><span class="mfl-picks"><button data-o="mp" data-v="-1" aria-label="قلّل الحد" ${cap<=Math.max(5,n)?'disabled':''}>−</button><b>${mfLobbyNum(cap)}</b><button data-o="mp" data-v="1" aria-label="زوّد الحد" ${cap>=16?'disabled':''}>+</button></span></div><strong>مين يقدر ينضم؟</strong><div class="mfl-picks"><button data-o="appr" data-v="0" aria-pressed="${!cfg.appr}">أي حد معاه الكود</button><button data-o="appr" data-v="1" aria-pressed="${!!cfg.appr}">بموافقتي</button></div><div class="mfl-picks"><button data-o="chgame">تغيير اللعبة</button><button data-o="closeall">اقفل الغرفة للكل</button></div></div>`:mfLobbyPanel==='players'?`<div class="mfl-sheet"><strong>إدارة اللاعبين</strong>${requests.map(p=>`<div class="mfl-setting"><span>${esc(p.name)} عايز يدخل</span><span class="mfl-picks"><button data-o="ok" data-v="${esc(p.id)}">قبول</button><button data-o="no" data-v="${esc(p.id)}">رفض</button></span></div>`).join('')}${S.pl.map(p=>`<div class="mfl-setting"><b>${esc(p.n)}</b>${p.i===ME.id?'<button data-o="editme">تعديل اسمي وصورتي</button>':host&&p.i!==owner?`<button data-o="kick" data-v="${esc(p.i)}">شيل من الغرفة</button>`:''}</div>`).join('')}</div>`:mfLobbyPanel==='invite'?`<div class="mfl-sheet"><div class="mfl-picks"><button data-o="invite">شارك اللينك</button><button data-o="qr" aria-expanded="${qrOn}">${qrOn?'إخفاء QR':'إظهار QR'}</button></div>${qrOn?`<div class="mfl-qr">${qrHtml(joinUrl(),140)}<small>صوّر الكود عشان تدخل</small></div>`:''}${window.FR&&FR.box?FR.box():''}</div>`:'';
-  const oldStrip=app().querySelector('.mfl-strip'),oldLeft=oldStrip?.scrollLeft||0;
+  const oldStrip=app().querySelector('.mfl-strip'),oldTop=oldStrip?.scrollTop||0;
   shell(`<section class="mfl">
-    <div class="mfl-marquee"><div class="mfl-bulbs" aria-hidden="true"></div><div class="mfl-board"><span class="mfl-signal"><i></i> الغرفة مفتوحة</span><h1>المافيا</h1><p>ليل. شك. تصويت.</p>${mfLobbyEye}<div class="mfl-code"><div><small>كود الغرفة</small><b class="code" dir="ltr">${esc(S.code)}</b></div><button data-o="mflpanel" data-v="invite" aria-expanded="${mfLobbyPanel==='invite'}">${mfLobbyPlus} دعوة</button></div></div><div class="mfl-bulbs" aria-hidden="true"></div></div>
-    <div class="mfl-roster"><div class="mfl-roster-head"><h2>اللاعبين على الخط</h2><span aria-live="polite" aria-atomic="true"><bdi dir="ltr"><b>${mfLobbyNum(n)}</b> / ${mfLobbyNum(cap)}</bdi></span></div><div class="mfl-strip" role="list" tabindex="0" aria-label="اللاعبين في الغرفة">${seats}</div>${n>6?'<small class="mfl-swipe">اسحب الشريط عشان تشوف باقي اللاعبين</small>':''}</div>
+    <div class="mfl-scene">${mfLobbySky}<div class="mfl-nighttitle"><small>المدينة بعد نص الليل</small><h1>المافيا</h1><p>أول ما النور يطفي، اللعبة تبدأ.</p></div></div>
+    <div class="mfl-code"><div><small>كود الغرفة</small><b class="code" dir="ltr">${esc(S.code)}</b></div><button data-o="mflpanel" data-v="invite" aria-expanded="${mfLobbyPanel==='invite'}">${mfLobbyPlus} دعوة</button></div>
+    <div class="mfl-roster"><div class="mfl-roster-head"><h2>أهل الحارة</h2><span aria-live="polite" aria-atomic="true"><b>${mfLobbyNum(n)}</b> في الغرفة · الحد ${mfLobbyNum(cap)}</span></div><div class="mfl-strip" role="list" tabindex="0" aria-label="شبابيك اللاعبين">${seats}</div>${visible>6?'<small class="mfl-swipe">انزل جوّه المبنى عشان تشوف باقي الشبابيك</small>':''}<div class="mfl-street" aria-hidden="true"></div></div>
     <div class="mfl-note"><span class="mfl-signal ${ready?'':'mfl-hold'}"><i></i>${ready?'جاهزين نبدأ':'اللعبة محتاجة ٥ لاعبين'}</span><span>${esc((S.pl.find(p=>p.i===owner)||{}).n||'')} <small>المضيف</small></span></div>
     ${host?`<button class="mfl-config" data-o="mflpanel" data-v="settings" aria-expanded="${mfLobbyPanel==='settings'}"><span>${mfLobbyGear} الإعدادات</span><b>النقاش: ${mfLobbyNum(dt)} ثانية</b></button>`:`<div class="mfl-guestconfig">وقت النقاش <b>${mfLobbyNum(dt)} ثانية</b></div>`}
     ${host?`<button class="mfl-start" data-o="start" ${ready?'':'disabled'}>${mfLobbyPlay} ابدأ اللعبة</button>`:'<div class="mfl-wait">مستني صاحب الغرفة يبدأ</div>'}
     <div class="mfl-tools"><button data-o="mflpanel" data-v="players" aria-expanded="${mfLobbyPanel==='players'}">${host?'إدارة اللاعبين':'اللاعبين وتعديل اسمي'}${requests.length?` (${mfLobbyNum(requests.length)})`:''}</button><button data-o="leave">خروج</button></div>
   </section>`);
-  mfLobbySeen={code:S.code,players};
+  mfLobbySeen={code:S.code,slots,visible};
   const strip=app().querySelector('.mfl-strip');
-  if(strip&&prev)strip.scrollLeft=oldLeft;
-  if(joined.length){
-    if(strip&&n>6&&oldLeft>=-2)strip.scrollLeft=-(strip.scrollWidth-strip.clientWidth);
+  if(strip&&prev&&strip!==oldStrip){
+    strip.scrollTop=oldTop;
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      strip?.querySelectorAll('[data-mfl-player]').forEach(el=>{if(joined.includes(el.dataset.mflPlayer)){el.animate([{transform:'translateY(7px) scale(.9)',opacity:.4},{transform:'translateY(0) scale(1)',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.8,.25,1)'});el.firstElementChild.animate([{boxShadow:'0 0 0 8px #ffd26b77'},{boxShadow:'0 0 0 0 #ffd26b00'}],{duration:650});}});
+      strip.querySelectorAll('[data-mfl-slot]').forEach(el=>{
+        const i=Number(el.dataset.mflSlot),before=prev[i],after=slots[i];
+        if(before===after)return;
+        if(after){el.firstElementChild.animate([{filter:'brightness(.38)',boxShadow:'none'},{filter:'brightness(1.35)',boxShadow:'0 0 15px 4px #ffc46c95',offset:.4},{filter:'brightness(1)',boxShadow:'0 0 10px #ffad5050'}],{duration:620,easing:'ease-out'});}
+        else if(before){el.firstElementChild.animate([{backgroundColor:'#e4a757',boxShadow:'0 0 12px #ffc46c80'},{backgroundColor:'#17222b',boxShadow:'none'}],{duration:360,easing:'ease-out'});}
+      });
     }
   }
   const sheet=document.getElementById('mfl-dialog');
