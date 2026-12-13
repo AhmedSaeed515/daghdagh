@@ -970,6 +970,7 @@ function mfResend(id){
   else NET.send({t:'mfm',to:id,r:p.role,m:p.role==='mafia'?mates:[]});
 }
 function mfView(host,tv){
+  ldCss();
   const k=S.mf,my=myIndex(),al=k.al,myRole=MF.role;
   const pc=i=>RKC[i%RKC.length];
   const pills=S.pl.map((p,i)=>`<div class="ldp ${al[i]?'':'out'}" style="--tc:${pc(i)}"><span>${esc(p.n)}</span><b>${al[i]?'':'✕'}</b></div>`).join('');
@@ -1023,7 +1024,7 @@ function mfView(host,tv){
     body=`<div class="qbox big">${k.out&&k.out.i>=0?'<b>'+esc(who(k.out.i))+'</b> خرج وكان <b>'+MFN[k.out.r]+'</b>':'تعادل في الأصوات، مفيش حد خرج'}</div>
     ${host?'<button class="btn big" data-o="mfn">الجولة الجاية</button>':''}`;
   }
-  shell(`${bar}${head}${roleChip}${body}`);
+  shell(`<div class="art-board">${bar}${head}${roleChip}${body}</div>`);
   mfRoleAsk();
 }
 

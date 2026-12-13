@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.1.1] - 2026-12-13
+
+### Fixed
+- The Mafia in-round board now sits on one paper card, so the arcade layer no longer runs behind the player names or the prompts.
+- The player row renders as pills again: the pills styles were only injected on the other boards, so Mafia showed loose names in a column.
+- The prompt pill ("وقت الكلام", "صوّت: مين تخرّجه؟") is padded and wide enough for its text at 360 and 320.
+
 ## [3.1.0] - 2026-12-13
 
 ### Changed
