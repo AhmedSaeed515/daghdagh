@@ -165,21 +165,22 @@ function renderClassic(res){
   const it=G.items[G.i],p=G.players[G.turn];
   const L=p.lifes;
   const opts=it.opts.map((o,k)=>{let cls='opt';if(it.removed.includes(k))cls+=' gone';if(res){if(o===it.right)cls+=' right';else if(k===res.pick)cls+=' wrong';}return `<button class="${cls}" data-pick="${k}" ${res||it.removed.includes(k)?'disabled':''}>${esc(o)}</button>`}).join('');
-  shell(`${scoreboard()}<div class="qmeta"><span>${CATS[it.cat]}</span>${dpill(it.diff)}<span>${G.i+1}/${G.n}</span></div><div class="bar"><i id="bar"></i></div>
+  shell(`${scoreboard()}<div class="qmeta"><span>${CATS[it.cat]}</span>${dpill(it.diff)}<span>${G.i+1}/${G.n}</span></div><div class="barw"><div class="bar"><i id="bar"></i></div><span class="spdl" id="spdl">سرعة +${PTS[it.diff]||10}</span></div>
   ${qbox(it.text)}<div class="opts">${opts}</div>
-  ${res?`<div class="res ${res.ok?'good':'bad'}">${res.msg}</div><button class="btn big" data-act="nextq">${G.i+1>=G.n?'النتيجة':'السؤال الجاي'}</button>`:`<div class="llbox"><div class="llt">🛟 وسائل مساعدة</div><div class="llr"><button class="ll" data-life="half" ${L.half?'':'disabled'}><b class="llc">${L.half?1:0}</b>✂️ 50/50</button><button class="ll" data-life="skip" ${L.skip?'':'disabled'}><b class="llc">${L.skip?1:0}</b>⏭️ تخطي</button><button class="ll" data-life="time" ${L.time?'':'disabled'}><b class="llc">${L.time?1:0}</b>⏱️ +10ث</button></div></div>`}`);
+  ${res?`<div class="res ${res.ok?'good':'bad'}">${res.msg}</div>${res.ok?`<div class="sbrk"><span>أساسي <b>${res.base}</b></span><span>سرعة <b>${res.spd}</b></span><span class="tot">النقط <b>${res.base+res.spd}</b></span></div>`:''}<button class="btn big" data-act="nextq">${G.i+1>=G.n?'النتيجة':'السؤال الجاي'}</button>`:`<div class="llbox"><div class="llt">🛟 وسائل مساعدة</div><div class="llr"><button class="ll" data-life="half" ${L.half?'':'disabled'}><b class="llc">${L.half?1:0}</b>✂️ 50/50</button><button class="ll" data-life="skip" ${L.skip?'':'disabled'}><b class="llc">${L.skip?1:0}</b>⏭️ تخطي</button><button class="ll" data-life="time" ${L.time?'':'disabled'}><b class="llc">${L.time?1:0}</b>⏱️ +10ث</button></div></div><button class="btn ghost big idk" data-act="idk">مش عارف</button>`}`);
   updateBar();
 }
 function remaining(){const it=G.items[G.i];return Math.max(0,it.limit-(Date.now()-it.t0)/1000);}
-function updateBar(){const b=$('#bar');if(!b)return;const it=G.items[G.i];const r=remaining();b.style.width=(r/it.limit*100)+'%';b.className=r<6?'low':'';b.setAttribute('data-s',Math.ceil(r));}
-function tickClassic(){const it=G.items[G.i];if(!it||it.locked){clearTimer();return;}updateBar();const r=remaining();if(r<=5&&Math.abs(r-Math.round(r))<0.06&&r>0.2)sfx.tick();if(r<=0){answerClassic(-1);}}
-function answerClassic(k){
+function updateBar(){const b=$('#bar');if(!b)return;const it=G.items[G.i];const r=remaining();b.style.width=(r/it.limit*100)+'%';b.className=r<6?'low':'';b.setAttribute('data-s',Math.ceil(r));const sp=$('#spdl');if(sp)sp.textContent='سرعة +'+Math.round((PTS[it.diff]||10)*Math.max(0,r)/it.limit);}
+function tickClassic(){const it=G.items[G.i];if(!it||it.locked){clearTimer();return;}updateBar();const r=remaining();if(r<=5&&Math.abs(r-Math.round(r))<0.06&&r>0.2)sfx.tick();if(r<=0){answerClassic(-1,'time');}}
+function answerClassic(k,why){
   const it=G.items[G.i];if(it.locked)return;it.locked=true;clearTimer();
   const p=G.players[G.turn];const ok=k>=0&&it.opts[k]===it.right;let msg;
-  if(ok){const left=remaining();p.streak++;p.best=Math.max(p.best,p.streak);p.right++;const speed=Math.round(50*left/it.limit);const sb=0;const pts=PTS[it.diff]||10;p.score+=pts;msg=`صح! +${pts} نقطة${sb?` (ستريك ${p.streak} 🔥)`:''}`;sfx.ok();}
-  else{p.streak=0;msg=k<0?`الوقت خلص. الإجابة: ${esc(it.right)}`:`غلط. الإجابة الصح: ${esc(it.right)}`;sfx.bad();}
+  const base=PTS[it.diff]||10;let spd=0;
+  if(ok){const left=remaining();p.streak++;p.best=Math.max(p.best,p.streak);p.right++;spd=Math.round(base*Math.max(0,left)/it.limit);p.score+=base+spd;msg=`صح! +${base+spd} نقطة`;sfx.ok();}
+  else{p.streak=0;msg=why==='skip'?`مش عارف. الإجابة: ${esc(it.right)}`:k<0?`الوقت خلص. الإجابة: ${esc(it.right)}`:`غلط. الإجابة الصح: ${esc(it.right)}`;sfx.bad();}
   G.log.push({q:it.text,ok});
-  renderClassic({pick:k,ok,msg});
+  renderClassic({pick:k,ok,msg,base,spd});
 }
 function useLife(l){
   const it=G.items[G.i],p=G.players[G.turn];if(it.locked||!p.lifes[l])return;
@@ -309,6 +310,7 @@ document.addEventListener('click',e=>{
     case 'again':return startGame();
     case 'ready':return ready();
     case 'nextq':G.i++;return next();
+    case 'idk':return answerClassic(-1,'skip');
     case 'bwrite':return bluffWrite();
     case 'bsend':return bluffSend();
     case 'bvote':return bluffVote();

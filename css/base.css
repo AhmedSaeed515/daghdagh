@@ -68,3 +68,16 @@ html,body{margin:0;min-height:100%;background:#0f1226}
 .lg .res.wait{background:var(--card2);color:var(--mut)}
 .lg .opt small{display:block}
 .lg{border-radius:0;min-height:100%}@supports (min-height:100dvh){.lg{min-height:100dvh}}
+
+/* speed race: live bonus label + points breakdown */
+.lg .barw{display:flex;align-items:center;gap:8px}
+.lg .barw .bar{flex:1}
+.lg .spdl{font-size:11px;font-weight:800;background:#151515;color:#f2b95c;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.lg .sbrk{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.lg .sbrk span{flex:1;min-width:70px;background:var(--card2);border-radius:10px;padding:5px 8px;font-size:11px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:4px}
+.lg .sbrk b{font-size:15px}
+.lg .sbrk .tot{background:var(--ok);color:#08170e}
+.lg .idk{margin-top:10px;width:100%}
+html.dk .lg .spdl{background:#f1ede2;color:#151515}
+html.dk .lg .sbrk span{background:#25252d;border:3px solid #f1ede2;border-radius:0}
+html.dk .lg .sbrk .tot{background:#17402a;color:#d6ffe4}

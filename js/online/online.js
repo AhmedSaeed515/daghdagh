@@ -252,7 +252,7 @@ function pubState(extra){
     s.rk={id:L.id,t:L.t,n:L.items.length,f:L.items.map((_,i)=>(k.found[i]||k.over)?L.disp[i]:''),x:k.found.slice(),o:k.own.slice(),tu:k.turn,m:k.msg,mk:k.mk,mo:k.mo||-1,ov:k.over?1:0,h:k.hint||'',hp:k.hp||0,hu:k.hu||0,hb:(!k.over&&k.fail>=2*h.players.length)?1:0,v:k.vote?{by:(h.players[k.vote.by]||{}).name||'',y:Object.values(k.vote.v).filter(x=>x).length}:null};return Object.assign(s,extra||{});}
   if(h.ph==='q'||h.ph==='rv'||h.ph==='wr'||h.ph==='vt'){const it=h.items[h.r];s.q={c:it.cat,d:it.diff,t:it.text};}
   if(h.ph==='q'||h.ph==='vt'||h.ph==='rv')s.o=h.opts;
-  if(h.ph==='rv'){s.right=h.right;s.pk=h.picks;s.pt=h.pts;s.rs=h.rscore;s.sk=h.sk;s.dx=h.players.map(p=>!!(h.hel[p.id]||{}).x);if(h.mode==='bluff'||h.cfg.mode==='bluff')s.by=h.owners.map(a=>a.map(pid=>h.players.findIndex(p=>p.id===pid)));}
+  if(h.ph==='rv'){s.right=h.right;s.pk=h.picks;s.pt=h.pts;s.pb=h.pbase;s.ps=h.pspd;s.rs=h.rscore;s.sk=h.sk;s.dx=h.players.map(p=>!!(h.hel[p.id]||{}).x);if(h.mode==='bluff'||h.cfg.mode==='bluff')s.by=h.owners.map(a=>a.map(pid=>h.players.findIndex(p=>p.id===pid)));}
   return Object.assign(s,extra||{});
 }
 const TM=[['الأحمر','#d9442e'],['الأزرق','#2f6fd0'],['الأخضر','#2e9b5a'],['الأصفر','#d9a21f']];
@@ -263,11 +263,12 @@ function hpMask(p){const x=p.hp||{f:1,s:1,x:1};return (x.f?1:0)|(x.s?2:0)|(x.x?4
 function hpReset(){H.players.forEach(p=>p.hp={f:1,s:1,x:1});}
 function hostHelp(id,r,k){
   const h=H;if(h.ph!=='q'||r!==h.r||h.ans[id])return;const p=h.players.find(x=>x.id===id);if(!p)return;
-  p.hp=p.hp||{f:1,s:1,x:1};if(!p.hp[k])return;
-  h.hel=h.hel||{};h.hel[id]=h.hel[id]||{};if(h.hel[id][k])return;
+  p.hp=p.hp||{f:1,s:1,x:1};if(k!=='k'&&!p.hp[k])return;
+  h.hel=h.hel||{};h.hel[id]=h.hel[id]||{};if(k!=='k'&&h.hel[id][k])return;
   if(k==='f'){const bad=h.opts.map((o,i)=>i).filter(i=>i!==h.right);const hide=shuffle(bad).slice(0,2);p.hp.f=0;h.hel[id].f=1;if(id===ME.id){mine.hide=hide;}else NET.send({t:'fh',to:id,r:h.r,hide});}
   else if(k==='x'){p.hp.x=0;h.hel[id].x=1;}
   else if(k==='s'){p.hp.s=0;h.hel[id].s=1;h.ans[id]={k:-1,left:0,skip:true};if(h.players.every(q=>h.ans[q.id])){hostReveal();return;}}
+  else if(k==='k'){h.ans[id]={k:-1,left:0,skip:true};if(h.players.every(q=>h.ans[q.id])){hostReveal();return;}}
   hostBroadcast();
 }
 function hostBroadcast(){
@@ -380,7 +381,8 @@ function hostVote(id,r,k){
 function hostReveal(){
   const h=H;const n=h.players.length;h.picks=new Array(n).fill(-1);h.pts=new Array(n).fill(0);
   if(h.cfg.mode==='classic'){
-    h.players.forEach((p,i)=>{const a=h.ans[p.id];if(!a)return;h.picks[i]=a.k;if(a.k===h.right){h.pts[i]=(PTS[(h.items[h.r]||{}).diff]||10)*((h.hel[p.id]||{}).x?2:1);p.right++;}});
+    h.pbase=new Array(n).fill(0);h.pspd=new Array(n).fill(0);
+    h.players.forEach((p,i)=>{const a=h.ans[p.id];if(!a)return;h.picks[i]=a.k;if(a.k===h.right){const base=(PTS[(h.items[h.r]||{}).diff]||10);const spd=Math.round(base*Math.max(0,a.left||0)/(h.lim||LIM.q));h.pbase[i]=base;h.pspd[i]=spd;h.pts[i]=(base+spd)*((h.hel[p.id]||{}).x?2:1);p.right++;}});
   }else{
     h.players.forEach((p,i)=>{const k=h.votes[p.id];if(k===undefined)return;h.picks[i]=k;if(k===h.right){h.pts[i]+=200;p.right++;}else h.owners[k].forEach(pid=>{const j=h.players.findIndex(x=>x.id===pid);if(j>=0)h.pts[j]+=100;});});
   }
@@ -556,6 +558,7 @@ function impReveal(){
 function myIndex(){return S?S.pl.findIndex(p=>p.i===ME.id):-1;}
 function doAnswer(k){if(mine.k!==undefined)return;mine.k=k;if(room.host)hostAns(ME.id,S.r,k);else NET.send({t:'ans',id:ME.id,r:S.r,k});view();}
 function doHelp(k){if(!S||S.ph!=='q'||mine.k!==undefined)return;const i=myIndex();if(i<0||!((S.pl[i].h||0)&({f:1,s:2,x:4}[k])))return;if(mine.used&&mine.used[k])return;mine.used=Object.assign(mine.used||{},{[k]:1});if(k==='x')mine.x=true;if(k==='s')mine.k=-1;if(room.host)hostHelp(ME.id,S.r,k);else NET.send({t:'hp',id:ME.id,r:S.r,k});view();}
+function doIdk(){if(!S||S.ph!=='q'||mine.k!==undefined)return;mine.k=-1;if(room.host)hostHelp(ME.id,S.r,'k');else NET.send({t:'hp',id:ME.id,r:S.r,k:'k'});view();}
 function doFake(){const el=document.getElementById('ofake');const x=el?el.value.trim():'';if(!x){return;}mine.fk=x;mine.rej=false;if(room.host)hostFake(ME.id,S.r,x);else NET.send({t:'fk',id:ME.id,r:S.r,x});view();}
 function doVote(k){if(mine.k!==undefined)return;mine.k=k;if(room.host)hostVote(ME.id,S.r,k);else NET.send({t:'vt',id:ME.id,r:S.r,k});view();}
 
@@ -590,7 +593,7 @@ function view0(){
   if(S.ph==='q'){
     const my0=myIndex(),hm=my0>=0?(S.pl[my0].h||0):0,hd=mine.hide||[],U=mine.used||{};
     const hbar=mine.k===undefined?`<div class="llbox"><div class="llt">🛟 وسائل مساعدة</div><div class="llr"><button class="ll" data-o="help" data-v="f" ${(hm&1)&&!U.f?'':'disabled'}><b class="llc">${(hm&1)&&!U.f?1:0}</b>🎯 ٥٠/٥٠</button><button class="ll" data-o="help" data-v="s" ${(hm&2)&&!U.s?'':'disabled'}><b class="llc">${(hm&2)&&!U.s?1:0}</b>⏭️ تخطي</button><button class="ll ${mine.x?'on':''}" data-o="help" data-v="x" ${(hm&4)&&!U.x?'':'disabled'}><b class="llc">×٢</b>✖️ نقط مضاعفة</button></div></div>`:'';
-    body=`${qbox(q.t)}<div class="opts">${S.o.map((o,k)=>`<button class="opt ${mine.k===k?'picked':''} ${hd.includes(k)?'gone':''}" data-o="ans" data-k="${k}" ${mine.k!==undefined||hd.includes(k)?'disabled':''}>${esc(o)}</button>`).join('')}</div>${hbar}${mine.k!==undefined?'<div class="res wait">اتسجلت إجابتك. مستني الباقي...</div>':''}`;
+    body=`${qbox(q.t)}<div class="opts">${S.o.map((o,k)=>`<button class="opt ${mine.k===k?'picked':''} ${hd.includes(k)?'gone':''}" data-o="ans" data-k="${k}" ${mine.k!==undefined||hd.includes(k)?'disabled':''}>${esc(o)}</button>`).join('')}</div>${hbar}${mine.k!==undefined?'<div class="res wait">اتسجلت إجابتك. مستني الباقي...</div>':'<button class="btn ghost big" data-o="idk" style="margin-top:10px">مش عارف</button>'}`;
   }else if(S.ph==='wr'){
     body=`${qbox(q.t)}${mine.fk?`<div class="res wait">إجابتك المضروبة: <b>${esc(mine.fk)}</b><br>مستني الباقي...</div>`:`<div class="panel center"><p>اكتب إجابة مزيفة مقنعة. الباقي هيشوفوها وسط الإجابة الصح.</p><div class="ans"><input id="ofake" maxlength="40" placeholder="إجابتك المضروبة" autocomplete="off"><button class="btn" data-o="fake">ابعت</button></div><div class="warn">${mine.rej?'دي قريبة أوي من الإجابة الصح أو فاضية. اكتب حاجة تانية.':''}</div></div>`}`;
   }else if(S.ph==='vt'){
@@ -601,7 +604,7 @@ function view0(){
     const rows=S.pl.map((p,i)=>({p,i,pt:S.pt[i],pk:S.pk[i]})).sort((a,b)=>b.pt-a.pt);
     const opts=S.o.map((o,k)=>{let cls='opt';if(k===S.right)cls+=' right';else if(S.pk[my]===k)cls+=' wrong';const by=S.by&&S.by[k]&&S.by[k].length?`<small>كتبها: ${S.by[k].map(j=>esc(S.pl[j].n)).join('، ')}</small>`:(S.by&&k!==S.right?'<small>إجابة جاهزة من اللعبة</small>':'');const vs=S.pl.filter((p,i)=>S.pk[i]===k).map(p=>esc(p.n));return `<div class="${cls}" style="cursor:default">${esc(o)}${by}${vs.length?`<small>اختارها: ${vs.join('، ')}</small>`:''}</div>`}).join('');
     const ok=S.pt[my]>0;
-    body=`${qbox(q.t)}<div class="opts">${opts}</div><div class="res ${ok?'good':'bad'}">${S.pk[my]<0?(S.sk&&S.sk[my]?'استخدمت تخطي. ':'ملحقتش تجاوب. '):''}${ok?`صح! +${S.pt[my]} نقطة${S.dx&&S.dx[my]?' (×٢)':''}`:'مفيش نقط الجولة دي'}</div>
+    body=`${qbox(q.t)}<div class="opts">${opts}</div><div class="res ${ok?'good':'bad'}">${S.pk[my]<0?(S.sk&&S.sk[my]?'استخدمت تخطي. ':'ملحقتش تجاوب. '):''}${ok?`صح! +${S.pt[my]} نقطة${S.ps&&S.ps[my]?` (أساسي ${S.pb[my]} + سرعة ${S.ps[my]})`:''}${S.dx&&S.dx[my]?' (×٢)':''}`:'مفيش نقط الجولة دي'}</div>
     <div class="rank">${rows.map(x=>`<div class="rk"><span class="who">${avh(x.p.a)}${esc(x.p.n)}</span><span>+${x.pt}</span></div>`).join('')}</div>${room.host?'<button class="btn big" data-o="skip">التالي ⏭️</button>':'<div class="center" style="color:var(--mut)">الجولة الجاية بعد ثواني...</div>'}`;
   }
   const hb=host?hostBoard():'';
@@ -740,6 +743,7 @@ document.addEventListener('click',e=>{
     case 'leave':{if(room&&!room.host&&NET)NET.send({t:'bye',id:ME.id});leave();return X.home();}
     case 'ans':return doAnswer(+t.dataset.k);
     case 'help':return doHelp(v);
+    case 'idk':return doIdk();
     case 'vote':return doVote(+t.dataset.k);
     case 'fake':return doFake();
     case 'tvlink':{const u=location.origin+location.pathname+'?tv='+S.code;if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>warn('اتنسخ لينك شاشة التلفزيون. افتحه على الشاشة.')).catch(()=>prompt('افتح اللينك ده على التلفزيون',u));else prompt('افتح اللينك ده على التلفزيون',u);return;}
