@@ -195,8 +195,8 @@ function join(){
   return joinCode(code);
 }
 // A pixel-font code is easy to misread, so accept the obvious misreadings of the same code:
-// S/5, B/8, O/0, I/1, L/1, in either direction, and try every reading until a room answers.
-const CODE_FOLD={'S':'5','B':'8','O':'0','I':'1','L':'1'};
+// S/5, B/8, D/0/O, I/1, L/1, in either direction, and try every reading until a room answers.
+const CODE_FOLD={'S':'5','B':'8','D':'0','O':'D','0':'D','I':'1','L':'1'};
 const CODE_OK=c=>/^[1-4][A-Z2-9]{4}$/.test(c);
 function codeCands(raw){
   const up=String(raw||'').trim().replace(/\s+/g,'').toUpperCase();
