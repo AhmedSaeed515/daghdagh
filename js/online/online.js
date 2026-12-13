@@ -708,6 +708,20 @@ function ldSel(def,tot){
   if(b&&LDSEL.n===b.n&&LDSEL.f<=b.f)LDSEL.f=Math.min(6,b.f+1);
   return LDSEL;
 }
+function ldSync(){
+  if(!S||S.mode!=='ld'||S.ph!=='ld'||!S.ld)return;
+  const k=S.ld,b=k.b,tot=(k.d||[]).reduce((a,x)=>a+x,0);
+  const cn=document.getElementById('ldcn');if(!cn)return;
+  const sel=ldSel(ldDefault(tot),tot),minN=b?b.n:1;
+  if(String(sel.n)!==cn.textContent)cn.textContent=sel.n;
+  const m=document.getElementById('ldm'),p=document.getElementById('ldp');
+  if(m)m.disabled=!(sel.n>minN);
+  if(p)p.disabled=!(sel.n<tot);
+  [2,3,4,5,6].forEach(f=>{const el=document.getElementById('ldf'+f);if(!el)return;
+    const ok=!b||sel.n>b.n||f>b.f;el.disabled=!ok;el.classList.toggle('on',sel.f===f);});
+  const bb=document.getElementById('ldb');
+  if(bb){bb.disabled=!!(b&&b.n>=tot&&b.f>=6);bb.textContent='زايدة '+ldTxt(sel.n,sel.f);}
+}
 function ldBidSend(n,f){if(!S||S.mode!=='ld'||S.ph!=='ld'||!S.ld||myIndex()!==S.ld.t)return;if(room.host)ldBid(ME.id,S.r,n,f);else NET.send({t:'lb',id:ME.id,r:S.r,n:n,f:f});}
 function ldChalSend(){if(!S||S.mode!=='ld'||S.ph!=='ld'||!S.ld||!S.ld.b||myIndex()!==S.ld.t)return;if(room.host)ldChallenge(ME.id,S.r);else NET.send({t:'lc',id:ME.id,r:S.r});}
 function ldDiceAsk(){
@@ -732,13 +746,13 @@ function ldView(host,tv){
     const b=k.b,meOut=dl[my]<=0,meT=k.t===my;
     const last=b?`آخر زايدة: <b>${esc(ldTxt(b.n,b.f))}</b> من ${esc((S.pl[b.by]||{}).n||'')}`:'لسه مفيش زايدة';
     if(meT){
-      const sel=ldSel(ldDefault(tot),tot);
-      const minN=b?b.n:1,noBid=!!(b&&b.n>=tot&&b.f>=6);
-      const faces=[2,3,4,5,6].map(f=>{const ok=!b||sel.n>b.n||f>b.f;return `<button class="ldf ${sel.f===f?'on':''}" data-o="ldf" data-v="${f}" ${ok?'':'disabled'}>${ldDie(f,'sm')}</button>`;}).join('');
+      ldSel(ldDefault(tot),tot);
+      const noBid=!!(b&&b.n>=tot&&b.f>=6);
+      const faces=[2,3,4,5,6].map(f=>`<button class="ldf" id="ldf${f}" data-o="ldf" data-v="${f}">${ldDie(f,'sm')}</button>`).join('');
       body=`<div class="ldcard"><div class="ldlast">${last}</div>
-      <div class="ldrow"><span class="lb2">عدد الزهر</span><span class="stp"><button data-o="ldcnt" data-v="-1" ${sel.n>minN?'':'disabled'}>−</button><b>${sel.n}</b><button data-o="ldcnt" data-v="1" ${sel.n<tot?'':'disabled'}>+</button></span><span class="lb2">من ${tot}</span></div>
+      <div class="ldrow"><span class="lb2">عدد الزهر</span><span class="stp"><button id="ldm" data-o="ldcnt" data-v="-1">−</button><b id="ldcn"></b><button id="ldp" data-o="ldcnt" data-v="1">+</button></span><span class="lb2">من ${tot}</span></div>
       <div class="ldfaces">${faces}</div>
-      <div class="ldbtns"><button class="btn" data-o="ldb" ${noBid?'disabled':''}>زايدة ${esc(ldTxt(sel.n,sel.f))}</button>${b?'<button class="btn ch" data-o="ldc">كذّاب!</button>':''}</div>
+      <div class="ldbtns"><button class="btn" id="ldb" data-o="ldb">زايدة</button>${b?'<button class="btn ch" data-o="ldc">كذّاب!</button>':''}</div>
       ${noBid?'<div class="ldlast" style="margin:5px 0 0">مفيش زايدة ممكنة، لازم تقول كذّاب</div>':''}</div>`;
     }else{
       body=`<div class="ldcard"><div class="ldlast">${last}</div><div class="ldlast" style="margin:4px 0 0">${meOut?'إنت خرجت من الجولة، بتتفرج':'دور <b>'+esc((S.pl[k.t]||{}).n||'')+'</b>...'}</div></div>`;
@@ -756,6 +770,7 @@ function ldView(host,tv){
     ${host?'<button class="btn big" data-o="ldnx">الجولة الجاية</button>':'<p class="warn">مستني صاحب الغرفة...</p>'}</div>`;
   }
   shell(`${bar}${head}${body}`);
+  if(S.ph==='ld'&&my>=0&&dl[my]>0&&k.t===my)ldSync();
   ldDiceAsk();
 }
 
@@ -1139,8 +1154,8 @@ document.addEventListener('click',e=>{
     case 'rkc':{const c=H.cfg;c.rcs=c.rcs||[];if(v==='all')c.rcs=[];else{const i=c.rcs.indexOf(v);if(i>=0)c.rcs.splice(i,1);else{const mx=((window.__rk||{}).RCATS||[]).filter(c=>c[0]!=='all').length;if(c.rcs.length>=mx)return;c.rcs.push(v)}}return hostBroadcast();}
     case 'rkt':H.cfg.rt=+v;return hostBroadcast();
     case 'ldt':H.cfg.lt=+v;return hostBroadcast();
-    case 'ldcnt':{LDSEL.n=Math.max(1,LDSEL.n+(+v));return view();}
-    case 'ldf':{LDSEL.f=+v;return view();}
+    case 'ldcnt':{LDSEL.n=Math.max(1,LDSEL.n+(+v));return ldSync();}
+    case 'ldf':{LDSEL.f=+v;return ldSync();}
     case 'ldb':return ldBidSend(LDSEL.n,LDSEL.f);
     case 'ldc':return ldChalSend();
     case 'ldnx':if(H&&H.ph==='lr')ldNextRound();return;
