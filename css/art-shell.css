@@ -372,3 +372,20 @@ html.art .cati{width:14px;height:14px;display:inline-block;vertical-align:-2px;m
 html.art .catc .em .cati{width:22px;height:22px;margin:0}
 /* Option keys are standalone numbers, so they are Latin, like the 1/10 counter beside them. */
 html.art .lg .opt::before{content:counter(o);font-family:DDPixel,Cairo,sans-serif;font-weight:400}
+/* رتّب القايمة board: one card, one edge, ink only where it does a job. */
+html.art .lg .art-board .rhd{border:1px solid var(--art-ink);box-shadow:none;border-radius:16px;background:var(--art-white)}
+html.art .lg .art-board .rhd .rbar{background:var(--art-white);border:1px solid var(--art-ink);border-radius:999px;height:8px;overflow:hidden}
+html.art .lg .art-board .rhd .rbar i{background:var(--art-ink);border-radius:999px}
+html.art .lg .art-board .rs{border:1px solid var(--art-ink);box-shadow:none;border-radius:14px;background:var(--art-paper)}
+html.art .lg .art-board .rs em{background:var(--art-ink);color:var(--art-white);border:0;border-radius:8px;font-family:DDPixel,Cairo,sans-serif;font-weight:400}
+html.art .lg .art-board .rs.f.ow{background:var(--art-white)}
+html.art .lg .art-board .rgrid{gap:8px}
+/* رتّب: the board has to hold a long list without scrolling, so the tight board packs closer. */
+html.art .lg .art-board:has(.rgrid){gap:6px}
+html.art .lg .art-board .rhd{padding:8px 10px}
+html.art .lg .art-board .rgrid{gap:6px}
+html.art .lg .art-board .rs{padding:5px 10px}
+html.art .lg .art-board .rsb{margin:0}
+/* The avatar wrapper's old purple-to-pink gradient showed as a magenta ring around the circular art. Dark like the portrait tiles. */
+html.art .lg .av{background:var(--art-ink);border-color:var(--art-ink)}
+html.art .lg .art-board .rsb .rp .av,html.art .tvboard .sb .sp .av{background:var(--art-ink)}
