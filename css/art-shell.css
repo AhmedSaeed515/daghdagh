@@ -1,7 +1,6 @@
 /* Art direction: shared tokens; game illustrations keep their own palettes. */
 html.art{--art-red:#c6371a;--art-paper:#f7f6f9;--art-ink:#080808;--art-raised:#0d0d0d;--art-white:#fff;--art-gap:16px;--art-card:24px;--art-pill:999px;--art-family:Inter,Cairo,system-ui,sans-serif;--art-title:32px;--art-transition:background-color .12s linear}
-html.art,html.art body,html.art.arc,html.art.arc body,html.art.arc.dk,html.art.arc.dk body{background:var(--art-paper)!important;color-scheme:light;font-family:var(--art-family)}
-html.art body::after,html.art #arcbg{display:none}
+html.art,html.art body{color-scheme:light;font-family:var(--art-family)}
 html.art .lg{--bg:var(--art-paper);--card:var(--art-white);--card2:var(--art-white);--card3:var(--art-paper);--y:var(--art-red);--y2:var(--art-ink);--p:var(--art-ink);--g:var(--art-ink);--b:var(--art-ink);--v:var(--art-ink);--ac:var(--art-red);--ac2:var(--art-ink);--ok:var(--art-ink);--bad:var(--art-red);--tx:var(--art-ink);--mut:var(--art-raised);--line:var(--art-ink);--ink:var(--art-ink);background:var(--art-paper)!important;color:var(--art-ink);font-family:var(--art-family);border-radius:0;padding:0}
 html.art .lg-app{padding-inline:var(--art-gap)}
 html.art .lg .top{min-height:44px;margin-bottom:var(--art-gap);gap:8px}
@@ -44,13 +43,26 @@ html.art .mfl-dialog button[aria-pressed=true],html.art .mfl-dialog button:activ
 html.art .lg .mfl.ddl{background:#0f1525;color:var(--art-white);gap:7px;padding:12px 12px 10px;min-height:0}
 .ddl-heading{display:flex;flex-direction:column;gap:5px}.ddl-heading small{color:#fff;font-size:11px;opacity:.8}.lg .ddl-heading h1{margin:0!important;color:#fff;line-height:1.3!important}
 .ddl-meta{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;gap:4px;border:1px solid #ffffff47;background:#222637;border-radius:14px;color:#fff;font-size:11px}.ddl-status{display:inline-flex;align-items:center;gap:5px;padding:3px 6px;border-radius:999px;border:1px solid #ffffff66;font-weight:700;white-space:nowrap}.ddl-status i{width:6px;height:6px;background:#fff;border-radius:50%}.ddl-status.is-ready{color:#0d0d0d;background:#dcebc3;border-color:#dcebc3}.ddl-status.is-ready i{background:#416321}.ddl-status.is-full{background:#fff;color:#080808;border-color:#fff}.ddl-status.is-full i{background:#c6371a}
-.ddl-stage{height:223px;position:relative;isolation:isolate}.ddl-table{position:absolute;inset:32px 7px 35px;background:#8b5a2b;border:4px solid #532e19;border-radius:50%;padding:8px;z-index:-1}.ddl-felt{border-radius:50%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:2px solid #315016;background:radial-gradient(#1f371b25 1px,transparent 1px) 0 0/6px 6px,#6f9b35;color:#132210}.ddl-felt b{font-size:11px;font-weight:900}
-.lg .ddl .mfl-strip{position:absolute;inset:0;display:block;overflow:visible;max-height:none;background:none;padding:0}.lg .ddl .mfl-seat{position:absolute;width:61px;height:61px;padding:0;gap:2px;transform:translateX(-50%);left:var(--x);top:var(--y);color:#fff}.lg .ddl .mfl-seat:nth-child(1){--x:78%;--y:3px}.lg .ddl .mfl-seat:nth-child(2){--x:50%;--y:0px}.lg .ddl .mfl-seat:nth-child(3){--x:22%;--y:3px}.lg .ddl .mfl-seat:nth-child(4){--x:78%;--y:158px}.lg .ddl .mfl-seat:nth-child(5){--x:50%;--y:161px}.lg .ddl .mfl-seat:nth-child(6){--x:22%;--y:158px}.lg .ddl .mfl-seat:nth-child(7){--x:89%;--y:80px}.lg .ddl .mfl-seat:nth-child(8){--x:11%;--y:80px}
-.lg .ddl .mfl-portrait{width:43px;height:43px;border-radius:50%;border:2px solid #f6e0af;background:#26334a;box-shadow:none}.lg .ddl .mfl-portrait::after{display:none}.lg .ddl .mfl-portrait .av{width:37px;height:37px}.lg .ddl .mfl-empty .mfl-portrait{background:#1e2b3b;border:2px dashed #d0c4ad;box-shadow:none}.lg .ddl .mfl-empty .mfl-portrait:before{content:'+';color:#e0d4bb;font-size:16px}.lg .ddl .mfl-seat b{border-radius:12px;background:#0f1525;padding-inline:5px;line-height:1.3;font-size:11px;color:#fff}.lg .ddl .mfl-empty b{color:#dad6c8}.lg .ddl .mfl-host-mark{border-radius:2px}
+.ddl-stage{height:221px;position:relative;isolation:isolate;direction:ltr}
+.ddl-model{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:92%;height:74%;object-fit:contain;max-width:none;pointer-events:none}
+.ddl-stage[data-capacity="2"] .ddl-model,.ddl-stage[data-capacity="3"] .ddl-model{width:74%}.ddl-stage[data-capacity="4"] .ddl-model,.ddl-stage[data-capacity="5"] .ddl-model{width:83%}
+.lg .ddl .mfl-strip{position:absolute;inset:0;display:block;overflow:visible;max-height:none;background:none;padding:0}
+.lg .ddl .mfl-seat{position:absolute;width:57px;height:54px;padding:0;gap:2px;transform:translate(-50%,-50%);left:var(--seat-x);top:clamp(24px,var(--seat-y),calc(100% - 24px));color:#fff}
+.lg .ddl .mfl-portrait{width:40px;height:40px;border-radius:50%;border:2px solid #f6e0af;background:#202b39;box-shadow:none}.lg .ddl .mfl-portrait::after{display:none}.lg .ddl .mfl-portrait .av{width:34px;height:34px}.lg .ddl .mfl-empty .mfl-portrait{background:#172232;border:1px dashed #c3c7cc;box-shadow:none}.lg .ddl .mfl-empty .mfl-portrait:before{content:'+';color:#dde3ea;font-size:14px}.lg .ddl .mfl-seat b{border-radius:12px;background:#0f1525;padding-inline:5px;line-height:1.35;font-size:11px;color:#fff;direction:rtl}.lg .ddl .mfl-empty b{color:#d5dbe3}.lg .ddl .mfl-host-mark{border-radius:2px}
 html.art .lg .ddl .mfl-code{background:#222637;border-radius:16px}.lg .ddl .mfl-tools{padding-inline:4px}.lg .ddl .mfl-tools button{min-height:24px}.lg .ddl .mfl-room-owner{font-size:11px}
 html.art .lg .ddl button.mfl-start:not(:disabled){background:var(--art-red);border-color:var(--art-red);color:#fff}html.art .lg .ddl button.mfl-start:active:not(:disabled){background:var(--art-ink);border-color:#fff}
-@media(max-height:620px){.ddl-stage{height:196px}.ddl-table{inset:29px 5px 31px}.lg .ddl .mfl-seat:nth-child(n+4):nth-child(-n+6){--y:135px}.lg .ddl .mfl-seat:nth-child(n+7){--y:70px}}
-@media(max-height:540px){html.art .lg .mfl.ddl{gap:5px;padding-top:8px}.ddl-stage{height:171px}.ddl-table{inset:25px 5px 27px}.lg .ddl .mfl-seat:nth-child(n+4):nth-child(-n+6){--y:116px}.lg .ddl .mfl-seat:nth-child(n+7){--y:58px}.lg .ddl .mfl-portrait{width:37px;height:37px}.lg .ddl .mfl-portrait .av{width:32px;height:32px}.ddl-felt svg{width:66px;height:37px}}
+@media(max-height:620px){.ddl-stage{height:196px}.lg .ddl .mfl-portrait{width:36px;height:36px}.lg .ddl .mfl-portrait .av{width:31px;height:31px}.lg .ddl .mfl-seat{height:50px}}
+@media(max-height:540px){html.art .lg .mfl.ddl{gap:4px;padding-top:8px}.ddl-stage{height:170px}.lg .ddl .mfl-portrait{width:31px;height:31px}.lg .ddl .mfl-portrait .av{width:26px;height:26px}.lg .ddl .mfl-seat{height:44px}}
+html.art .lg .ddl button.mfl-start:disabled{opacity:1;color:#ffffff80;background:#141a29;border-color:#ffffff70}
+@media(max-height:620px){html.art .lg .mfl.ddl{padding-bottom:7px}}
+@media(max-height:620px){html.art .lg .scr:has(.ddl){padding-bottom:4px}.lg .ddl .mfl-seat{top:clamp(26px,var(--seat-y),calc(100% - 26px))}}
+@media(max-height:620px){html.art .lg .mfl.ddl{gap:5px;padding-block:9px 6px}}
+@media(max-height:540px){html.art .lg .mfl.ddl{gap:4px;padding-block:7px 5px}}
+@media(max-height:540px){.ddl-stage{height:160px}html.art .lg .ddl-heading{gap:2px}.lg .ddl-heading h1{font-size:28px}}
+/* Leave a clear aisle between player labels and the table, even at the two side seats. */
+.ddl-model{top:50%;width:85%;height:56%}
+.ddl-stage[data-capacity="7"] .ddl-model,.ddl-stage[data-capacity="8"] .ddl-model{width:63%;height:55%}
+@media(max-height:540px){.ddl-model{height:54%}.ddl-stage[data-capacity="7"] .ddl-model,.ddl-stage[data-capacity="8"] .ddl-model{height:51%}}
 
 /* Welcome, home and game picker. Static pixel art keeps the old identity. */
 html.art .lg .art-hero{display:grid;grid-template-columns:minmax(100px,42%) minmax(0,1fr);align-items:center;text-align:start;min-height:177px;gap:8px;padding:var(--art-gap);background:var(--art-red);color:var(--art-white);border-radius:var(--art-card)}
@@ -155,3 +167,19 @@ html.art .lg .art-round .bar i{background:var(--art-red);border:0}
 /* Reveal panels can still be scrolled with touch, wheel or keyboard. */
 html.art .lg .art-reveal :is(.rank,.sb),html.art .lg .scr:has(.art-reveal){scrollbar-width:none}
 html.art .lg .art-reveal :is(.rank,.sb)::-webkit-scrollbar,html.art .lg .scr:has(.art-reveal)::-webkit-scrollbar{display:none}
+
+/* Keep the existing arcade background and pixel frames in the new layouts. */
+html.art.arc .lg{background:transparent!important}
+html.art.arc.dk .lg .top :is(.logo b,.tlt){color:#f1ede2}
+html.art.arc .lg :is(.panel,.gcard,.roomc,.q,.res,.llbox,.art-hero){border-radius:0;box-shadow:3px 3px 0 #151515}
+html.art.arc .lg :is(.panel,.gcard,.roomc,.art-hero){outline:2px solid #151515;outline-offset:-2px}
+html.art.arc .lg .art-round :is(.opts,.opt){border-radius:0}
+html.art.arc .lg .art-round .opt{box-shadow:inset 0 0 0 1px #1515152c}
+html.art.arc .lg :is(.mfl,.art-result-page .rank){border-radius:0;box-shadow:3px 3px 0 #151515}
+html.art.arc .lg .mfl{outline:2px solid #151515;outline-offset:-2px}
+html.art.arc .lg .mfl .code,html.art.arc .lg .rchip,html.art.arc .lg .art-round .sp b{font-family:DDPixel,Cairo,sans-serif;font-weight:400}
+html.art.arc .lg .mfl:not(.ddl) .mfl-nighttitle h1{text-shadow:3px 3px #754429}
+html.art.arc .lg .mfl:not(.ddl) .mfl-code{box-shadow:2px 2px #06080c;border-radius:0}
+html.art.arc .lg-app.art-result-screen{background:var(--art-red);background-image:radial-gradient(#992e1b 1px,transparent 1.3px);background-size:16px 16px}
+html.art.arc .art-result-page h1{text-shadow:3px 3px #992e1b}
+html.art.arc .lg .art-result-page .rank{outline:2px solid #151515;outline-offset:-2px}
