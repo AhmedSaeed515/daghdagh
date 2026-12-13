@@ -26,7 +26,7 @@ const rid=n=>Array.from({length:n},()=>ALPH[Math.floor(Math.random()*ALPH.length
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ME={id:(()=>{try{let v=localStorage.getItem('lo3ba_pid');if(!/^[A-Z2-9]{8}$/.test(v||'')){v=rid(8);localStorage.setItem('lo3ba_pid',v);}return v;}catch(e){return rid(8);}})(),name:'',av:'',g:''};
 const LIM={q:20,wr:45,vt:30,rv:7};
-let hpOpen=false;let NET=null,S=null,H=null,room=null,off=0,uiTimer=null,hostTimer=null,mine={},msg='',lobbyCfg={mode:'classic',cats:(JSON.parse(localStorage.getItem('lo3ba_cats')||'[]')||[]).filter(k=>CATS[k]).slice(0,6),diff:0,n:10,maxP:8,appr:false};
+let hpOpen=false;let NET=null,S=null,H=null,room=null,off=0,uiTimer=null,hostTimer=null,mine={},msg='',lobbyCfg={mode:'classic',rcs:[],cats:(JSON.parse(localStorage.getItem('lo3ba_cats')||'[]')||[]).filter(k=>CATS[k]).slice(0,6),diff:0,n:10,maxP:8,appr:false};
 let wdT=null;let IW=null;let joinTries=0,joinT=null,lastSt=0,qrOn=false;
 
 // ---------- transport ----------
@@ -247,7 +247,7 @@ function pubState(extra){
   const h=H;
   const s={code:room.code,mp:h.cfg.maxP,ph:h.ph,r:h.r,n:(h.ph!=='lobby'&&h.items&&h.items.length?h.items.length:h.cfg.n),mode:h.cfg.mode,cats:h.cfg.cats,diff:h.cfg.diff,tn:h.cfg.teams|0,pl:h.players.map(p=>({i:p.id,b:p.bot?1:0,o:p.own||'',n:(p.bot?'🤖 ':'')+p.name,s:p.score,a:p.av||'',h:hpMask(p),tm:p.tm})),ends:h.ends,lim:h.lim||0};
   if(h.cfg.mode==='imp'){s.th=h.iw?h.iw.theme:'';s.rn=h.rounds;if(h.ph==='ir'){s.imp=h.players.findIndex(p=>p.id===h.iw.imp);s.word=h.iw.word;s.iv=h.players.map(p=>{const k=h.iv[p.id];return k===undefined?-1:k});s.gain=h.gain;}return Object.assign(s,extra||{});}
-  if(h.cfg.mode==='rk'&&h.rk){const k=h.rk,L=rkL();s.rt=h.cfg.rt||30;s.rc=h.cfg.rc||'all';
+  if(h.cfg.mode==='rk'&&h.rk){const k=h.rk,L=rkL();s.rt=h.cfg.rt||30;s.rcs=(h.cfg.rcs||[]).slice();
     s.rk={id:L.id,t:L.t,n:L.items.length,f:L.items.map((_,i)=>(k.found[i]||k.over)?L.disp[i]:''),x:k.found.slice(),o:k.own.slice(),tu:k.turn,m:k.msg,mk:k.mk,mo:k.mo||-1,ov:k.over?1:0,h:k.hint||'',hp:k.hp||0,hu:k.hu||0,hb:(!k.over&&k.fail>=2*h.players.length)?1:0,v:k.vote?{by:(h.players[k.vote.by]||{}).name||'',y:Object.values(k.vote.v).filter(x=>x).length}:null};return Object.assign(s,extra||{});}
   if(h.ph==='q'||h.ph==='rv'||h.ph==='wr'||h.ph==='vt'){const it=h.items[h.r];s.q={c:it.cat,d:it.diff,t:it.text};}
   if(h.ph==='q'||h.ph==='vt'||h.ph==='rv')s.o=h.opts;
@@ -413,10 +413,11 @@ function hostTick(){
 const RKC=['#2f5486','#b8562a','#2c7a4b','#a8324e','#2a7d86','#8a6d1f','#546b2f','#6b4a2a'];
 const RKSEEN='lo3ba_rkseen';let rkLast='';try{rkLast=localStorage.getItem('lo3ba_rklast')||''}catch(e){}
 function rkL(){const id=H?H.rk.li:S.rk.id;return (window.RANK_LISTS||[]).find(l=>l.id===id);}
+function rkCatOk(id,rcs){if(!rcs||!rcs.length)return true;const RK=window.__rk;return !RK||rcs.indexOf(RK.RC[id])>=0;}
 function rkStart(){
   const h=H,all=window.RANK_LISTS||[];if(!all.length)return;
-  h.usedL=h.usedL||[];const RK=window.__rk,rc=h.cfg.rc||'all';
-  let cand=all.filter(l=>rc==='all'||!RK||RK.RC[l.id]===rc);if(!cand.length)cand=all.slice();
+  h.usedL=h.usedL||[];const rcs=h.cfg.rcs||[];
+  let cand=all.filter(l=>rkCatOk(l.id,rcs));if(!cand.length)cand=all.slice();
   let seen=[];try{seen=JSON.parse(localStorage.getItem(RKSEEN)||'[]')}catch(e){}
   let free=cand.filter(l=>!h.usedL.includes(l.id)&&!seen.includes(l.id)&&l.id!==rkLast);
   if(!free.length)free=cand.filter(l=>!h.usedL.includes(l.id)&&l.id!==rkLast);
@@ -458,10 +459,10 @@ function rkVoteEnd(force){
   k.msg='الاقتراح ماوافقش عليهش أغلبية';hostBroadcast();
 }
 function rkSwap(){
-  const h=H,k=h.rk;const all=window.RANK_LISTS||[];const RK=window.__rk,rc=h.cfg.rc||'all';
+  const h=H,k=h.rk;const all=window.RANK_LISTS||[];const rcs=h.cfg.rcs||[];
   h.usedL=h.usedL||[];if(!h.usedL.includes(k.li))h.usedL.push(k.li);
   let seen=[];try{seen=JSON.parse(localStorage.getItem(RKSEEN)||'[]')}catch(e){}
-  const inCat=l=>l.id!==k.li&&(rc==='all'||!RK||RK.RC[l.id]===rc);
+  const inCat=l=>l.id!==k.li&&rkCatOk(l.id,rcs);
   let cand=all.filter(l=>inCat(l)&&!h.usedL.includes(l.id)&&!seen.includes(l.id));
   if(!cand.length)cand=all.filter(l=>inCat(l)&&!h.usedL.includes(l.id));
   if(!cand.length)cand=all.filter(l=>inCat(l)&&!h.usedL.slice(-3).includes(l.id));
@@ -652,12 +653,12 @@ function hostPop(){
 function lobbyRoom(host){
   const c=lobbyCfg,hc=H?H.cfg:c;
   const cfgHtml=host?`<h3 id="rsettings">نوع اللعب</h3><div class="chips"><button class="chip ${hc.mode==='classic'?'on':''}" data-o="mode" data-v="classic">🎯 سباق إجابات</button><button class="chip ${hc.mode==='rk'?'on':''}" data-o="mode" data-v="rk">🔟 رتّب القايمة</button></div>
-  ${hc.mode==='rk'?`<h3>الفئة</h3><div class="chips">${((window.__rk||{}).RCATS||[]).map(([k,n])=>`<button class="chip ${(hc.rc||'all')===k?'on':''}" data-o="rkc" data-v="${k}">${n}</button>`).join('')}</div><h3>وقت دور كل لاعب</h3><div class="chips">${[15,30,45,60,90].map(t=>`<button class="chip ${(hc.rt||30)===t?'on':''}" data-o="rkt" data-v="${t}">${t} ثانية</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">قايمة عشوائية، كل لاعب بالدور يكتب عنصر. الترتيب الأبعد بياخد نقط أكتر. مفيش قلوب، واللعبة بتخلص لما القايمة تتكمل.</p>`:`<h3>وضع الجمهور 👥</h3><div class="seg" style="width:100%"><button class="${hc.crowd?'':'on'}" data-o="crowd" data-v="0" style="flex:1">عادي (لحد 16)</button><button class="${hc.crowd?'on':''}" data-o="crowd" data-v="1" style="flex:1">جمهور (لحد 20 + شاشة)</button></div>
+  ${hc.mode==='rk'?`<h3>الفئات <small style="font-weight:700">(من فئة لـ ${((window.__rk||{}).RCATS||[]).filter(c=>c[0]!=='all').length})</small></h3><div class="chips"><button class="chip ${(hc.rcs||[]).length?'':'on'}" data-o="rkc" data-v="all">🎲 عشوائي</button>${((window.__rk||{}).RCATS||[]).filter(c=>c[0]!=='all').map(([k,n])=>`<button class="chip ${(hc.rcs||[]).indexOf(k)>=0?'on':''}" data-o="rkc" data-v="${k}">${n}</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">${(hc.rcs||[]).length?(hc.rcs||[]).length+' فئة مختارة، والقايمة بتطلع من الفئات دي':'عشوائي من كل الفئات'}</p><h3>وقت دور كل لاعب</h3><div class="chips">${[15,30,45,60,90].map(t=>`<button class="chip ${(hc.rt||30)===t?'on':''}" data-o="rkt" data-v="${t}">${t} ثانية</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">قايمة عشوائية، كل لاعب بالدور يكتب عنصر. الترتيب الأبعد بياخد نقط أكتر. مفيش قلوب، واللعبة بتخلص لما القايمة تتكمل.</p>`:`<h3>وضع الجمهور 👥</h3><div class="seg" style="width:100%"><button class="${hc.crowd?'':'on'}" data-o="crowd" data-v="0" style="flex:1">عادي (لحد 16)</button><button class="${hc.crowd?'on':''}" data-o="crowd" data-v="1" style="flex:1">جمهور (لحد 20 + شاشة)</button></div>
   <h3>الفئات</h3><div class="srow"><span class="lb"><span class="e">🗂️</span>${hc.cats.length?hc.cats.length+'/6 فئات مختارة':'ماختارتش فئات لسه'}</span><button class="btn sm ghost" data-o="cats">${hc.cats.length?'تعديل':'اختار'}</button></div>
   <h3>عدد الأسئلة</h3><div class="srow slider"><span class="lb"><span class="e">🔁</span>عدد الأسئلة</span><b id="orv" class="rv">${hc.n}</b></div><input type="range" id="orng" min="10" max="30" step="1" value="${hc.n}" class="rng"><div class="rngl"><span>١٠</span><span>٣٠</span></div>
   `}<div class="srow"><span class="lb"><span class="e">👥</span>الحد الأقصى للاعبين</span><span class="stepper"><button data-o="mp" data-v="-1">−</button><b>${hc.maxP}</b><button data-o="mp" data-v="1">+</button></span></div>
   <h3>مين يقدر ينضم؟</h3><div class="seg" style="width:100%"><button class="${hc.appr?'':'on'}" data-o="appr" data-v="0" style="flex:1">أي حد معاه الكود</button><button class="${hc.appr?'on':''}" data-o="appr" data-v="1" style="flex:1">بموافقتي 🔒</button></div>`
-  :`<p class="center">${S.mode==='rk'?'🔟 رتّب القايمة • '+((((window.__rk||{}).RCATS||[]).find(c=>c[0]===(S.rc||'all'))||[0,''])[1])+' • '+(S.rt||30)+' ثانية للدور':(S.mode==='imp'?'🕵️ برا السرب':S.mode==='bluff'?'🎭 بلوف':'🎯 سباق إجابات')+' • '+S.n+' سؤال • '+S.cats.length+' فئة'+(S.tn?' • '+S.tn+' فرق':'')}</p>`;
+  :`<p class="center">${S.mode==='rk'?'🔟 رتّب القايمة • '+((S.rcs||[]).map(k=>(((window.__rk||{}).RCATS||[]).find(c=>c[0]===k)||[0,''])[1]).filter(Boolean).join(' • ')||'🎲 عشوائي')+' • '+(S.rt||30)+' ثانية للدور':(S.mode==='imp'?'🕵️ برا السرب':S.mode==='bluff'?'🎭 بلوف':'🎯 سباق إجابات')+' • '+S.n+' سؤال • '+S.cats.length+' فئة'+(S.tn?' • '+S.tn+' فرق':'')}</p>`;
   const mp=S.mp||16;const seats=Math.max(0,mp-S.pl.length);
   shell(`<div class="roomc"><small>كود الغرفة</small><div class="code">${esc(S.code)}</div>${qrOn?`<div class="qr">${qrHtml(joinUrl(),168)}<small>صوّر الكود بالكاميرا عشان تدخل</small></div>`:''}<div class="rb3"><button class="rbb" data-o="invite"><span>📨</span><b>دعوة</b></button><button class="rbb" data-o="qr"><span>📷</span><b>${qrOn?'إخفاء QR':'QR'}</b></button>${host?'<button class="rbb" data-o="tosettings"><span>⚙️</span><b>إعدادات</b></button>':''}</div></div>
   <div class="panel center"><h3 class="hrow">اللاعبين <i>${S.pl.length} / ${mp}</i></h3><div class="plist">${S.pl.map((p,i)=>`<div class="pl" style="--i:${i}">${avh(p.a,'avl')}<b>${esc(p.n)}</b>${S.tn&&p.tm!==undefined?`<button class="tmb" style="background:${TM[p.tm][1]}" ${host?`data-o="tm" data-v="${p.i}"`:''}>${TM[p.tm][0]}</button>`:''}${p.i===hostPid()?'<em>👑 صاحب الغرفة</em>':p.b?'<em class="rd">بوت</em>':p.i===ME.id?'<em class="you">إنت</em>':'<em class="rd">✅ جاهز</em>'}${p.i===ME.id?'<button class="kx pe" data-o="editme" aria-label="تعديل اسمي وصورتي"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>':''}${host&&i>0?`<button class="kx" data-o="kick" data-v="${p.i}" aria-label="طرد">✖</button>`:(p.b&&p.o===ME.id?`<button class="kx" data-o="botx" data-v="${p.i}" aria-label="شيل البوت">✖</button>`:'')}</div>`).join('')}${seats>0?`<div class="empty">+ ${seats} أماكن فاضية</div>`:''}</div>
@@ -756,7 +757,7 @@ document.addEventListener('click',e=>{
     case 'rh':if(room.host)rkHintReq(ME.id);else NET.send({t:'rh',id:ME.id});return;
     case 'rsug':{const el=document.getElementById('orans');if(el){el.value=t.dataset.t;rkSug();try{el.focus()}catch(e){}}return;}
     case 'rkfin':if(H&&H.ph==='rk'){H.ph='fin';H.ends=0;hostBroadcast();}return;
-    case 'rkc':H.cfg.rc=v;return hostBroadcast();
+    case 'rkc':{const c=H.cfg;c.rcs=c.rcs||[];if(v==='all')c.rcs=[];else{const i=c.rcs.indexOf(v);if(i>=0)c.rcs.splice(i,1);else{const mx=((window.__rk||{}).RCATS||[]).filter(c=>c[0]!=='all').length;if(c.rcs.length>=mx)return;c.rcs.push(v)}}return hostBroadcast();}
     case 'rkt':H.cfg.rt=+v;return hostBroadcast();
     case 'start':return hostStart();
     case 'again':{const h=H;h.rk=null;h.ph='lobby';h.r=0;h.items=[];h.ends=0;h.players.forEach(p=>{p.score=0;p.right=0});hpReset();return hostBroadcast();}
