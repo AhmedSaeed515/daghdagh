@@ -1240,7 +1240,7 @@ function kdView(host,tv){
     const L=k.last||{};
     body=`<div class="ldcard clcard"><div class="res ${L.r?'good':'bad'}">${L.r?`${esc((S.pl[L.by]||{}).n||'')} خمّن صح: ${esc(L.n)}`:`${esc(L.n||'محدش خمّن')}${L.b?(' — '+esc(L.b)):''}`}</div>
       ${L.r?`<div class="ldlast">الدولة كانت ${esc(k.rev||'')}</div>`:''}
-      ${host?'<button class="btn big" data-o="kdn">الجولة الجاية</button>':`<div class="clwait"><span class="dots"><i></i><i></i><i></i></span><b>مستني صاحب الغرفة يبدأ الجولة الجاية</b></div>`}</div>`;
+      ${host?'<div class="kdend"><button class="btn big" data-o="kdn">الجولة الجاية</button><button class="btn ghost" data-o="kdfin">نهاية اللعبة</button></div>':`<div class="clwait"><span class="dots"><i></i><i></i><i></i></span><b>مستني صاحب الغرفة يبدأ الجولة الجاية</b></div>`}</div>`;
   }
   shell(`${bar}${head}${body}`);
 }
@@ -1470,6 +1470,7 @@ document.addEventListener('click',e=>{
     case 'kdgo':{const el=document.getElementById('kdq');return kdSendGuess(el?el.value:'');}
     case 'kdhint':return kdSendHint(v);
     case 'kdn':if(H&&H.ph==='kd'){kdNext();}return;
+    case 'kdfin':if(H&&H.ph==='kd'){H.ph='fin';H.ends=0;hostBroadcast();view();}return;
     case 'mfflip':{MF.seen=1;const el=document.querySelector('.roleflip');if(el){el.classList.add('flipped');setTimeout(()=>{try{view()}catch(e){}},750);}else view();return;}
     case 'mft':H.cfg.dt=+v;return hostBroadcast();
     case 'chgame':{leave();if(X.games)return X.games();return X.home();}
