@@ -444,3 +444,4 @@ html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)) .ldpills{margin-top:26
 html.art .lg .art-board .opt{padding:7px 12px;min-height:0}
 html.art .lg .art-round .opt{min-height:44px;padding:8px 12px}
 html.art .lg .art-board:has(.opts) .opts{max-height:calc(100dvh - 320px);overflow-y:auto;scrollbar-width:none}
+html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)){justify-content:safe center}
