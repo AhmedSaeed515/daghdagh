@@ -5,7 +5,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 ## [3.1.4] - 2026-12-13
 
 ### Changed
-- صحابي uses the app's card language: the sections are cards with a hairline, friend rows are paper rows inside them, the icon is the red mark, and the duplicate title inside the panel is gone (the header already names the screen).
+- صحابي uses the app's card language: the sections are cards with a hairline, friend rows are paper rows inside them, the icon is the red mark, and the duplicate title inside the panel is gone (the header already names the screen). On short phones the cards tighten so the screen still fits above the tab bar.
 
 ## [3.1.3] - 2026-12-13
 
