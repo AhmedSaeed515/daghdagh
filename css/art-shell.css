@@ -340,3 +340,6 @@ html.art .lg .panel.tv .pl{padding:10px 14px;gap:10px}
   html.art .lg .panel.tv .roomc .qr :is(svg,img,canvas){max-width:176px;max-height:176px;width:100%;height:auto}
   html.art .lg .panel.tv .roomc .code{font-size:30px!important}
 }
+/* QR sits on the card, no second frame. Screen name is an ink chip, not a washed pill. */
+html.art .lg .panel.tv .roomc .qr{border:0;background:transparent;padding:4px}
+html.art .lg .panel.tv>h2{background:var(--art-ink);color:var(--art-white);border-radius:999px;padding:7px 18px}
