@@ -1364,7 +1364,8 @@ function mfLobby(host){
   // Every window for the configured max stays on screen at once, so the panel never scrolls.
   const visible=cap;
   const cfg=host&&H?H.cfg:null,requests=host&&H?H.pending:[];
-  const diceSeats=[[],[],[[50,13],[50,85]],[[72,13],[28,13],[50,85]],[[73,13],[27,13],[27,85],[73,85]],[[77,13],[50,9],[23,13],[29,85],[71,85]],[[79,13],[50,9],[21,13],[21,83],[50,88],[79,83]],[[78,13],[50,9],[22,13],[9,49],[22,83],[50,88],[78,83]],[[78,13],[50,9],[22,13],[9,49],[22,83],[50,88],[78,83],[91,49]]];
+  // Bottom row sits on one line at every capacity: the seat nearest the camera used to hang lower than its neighbours.
+  const diceSeats=[[],[],[[50,13],[50,85]],[[72,13],[28,13],[50,85]],[[73,13],[27,13],[27,85],[73,85]],[[77,13],[50,9],[23,13],[29,86],[50,86],[71,86]],[[79,13],[50,9],[21,13],[21,86],[50,86],[79,86]],[[78,13],[50,9],[22,13],[9,49],[22,86],[50,86],[78,86]],[[78,13],[50,9],[22,13],[9,49],[22,86],[50,86],[78,86],[91,49]]];
   const seats=slots.slice(0,visible).map((id,i)=>{
     const pos=dice?`style="--seat-x:${diceSeats[cap][i][0]}%;--seat-y:${diceSeats[cap][i][1]}%"`:'';
     const player=players.get(id);
