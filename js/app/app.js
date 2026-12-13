@@ -43,7 +43,7 @@ function welcome(){
   <button class="btn ghost" data-lga="open">ادخل بالإيميل</button>
   <button class="link" data-act="guest">كمّل من غير حساب</button></div>`);
 }
-const IC={rocket:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c3.5 2.5 5 6 4.5 10l-2 2.5h-5l-2-2.5c-.5-4 1-7.5 4.5-10zM9.5 15l-3.5 3.5M14.5 15l3.5 3.5M12 15v6"/><circle cx="12" cy="9.5" r="1.6"/></svg>',"phone": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"7\" y=\"2.5\" width=\"10\" height=\"19\" rx=\"2.5\"/><path d=\"M10.5 18.5h3\"/></svg>", "q": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M9.2 9.3a3 3 0 1 1 4.3 2.7c-1 .6-1.5 1.1-1.5 2.3M12 17.3v.2\"/></svg>", "moon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z\"/></svg>", "sun": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8\"/></svg>", "on": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z\"/><path d=\"M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12\"/></svg>", "off": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z\"/><path d=\"M16 9.5l5 5M21 9.5l-5 5\"/></svg>", "target": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9.5\"/><circle cx=\"12\" cy=\"12\" r=\"5.5\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\"/></svg>", "list": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6h12M9 12h12M9 18h12M3.5 6h.5M3.5 12h.5M3.5 18h.5\"/></svg>", "grid": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg>"};
+const IC={rocket:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c3.5 2.5 5 6 4.5 10l-2 2.5h-5l-2-2.5c-.5-4 1-7.5 4.5-10zM9.5 15l-3.5 3.5M14.5 15l3.5 3.5M12 15v6"/><circle cx="12" cy="9.5" r="1.6"/></svg>',"phone": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"7\" y=\"2.5\" width=\"10\" height=\"19\" rx=\"2.5\"/><path d=\"M10.5 18.5h3\"/></svg>", "q": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M9.2 9.3a3 3 0 1 1 4.3 2.7c-1 .6-1.5 1.1-1.5 2.3M12 17.3v.2\"/></svg>", "moon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z\"/></svg>", "sun": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8\"/></svg>", "on": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z\"/><path d=\"M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12\"/></svg>", "off": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z\"/><path d=\"M16 9.5l5 5M21 9.5l-5 5\"/></svg>", "target": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9.5\"/><circle cx=\"12\" cy=\"12\" r=\"5.5\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\"/></svg>", "list": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6h12M9 12h12M9 18h12M3.5 6h.5M3.5 12h.5M3.5 18h.5\"/></svg>", "grid": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg>","plus":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg>","hash":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"7\" width=\"18\" height=\"10\" rx=\"2.5\"/><circle cx=\"8\" cy=\"12\" r=\"1.4\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\"/><circle cx=\"16\" cy=\"12\" r=\"1.4\"/></svg>"};
 const FRI='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14c2.8 0 4.5 1.9 4.5 5"/></svg>';
 function profileForm(first){
   clearTimer();if(typeof ONL!=='undefined'&&ONL)ONL.leave();
@@ -82,13 +82,32 @@ function home(){
   clearTimer();G=null;if(typeof ONL!=='undefined'&&ONL)ONL.leave();
   TAB='home';
   const nc=Object.keys(CATS).length;
-  shell(`<div class="hero center">${HomeLogo.markup}<h1>دغدغ</h1><p class="slg">${SLOGAN}</p><div class="pill who">${avh(store.get('myav',''))}أهلاً ${esc(store.get('myname',''))}</div></div>
-  <button class="cta" data-act="online">🎉 اعمل غرفة أو ادخل بكود</button>
-  <button class="mode" data-jx="ot" style="width:100%"><span class="ic">${IC.target}</span><span class="tx"><b>تحدي الفرق (جهاز واحد)</b><small>فريقين، لوحة فئات ونقاط 100 و300 و500.</small></span><span class="ch">‹</span></button>
-  <button class="mode" data-jx="or" style="width:100%"><span class="ic">${IC.list}</span><span class="tx"><b>رتّب القايمة</b><small>أكبر 10 دول، أعلى 10 جبال... كل ما العنصر أبعد نقطه أكتر.</small></span><span class="ch">‹</span></button>
-  <button class="mode" data-act="catsopen" style="width:100%"><span class="ic">${IC.grid}</span><span class="tx"><b>الفئات</b><small>شوف كل الفئات واختار اللي تعجبك.</small></span><span class="ch">‹</span></button>
-  <p class="slg hstat" style="text-align:center;color:var(--mut);font-size:13px">${Q.length} سؤال • ${nc} فئة • سباق إجابات وبلوف مع صحابك أونلاين</p>
-  <div class="foot"><button class="link" data-act="howto">إزاي ألعب؟</button> · <button class="link" data-act="install">ثبّتها كتطبيق 📲</button></div>`,{back:false,nav:true});HomeLogo.animate();
+  shell(`<div class="hero center">${HomeLogo.markup}<p class="slg">${SLOGAN}</p><div class="pill who">${avh(store.get('myav',''))}أهلاً ${esc(store.get('myname',''))}</div></div>
+  <div class="hometabs"><button class="ht on" data-act="htab" data-v="room">${IC.plus}اعمل غرفة</button><button class="ht" data-act="htab" data-v="code">${IC.hash}ادخل الكود</button></div>
+  <div class="htp on" id="htp-room"><button class="cta" data-act="newroom">${IC.plus}اعمل غرفة جديدة</button><p class="hthint">الغرفة بتتفتح على طول، وابعت الكود لأصحابك عشان يدخلوا معاك.</p></div>
+  <div class="htp" id="htp-code"><div class="coderow"><span class="cic">${IC.hash}</span><input id="ocode" maxlength="5" placeholder="اكتب كود الغرفة" autocomplete="off" spellcheck="false"></div><button class="cta" data-act="joincode">ادخل الغرفة</button></div>
+  <div id="frstrip"></div>
+  <p class="slg hstat" style="text-align:center;color:var(--mut);font-size:13px">${Q.length} سؤال • ${nc} فئة • سباق إجابات ورتّب القايمة مع صحابك أونلاين</p>
+  <div class="foot"><button class="link" data-act="howto">إزاي ألعب؟</button> · <button class="link" data-act="install">ثبّتها كتطبيق 📲</button></div>`,{back:false,nav:true});
+  HomeLogo.animate();
+  frStrip();
+}
+function frStrip(){
+  const el=document.getElementById('frstrip');if(!el)return;
+  let list=[];try{list=(window.FR&&FR.list)?FR.list():[]}catch(e){list=[]}
+  if(!list.length){el.innerHTML='';if(!window.__frTried){window.__frTried=1;setTimeout(()=>{try{frStrip()}catch(e){}},3000);}return;}
+  el.innerHTML=`<div class="frsec"><div class="frhead"><b>تحدي أصدقاءك</b><button class="link" data-act="friends">صحابي ‹</button></div><div class="frrow">${list.slice(0,8).map(f=>`<button class="frc" data-act="chalfr" data-v="${esc(f.oid||'')}">${avh(f.av,'fav')}<b>${esc(f.name||'')}</b><small>تحدي</small></button>`).join('')}</div></div>`;
+}
+function htab(k){
+  document.querySelectorAll('.hometabs .ht').forEach(b=>b.classList.toggle('on',b.dataset.v===k));
+  const r=document.getElementById('htp-room'),c=document.getElementById('htp-code');
+  if(r)r.classList.toggle('on',k==='room');if(c)c.classList.toggle('on',k==='code');
+  fitScr();
+}
+function forkView(){
+  shell(`<div class="forknote">الغرفة اتفتحت. اختار تلعب فردي ولا تحدي فرق؟</div>
+  <button class="mode forkcard" data-act="gotsolo"><span class="ic">${IC.target}</span><span class="tx"><b>فردي</b><small>كل واحد من موبايله بكود الغرفة. سباق إجابات أو رتّب القايمة.</small></span><span class="ch">‹</span></button>
+  <button class="mode forkcard" data-act="gotteam"><span class="ic">${IC.list}</span><span class="tx"><b>تحدي الفرق</b><small>فريقين على جهاز واحد، لوحة فئات ٦×٦ ونقاط ١٠٠ لحد ٦٠٠.</small></span><span class="ch">‹</span></button>`,{title:'نوع اللعب'});
 }
 function howto(){shell(`<div class="panel"><h2>إزاي ألعب؟</h2>
 <p><b>🌐 أونلاين:</b> واحد يعمل غرفة ويبعت الكود لصحابه، وكل واحد يدخل بموبايله. صاحب الغرفة يختار النوع والفئات (6 على الأقل) وعدد الأسئلة من 10 لـ 30. صاحب الغرفة لازم يسيب شاشته مفتوحة.</p>
@@ -287,6 +306,12 @@ document.addEventListener('click',e=>{
   if(t.dataset.bv!==undefined)return bluffPick(+t.dataset.bv);
   switch(t.dataset.act){
     case 'online':return openOnline();
+    case 'htab':return htab(t.dataset.v);
+    case 'newroom':return forkView();
+    case 'joincode':return ONL.join();
+    case 'gotsolo':return ONL.create();
+    case 'gotteam':return window.Modes.team();
+    case 'chalfr':{const oid=t.dataset.v;ONL.create().then(()=>{try{window.FR&&FR.invite&&FR.invite(oid)}catch(e){}}).catch(()=>{});return;}
     case 'friends':return FR.open();
     case 'catsopen':return catsBrowser({get:()=>CFG.cats,set:c=>{CFG.cats=c;store.set('cats',c);},onDone:()=>home(),tab:'home'});
     case 'guest':try{localStorage.setItem('lo3ba_guest','1');}catch(e){}return profileForm(true);
