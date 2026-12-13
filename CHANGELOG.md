@@ -5,7 +5,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 ## [3.2.1] - 2026-12-13
 
 ### Changed
-- رتّب القايمة board: the question strip and the slot cards lose the 2px frames and the hard offset shadows for a hairline and a paper fill, the slot numbers become ink badges, and the board packs closer so a long list still fits a 360x640 screen.
+- رتّب القايمة board: the question strip and the slot cards lose the 2px frames and the hard offset shadows for a hairline and a paper fill, the slot numbers become ink badges, and the board packs closer: rows tighten automatically from seven slots up, which is what keeps an eight-item list inside a 360x640 screen.
 - The avatar wrapper's old purple-to-pink gradient is gone. It was showing as a magenta ring around the circular avatar art in every player pill, which broke the no-purple rule; the wrapper is ink now, like the portrait tiles.
 
 ## [3.2.0] - 2026-12-13

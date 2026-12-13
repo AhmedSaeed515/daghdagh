@@ -389,3 +389,7 @@ html.art .lg .art-board .rsb{margin:0}
 /* The avatar wrapper's old purple-to-pink gradient showed as a magenta ring around the circular art. Dark like the portrait tiles. */
 html.art .lg .av{background:var(--art-ink);border-color:var(--art-ink)}
 html.art .lg .art-board .rsb .rp .av,html.art .tvboard .sb .sp .av{background:var(--art-ink)}
+/* رتّب: lists of seven or more pack tighter so the board still fits a 360x640 screen without scrolling. */
+html.art .lg .art-board .rgrid:has(.rs:nth-child(7)){gap:5px}
+html.art .lg .art-board .rgrid:has(.rs:nth-child(7)) .rs{padding:2px 10px;min-height:34px;font-size:13px}
+html.art .lg .art-board .rgrid:has(.rs:nth-child(7)) .rs em{width:24px;height:24px;font-size:13px}
