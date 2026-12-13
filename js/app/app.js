@@ -82,7 +82,7 @@ function games(){
   clearTimer();G=null;if(typeof ONL!=='undefined'&&ONL)ONL.leave();TAB='games';
   const T=window.MODE_TILES||{},order=['classic','rk','ld','mf'];
   const tiles=order.filter(k=>T[k]).map(k=>`<button class="gcard" data-act="pickmode" data-v="${k}"><span class="gpv">${T[k].svg}</span><b>${T[k].name}</b><small>${T[k].tag}</small></button>`).join('');
-  shell(`<div class="ghead"><h2>اختار لعبتك</h2><p class="gsub">كل لعبة بتفتح غرفة بكود خاص، وأصحابك يدخلوا بنفس الكود.</p></div><div class="ggrid">${tiles}</div><p class="ghint">دوس على اللعبة وهتفتحلك الغرفة على طول، وبعدها ابعت الكود لأصحابك.</p>`,{title:'الألعاب',nav:true});
+  shell(`<div class="ghead"><h2>اختار لعبتك</h2><p class="gsub">كل لعبة بتفتح غرفة بكود خاص، وأصحابك يدخلوا بنفس الكود.</p></div><div class="ggrid">${tiles}</div><p class="ghint">دوس على اللعبة وهتفتحلك الغرفة على طول.</p>`,{title:'الألعاب',nav:true});
 }
 function home(){
   clearTimer();G=null;if(typeof ONL!=='undefined'&&ONL)ONL.leave();

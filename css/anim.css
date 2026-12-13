@@ -12,30 +12,31 @@
 .lg .mcard.on .pv{background:#ffd23f}
 @media (max-height:620px){.lg .mcard{padding:5px 7px;font-size:12px}.lg .mcard .pv{width:34px;height:34px;flex-basis:34px}.lg .mcard .pv svg{width:26px;height:26px}}
 
-/* quiz preview: an answer card with a bouncing dot */
-@keyframes ddQuizA{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-@keyframes ddQuizB{0%,100%{opacity:.35}50%{opacity:1}}
-.lg .pvQuiz .qa{animation:ddQuizA 1.5s ease-in-out infinite}
-.lg .pvQuiz .qb{animation:ddQuizB 1.5s ease-in-out infinite .35s}
+/* quiz preview: the answer card pops and its dot bounces across */
+@keyframes ddQuizA{0%,100%{transform:scale(1)}45%{transform:scale(1.14)}70%{transform:scale(.96)}}
+@keyframes ddQuizB{0%{transform:translate(0,0);opacity:1}50%{transform:translate(-9px,-5px);opacity:.45}100%{transform:translate(0,0);opacity:1}}
+.lg .pvQuiz .qa{animation:ddQuizA 1.8s ease-in-out infinite;transform-origin:50% 50%}
+.lg .pvQuiz .qb{animation:ddQuizB 1.8s ease-in-out infinite}
 
-/* rank preview: three bars sliding into order */
-@keyframes ddRankA{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
-@keyframes ddRankB{0%,100%{transform:translateY(4px)}50%{transform:translateY(0)}}
-.lg .pvRank .r1{animation:ddRankA 2.4s ease-in-out infinite}
-.lg .pvRank .r2{animation:ddRankB 2.4s ease-in-out infinite}
-.lg .pvRank .r3{animation:ddRankA 2.4s ease-in-out infinite .6s}
+/* rank preview: the bars actually reorder (top and bottom swap places) */
+@keyframes ddRankTop{0%,25%{transform:translateY(0)}50%,75%{transform:translateY(14px)}100%{transform:translateY(0)}}
+@keyframes ddRankBot{0%,25%{transform:translateY(0)}50%,75%{transform:translateY(-14px)}100%{transform:translateY(0)}}
+@keyframes ddRankMid{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.55)}}
+.lg .pvRank .r1{animation:ddRankTop 2.2s ease-in-out infinite;transform-origin:50% 50%}
+.lg .pvRank .r3{animation:ddRankBot 2.2s ease-in-out infinite;transform-origin:50% 50%}
+.lg .pvRank .r2{animation:ddRankMid 2.2s ease-in-out infinite;transform-origin:100% 50%}
 
-/* dice preview: two dice tumbling */
-@keyframes ddDice1{0%,60%,100%{transform:rotate(0)}20%{transform:rotate(-18deg)}40%{transform:rotate(14deg)}}
-@keyframes ddDice2{0%,60%,100%{transform:rotate(0)}25%{transform:rotate(16deg)}45%{transform:rotate(-12deg)}}
-.lg .pvDice .d1{animation:ddDice1 2.6s ease-in-out infinite;transform-origin:50% 50%}
-.lg .pvDice .d2{animation:ddDice2 2.6s ease-in-out infinite .3s;transform-origin:50% 50%}
+/* dice preview: both dice tumble a full turn and hop */
+@keyframes ddDice1{0%,55%,100%{transform:translate(0,0) rotate(0)}18%{transform:translate(5px,-5px) rotate(-150deg)}36%{transform:translate(1px,-1px) rotate(110deg)}}
+@keyframes ddDice2{0%,55%,100%{transform:translate(0,0) rotate(0)}22%{transform:translate(-5px,3px) rotate(140deg)}42%{transform:translate(-1px,1px) rotate(-100deg)}}
+.lg .pvDice .d1{animation:ddDice1 1.9s cubic-bezier(.4,.1,.3,1) infinite;transform-origin:50% 50%}
+.lg .pvDice .d2{animation:ddDice2 1.9s cubic-bezier(.4,.1,.3,1) infinite .15s;transform-origin:50% 50%}
 
-/* mafia preview: an eye that blinks with a wandering pupil */
-@keyframes ddBlink{0%,92%,100%{transform:scaleY(1)}95%,97%{transform:scaleY(.12)}}
-@keyframes ddPupil{0%,100%{transform:translateX(-2.2px)}50%{transform:translateX(2.2px)}}
-.lg .pvEye .eye{animation:ddBlink 3.6s ease-in-out infinite;transform-origin:50% 50%}
-.lg .pvEye .pup{animation:ddPupil 2.8s ease-in-out infinite}
+/* mafia preview: a wide wandering pupil and a hard blink */
+@keyframes ddBlink{0%,80%,100%{transform:scaleY(1)}84%,88%{transform:scaleY(.08)}92%{transform:scaleY(1)}}
+@keyframes ddPupil{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+.lg .pvEye .eye{animation:ddBlink 2.4s ease-in-out infinite;transform-origin:50% 50%}
+.lg .pvEye .pup{animation:ddPupil 1.7s ease-in-out infinite}
 
 /* ---- in-game feedback ---- */
 /* dice tumbling in when a new round is dealt */
@@ -77,7 +78,7 @@
 @media (prefers-reduced-motion:reduce){.lg .scin,.lg .ldie.roll,.lg .ldrev .rr,.lg .ldrev .ldie.hot,.lg .ldp.on,.lg .finwin .big-emoji,.lg .finwin .cf,.lg .mcard .pv svg *{animation:none!important}}
 
 /* ---- games screen: one animated tile per game ---- */
-.lg .ghead{text-align:center;margin:2px 0 10px}
+.lg .ghead{text-align:center;margin:2px 0 10px;background:var(--card2);border:2.5px solid var(--line);border-radius:14px;padding:9px 10px}
 .lg .ghead h2{margin:0 0 4px;font-size:22px}
 .lg .gsub{margin:0;color:var(--mut);font-size:12.5px;line-height:1.5}
 .lg .ggrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
@@ -87,9 +88,10 @@
 .lg .gcard .gpv svg{width:44px;height:44px;display:block}
 .lg .gcard b{font-size:14px;font-weight:900;line-height:1.2}
 .lg .gcard small{font-size:11px;font-weight:700;color:var(--mut);line-height:1.25}
-.lg .ghint{text-align:center;color:var(--mut);font-size:12px;line-height:1.5;margin:2px 0 0}
+.lg .ghint{text-align:center;color:var(--mut);font-size:12px;line-height:1.5;margin:2px 0 0;background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:6px 8px}
 .lg .mlabel{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card2);border:2.5px solid var(--line);border-radius:12px;padding:8px 10px;margin:2px 0 8px;font-size:15px}
 .lg .mlabel .link{width:auto;margin:0;font-size:12px}
 @media (max-height:620px){.lg .gcard{padding:7px 6px;gap:4px}.lg .gcard .gpv{width:52px;height:52px}.lg .gcard .gpv svg{width:36px;height:36px}.lg .ghead h2{font-size:19px}.lg .ggrid{gap:8px}}
 @media (max-width:340px){.lg .gcard b{font-size:13px}.lg .gcard small{font-size:10px}.lg .gcard .gpv{width:54px;height:54px}.lg .gcard .gpv svg{width:38px;height:38px}}
 @media (max-height:620px){.lg .ghint{display:none}.lg .gsub{font-size:12px}}
+@media (max-height:700px){.lg .ghint{display:none}}
