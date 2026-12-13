@@ -180,6 +180,19 @@ html.art.arc .lg .mfl{outline:2px solid #151515;outline-offset:-2px}
 html.art.arc .lg .mfl .code,html.art.arc .lg .rchip,html.art.arc .lg .art-round .sp b{font-family:DDPixel,Cairo,sans-serif;font-weight:400}
 html.art.arc .lg .mfl:not(.ddl) .mfl-nighttitle h1{text-shadow:3px 3px #754429}
 html.art.arc .lg .mfl:not(.ddl) .mfl-code{box-shadow:2px 2px #06080c;border-radius:0}
+/* Dice lobby: pixel frames on the shell, the 3D table itself stays an illustration. */
+html.art.arc .lg .ddl .ddl-meta,html.art.arc .lg .ddl .mfl-code{border-radius:0;box-shadow:2px 2px #06080c}
+html.art.arc .lg .ddl .ddl-status,html.art.arc .lg .ddl .mfl-seat b,html.art.arc .lg .ddl .mfl-tools button{border-radius:0}
+html.art.arc .lg .ddl .mfl-portrait{border-radius:0;box-shadow:2px 2px #06080c}
+html.art.arc .lg .ddl button.mfl-start{border-radius:0;box-shadow:3px 3px #06080c}
 html.art.arc .lg-app.art-result-screen{background:var(--art-red);background-image:radial-gradient(#992e1b 1px,transparent 1.3px);background-size:16px 16px}
 html.art.arc .art-result-page h1{text-shadow:3px 3px #992e1b}
 html.art.arc .lg .art-result-page .rank{outline:2px solid #151515;outline-offset:-2px}
+/* Classic's new timer replaces .atm, so give it the same arcade dimming. */
+html.art.arc body:has(.art-round,.art-result-page) #arcbg{opacity:.3}
+@media(max-width:345px){
+  html.art .lg .top>.logo b{display:inline;font-size:19px}
+  html.art .lg .top>.logo img{width:28px;height:28px;margin-inline-end:3px!important}
+  html.art .lg .top .rchip{font-size:12px;padding-inline:5px;gap:3px;letter-spacing:1px}
+  html.art .lg .top .rchip span{letter-spacing:1px}
+}
