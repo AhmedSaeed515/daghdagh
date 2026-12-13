@@ -188,6 +188,10 @@ html.art.arc .lg .ddl button.mfl-start{border-radius:0;box-shadow:3px 3px #06080
 html.art.arc .lg-app.art-result-screen{background:var(--art-red);background-image:radial-gradient(#992e1b 1px,transparent 1.3px);background-size:16px 16px}
 html.art.arc .art-result-page h1{text-shadow:3px 3px #992e1b}
 html.art.arc .lg .art-result-page .rank{outline:2px solid #151515;outline-offset:-2px}
+/* In-round card: same shell treatment, square with a 2px dark outline and a hard offset shadow. */
+html.art.arc .lg .ldcard{border-radius:0;outline:2px solid #151515;outline-offset:-2px;box-shadow:4px 4px 0 #080808}
+/* On a 320 phone the player pills are wider than the screen; keep five on one line. */
+@media(max-width:345px){html.art .lg .ldp{min-width:52px;padding-inline:3px;font-size:10px}}
 /* Classic's new timer replaces .atm, so give it the same arcade dimming. */
 html.art.arc body:has(.art-round,.art-result-page) #arcbg{opacity:.3}
 
