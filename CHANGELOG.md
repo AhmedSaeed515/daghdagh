@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.1.8] - 2026-12-13
+
+### Changed
+- شاشة التلفزيون, lobby state: one rounded card instead of a framed box inside a framed box, the room code in pixel digits inside it, the QR in its own rounded frame, the room name on a paper pill so the arcade layer never runs through it, and the joined player as a paper pill. On short screens the QR caps at 176px so the player pill still fits above the fold.
+
 ## [3.1.7] - 2026-12-13
 
 ### Fixed

@@ -327,3 +327,16 @@ html.art .lg .panel.pf>p:last-of-type{font-size:11px;color:var(--art-muted,#5a5a
 /* The chosen avatar keeps its slot: an inset outline, no scale, no box change. */
 html.art .lg .avb.on{transform:none;outline:2px solid var(--art-ink);outline-offset:-2px;background:var(--art-white)}
 html.art .lg .avb{transition:none}
+/* شاشة التلفزيون: the lobby a room looks at together. One card, no nested frames. */
+html.art .lg .panel.tv{background:transparent;border:0;outline:0!important;padding:0;box-shadow:none}
+html.art .lg .panel.tv>h2{font-size:22px;font-weight:600;margin:0 0 10px;letter-spacing:-.01em}
+html.art .lg .panel.tv .roomc{background:var(--art-white);border:1px solid var(--art-ink);border-radius:var(--art-card);padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px;outline:0!important;box-shadow:none}
+html.art .lg .panel.tv .roomc .qr{background:var(--art-white);border:1px solid var(--art-ink);border-radius:18px;padding:10px;box-shadow:none}
+html.art .lg .panel.tv .pl{background:var(--art-paper);border:1px solid var(--art-ink);border-radius:999px;padding:8px 12px;box-shadow:none}
+@media(max-height:620px){html.art .lg .panel.tv .roomc{padding:10px;gap:8px}html.art .lg .panel.tv .roomc .qr{padding:8px}}
+html.art .lg .panel.tv>h2{width:fit-content;margin:0 auto 10px;background:var(--art-paper);border-radius:999px;padding:6px 16px}
+html.art .lg .panel.tv .pl{padding:10px 14px;gap:10px}
+@media(max-height:620px){
+  html.art .lg .panel.tv .roomc .qr :is(svg,img,canvas){max-width:176px;max-height:176px;width:100%;height:auto}
+  html.art .lg .panel.tv .roomc .code{font-size:30px!important}
+}
