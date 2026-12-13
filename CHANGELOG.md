@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.2] - 2026-12-13
+
+### Changed
+- كولدر and حروف الدول: one card per board. The inner panel flattens into the board frame instead of drawing a second border inside it.
+- The اختار button is a black pill like every other primary, not a square block.
+- Hearts on the active red player pill are white instead of red-on-red, and the yellow arcade turn pulse is gone; the red fill carries the turn.
+
 ## [3.3.1] - 2026-12-13
 
 ### Changed

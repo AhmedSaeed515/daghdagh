@@ -418,3 +418,12 @@ html.art.arc .lg .mfl-roster .mfl-strip:has(> :nth-child(9)) .mfl-portrait .av{w
 html.art.arc .lg .mfl-portrait .av{transform:none}
 html.art .lg .art-board .ldcard.clcard{border:1px solid var(--art-ink);box-shadow:none;border-radius:16px;background:var(--art-white)}
 html.art .lg .art-board .clk{border:1px solid var(--art-ink);box-shadow:none;border-radius:10px;background:var(--art-paper);color:var(--art-ink)}
+
+/* one card per board: the board frame is the card, the inner panel flattens into it */
+html.art .lg .art-board .ldcard.clcard{border:0;outline:0;box-shadow:none;border-radius:0;background:transparent;padding:0}
+html.art .lg .art-board .ldcard.clcard .kdrow{margin:6px 0 2px}
+html.art .lg .art-board .ldcard.clcard button.btn{background:var(--art-ink);color:var(--art-white);border:1px solid var(--art-ink);border-radius:999px;box-shadow:none;outline:0;padding:0 18px;height:44px;font-weight:700;font-size:15px}
+html.art.arc .lg .ldp.on{outline:0}
+html.art .lg .art-board .ldp.on .hpk .hx{color:var(--art-white)}
+html.art .lg .art-board .ldp.on .hpk .hx.off{color:rgba(255,255,255,.45)}
+html.art .lg .ldp.on{animation:none}
