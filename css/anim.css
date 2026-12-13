@@ -160,3 +160,8 @@
 .lg .kdg b{font-size:12px;color:var(--mut)}
 .lg .kdg.good b{color:#0b6b4f}
 @media (max-height:620px){.lg .kdrow{margin:6px 0 4px}.lg .kdhb{gap:4px}.lg .kdhbtn{font-size:11px;padding:5px 4px}.lg .kdg{font-size:12px;padding:3px 7px}}
+.lg .pvKd .eq{animation:ddKdEq 2.4s linear infinite;transform-origin:50% 50%}
+.lg .pvKd .mer{animation:ddKdMer 3.2s ease-in-out infinite}
+@keyframes ddKdEq{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.25)}}
+@keyframes ddKdMer{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.4)}}
+@media (prefers-reduced-motion:reduce){.lg .pvKd .eq,.lg .pvKd .mer{animation:none!important}}
