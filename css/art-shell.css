@@ -258,7 +258,7 @@ html.art .lg .art-board .ldpills{display:flex;flex-wrap:wrap;gap:6px;overflow:vi
 html.art .lg .art-board .ldp{flex:1 1 0;min-width:0;background:var(--art-ink);color:var(--art-white);border-radius:999px;padding:5px 8px;font-size:12px;line-height:1.2;font-weight:700;opacity:1;text-align:center;box-shadow:none}
 html.art .lg .art-board .ldp b{display:block;font-size:13px;line-height:1.15}
 html.art .lg .art-board .ldp span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:none}
-html.art .lg .art-board .ldp.out{background:var(--art-raised);color:var(--art-ink);opacity:.65}
+html.art .lg .art-board .ldp.out{background:var(--art-white);color:var(--art-ink);opacity:.6;box-shadow:inset 0 0 0 1px rgba(8,8,8,.25)}
 html.art .lg .art-board .ldp.on{background:var(--art-red);color:var(--art-white);outline:0}
 html.art .lg .qbox{padding:10px 16px;box-sizing:border-box;width:100%;text-align:center;overflow-wrap:anywhere}
 html.art .lg .art-board .qbox{font-size:clamp(15px,4.6vw,20px);line-height:1.3}
@@ -275,3 +275,12 @@ html.art .lg .art-board .rhd{margin:0}
 html.art .lg .art-board .rlk{margin:0}
 html.art .lg .art-board .rsb{margin:0}
 html.art .lg .art-board.tight{padding:4px 8px;gap:4px}
+/* Player chips use the same ink pill as the rest of the boards. Identity stays as a
+   colour bar on the inline-start edge, the active player is red, out players fade. */
+html.art .lg .art-board .rp{background:var(--art-ink);color:var(--art-white);border-radius:999px;box-shadow:inset -4px 0 0 var(--tc);animation:none;transform:none}
+html.art .lg .art-board .rp.on{background:var(--art-red);color:var(--art-white);box-shadow:inset -4px 0 0 #fff;animation:none;transform:none}
+html.art .lg .art-board .rp.out{background:var(--art-white);color:var(--art-ink);opacity:.6;filter:none;box-shadow:inset -4px 0 0 var(--tc),inset 0 0 0 1px rgba(8,8,8,.25)}
+html.art.arc .lg .art-board .rp:not(.on){filter:none;opacity:1}
+html.art.arc .lg .art-board .rp.out{opacity:.6}
+html.art .lg .art-board .rp b{font-size:24px}
+html.art .lg .art-board .rp i{color:var(--art-white)}

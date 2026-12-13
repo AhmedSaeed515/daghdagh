@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.1.3] - 2026-12-13
+
+### Changed
+- رتّب القايمة and the dice board now use the same ink player pills as the other boards: ink fill, the player's colour as a bar on the inline-start edge, the active player in red, out players white and faded.
+
+### Fixed
+- Out players were drawn as ink text on an ink fill, which made them unreadable on the Mafia and dice boards.
+
 ## [3.1.2] - 2026-12-13
 
 ### Changed

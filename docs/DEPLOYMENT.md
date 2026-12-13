@@ -25,3 +25,16 @@ Renaming the repository changes the Pages URL. All paths in the app and `manifes
 ## Custom domain (optional)
 
 Add a `CNAME` file with the domain and set it under `Settings > Pages`. Update `start_url` and `scope` in `manifest.json` only if the app moves to a sub-path.
+
+## Pushing from an agent (fine-grained PAT)
+
+GitHub's "New fine-grained personal access token" form does not always give the token
+what you ask for. Choosing Contents and picking "Read and write" from its menu can land
+on the wrong permission: the token comes out with **Codespaces secrets: read and write**
+and **Contents: read-only**, and `git push` then fails with
+`403 Permission to <owner>/<repo>.git denied`.
+
+What works: create the token, then open it from the token list, press **Edit**, find the
+**Contents** row, set its access to **Read and write** through that row's own dropdown,
+and press **Update**. The token value does not change, so a copy taken before the edit
+stays valid. Check with `git ls-remote` before pushing.
