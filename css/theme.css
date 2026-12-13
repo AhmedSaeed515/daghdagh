@@ -481,3 +481,12 @@ html,body{height:100%;overflow:hidden;position:fixed;width:100%;inset:0}
 .lg .hometabs .ht svg{width:22px;height:22px;flex:0 0 22px}
 .lg .mode .ic svg{width:26px;height:26px}
 .lg .coderow .cic svg{width:22px;height:22px}
+
+/* Header must never clip on narrow phones: the icon buttons keep their size, the middle shrinks,
+   and the wordmark drops to just the logo mark under 345px so the sound button is always fully tappable. */
+.lg .top{min-width:0;flex-wrap:nowrap}
+.lg .top>*{min-width:0}
+.lg .top>.icon{flex:0 0 auto}
+.lg .top>.logo,.lg .top>.tlt{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:0 1 auto}
+.lg .top>.rchip{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:345px){.lg .top{gap:6px}.lg .top>.logo b{display:none}}
