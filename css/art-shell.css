@@ -364,3 +364,6 @@ html.art .tvboard .q{background:var(--art-white);border:1px solid var(--art-ink)
 html.art .tvboard .q::before,html.art .tvboard .q::after{content:none!important;display:none!important}
 html.art .tvboard .opts{order:5}
 html.art .tvboard .rep{order:9;align-self:center;margin:12px auto 0;background:transparent!important;border:0!important;box-shadow:none!important;color:#6f6a66!important;font-size:12px!important;font-weight:600;padding:6px 10px;text-decoration:none}
+/* TV scoreboard: the score is a standalone number, so it stays pixel, but it has to be readable at room distance. */
+html.art .tvboard .sb .sp b{color:var(--art-ink)!important;font-size:15px;line-height:1;font-family:DDPixel,Cairo,sans-serif;font-weight:400}
+html.art .tvboard .sb .sp{gap:10px;padding:8px 14px}

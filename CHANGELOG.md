@@ -5,7 +5,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 ## [3.1.9] - 2026-12-13
 
 ### Changed
-- شاشة التلفزيون, in-round: the board a room reads together. The question is one card with one edge and no hard shadow (the doubled edge came from `.lg .q` at theme.css:356, not the box around it). Category, difficulty and question number are one quiet chip each, so nothing on the screen is louder than the question. Answer rows are paper cards, with the ink kept only for the number badge and the correct answer. The report line moved off the path between question and answers to the bottom of the screen. The question card takes the same 16px radius as the answer cards, so the screen is one shape.
+- شاشة التلفزيون, in-round: the board a room reads together. The question is one card with one edge and no hard shadow (the doubled edge came from `.lg .q` at theme.css:356, not the box around it). Category, difficulty and question number are one quiet chip each, so nothing on the screen is louder than the question. Answer rows are paper cards, with the ink kept only for the number badge and the correct answer. The report line moved off the path between question and answers to the bottom of the screen. The question card takes the same 16px radius as the answer cards, so the screen is one shape. The score in each player pill was drawing in the old yellow at 12px, which read as a red dot from across a room; it is ink now and a size up.
 
 ## [3.1.8] - 2026-12-13
 
