@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.0] - 2026-12-13
+
+### Changed
+- The avatar set is the 25 new characters (`m_` ids). The picker, the profile editor, the player pills and the Mafia portraits all draw from `DD_AV25_IDS` / `DD_AV25_BY_ID`, and the animation CSS is mounted once at boot. Each avatar on a screen gets its own timing, so sixteen of them are not in lockstep.
+- Reduced motion freezes them: with `prefers-reduced-motion: reduce` no element inside an avatar animates.
+- Mafia portraits match the art sheet: 35px avatar inside the 46x44 tile, 32px inside the 43x41 tile for nine or more seats. The old 86% shrink of the avatar is gone, since the new art fills its tile.
+- A saved avatar id the build no longer knows falls back to a valid one at boot, as before. All 24 ids from the previous set map to 24 distinct new faces, so a returning player keeps a face of their own.
+
 ## [3.2.1] - 2026-12-13
 
 ### Changed
