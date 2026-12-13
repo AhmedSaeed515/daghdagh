@@ -908,7 +908,7 @@ function mfView(host,tv){
   const pills=S.pl.map((p,i)=>`<div class="ldp ${al[i]?'':'out'}" style="--tc:${pc(i)}"><span>${esc(p.n)}</span><b>${al[i]?'':'✕'}</b></div>`).join('');
   const head=`<div class="ldpills">${pills}</div>`;
   const bar=(S.ph==='mf'&&k.st!=='roles')?'<div class="bar"><i id="obar"></i></div>':'';
-  const roleChip=myRole?`<div class="mfrole">دورك: <b>${MFN[myRole]}</b>${myRole==='mafia'&&MF.mates&&MF.mates.length?' — معاك: '+MF.mates.map(i=>(S.pl[i]||{}).n||'').map(esc).join('، '):''}</div>`:'';
+  const roleChip=(myRole&&!(S.ph==='mf'&&k.st==='roles'&&!MF.seen))?`<div class="mfrole">دورك: <b>${MFN[myRole]}</b>${myRole==='mafia'&&MF.mates&&MF.mates.length?' — معاك: '+MF.mates.map(i=>(S.pl[i]||{}).n||'').map(esc).join('، '):''}</div>`:'';
   const who=i=>(S.pl[i]||{}).n||'';
   if(tv){
     let body='';
@@ -922,7 +922,7 @@ function mfView(host,tv){
   const aliveIdx=S.pl.map((p,i)=>i).filter(i=>al[i]);
   const picker=(list,act,label)=>`<p class="center" style="color:var(--mut);font-size:13px">${label}</p><div class="opts">${list.map(i=>`<button class="opt" data-o="${act}" data-k="${i}">${esc(who(i))}</button>`).join('')}</div>`;
   if(k.st==='roles'){
-    body=`<div class="qbox big">${myRole?'إنت <b>'+MFN[myRole]+'</b>':'بستلم دورك...'}</div>
+    body=`${myRole?`<button type="button" class="roleflip ${MF.seen?'flipped':''}" data-o="mfflip"><span class="rfi"><span class="rfb rbk"><span>?</span><b>دورك</b><small>دوس على الكارت تشوفه</small></span><span class="rfb rfr"><small>إنت</small><b>${MFN[myRole]}</b><small>${myRole==='mafia'?'إنت واللي معاك بتختاروا ضحية كل ليل':myRole==='sherif'?'كل ليل تسأل عن لاعب تعرف إذا كان مافيا':myRole==='doc'?'كل ليل تحمي لاعب من القتل، وينفع تحمي نفسك':'إنت مع المدينة: لاحظ وصوّت'}</small></span></span></button>`:'<div class="qbox big">بستلم دورك...</div>'}
     <p class="center" style="color:var(--mut);font-size:13px">${myRole==='mafia'?'إنت واللي معاك بتختاروا ضحية كل ليل، وبتتخفوا بالنهار.':myRole==='sherif'?'كل ليل بتسأل عن لاعب تعرف إذا كان مافيا.':myRole==='doc'?'كل ليل بتحمي لاعب من القتل، وينفع تحمي نفسك.':'إنت مع المدينة. بتلاحظ وبتصوّت، وممنوع تقول دورك لو مش عايز.'}</p>
     ${host?'<button class="btn big" data-o="mfn">يلا نبدأ الليل</button>':'<p class="warn">مستني صاحب الغرفة يبدأ...</p>'}`;
   }else if(k.st==='mafia'||k.st==='doc'||k.st==='sherif'){
@@ -1169,6 +1169,7 @@ document.addEventListener('click',e=>{
     case 'ldb':return ldBidSend(LDSEL.n,LDSEL.f);
     case 'ldc':return ldChalSend();
     case 'ldnx':if(H&&H.ph==='lr')ldNextRound();return;
+    case 'mfflip':{MF.seen=1;const el=document.querySelector('.roleflip');if(el){el.classList.add('flipped');setTimeout(()=>{try{view()}catch(e){}},750);}else view();return;}
     case 'mft':H.cfg.dt=+v;return hostBroadcast();
     case 'chgame':{leave();if(X.games)return X.games();return X.home();}
     case 'mk':return mfPickSend(+t.dataset.k);
