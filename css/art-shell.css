@@ -324,3 +324,6 @@ html.art .lg .panel.pf>p:last-of-type{font-size:11px;color:var(--art-muted,#5a5a
   html.art .lg .panel.pf .avgrid{margin:2px 0 8px;gap:6px}
   html.art .lg .panel.pf .sbox{padding:8px}
 }
+/* The chosen avatar keeps its slot: an inset outline, no scale, no box change. */
+html.art .lg .avb.on{transform:none;outline:2px solid var(--art-ink);outline-offset:-2px;background:var(--art-white)}
+html.art .lg .avb{transition:none}

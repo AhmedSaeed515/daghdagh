@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.1.7] - 2026-12-13
+
+### Fixed
+- The chosen avatar no longer scales out of its slot: the selected tile is marked with an inset outline and keeps the same box, so the row keeps its baseline and the last tile keeps its margin.
+- The question-source line is split into two clauses so the English name and the licence each end their own sentence.
+
 ## [3.1.6] - 2026-12-13
 
 ### Changed
