@@ -2,6 +2,13 @@ const dpO=d=>`<span class="dp d${d}">${['','سهل','متوسط','صعب'][d]||'
 // @ts-nocheck
 // Online rooms: each player on their own phone. The room owner's phone runs the game
 // and relays messages through a public ntfy topic (plain HTTPS, works inside the hosted viewer).
+const MODE_TILES={
+ classic:{name:'سباق إجابات',tag:'٤ اختيارات و٢٠ ثانية',svg:'<svg viewBox="0 0 32 32" class="pvQuiz" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect class="qa" x="4" y="5" width="24" height="22" rx="4"/><path d="M9 12h9M9 17h6" stroke-linecap="round"/><circle class="qb" cx="22" cy="20" r="2.6" fill="currentColor" stroke="none"/></svg>'},
+ rk:{name:'رتّب القايمة',tag:'رتّب ١٠ عناصر بالدور',svg:'<svg viewBox="0 0 32 32" class="pvRank" fill="currentColor"><rect class="r1" x="5" y="7" width="22" height="5" rx="2.5"/><rect class="r2" x="5" y="14" width="22" height="5" rx="2.5"/><rect class="r3" x="5" y="21" width="22" height="5" rx="2.5"/></svg>'},
+ ld:{name:'كذّاب الزهر',tag:'زهر سري وزايدات',svg:'<svg viewBox="0 0 32 32" class="pvDice" fill="none" stroke="currentColor" stroke-width="2"><g class="d1"><rect x="4" y="6" width="12" height="12" rx="3"/><circle cx="8" cy="10" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="14" r="1.3" fill="currentColor" stroke="none"/></g><g class="d2"><rect x="16" y="15" width="12" height="12" rx="3"/><circle cx="20" cy="19" r="1.3" fill="currentColor" stroke="none"/><circle cx="24" cy="23" r="1.3" fill="currentColor" stroke="none"/><circle cx="24" cy="19" r="1.3" fill="currentColor" stroke="none"/></g></svg>'},
+ mf:{name:'المافيا',tag:'ليل ونهار وتصويت',svg:'<svg viewBox="0 0 32 32" class="pvEye" fill="none" stroke="currentColor" stroke-width="2.2"><g class="eye"><path d="M3 16c4-6 8.5-9 13-9s9 3 13 9c-4 6-8.5 9-13 9s-9-3-13-9z"/><circle class="pup" cx="16" cy="16" r="3.6" fill="currentColor" stroke="none"/></g></svg>'}
+};
+window.MODE_TILES=MODE_TILES;
 function initOnline(X){
 const {esc,shuffle,norm,Q,CATS,shell:shellRaw,sfx,app,avh,avOK}=X;
 // Re-render guard: the host heartbeat and every state tick call view(). Skip the DOM swap when the markup is
@@ -1045,17 +1052,9 @@ function hostPop(){
   ['hpb','hpp'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});
   document.body.appendChild(b);if(d)document.body.appendChild(d);
 }
-const MPV={
- classic:'<svg viewBox="0 0 32 32" class="pvQuiz" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect class="qa" x="4" y="5" width="24" height="22" rx="4"/><path d="M9 12h9M9 17h6" stroke-linecap="round"/><circle class="qb" cx="22" cy="20" r="2.6" fill="currentColor" stroke="none"/></svg>',
- rk:'<svg viewBox="0 0 32 32" class="pvRank" fill="currentColor"><rect class="r1" x="5" y="7" width="22" height="5" rx="2.5"/><rect class="r2" x="5" y="14" width="22" height="5" rx="2.5"/><rect class="r3" x="5" y="21" width="22" height="5" rx="2.5"/></svg>',
- ld:'<svg viewBox="0 0 32 32" class="pvDice" fill="none" stroke="currentColor" stroke-width="2"><g class="d1"><rect x="4" y="6" width="12" height="12" rx="3"/><circle cx="8" cy="10" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="14" r="1.3" fill="currentColor" stroke="none"/></g><g class="d2"><rect x="16" y="15" width="12" height="12" rx="3"/><circle cx="20" cy="19" r="1.3" fill="currentColor" stroke="none"/><circle cx="24" cy="23" r="1.3" fill="currentColor" stroke="none"/><circle cx="24" cy="19" r="1.3" fill="currentColor" stroke="none"/></g></svg>',
- mf:'<svg viewBox="0 0 32 32" class="pvEye" fill="none" stroke="currentColor" stroke-width="2.2"><g class="eye"><path d="M3 16c4-6 8.5-9 13-9s9 3 13 9c-4 6-8.5 9-13 9s-9-3-13-9z"/><circle class="pup" cx="16" cy="16" r="3.6" fill="currentColor" stroke="none"/></g></svg>'
-};
-const MODE_LIST=[['classic','سباق إجابات'],['rk','رتّب القايمة'],['ld','كذّاب الزهر'],['mf','المافيا']];
-function modeCards(cur){return `<div class="mgrid">${MODE_LIST.map(m=>`<button class="mcard ${cur===m[0]?'on':''}" data-o="mode" data-v="${m[0]}"><span class="pv">${MPV[m[0]]}</span><span>${m[1]}</span></button>`).join('')}</div>`;}
 function lobbyRoom(host){
   const c=lobbyCfg,hc=H?H.cfg:c;
-  const cfgHtml=host?`<h3 id="rsettings">نوع اللعب</h3>${modeCards(hc.mode)}
+  const cfgHtml=host?`<h3 id="rsettings">اللعبة</h3><div class="mlabel"><b>${((window.MODE_TILES||{})[hc.mode]||{}).name||''}</b>${host?'<button class="link" data-o="chgame">تغيير اللعبة</button>':''}</div>
   ${hc.mode==='rk'?`<h3>الفئات <small style="font-weight:700">(من فئة لـ ${((window.__rk||{}).RCATS||[]).filter(c=>c[0]!=='all').length})</small></h3><div class="chips"><button class="chip ${(hc.rcs||[]).length?'':'on'}" data-o="rkc" data-v="all">🎲 عشوائي</button>${((window.__rk||{}).RCATS||[]).filter(c=>c[0]!=='all').map(([k,n])=>`<button class="chip ${(hc.rcs||[]).indexOf(k)>=0?'on':''}" data-o="rkc" data-v="${k}">${n}</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">${(hc.rcs||[]).length?(hc.rcs||[]).length+' فئة مختارة، والقايمة بتطلع من الفئات دي':'عشوائي من كل الفئات'}</p><h3>وقت دور كل لاعب</h3><div class="chips">${[15,30,45,60,90].map(t=>`<button class="chip ${(hc.rt||30)===t?'on':''}" data-o="rkt" data-v="${t}">${t} ثانية</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">قايمة عشوائية، كل لاعب بالدور يكتب عنصر. الترتيب الأبعد بياخد نقط أكتر. مفيش قلوب، واللعبة بتخلص لما القايمة تتكمل.</p>`:hc.mode==='mf'?`<h3>وقت النقاش</h3><div class="chips">${[45,60,90].map(t=>`<button class="chip ${(hc.dt||60)===t?'on':''}" data-o="mft" data-v="${t}">${t} ثانية</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">من 5 لـ 16 لاعب. الأدوار: مافيا + شريف + دكتور + مواطنين. التوزيع: 5-6 مافيا واحد، 7-9 اتنين، 10-13 تلاتة، 14-16 أربعة. الليل بالترتيب: المافيا بتختار الضحية، بعدها الدكتور بيحمي، بعدها الشريف بيتحقق. النهار بيعلن اللي مات بس، من غير ما يقول مين الدكتور ولا الشريف. التصويت: الأغلبية بتخرج وبيبان دورها، ولو الأصوات تعادلت مفيش حد بيخرج.</p>`:hc.mode==='ld'?`<h3>وقت الدور</h3><div class="chips">${[20,30,45].map(t=>`<button class="chip ${(hc.lt||30)===t?'on':''}" data-o="ldt" data-v="${t}">${t} ثانية</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">كل لاعب معاه 5 زهر سري على تليفونه. بالدور كل واحد يزايد على عدد وش معيّن على الترابيزة كلها، أو يقول «كذّاب!». اللي يخسر بيشيل زهرة، واللي يخلص زهره يخرج. الواحات بتحسب أي وش، ومينفعش تزايد على الواحات. من 2 لـ 8 لاعبين.</p>`:`<h3>وضع الجمهور 👥</h3><div class="seg" style="width:100%"><button class="${hc.crowd?'':'on'}" data-o="crowd" data-v="0" style="flex:1">عادي (لحد 16)</button><button class="${hc.crowd?'on':''}" data-o="crowd" data-v="1" style="flex:1">جمهور (لحد 20 + شاشة)</button></div>
   <h3>الفئات</h3><div class="srow"><span class="lb"><span class="e">🗂️</span>${hc.cats.length?hc.cats.length+'/6 فئات مختارة':'ماختارتش فئات لسه'}</span><button class="btn sm ghost" data-o="cats">${hc.cats.length?'تعديل':'اختار'}</button></div>
   <h3>عدد الأسئلة</h3><div class="srow slider"><span class="lb"><span class="e">🔁</span>عدد الأسئلة</span><b id="orv" class="rv">${hc.n}</b></div><input type="range" id="orng" min="10" max="30" step="1" value="${hc.n}" class="rng"><div class="rngl"><span>١٠</span><span>٣٠</span></div>
@@ -1171,6 +1170,7 @@ document.addEventListener('click',e=>{
     case 'ldc':return ldChalSend();
     case 'ldnx':if(H&&H.ph==='lr')ldNextRound();return;
     case 'mft':H.cfg.dt=+v;return hostBroadcast();
+    case 'chgame':{leave();if(X.games)return X.games();return X.home();}
     case 'mk':return mfPickSend(+v);
     case 'mv':return mfVoteSend(+v);
     case 'mfn':if(H&&H.ph==='mf')mfNext();return;
@@ -1209,7 +1209,7 @@ document.addEventListener('input',e=>{if(e.target.id==='orans')rkSug();});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='orans'){e.preventDefault();rkSend(e.target.value);return;}if(e.target.id==='ofake')doFake();if(e.target.id==='oname'||e.target.id==='ocode'){const c=(document.getElementById('ocode')||{}).value;c?join():create();}});
 document.addEventListener('change',e=>{if(e.target.id==='orng'&&H&&H.ph==='lobby'){H.cfg.n=Math.max(10,Math.min(30,+e.target.value||10));hostBroadcast();}});
 (function(){const m=/[?&]tv=([A-Za-z0-9]{5})/.exec(location.search);if(m)setTimeout(()=>tvCode(m[1]),400);})();
-return {open,leave,joinCode,create,join,hostClosed,hostStart:()=>hostStart(),debug:()=>({S,H,room}),mf:()=>({role:MF.role,mates:MF.mates,res:MF.res})};
+return {open,leave,joinCode,create,join,hostClosed,hostStart:()=>hostStart(),debug:()=>({S,H,room}),mf:()=>({role:MF.role,mates:MF.mates,res:MF.res}),createGame:(m)=>{lobbyCfg.mode=m||'classic';if(lobbyCfg.mode==='ld'&&lobbyCfg.maxP>LDMAX)lobbyCfg.maxP=LDMAX;return create();}};
 }
 
 ;
