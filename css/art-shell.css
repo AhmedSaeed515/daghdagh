@@ -269,3 +269,9 @@ html.art .lg .art-board .opt{min-height:46px;padding-block:6px}
 html.art .lg .art-board .btn{min-height:42px}
 html.art .lg .art-board .ldp{padding:4px 7px;font-size:11px}
 html.art .lg .art-board p.center{font-size:12px;margin:0}
+html.art .lg .art-board .rgrid{gap:6px}
+html.art .lg .art-board .rs{min-height:34px}
+html.art .lg .art-board .rhd{margin:0}
+html.art .lg .art-board .rlk{margin:0}
+html.art .lg .art-board .rsb{margin:0}
+html.art .lg .art-board.tight{padding:4px 8px;gap:4px}

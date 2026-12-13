@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.1.2] - 2026-12-13
+
+### Changed
+- The same board treatment the Mafia round got now covers حروف الدول, كولدر, the كذّاب الزهر dice round and رتّب القايمة: one paper card per board, the player row as pills in a single row, and prompts that fit their pill at 360 and 320.
+- The رتّب board uses a tighter card so a 15-item list still fits without scrolling at 360.
+
 ## [3.1.1] - 2026-12-13
 
 ### Fixed
