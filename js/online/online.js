@@ -194,16 +194,33 @@ function join(){
   const code=((document.getElementById('ocode')||{}).value||'').trim().toUpperCase();
   return joinCode(code);
 }
+// A pixel-font code is easy to misread, so accept the obvious misreadings of the same code:
+// S/5, B/8, O/0, I/1, L/1. The literal reading is tried first, then the folded one.
+const CODE_FOLD={'S':'5','B':'8','O':'0','I':'1','L':'1'};
+const CODE_OK=c=>/^[1-4][A-Z2-9]{4}$/.test(c);
+function codeCands(raw){
+  const up=String(raw||'').trim().replace(/\s+/g,'').toUpperCase();
+  const fold=up.replace(/[SBOIL]/g,c=>CODE_FOLD[c]||c);
+  const out=[];for(const c of [up,fold])if(CODE_OK(c)&&out.indexOf(c)<0)out.push(c);
+  return out;
+}
 function joinCode(code){
   if(!readName())return warn('اكتب اسمك الأول');if(window.lgzBad&&window.lgzBad(ME.name))return warn('الاسم ده مش مناسب، غيّره.');
-  code=String(code||'').trim().toUpperCase();
-  if(!/^[1-4][A-Z2-9]{4}$/.test(code))return warn('الكود لازم يكون 5 حروف وأرقام زي 1K7QZ');
-  leave(true);room={code,host:false,t0:Date.now()};NET=connect(code);joinTries=0;lastSt=0;
+  const cands=codeCands(code);
+  if(!cands.length)return warn('الكود لازم يكون 5 حروف وأرقام زي 1K7QZ');
+  code=cands[0];
+  leave(true);room={code,cands,candI:0,host:false,t0:Date.now()};NET=connect(code);joinTries=0;lastSt=0;
   shell(`<div class="panel center"><div class="big-emoji">⏳</div><h2>بدخّلك الغرفة ${esc(code)}...</h2><p>لو اتأخر، يمكن صاحب الغرفة بيراجع طلبات الانضمام، أو اتأكد من الكود وإنه فاتح اللعبة.</p><button class="btn ghost" data-o="leave">رجوع</button></div>`);
   sendJoin();
 }
 function sendJoin(){
   if(!room||room.host||S)return;
+  if(joinTries===2&&room.cands&&room.candI+1<room.cands.length){
+    room.candI++;room.code=room.cands[room.candI];room.t0=Date.now();joinTries=0;
+    try{NET.close()}catch(e){} NET=connect(room.code);
+    const h=document.querySelector('.panel.center h2');if(h)h.textContent='بدخّلك الغرفة '+room.code+'...';
+    NET.send({t:'join',id:ME.id,name:ME.name,av:ME.av});joinT=setTimeout(sendJoin,4000);return;
+  }
   if(joinTries++>=40){leave();msg='الغرفة مردتش. اتأكد من الكود وإن صاحبها لسه فاتح اللعبة.';return lobbyView();}
   NET.send({t:'join',id:ME.id,name:ME.name,av:ME.av});
   joinT=setTimeout(sendJoin,4000);
@@ -503,7 +520,7 @@ function rkAns(id,r,x,sk,timeout){
   const R=window.__rk,L=rkL(),a=R.N(x||'');if(!sk&&!a)return;let hit=-1;
   if(!sk){L.items.forEach((al,i)=>{if(hit<0&&al.some(y=>R.N(y)===a))hit=i;});if(hit<0&&a.length>=6)L.items.forEach((al,i)=>{if(hit>=0)return;if(al.some(y=>{const z=R.N(y);return z.length>=6&&R.lev(a,z)<=1;}))hit=i;});}
   const nm=pl.name;k.vote=null;k.mo=-1;
-  if(hit>=0&&!k.found[hit]){k.found[hit]=1;k.own[hit]=k.turn;pl.score+=hit+1;k.msg=nm+' لقى '+L.disp[hit]+' ترتيبه '+(hit+1)+'، +'+(hit+1);k.mk=1;k.mo=k.turn;k.fail=0;k.hint='';k.hu=0;}
+  if(hit>=0&&!k.found[hit]){k.found[hit]=1;k.own[hit]=k.turn;pl.score+=hit+1;k.msg=nm+' لقى '+L.disp[hit]+' ترتيبه '+mfLobbyNum(hit+1)+'، +'+mfLobbyNum(hit+1);k.mk=1;k.mo=k.turn;k.fail=0;k.hint='';k.hu=0;}
   else{k.fail++;k.mk=0;k.msg=nm+': '+(timeout?'خلص الوقت':hit>=0?'اتقالت قبل كده':sk?'تخطّى':'مش في القايمة');}
   if(k.found.every(v=>v)){k.over=true;h.ends=0;h.lim=0;h.r++;return hostBroadcast();}
   k.turn=(k.turn+1)%h.players.length;h.r++;h.lim=h.cfg.rt||30;h.ends=Date.now()+h.lim*1000;hostBroadcast();
@@ -554,7 +571,7 @@ function rkHintReq(id){
   const pool=withC.length?withC:(fresh.length?fresh:miss);
   const p=pool[Math.floor(Math.random()*pool.length)];k.hinted.push(p);
   const wc=String(L.disp[p]).trim().split(/\s+/).length;
-  k.hint=CL[p]||('اسمه '+(wc>1?wc+' كلمات':'كلمة واحدة'));k.hp=p+1;
+  k.hint=CL[p]||('اسمه '+(wc>1?mfLobbyNum(wc)+' كلمات':'كلمة واحدة'));k.hp=p+1;
   const HMS=8000;k.hu=Date.now()+HMS;if(h.ends)h.ends+=HMS;
   k.fail=0;hostBroadcast();
 }
@@ -981,7 +998,7 @@ function mfView(host,tv){
     ${MF.res?`<div class="res ${MF.res.m?'bad':'good'}">تحقيقك: ${esc(who(MF.res.i))} ${MF.res.m?'مافيا':'مش مافيا'}</div>`:''}
     ${host?'<button class="btn big" data-o="mfn">ابدأ النقاش</button>':''}`;
   }else if(k.st==='disc'){
-    body=`<div class="qbox big">وقت الكلام</div><p class="center" style="color:var(--mut);font-size:13px">اتكلموا في المكالمة أو بصوت عالي: مين مشتبه فيه؟ لسه ${al.filter(Boolean).length} لاعبين</p>
+    body=`<div class="qbox big">وقت الكلام</div><p class="center" style="color:var(--mut);font-size:13px">اتكلموا في المكالمة أو بصوت عالي: مين مشتبه فيه؟ لسه ${mfLobbyNum(al.filter(Boolean).length)} لاعبين</p>
     ${host?'<button class="btn big" data-o="mfn">يلا نصوّت</button>':''}`;
   }else if(k.st==='vote'){
     const list=aliveIdx.filter(i=>i!==my);
@@ -1135,7 +1152,7 @@ function kdHintText(secret,which){
   }
   if(which==='جغرافيا'){
     const near=kdList().filter(o=>o.n!==s.n).map(o=>({o,km:kdDist(s,o)})).sort((a,b)=>a.km-b.km);
-    return 'أقرب دول ليها '+near[0].o.n+' ('+near[0].km+' كم) و'+near[1].o.n+' ('+near[1].km+' كم)';
+    return 'أقرب دول ليها '+near[0].o.n+' ('+mfLobbyNum(near[0].km)+' كم) و'+near[1].o.n+' ('+mfLobbyNum(near[1].km)+' كم)';
   }
   return '';
 }
