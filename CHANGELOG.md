@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.2.0] - 2026-12-13
+
+### Changed
+- Category names no longer carry an emoji. Each category has a pixel SVG glyph drawn inline next to its label, so no handset font can turn it into a box: مصر، تاريخ، جغرافيا، علوم، تكنولوجيا، فن وأدب، ثقافة عامة. The label text is unchanged.
+- Option keys are Latin pixel digits (1 2 3 4) instead of Arabic-Indic, matching the 1/10 counter beside them. Numbers sitting inside an Arabic sentence are untouched.
+- The TV scoreboard score reads in ink at a legible size instead of the old 12px yellow.
+
+### Fixed
+- GitHub Pages mirror: added `.nojekyll` so the mirror serves the built files directly instead of running them through Jekyll.
+
 ## [3.1.9] - 2026-12-13
 
 ### Changed

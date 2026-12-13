@@ -145,7 +145,7 @@ function catsView(){
   const sel=catBr.get();const allOn=sel.length>=Object.keys(CATS).length;
   const counts={};Q.forEach(q=>{counts[q[0]]=(counts[q[0]]||0)+1});
   const normq=norm(catQ);const groups=catGroupsList();
-  const card=k=>{const v=CATS[k],em=v.split(' ')[0],nm=v.slice(em.length).trim();return `<button class="catc ${sel.includes(k)?'on':''}" data-catt="${k}"><span class="ck">✓</span><span class="em">${em}</span><b>${nm}</b><small>${counts[k]||0} سؤال</small></button>`;};
+  const card=k=>`<button class="catc ${sel.includes(k)?'on':''}" data-catt="${k}"><span class="ck">✓</span><span class="em">${(window.CATI||{})[k]||''}</span><b>${CATS[k]}</b><small>${counts[k]||0} سؤال</small></button>`;
   const secs=groups.filter(g=>!catG||g.id===catG).map(g=>{
     let ks=g.keys;
     if(catF==='sel')ks=ks.filter(k=>sel.includes(k));
@@ -186,7 +186,7 @@ function renderClassic(res){
   const it=G.items[G.i],p=G.players[G.turn];
   const L=p.lifes;
   const opts=it.opts.map((o,k)=>{let cls='opt';if(it.removed.includes(k))cls+=' gone';if(res){if(o===it.right)cls+=' right';else if(k===res.pick)cls+=' wrong';}return `<button class="${cls}" data-pick="${k}" ${res||it.removed.includes(k)?'disabled':''}>${esc(o)}</button>`}).join('');
-  shell(`<section class="art-round">${scoreboard()}<div class="qmeta"><span>${CATS[it.cat]}</span>${dpill(it.diff)}<span>${G.i+1}/${G.n}</span></div><div class="barw"><div class="bar"><i id="bar"></i></div><span class="spdl" id="spdl">سرعة +${PTS[it.diff]||10}</span></div>
+  shell(`<section class="art-round">${scoreboard()}<div class="qmeta"><span>${window.catHtml(it.cat)}</span>${dpill(it.diff)}<span>${G.i+1}/${G.n}</span></div><div class="barw"><div class="bar"><i id="bar"></i></div><span class="spdl" id="spdl">سرعة +${PTS[it.diff]||10}</span></div>
   ${qbox(it.text)}<div class="opts">${opts}</div>
   ${res?`<div class="res ${res.ok?'good':'bad'}">${res.msg}</div>${res.ok?`<div class="sbrk"><span>أساسي <b>${an(res.base)}</b></span><span>سرعة <b>${an(res.spd)}</b></span><span class="tot">النقط <b>${an(res.base+res.spd)}</b></span></div>`:''}<button class="btn big" data-act="nextq">${G.i+1>=G.n?'النتيجة':'السؤال الجاي'}</button>`:`<div class="llbox"><div class="llt">🛟 وسائل مساعدة</div><div class="llr"><button class="ll" data-life="half" ${L.half?'':'disabled'}><b class="llc">${L.half?1:0}</b>✂️ 50/50</button><button class="ll" data-life="skip" ${L.skip?'':'disabled'}><b class="llc">${L.skip?1:0}</b>⏭️ تخطي</button><button class="ll" data-life="time" ${L.time?'':'disabled'}><b class="llc">${L.time?1:0}</b>⏱️ +10ث</button></div></div><button class="btn ghost big idk" data-act="idk">مش عارف</button>`}</section>`);
   updateBar();
@@ -224,7 +224,7 @@ function bluffPass(){
 }
 function bluffWrite(msg){
   const it=G.items[G.i],p=G.players[it.who];
-  shell(`${scoreboard()}<div class="qmeta"><span>${CATS[it.cat]}</span><span>جولة ${G.i+1}/${G.n}</span></div>${qbox(it.text)}<p class="center">اكتب إجابة مزيفة تخلّي غيرك يصدّقها، يا ${esc(p.name)}</p>
+  shell(`${scoreboard()}<div class="qmeta"><span>${window.catHtml(it.cat)}</span><span>جولة ${G.i+1}/${G.n}</span></div>${qbox(it.text)}<p class="center">اكتب إجابة مزيفة تخلّي غيرك يصدّقها، يا ${esc(p.name)}</p>
   <div class="ans"><input id="fake" maxlength="40" placeholder="إجابتك المزيفة" autocomplete="off" aria-label="إجابة مزيفة"><button class="btn" data-act="bsend">تمام</button></div><div id="msg" class="warn">${msg||''}</div>`);
   $('#fake').focus();
 }

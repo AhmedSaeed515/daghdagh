@@ -367,3 +367,8 @@ html.art .tvboard .rep{order:9;align-self:center;margin:12px auto 0;background:t
 /* TV scoreboard: the score is a standalone number, so it stays pixel, but it has to be readable at room distance. */
 html.art .tvboard .sb .sp b{color:var(--art-ink)!important;font-size:15px;line-height:1;font-family:DDPixel,Cairo,sans-serif;font-weight:400}
 html.art .tvboard .sb .sp{gap:10px;padding:8px 14px}
+/* Category icons are drawn, not typed: a pixel glyph that no handset font can turn into a box. */
+html.art .cati{width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-inline-end:5px;fill:currentColor}
+html.art .catc .em .cati{width:22px;height:22px;margin:0}
+/* Option keys are standalone numbers, so they are Latin, like the 1/10 counter beside them. */
+html.art .lg .opt::before{content:counter(o);font-family:DDPixel,Cairo,sans-serif;font-weight:400}

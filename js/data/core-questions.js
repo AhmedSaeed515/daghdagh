@@ -1,4 +1,15 @@
-const CATS={eg:'☥ مصر',hist:'🏛️ تاريخ',geo:'🌍 جغرافيا',sci:'⚛️ علوم',tech:'💻 تكنولوجيا',art:'🎬 فن وأدب',gen:'🧠 ثقافة عامة'};
+const CATS={eg:'مصر',hist:'تاريخ',geo:'جغرافيا',sci:'علوم',tech:'تكنولوجيا',art:'فن وأدب',gen:'ثقافة عامة'};
+const CATI={
+eg:'<svg class="cati" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="2" width="2" height="2"/><rect x="6" y="4" width="4" height="2"/><rect x="5" y="6" width="6" height="2"/><rect x="4" y="8" width="8" height="2"/><rect x="2" y="10" width="12" height="3"/></svg>',
+hist:'<svg class="cati" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="12" height="2"/><rect x="4" y="4" width="2" height="7"/><rect x="7" y="4" width="2" height="7"/><rect x="10" y="4" width="2" height="7"/><rect x="2" y="11" width="12" height="2"/></svg>',
+geo:'<svg class="cati" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path fill-rule="evenodd" d="M6 2h4v1H6zM4 3h8v1H4zM3 4h10v8H3zM5 5h6v6H5z"/><rect x="3" y="7" width="10" height="1"/><rect x="7" y="5" width="1" height="6"/></svg>',
+sci:'<svg class="cati" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="2" width="2" height="3"/><rect x="5" y="5" width="6" height="1"/><rect x="4" y="6" width="8" height="2"/><rect x="3" y="8" width="10" height="5"/></svg>',
+tech:'<svg class="cati" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="4" width="8" height="8"/><rect x="6" y="1" width="1" height="3"/><rect x="9" y="1" width="1" height="3"/><rect x="6" y="12" width="1" height="3"/><rect x="9" y="12" width="1" height="3"/><rect x="1" y="6" width="3" height="1"/><rect x="1" y="9" width="3" height="1"/><rect x="12" y="6" width="3" height="1"/><rect x="12" y="9" width="3" height="1"/></svg>',
+art:'<svg class="cati" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="12" height="10"/><rect x="4" y="5" width="8" height="1"/><rect x="4" y="7" width="8" height="1"/><rect x="4" y="9" width="5" height="1"/></svg>',
+gen:'<svg class="cati" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="6" y="2" width="4" height="4"/><rect x="5" y="6" width="6" height="3"/><rect x="6" y="9" width="4" height="1"/><rect x="6" y="11" width="4" height="2"/></svg>'
+};
+window.CATI=CATI;
+window.catHtml=k=>(CATI[k]||'')+(CATS[k]||'');
 // [cat, difficulty 1-3, question, right, wrong1, wrong2, wrong3]
 const Q=[
 ['eg',1,'ما هي عاصمة مصر؟','القاهرة','الإسكندرية','الجيزة','أسوان'],

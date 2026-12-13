@@ -1472,7 +1472,7 @@ function tvView(){
     return shell(`${S.ph==='ir'?'':bar}${tmb}${sb}${inner}`,);
   }
   const q=S.q;if(!q)return;
-  const meta=`<div class="qmeta"><span>${CATS[q.c]||''}</span>${dpO(q.d)}<span>${S.r+1}/${S.n}</span></div>`;
+  const meta=`<div class="qmeta"><span>${window.catHtml?catHtml(q.c):(CATS[q.c]||'')}</span>${dpO(q.d)}<span>${S.r+1}/${S.n}</span></div>`;
   let opts='';
   if(S.o&&S.ph!=='wr')opts=`<div class="opts">${S.o.map((o,k)=>`<div class="opt ${S.ph==='rv'&&k===S.right?'right':''}" style="cursor:default">${esc(o)}</div>`).join('')}</div>`;
   else opts='<p class="center">اللاعبين بيكتبوا إجابات مزيفة...</p>';
