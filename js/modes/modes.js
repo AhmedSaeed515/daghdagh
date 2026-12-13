@@ -30,7 +30,7 @@ function jSetup_(){
   <button class="mdtog ${st.rnd?'on':''}" data-jx="bm"><i></i><span>إخفاء مستوى السؤال قبل الاختيار</span></button>
   <button class="mdtog ${st.tmOn?'on':''}" data-jx="ton"><i></i><span>مؤقت للأسئلة</span></button>
   ${st.tmOn?`<div class="mdrow tmrow"><button class="btn" data-jx="tm" data-d="15">+</button><b class="tmv">${fmt(st.time)}</b><button class="btn" data-jx="tm" data-d="-15">−</button></div>`:''}
-  <button class="btn big" data-jx="start" ${st.cats.length>=2?'':'disabled'}>ابدأ اللعب</button></div>`);
+  <button class="btn big" data-jx="start" ${st.cats.length>=1?'':'disabled'}>ابدأ اللعب</button></div>`);
 }
 function jSaveNames(){if(!J||!J.setup)return;J.setup.names=J.setup.names.map((v,i)=>{const a=document.getElementById('jn'+i);return a?(a.value.trim().slice(0,12)||'فريق '+(i+1)):v;});}
 function jStart(){
@@ -216,7 +216,6 @@ const rView=TK('rv',rView_);
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t||!t.dataset.jx)return;
   const a=t.dataset.jx;
-  if(a==='ot')return window.Modes.team();
   if(a==='or')return window.Modes.rank();
   if(a==='pick'){jSaveNames();const st=J.setup;return window.__catsBrowser({get:()=>st.cats,set:c=>{st.cats=c.slice(0,6);},onDone:()=>window.__back(),tab:'home'});}
   if(a==='rand'){jSaveNames();J.setup.cats=SH(Object.keys(window.CATS)).slice(0,6);return jSetup();}
@@ -257,5 +256,5 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rans'
 window.__rk={N,N0,lev,TY,RC,RCATS,lists:LISTS,sug:(id,raw,found)=>{const ty=TY[id]||id,z=N0(raw).replace(/ /g,''),q=N(raw);if(!z)return[];const done=new Set(found.map(N));const P=pool(ty).filter(o=>!done.has(o.k));
   let a=P.filter(o=>o.k.startsWith(q)||o.z.replace(/ /g,'').startsWith(z));if(a.length<5&&q.length>=2)a=a.concat(P.filter(o=>!a.includes(o)&&o.k.includes(q)));
   return a.filter(o=>o.k!==q).sort((x,y)=>x.d.length-y.d.length).slice(0,8).map(o=>o.d);}};
-window.Modes={team:()=>{J=J&&J.setup&&!J.g?J:null;jSetup();},rank:()=>{R=null;rList();}};
+window.Modes={rank:()=>{R=null;rList();}};
 })();
