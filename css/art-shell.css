@@ -246,3 +246,6 @@ html.art.arc .lg .mfl-portrait .av{transform:scale(.86)}
 }
 
 html.art.arc .lg .ldie{border-radius:0}
+
+/* Whose turn it is must read at rest, not only during the pulse. */
+html.art.arc .lg .ldp.on{outline:3px solid #ffd23f;outline-offset:1px}

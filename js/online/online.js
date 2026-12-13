@@ -756,7 +756,7 @@ function ldSync(){
   const k=S.ld,b=k.b,tot=(k.d||[]).reduce((a,x)=>a+x,0);
   const cn=document.getElementById('ldcn');if(!cn)return;
   const sel=ldSel(ldDefault(tot),tot),minN=b?b.n:1;
-  if(String(sel.n)!==cn.textContent)cn.textContent=sel.n;
+  if(String(sel.n)!==cn.textContent)cn.textContent=mfLobbyNum(sel.n);
   const m=document.getElementById('ldm'),p=document.getElementById('ldp');
   if(m)m.disabled=!(sel.n>minN);
   if(p)p.disabled=!(sel.n<tot);
@@ -793,7 +793,7 @@ function ldView(host,tv){
       const noBid=!!(b&&b.n>=tot&&b.f>=6);
       const faces=[2,3,4,5,6].map(f=>`<button class="ldf" id="ldf${f}" data-o="ldf" data-v="${f}">${ldDie(f,'sm')}</button>`).join('');
       body=`<div class="ldcard"><div class="ldlast">${last}</div>
-      <div class="ldrow"><span class="lb2">عدد الزهر</span><span class="stp"><button id="ldm" data-o="ldcnt" data-v="-1">−</button><b id="ldcn"></b><button id="ldp" data-o="ldcnt" data-v="1">+</button></span><span class="lb2">من ${tot}</span></div>
+      <div class="ldrow"><span class="lb2">عدد الزهر</span><span class="stp"><button id="ldm" data-o="ldcnt" data-v="-1">−</button><b id="ldcn"></b><button id="ldp" data-o="ldcnt" data-v="1">+</button></span><span class="lb2">من ${mfLobbyNum(tot)}</span></div>
       <div class="ldfaces">${faces}</div>
       <div class="ldbtns"><button class="btn" id="ldb" data-o="ldb">زايدة</button>${b?'<button class="btn ch" data-o="ldc">كذّاب!</button>':''}</div>
       ${noBid?'<div class="ldlast" style="margin:5px 0 0">مفيش زايدة ممكنة، لازم تقول كذّاب</div>':''}</div>`;
