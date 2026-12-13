@@ -409,3 +409,10 @@ html.art .lg .art-board .rgrid:has(.rs:nth-child(9)) .rs em{width:22px;height:22
   html.art .lg .art-board .rhd{padding:5px 8px}
   html.art .lg .art-board .rin .mdin{min-height:34px}
 }
+/* New avatar set: the art fills its tile, so the old 86% shrink goes and the sizes match the art sheet. */
+html.art .lg .mfl-portrait .av{width:35px;height:35px;transform:none}
+html.art .lg .mfl-roster .mfl-strip:has(> :nth-child(9)) .mfl-portrait{width:43px;height:41px}
+html.art .lg .mfl-roster .mfl-strip:has(> :nth-child(9)) .mfl-portrait .av{width:32px;height:32px;transform:none}
+html.art.arc .lg .mfl-roster .mfl-strip:has(> :nth-child(9)) .mfl-portrait{width:43px;height:41px}
+html.art.arc .lg .mfl-roster .mfl-strip:has(> :nth-child(9)) .mfl-portrait .av{width:32px;height:32px;transform:none}
+html.art.arc .lg .mfl-portrait .av{transform:none}
