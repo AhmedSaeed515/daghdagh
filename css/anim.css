@@ -165,3 +165,4 @@
 @keyframes ddKdEq{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.25)}}
 @keyframes ddKdMer{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.4)}}
 @media (prefers-reduced-motion:reduce){.lg .pvKd .eq,.lg .pvKd .mer{animation:none!important}}
+.lg .kdend{display:flex;flex-direction:column;gap:7px;margin:8px 0 2px}
