@@ -983,7 +983,7 @@ function clAlive(){return H.players.filter(p=>p.alive);}
 function clHp(hp,max){
   const HX='<svg viewBox="0 0 12 12" class="hx"><path d="M6 10.6C3 8.1 1 6.4 1 4.2 1 2.7 2.2 1.6 3.6 1.6c1 0 1.9.5 2.4 1.3.5-.8 1.4-1.3 2.4-1.3C9.8 1.6 11 2.7 11 4.2c0 2.2-2 3.9-5 6.4z" fill="currentColor"/></svg>';
   const HL='<svg viewBox="0 0 12 12" class="hx off"><path d="M6 10.6C3 8.1 1 6.4 1 4.2 1 2.7 2.2 1.6 3.6 1.6c1 0 1.9.5 2.4 1.3.5-.8 1.4-1.3 2.4-1.3C9.8 1.6 11 2.7 11 4.2c0 2.2-2 3.9-5 6.4z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
-  let o='';for(let i=0;i<(max||4);i++)o+=i<(hp|0)?HX:HL;return '<span class="hpk">'+o+'</span>';
+  let o='';for(let i=0;i<(max||4);i++)o+=i<(hp|0)?HX:HL;return '<i class="hpk">'+o+'</i>';
 }
 function clStart(){
   const h=H;h.players=h.players.filter(p=>!p.bot);
