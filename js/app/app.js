@@ -75,7 +75,7 @@ const SLOGAN='العب، اتحدّى، دغدغ';
 const JR=(()=>{const m=/[?&#]r=([1-4][A-Za-z2-9]{4})(?![A-Za-z0-9])/.exec(location.search+location.hash);return m?m[1].toUpperCase():''})();
 function linkJoin(){
   try{history.replaceState(null,'',location.pathname)}catch(e){}
-  if(profileOk()){ONL.joinCode(JR);return;}
+  if(profileOk()){enterRoomNav(()=>ONL.joinCode(JR));return;}
   shell(`<div class="panel center"><div class="big-emoji">🎮</div><h2>اتدعيت للعب!</h2><p>اكتب اسمك بس وادخل الغرفة ${esc(JR)}.</p><input id="ljname" maxlength="14" placeholder="اسمك" autocomplete="off"><button class="btn big" data-act="lj">ادخل الغرفة</button><button class="btn ghost" data-act="back2home">لأ، رجوع</button></div>`,{back:false,title:'دعوة'});
 }
 function home(){
@@ -276,6 +276,12 @@ function tryBack(fromPop){
   if(CURV&&CURV.n!=='home')return home();
 }
 function doBack(){if(HD>0){try{history.back();return;}catch(e){}}tryBack(false);}
+// A room is not a tracked view: it draws itself. Register one history entry so both the in-app
+// back arrow and the phone's own back return home instead of leaving the document or doing nothing.
+function enterRoomNav(fn){
+  if(!NAVING&&(!CURV||CURV.n!=='room')){CURV={n:'room',f:()=>home()};try{history.pushState({v:1},'');HD++;}catch(e){}}
+  return fn();
+}
 function trk(n,fn,reset){return function(...a){if(n!=='cats')catBr=null;if(reset){VH=[];CURV=null;if(HD>0){const k=HD;HD=0;SKIP++;try{history.go(-k);}catch(e){SKIP--;}}}else if(!NAVING){if(CURV&&CURV.n!==n){VH.push(CURV);try{history.pushState({v:1},'');HD++;}catch(e){}}}CURV={n,f:()=>fn.apply(null,a)};return fn.apply(this,a);}}
 home=trk('home',home,true);setup=trk('setup',setup);catsBrowser=trk('cats',catsBrowser);profileView=trk('me',profileView);installView=trk('inst',installView);howto=trk('how',howto);
 CURV={n:'home',f:()=>home()};const _ool=()=>ONL.open();openOnline=trk('onl',_ool);
@@ -302,10 +308,10 @@ document.addEventListener('click',e=>{
   switch(t.dataset.act){
     case 'online':return openOnline();
     case 'htab':return htab(t.dataset.v);
-    case 'newroom':return ONL.create();
-    case 'joincode':return ONL.join();
-    case 'gotsolo':return ONL.create();
-    case 'chalfr':{const oid=t.dataset.v;ONL.create().then(()=>{try{window.FR&&FR.invite&&FR.invite(oid)}catch(e){}}).catch(()=>{});return;}
+    case 'newroom':return enterRoomNav(()=>ONL.create());
+    case 'joincode':return enterRoomNav(()=>ONL.join());
+    case 'gotsolo':return enterRoomNav(()=>ONL.create());
+    case 'chalfr':{const oid=t.dataset.v;enterRoomNav(()=>ONL.create().then(()=>{try{window.FR&&FR.invite&&FR.invite(oid)}catch(e){}}).catch(()=>{}));return;}
     case 'friends':return FR.open();
     case 'catsopen':return catsBrowser({get:()=>CFG.cats,set:c=>{CFG.cats=c;store.set('cats',c);},onDone:()=>home(),tab:'home'});
     case 'guest':try{localStorage.setItem('lo3ba_guest','1');}catch(e){}return profileForm(true);
@@ -318,7 +324,7 @@ document.addEventListener('click',e=>{
     case 'catsdone':{const o=catBr;catBr=null;if(o&&o.onDone)return o.onDone();return home();}
     case 'rminus':case 'rplus':{const st=RSTEP[CFG.mode];let i=st.indexOf(CFG.rounds);i+=t.dataset.act==='rplus'?1:-1;i=Math.max(0,Math.min(st.length-1,i));CFG.rounds=st[i];return setup(CFG.mode);}
     case 'back':return doBack();case 'home':return home();case 'howto':return howto();
-    case 'lj':{const el=document.getElementById('ljname');const nm=el?el.value.trim().slice(0,14):'';if(!nm){if(el)el.focus();return;}store.set('myname',nm);if(!store.get('myav',''))store.set('myav',AVS[Math.floor(Math.random()*AVS.length)]);return ONL.joinCode(JR);}
+    case 'lj':{const el=document.getElementById('ljname');const nm=el?el.value.trim().slice(0,14):'';if(!nm){if(el)el.focus();return;}store.set('myname',nm);if(!store.get('myav',''))store.set('myav',AVS[Math.floor(Math.random()*AVS.length)]);return enterRoomNav(()=>ONL.joinCode(JR));}
     case 'back2home':return home();
     case 'arcade':{const on=!store.get('arcade',true);store.set('arcade',on);if(window.ARC)ARC.set(on);return profileView();}
     case 'theme':{const d=!store.get('dark',false);store.set('dark',d);document.documentElement.classList.toggle('dk',d);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#14141a':'#efece3';return profileView();}
