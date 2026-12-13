@@ -192,6 +192,13 @@ html.art.arc .lg .art-result-page .rank{outline:2px solid #151515;outline-offset
 html.art.arc .lg .ldcard{border-radius:0;outline:2px solid #151515;outline-offset:-2px;box-shadow:4px 4px 0 #080808}
 /* On a 320 phone the player pills are wider than the screen; keep five on one line. */
 @media(max-width:345px){html.art .lg .ldp{min-width:52px;padding-inline:3px;font-size:10px}}
+/* No clipped pill and no sideways scroll: the row wraps instead. */
+html.art .lg .ldpills{flex-wrap:wrap;overflow:visible;row-gap:4px}
+/* Everything in the dice round follows the shell: square corners, same outline and hard shadow.
+   The dice pips (i) stay round on purpose. */
+html.art.arc .lg .ldcard :is(.stp,button,.ldf,.ldie,.ldmine,.ldsum,.ldrow,.ldfaces){border-radius:0}
+html.art.arc .lg .ldmine{border-radius:0;outline:2px solid #151515;outline-offset:-2px;box-shadow:4px 4px 0 #080808}
+html.art.arc .lg .ldcard button.btn{border-radius:0}
 /* Classic's new timer replaces .atm, so give it the same arcade dimming. */
 html.art.arc body:has(.art-round,.art-result-page) #arcbg{opacity:.3}
 
@@ -237,3 +244,5 @@ html.art.arc .lg .mfl-portrait .av{transform:scale(.86)}
   html.art .lg .top .rchip{font-size:12px;padding-inline:5px;gap:3px;letter-spacing:1px}
   html.art .lg .top .rchip span{letter-spacing:1px}
 }
+
+html.art.arc .lg .ldie{border-radius:0}
