@@ -1047,6 +1047,7 @@ function clSend(ch){if(!S||S.mode!=='cl'||S.ph!=='cl'||!S.cl)return;if(room.host
 function clChal(){if(!S||S.mode!=='cl'||S.ph!=='cl'||!S.cl)return;if(room.host)clChallenge(ME.id);else NET.send({t:'clc',id:ME.id});}
 function clCapSend(txt){if(!S||S.mode!=='cl'||S.ph!=='cl'||!S.cl)return;const x=String(txt||'').trim();if(!x)return;mine.cap=x;if(room.host)clCapital(ME.id,x);else NET.send({t:'clk',id:ME.id,x});view();}
 function clView(host,tv){
+  ldCss();
   const k=S.cl,my=myIndex(),pc=i=>RKC[i%RKC.length];
   const pills=S.pl.map((p,i)=>`<div class="ldp ${k.t===i&&k.al[i]?'on':''} ${k.al?'' :''}" style="--tc:${pc(i)}"><span>${esc(p.n)}</span><b>${clHp(k.hp[i],4)}</b></div>`).join('');
   const head=`<div class="ldpills">${pills}</div>`;
