@@ -310,3 +310,17 @@ html.art .lg .scr.hasnav .scin{padding-bottom:calc(92px + env(safe-area-inset-bo
   html.art .lg .frico svg{width:30px;height:30px}
   html.art .lg .panel.center>p{font-size:12px;margin:4px 0}
 }
+/* حسابي: the shell around the avatar tiles. Tiles themselves are untouched. */
+html.art .lg .panel.pf h3{font-size:12px;font-weight:700;letter-spacing:.04em;margin:12px 0 6px;text-align:start;color:var(--art-ink)}
+html.art .lg .panel.pf .avgrid{gap:8px;margin:4px 0 12px}
+html.art .lg .sg{gap:8px}
+html.art .lg .sg>div{background:var(--art-paper);border:1px solid var(--art-ink);border-radius:14px;padding:8px 4px}
+html.art .lg .sg b{font-size:20px;line-height:1.1}
+html.art .lg .sg small{font-size:10px}
+html.art .lg .panel.pf>p:last-of-type{font-size:11px;color:var(--art-muted,#5a5a5a)}
+@media(max-height:620px){
+  html.art .lg .panel.pf h3{margin:6px 0 4px}
+  html.art .lg .sg>div{padding:6px 3px}
+  html.art .lg .panel.pf .avgrid{margin:2px 0 8px;gap:6px}
+  html.art .lg .panel.pf .sbox{padding:8px}
+}

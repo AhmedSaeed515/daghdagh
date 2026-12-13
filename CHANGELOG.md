@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.1.6] - 2026-12-13
+
+### Changed
+- حسابي: field labels use the app's label style, the four stat cells are paper cells with a hairline inside the results card, and the attribution line is muted. The avatar tiles themselves are untouched.
+
 ## [3.1.5] - 2026-12-13
 
 ### Fixed
