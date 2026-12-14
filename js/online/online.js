@@ -1498,16 +1498,26 @@ function recStats(){try{if(!S||S.ph!=='fin'||S.__rec===S.rid+'|'+S.n)return;cons
 const me=S.pl.find(p=>p.i===ME.id);if(!me||S.pl.length<2)return;const st=X.store.get('stats',{gp:0,w:0,l:0,d:0,vs:{}});st.gp++;const best=Math.max(...S.pl.map(p=>p.s));const uniq=S.pl.filter(p=>p.s===best).length===1;
 if(me.s===best&&uniq)st.w++;else if(me.s<best)st.l++;else st.d++;
 S.pl.forEach(p=>{if(p.i===ME.id)return;const v=st.vs[p.n]||(st.vs[p.n]={w:0,l:0,d:0});if(me.s>p.s)v.w++;else if(me.s<p.s)v.l++;else v.d++;});X.store.set('stats',st);}catch(e){}}
+
+function finArtPage(title,sub,rankRows){
+  return `<div class="art-result-page"><svg aria-hidden="true" class="art-pixel" viewBox="0 0 96 77" shape-rendering="crispEdges"><path fill="#080808" d="M21 5h55v10h15v25H77v8H60v13h12v11H26V61h12V48H20v-8H7V15h14z"/><path fill="#fff" d="M26 10h44v22H59v11H37V32H26zM12 21h10v13H12zm64 0h10v13H76zM43 48h12v17h12v3H31v-3h12z"/><path fill="#080808" d="M47 12h4v8h8v5h-8v8h-4v-8h-8v-5h8z"/></svg><h1>${title}</h1>${sub?`<h2>${sub}</h2>`:''}<div class="rank">${rankRows}</div>${room.host?'<button class="btn big" data-o="again">العب تاني بنفس الغرفة</button>':'<p class="warn">صاحب الغرفة ممكن يبدأ جولة جديدة...</p>'}<button class="btn ghost" data-o="leave">خروج</button></div>`;
+}
+
 function finView(){
   recStats();
   if(S.mode==='kd'){const rows=S.pl.map((p,i)=>({p,i,s:p.s|0})).sort((a,b)=>b.s-a.s);
-    return shell(`<div class="panel center finwin"><i class="cf"></i><i class="cf"></i><i class="cf"></i><i class="cf"></i><i class="cf"></i><i class="cf"></i><div class="big-emoji trophy">🏆</div><h2>الفائز: ${esc(rows[0].p.n)}</h2><div class="rank">${rows.map(x=>`<div class="rk"><span class="who">${avh(x.p.a)}${esc(x.p.n)}</span><span>${x.s} نقطة</span></div>`).join('')}</div>${room.host?'<button class="btn big" data-o="again">العب تاني بنفس الغرفة</button>':'<p class="warn">صاحب الغرفة ممكن يبدأ لعبة جديدة...</p>'}<button class="btn ghost" data-o="leave">خروج</button></div>`,);
+    return shell(finArtPage(rows.length>1&&rows[0].s===rows[1].s?'تعادل':'فوز!',
+      (rows.length>1&&rows[0].s===rows[1].s)?'':'الفائز: '+esc(rows[0].p.n),
+      rows.map((x,k)=>`<div class="rk"><span class="who">${k+1}. ${avh(x.p.a)}${esc(x.p.n)}${x.i===ME.id?' (أنت)':''}</span><span>${x.s} نقطة</span></div>`).join('')),);
   }
   if(S.mode==='cl'){const k=S.cl||{},rows=S.pl.map((p,i)=>({p,i,hp:(k.hp||[])[i]||0})).sort((a,b)=>b.hp-a.hp);
-    return shell(`<div class="panel center finwin"><i class="cf"></i><i class="cf"></i><i class="cf"></i><i class="cf"></i><i class="cf"></i><i class="cf"></i><div class="big-emoji trophy">🏆</div><h2>الفائز: ${esc(rows[0].p.n)}</h2><div class="rank">${rows.map(x=>`<div class="rk"><span class="who">${avh(x.p.a)}${esc(x.p.n)}</span><span>${x.hp?clHp(x.hp,4):'خرج'}</span></div>`).join('')}</div>${room.host?'<button class="btn big" data-o="again">العب تاني بنفس الغرفة</button>':'<p class="warn">صاحب الغرفة ممكن يبدأ لعبة جديدة...</p>'}<button class="btn ghost" data-o="leave">خروج</button></div>`,);
+    return shell(finArtPage(rows.length>1&&rows[0].hp===rows[1].hp?'تعادل':'فوز!',
+      (rows.length>1&&rows[0].hp===rows[1].hp)?'':'الفائز: '+esc(rows[0].p.n),
+      rows.map((x,k)=>`<div class="rk"><span class="who">${k+1}. ${avh(x.p.a)}${esc(x.p.n)}${x.i===ME.id?' (أنت)':''}</span><span>${x.hp} قلب</span></div>`).join('')),);
   }
   if(S.mode==='mf'){const k=S.mf||{},rows=S.pl.map((p,i)=>({p,i,r:(k.rl||[])[i]||''}));const city=k.win==='city';
-    return shell(`<div class="panel center finwin"><i class="cf"></i><i class="cf"></i><i class="cf"></i><i class="cf"></i><i class="cf"></i><i class="cf"></i><div class="big-emoji">${city?'🏙️':'🔪'}</div><h2>${city?'المدينة كسبت':'المافيا كسبت'}</h2><div class="rank">${rows.map(x=>`<div class="rk"><span class="who">${avh(x.p.a)}${esc(x.p.n)}</span><span>${MFN[x.r]||''}</span></div>`).join('')}</div>${room.host?'<button class="btn big" data-o="again">العب تاني بنفس الغرفة</button>':'<p class="warn">صاحب الغرفة ممكن يبدأ لعبة جديدة...</p>'}<button class="btn ghost" data-o="leave">خروج</button></div>`,);
+    return shell(finArtPage(city?'المدينة كسبت':'المافيا كسبت','',
+      rows.map(x=>`<div class="rk"><span class="who">${avh(x.p.a)}${esc(x.p.n)}${x.i===ME.id?' (أنت)':''}</span><span>${MFN[x.r]||''}</span></div>`).join('')),);
   }
   const rows=S.pl.map((p,i)=>({p,i})).sort((a,b)=>b.p.s-a.p.s);const tie=rows.length>1&&rows[0].p.s===rows[1].p.s;
   sfx.win();shell(`<div class="art-result-page"><svg aria-hidden="true" class="art-pixel" viewBox="0 0 96 77" shape-rendering="crispEdges"><path fill="#080808" d="M21 5h55v10h15v25H77v8H60v13h12v11H26V61h12V48H20v-8H7V15h14z"/><path fill="#fff" d="M26 10h44v22H59v11H37V32H26zM12 21h10v13H12zm64 0h10v13H76zM43 48h12v17h12v3H31v-3h12z"/><path fill="#080808" d="M47 12h4v8h8v5h-8v8h-4v-8h-8v-5h8z"/></svg><h1>${tie?'تعادل':'فوز!'}</h1>${tie?'':`<h2>الفائز: ${esc(rows[0].p.n)}</h2>`}${S.tn?(()=>{const t=tmTotals(S.pl,S.tn).map((v,k)=>({v,k})).sort((a,b)=>b.v-a.v);return `<div class="rank">${t.map((x,j)=>`<div class="rk" style="border-inline-start:6px solid ${TM[x.k][1]}"><span class="who">${j+1}. فريق ${TM[x.k][0]}</span><span>${x.v} نقطة</span></div>`).join('')}</div>`;})():''}<div class="rank">${rows.map((x,k)=>`<div class="rk"><span class="who">${k+1}. ${avh(x.p.a)}${esc(x.p.n)}${x.p.i===ME.id?' (أنت)':''}</span><span>${x.p.s} ${S.mode==='ld'?'زهر':'نقطة'}</span></div>`).join('')}</div>
