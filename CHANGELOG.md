@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.5] - 2026-12-14
+
+### Changed
+- كذّاب الزهر now sits inside the art shell: the bid card and the reveal card are hairline paper cards at the 24px card radius with no hard shadow, the bid and reveal buttons are ink pills, the result box is a hairline panel that turns red only when the bid was wrong, and the player strip wraps to two rows so every name is readable while bidding. The dice themselves keep their pixel frames and pip layout.
+
+### Fixed
+- The reveal screen (eight players, five dice each) overflowed the frame at 360x640, 320x568 and 360x520. Rows, the sum line and the strip spacing now compact under 620px of height, and the next-round button stays pinned so it is reachable without scrolling. Measured scroll height equals client height on all three sizes.
+
 ## [3.3.4] - 2026-12-13
 
 ### Changed
