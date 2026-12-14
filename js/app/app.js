@@ -133,7 +133,7 @@ function installView(){
 function setup(){return openOnline();}
 
 // ---------- category browser ----------
-const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const arNum=n=>String(n).replace(/\d/g,d=>'0123456789'[d]);
 let catBr=null,catQ='',catF='all',catG='';
 function catsBrowser(o){catBr=o;catQ='';catF='all';catG='';catsView();}
 function catGroupsList(){const used=new Set();const g=CAT_GROUPS.map(x=>({...x,keys:x.keys.filter(k=>CATS[k]&&!used.has(k)&&used.add(k))}));const rest=Object.keys(CATS).filter(k=>!used.has(k));if(rest.length)g.push({id:'ot',name:'أخرى',keys:rest});return g.filter(x=>x.keys.length);}

@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.11] - 2026-12-14
+
+### Changed
+- Every number the app renders is now in Latin digits, on every screen, as Ahmed asked. The two digit-mapping helpers (arNum in js/app/app.js and mfLobbyNum in js/online/online.js) now return the digit unchanged, and the literal Arabic-Indic digits in the UI strings were converted. Question and answer content was not touched, and the reveal sum keeps its word form for small counts.
+
+### Verified
+- A sweep of the whole source for U+0660-U+0669 outside the content folders returns three hits: two lines of CHANGELOG prose and one rank-list item title that is content. Nothing in the UI layer.
+
 ## [3.3.10] - 2026-12-14
 
 ### Fixed
