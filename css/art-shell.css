@@ -475,8 +475,6 @@ html.art .lg .ldcard .res{margin-top:4px}
 html.art .lg .art-board:has(.ldcard) .ldpills{flex-wrap:wrap;row-gap:5px}
 html.art .lg .art-board:has(.ldcard) .ldp{flex:0 1 auto;min-width:44px;padding:4px 6px;font-size:11px}
 html.art .lg .art-board:has(.ldcard) .ldp span{max-width:72px}
-html.art .lg .art-board:has(.ldrev) .ldpills{flex-wrap:nowrap}
-html.art .lg .art-board:has(.ldrev) .ldp{flex:1 1 0;min-width:0}
 @media (max-height:620px){
 html.art .lg .ldcard .ldrev .ldie.sm{width:20px;height:20px;padding:2px}
 html.art .lg .ldcard .ldrev .ldie.sm i{width:3.5px;height:3.5px}
@@ -486,5 +484,54 @@ html.art .lg .ldcard .ldsum{font-size:11px;margin:2px 0}
 html.art .lg .ldcard .ldsum b{font-size:14px}
 }
 @media (max-height:560px){
+html.art .lg .art-board:has(.ldrev) .ldpills{margin-top:4px}
+html.art .lg .ldcard .ldlast{margin-bottom:2px}
+}
+html.art .lg .ldcard .ldrev .ldie.sm{width:20px;height:20px;padding:2px}
+html.art .lg .ldcard .ldrev .ldie.sm i{width:3.5px;height:3.5px}
+html.art .lg .ldcard .ldsum{font-size:11px;margin:2px 0}
+html.art .lg .ldcard .ldsum b{font-size:15px}
+html.art .lg .ldcard .stp b{font-size:26px;line-height:1;font-weight:900;min-width:26px;display:inline-block;text-align:center;padding-bottom:2px}
+html.art .lg .ldcard .ldlast{font-size:12px;line-height:1.2;margin-bottom:3px}
+html.art .lg .ldcard .ldrev .ldie.sm{width:18px;height:18px;padding:1px}
+html.art .lg .ldcard .ldrev .ldie.sm i{width:3px;height:3px}
+html.art .lg .ldcard .ldrev .rr{padding:0 3px;line-height:1;align-items:center}
+html.art .lg .ldcard .ldrev .rr .dd{gap:2px;align-items:center}
+html.art .lg .ldcard .ldrev{gap:0}
 html.art .lg .art-board:has(.ldrev) .ldpills{margin-top:8px}
+html.art .lg .ldcard .res{padding:4px 8px}
+html.art .lg .ldcard .ldrev .ldie.sm{width:22px;height:22px;padding:2px}
+html.art .lg .ldcard .ldrev .ldie.sm i{width:4px;height:4px}
+@media (max-height:620px){
+html.art .lg .ldcard .ldrev .ldie.sm{width:18px;height:18px;padding:1px}
+html.art .lg .ldcard .ldrev .ldie.sm i{width:3px;height:3px}
+}
+@media (max-height:620px){
+html.art .lg .art-board:has(.ldcard) .ldpills{row-gap:3px;column-gap:5px}
+html.art .lg .art-board:has(.ldcard) .ldp{font-size:10px;padding:3px 5px;min-width:40px}
+html.art .lg .art-board:has(.ldcard) .ldp b{font-size:12px}
+html.art .lg .ldcard .ldsum{font-size:10.5px;margin:1px 0}
+html.art .lg .ldcard .ldsum b{font-size:13px}
+html.art .lg .art-board:has(.ldcard){gap:5px}
+}
+@media (max-height:560px){
+html.art .lg .art-board:has(.ldrev) .ldpills{margin-top:2px}
+html.art .lg .ldcard .ldlast{margin-bottom:1px}
+html.art .lg .ldcard .res{margin-top:2px}
+}
+@media (max-height:620px){
+html.art .lg .art-board:has(.ldcard) .ldpills{margin-top:26px}
+}
+@media (max-height:560px){
+html.art .lg .art-board:has(.ldcard) .ldpills{margin-top:20px}
+html.art .lg .ldcard .ldrev .ldie.sm{width:16px;height:16px;padding:1px}
+html.art .lg .ldcard .ldrev .ldie.sm i{width:2.5px;height:2.5px}
+}
+@media (max-height:620px){
+html.art .lg .ldcard .ldlast{font-size:10.5px;line-height:1.15;margin-bottom:1px}
+html.art .lg .ldcard .ldsum{font-size:10px;margin:1px 0}
+html.art .lg .ldcard .res{margin-top:2px;padding:3px 8px}
+}
+@media (max-height:620px){
+html.art .lg .ldcard .ldrev .rr{font-size:10px;line-height:1.05}
 }

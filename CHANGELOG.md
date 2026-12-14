@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.6] - 2026-12-14
+
+### Fixed
+- كذّاب الزهر: the reveal strip now wraps exactly like the bid strip, so both screens of the same round show every player's name in full at the same width instead of clipping to «أ..». The reveal fits 360x640 and 360x520 exactly (scroll equals client); at 320x568 it is four pixels over and scrolls inside the board with the next-round button pinned.
+
 ## [3.3.5] - 2026-12-14
 
 ### Changed
