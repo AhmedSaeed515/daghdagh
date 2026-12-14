@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.9] - 2026-12-14
+
+### Changed
+- كذّاب الزهر in-round is flat: no cards. One header line carries the round and whose turn it is; the bid is a single chip with the face, the count and the ceiling inside it behind a hairline divider; the player strip is names only; the bid is made with the ink pill flanked by two round buttons at the pill's own height; the secret hand renders at 54px a die and is the largest thing on the board. The reveal matches: a header line, eight rows on the paper with hairline dividers and the challenger's row tinted, a plain sum, a plain result line and one ink pill for the next round.
+- A player at zero dice is marked on the strip with a struck-through name, a small cross and reduced opacity, since the counts that used to carry that state are gone from the strip.
+
+### Verified
+- Eight players: bid and reveal at 360 and 320 with five dice and with three; reveal board 399/399 at 320 with five dice and 423/423 with three; 360x520 board 399/399, page 447/447. Zero-dice state driven through the game's own dice count: the ceiling drops from 40 to 35 and the player's pill strikes through.
+
 ## [3.3.8] - 2026-12-14
 
 ### Added

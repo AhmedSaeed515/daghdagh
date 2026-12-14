@@ -369,6 +369,13 @@ function hostJoin(m){
 const BOTN=['بوت حودة','بوت زيزو','بوت سمسم','بوت فهمي','بوت نونو','بوت كوكو','بوت ميمي','بوت بيبو'];
 let botKey='';
 
+
+
+
+
+
+
+
 function hostAddBot(own){
   const h=H;if(!h||h.ph!=='lobby'||h.cfg.mode==='imp'||h.cfg.mode==='rk'||h.cfg.mode==='ld'||h.cfg.mode==='mf'||h.cfg.mode==='cl'||h.cfg.mode==='kd'||h.players.length>=h.cfg.maxP)return;
   if(h.players.filter(p=>p.bot&&p.own===own).length>=2)return;
@@ -807,7 +814,7 @@ function ldDiceAsk(){
 function ldView(host,tv){
   ldCss();
   const k=S.ld,my=myIndex(),dl=k.d||[],tot=dl.reduce((a,b)=>a+b,0),pc=i=>RKC[i%RKC.length];
-  const pills=S.pl.map((p,i)=>`<div class="ldp ${i===k.t&&dl[i]>0?'on':''} ${dl[i]<=0?'out':''}" style="--tc:${pc(i)}"><span>${esc(p.n)}</span><b>${dl[i]}</b></div>`).join('');
+  const pills=S.pl.map((p,i)=>`<div class="ldp ${i===k.t&&dl[i]>0?'on':''} ${dl[i]<=0?'out':''}" style="--tc:${pc(i)}"><span>${esc(p.n)}</span></div>`).join('');
   const head=`<div class="ldpills">${pills}</div>`;
   const bar=S.ph==='ld'?'<div class="bar"><i id="obar"></i></div>':'';
   if(tv){
@@ -824,29 +831,31 @@ function ldView(host,tv){
       ldSel(ldDefault(tot),tot);
       const noBid=!!(b&&b.n>=tot&&b.f>=6);
       const faces=(S.jk===false?[1,2,3,4,5,6]:[2,3,4,5,6]).map(f=>`<button class="ldf" id="ldf${f}" data-o="ldf" data-v="${f}">${ldDie(f,'sm')}</button>`).join('');
-      body=`<div class="ldcard"><div class="ldlast">${last}</div>
-      <div class="ldrow"><span class="lb2">عدد الزهر</span><span class="stp"><button id="ldm" data-o="ldcnt" data-v="-1">−</button><b id="ldcn"></b><button id="ldp" data-o="ldcnt" data-v="1">+</button></span><span class="lb2">من ${mfLobbyNum(tot)}</span></div>
+      body=`<div class="ldhead">الجولة ${mfLobbyNum(S.r)} · دورك</div>
+      <div class="ldbid">${b?`<span class="ldchip">${ldDie(b.f,'sm')}<i>×</i><b>${mfLobbyNum(b.n)}</b><em>من ${mfLobbyNum(tot)}</em></span><span class="ldwho">${esc((S.pl[b.by]||{}).n||'')}</span>`:'<span class="ldchip none">لسه مفيش زايدة<em>من '+mfLobbyNum(tot)+'</em></span>'}</div>
       <div class="ldfaces">${faces}</div>
-      <div class="ldbtns"><button class="btn" id="ldb" data-o="ldb">زايدة</button>${b?'<button class="btn ch" data-o="ldc">كذّاب!</button>':''}</div>
-      ${noBid?'<div class="ldlast" style="margin:5px 0 0">مفيش زايدة ممكنة، لازم تقول كذّاب</div>':''}</div>`;
+      <div class="ldacts"><button class="ldstep" id="ldm" data-o="ldcnt" data-v="-1">−</button><button class="btn big" id="ldb" data-o="ldb">زايدة</button><button class="ldstep" id="ldp" data-o="ldcnt" data-v="1">+</button><b id="ldcn" hidden></b></div>
+      ${noBid?'<div class="ldhint">مفيش زايدة ممكنة، لازم تقول كذّاب</div>':''}
+      ${b?'<button class="ldchal" data-o="ldc">كذّاب!</button>':''}`;
     }else{
-      body=`<div class="ldcard"><div class="ldlast">${last}</div><div class="ldlast" style="margin:4px 0 0">${meOut?'إنت خرجت من الجولة، بتتفرج':'دور <b>'+esc((S.pl[k.t]||{}).n||'')+'</b>...'}</div></div>`;
+      body=`<div class="ldhead">الجولة ${mfLobbyNum(S.r)} · ${meOut?'إنت خارج الجولة':'دور '+esc((S.pl[k.t]||{}).n||'')}</div>
+      <div class="ldbid">${b?`<span class="ldchip">${ldDie(b.f,'sm')}<i>×</i><b>${mfLobbyNum(b.n)}</b><em>من ${mfLobbyNum(tot)}</em></span><span class="ldwho">${esc((S.pl[b.by]||{}).n||'')}</span>`:'<span class="ldchip none">لسه مفيش زايدة<em>من '+mfLobbyNum(tot)+'</em></span>'}</div>`;
     }
     const fresh=LD.r===S.r&&LD.shown!==LD.r;
     if(fresh)LD.shown=LD.r;
-    const mineRow=dl[my]>0?`<div class="ldmine"><div class="cap">زهرك — سري، ${S.jk===false?'والواحات وش عادي':'والواحات بتحسب أي وش'}</div><div class="dd">${LD.r===S.r&&LD.d.length?LD.d.map(v=>ldDie(v,fresh?'roll':'')).join(''):'<span class="lb2">بستلم زهرك...</span>'}</div></div>`:'';
+    const mineRow=dl[my]>0?`<div class="ldtray"><div class="cap">زهرك</div><div class="dd">${LD.r===S.r&&LD.d.length?LD.d.map(v=>ldDie(v,fresh?'roll':'')).join(''):'<span class="lb2">بستلم زهرك...</span>'}</div></div>`:'';
     body+=mineRow;
   }else if(S.ph==='lr'){
     const r=k.rv;
     const rows=S.pl.map((p,i)=>{const dc=r.dc?r.dc[i]:null;const lose=i===r.l;
       return `<div class="rr ${lose?'lose':''}"><span class="nm">${esc(p.n)}</span><span class="dd">${dc&&dc.length?dc.map(v=>ldDie(v,(v===r.f||(S.jk!==false&&v===1))?'sm hot':'sm')).join(''):'<span class="lb2">خرج</span>'}</span></div>`;}).join('');
-    body=`<div class="ldcard"><div class="ldlast">الزايدة كانت <b>${esc(ldTxt(r.n,r.f))}</b> من ${esc((S.pl[r.bd]||{}).n||'')}، و${esc((S.pl[r.ch]||{}).n||'')} شكّك</div>
+    body=`<div class="ldhead">الجولة ${mfLobbyNum(S.r)} · ${esc((S.pl[r.ch]||{}).n||'')} شكّك في ${esc((S.pl[r.bd]||{}).n||'')}</div>
     <div class="ldrev">${rows}</div>
     <div class="ldsum">على الترابيزة <b>${esc(ldTxt(r.a,r.f))}</b>، والزايدة كانت <b>${esc(ldTxt(r.n,r.f))}</b></div>
-    <div class="res ${r.g?'good':'bad'}">${r.g?'الزايدة كانت صح':'الزايدة كانت غلط'} — <b>${esc((S.pl[r.l]||{}).n||'')}</b> خسر زهرة</div>
-    ${host?'<button class="btn big" data-o="ldnx">الجولة الجاية</button>':'<p class="warn">مستني صاحب الغرفة...</p>'}</div>`;
+    <div class="ldres ${r.g?'good':'bad'}">${r.g?'الزايدة كانت صح':'الزايدة كانت غلط'} — <b>${esc((S.pl[r.l]||{}).n||'')}</b> خسر زهرة</div>
+    ${host?'<button class="btn big ldnx" data-o="ldnx">الجولة الجاية</button>':'<p class="warn">مستني صاحب الغرفة...</p>'}`;
   }
-  shell(`<div class="art-board">${bar}${head}${body}</div>`);
+  shell(`<div class="art-board ldb">${bar}${head}${body}</div>`);
   if(S.ph==='ld'&&my>=0&&dl[my]>0&&k.t===my)ldSync();
   ldDiceAsk();
 }
