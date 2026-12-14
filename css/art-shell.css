@@ -535,3 +535,6 @@ html.art .lg .ldcard .res{margin-top:2px;padding:3px 8px}
 @media (max-height:620px){
 html.art .lg .ldcard .ldrev .rr{font-size:10px;line-height:1.05}
 }
+@media (max-height:620px){
+html.art .lg .ldcard{margin-bottom:0}
+}

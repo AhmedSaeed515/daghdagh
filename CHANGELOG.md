@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.7] - 2026-12-14
+
+### Added
+- كذّاب الزهر has two room settings, in the same sheet as turn time. «زهر لكل لاعب» is three or five, default five. «الواحد جوكر» is on or off, default on, which is the rule the game already played.
+- With the joker on, a one counts toward any bid face and face 1 is not offered, so there is no claim on ones. With it off, ones are an ordinary face: the picker gains a face-1 die, a bid on ones is legal, and a one counts only for ones.
+- The challenge count and the reveal highlight read the same flag, so they cannot disagree. Verified with eight players: 3 dice + joker off gives a ceiling of ٢٤, a face-1 picker, a three-die hand and a ones bid accepted; 3 dice + joker on gives ٢٤, five faces and no face-1 picker; 5 dice + joker off gives ٤٠, six faces and a ones bid accepted.
+
+### Fixed
+- كذّاب الزهر reveal at 320x568 no longer runs past the screen: the card's bottom margin was the last four pixels, not the rows. All three sizes now report scroll equal to client.
+
 ## [3.3.6] - 2026-12-14
 
 ### Fixed
