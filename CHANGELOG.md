@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.8] - 2026-12-14
+
+### Added
+- Search basics: canonical link, Open Graph and Twitter card tags in the head, a robots.txt that allows everything, and a sitemap.xml with the single URL. No analytics, no third-party scripts, no change to how the game behaves.
+
 ## [3.3.7] - 2026-12-14
 
 ### Added
