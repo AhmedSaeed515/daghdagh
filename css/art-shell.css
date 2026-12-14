@@ -447,3 +447,4 @@ html.art .lg .art-board:has(.opts) .opts{max-height:calc(100dvh - 320px);overflo
 html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)){justify-content:safe center}
 html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)){position:relative}
 html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)) > .atm{position:absolute;top:10px;inset-inline-start:12px;margin:0}
+html.art .lg .art-result-page .rank{-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}
