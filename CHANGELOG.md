@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.10] - 2026-12-14
+
+### Fixed
+- The flat in-round rules added in 3.3.9 were scoped to any board containing a player strip, which also matched the مافيا, حروف الدول and the other in-round screens. They are now scoped to the كذّاب الزهر board only, so those screens are back to their previous behaviour. Caught by checking a مافيا board after the push.
+
 ## [3.3.9] - 2026-12-14
 
 ### Changed

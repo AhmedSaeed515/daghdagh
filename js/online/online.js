@@ -376,6 +376,7 @@ let botKey='';
 
 
 
+
 function hostAddBot(own){
   const h=H;if(!h||h.ph!=='lobby'||h.cfg.mode==='imp'||h.cfg.mode==='rk'||h.cfg.mode==='ld'||h.cfg.mode==='mf'||h.cfg.mode==='cl'||h.cfg.mode==='kd'||h.players.length>=h.cfg.maxP)return;
   if(h.players.filter(p=>p.bot&&p.own===own).length>=2)return;
