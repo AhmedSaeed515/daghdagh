@@ -25,11 +25,47 @@ html.art.drb .lg .art-hero{display:flex;flex-direction:column;align-items:flex-s
 /* home: a yellow mascot panel fills the space the reference gives to art */
 html.art.drb .lg .art-home{position:relative}
 html.art.drb .lg .art-home::after{
-  content:"";display:block;margin:14px 0 0;height:clamp(112px,22vh,168px);border-radius:28px;
+  content:"";display:block;margin:10px 0 0;height:clamp(84px,15vh,132px);border-radius:26px;
   background:var(--drb-yellow) url("../assets/logo.svg") center/auto 62% no-repeat;
 }
 html.art.drb .lg .art-hero h1{font-size:clamp(30px,9vw,38px);margin:2px 0 6px;max-width:100%}
 html.art.drb .lg .art-hero p{color:#100f06a8;font-size:13px;margin:0}
+
+
+/* tiles size to their content: no fixed height, name pill inside the padding */
+html.art.drb .lg .gcard{height:auto!important;min-height:100px!important;padding:11px!important;overflow:hidden;box-sizing:border-box}
+html.art.drb .lg .gcard b{display:block;width:100%;box-sizing:border-box;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;padding:7px 8px}
+html.art.drb .lg .gcard small{display:block;width:100%;text-align:center;margin-top:4px}
+html.art.drb .lg .ggrid{margin-bottom:12px}
+@media(max-height:600px){
+  html.art.drb .lg .art-home::after{display:none!important}
+  html.art.drb .lg .art-hero h1{font-size:26px}
+  html.art.drb .lg .art-hero p{font-size:12px;margin-top:5px}
+  html.art.drb .lg .ghead h1{font-size:24px}
+  html.art.drb .lg .ghead .gsub{font-size:11.5px}
+  html.art.drb .lg .gcard{min-height:78px!important;padding:7px!important;border-radius:20px}
+  html.art.drb .lg .gcard b{font-size:12.5px;padding:5px 6px}
+  html.art.drb .lg .gcard small{font-size:9.5px;margin-top:2px}
+  html.art.drb .lg .gcard .gpv{height:26px;width:26px;margin-bottom:0}
+  html.art.drb .lg .gcard .gpv svg{width:25px;height:25px}
+  html.art.drb .lg .ggrid{gap:8px;margin-top:6px}
+  html.art.drb .lg .ghead h1{font-size:26px}
+  html.art.drb .lg .ghead .gsub{font-size:12px}
+  html.art.drb .lg .art-hero h1{font-size:28px}
+  html.art.drb .lg .art-home::after{height:76px;margin-top:8px}
+}
+/* home: one primary action, and the room code as its own card */
+html.art.drb .lg .hometabs{border:0;background:transparent;padding:0;display:block}
+html.art.drb .lg .hometabs .ht[data-v=code]{display:none}
+html.art.drb .lg .hometabs .ht[data-v=room]{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;font-size:15px;border-radius:999px}
+html.art.drb .lg #htp-code{display:block!important;background:#fff;border-radius:24px;padding:10px;margin-top:8px}
+html.art.drb .lg #htp-code .coderow{background:var(--drb-paper);border-radius:999px;padding:6px 14px}
+html.art.drb .lg #htp-code .coderow input{font-size:16px;font-weight:700;letter-spacing:.06em}
+html.art.drb .lg #htp-code .cta{width:100%;margin-top:8px;min-height:44px;background:var(--drb-teal);color:#fff}
+html.art.drb .lg #htp-room{display:block}
+html.art.drb .lg #htp-room .hthint{font-size:12px;margin:8px 2px 0}
+html.art.drb .lg .art-hero p{margin:14px 0 0;line-height:1.45}
+html.art.drb .lg .art-hero h1{margin:2px 0 0;line-height:1.02}
 
 /* surfaces */
 html.art.drb .lg :is(.panel,.roomc){background:#fff;border:0;border-radius:var(--art-card);box-shadow:none;color:var(--drb-ink)}
@@ -75,7 +111,7 @@ html.art.drb .lg .gcard:active{transform:scale(.97);filter:brightness(.98)}
 html.art.drb .lg .gcard b{font-family:var(--drb-display);font-weight:800;font-size:15px;line-height:1.05;color:var(--drb-ink);background:#fff;border-radius:16px;padding:7px 10px;display:inline-block}
 html.art.drb .lg .gcard small{color:#100f06c2;font-size:11px;font-weight:600;line-height:1.2}
 html.art.drb .lg .gcard .gpv{display:block;height:40px;width:40px;margin:0 0 2px;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--drb-ink)}
-html.art.drb .lg .gcard .gpv svg{width:36px;height:36px;color:var(--drb-ink)}
+html.art.drb .lg .gcard .gpv svg{width:34px;height:34px;color:var(--drb-ink)}
 html.art.drb .lg .ghint{color:#100f0680;font-size:12px;text-align:center}
 /* in-round */
 html.art.drb .lg .art-round .sb .sp,html.art.drb .lg .art-round .sp{background:#fff;border:0;border-radius:999px;font-weight:700}
@@ -118,4 +154,16 @@ html.art.drb .lg :is(button,input,[tabindex]):focus-visible{outline:3px solid va
   html.art.drb .lg .gcard{border-radius:22px;padding:10px}
   html.art.drb .lg .art-round .q{font-size:clamp(21px,6.8vw,26px)}
   html.art.drb .lg .art-round .opt{min-height:46px}
+}
+@media(max-height:580px){
+  html.art.drb .lg .ghead small{display:none}
+  html.art.drb .lg .ghead h1{font-size:22px;margin:0}
+  html.art.drb .lg .ghead .gsub{font-size:11px;margin:2px 0 0}
+  html.art.drb .lg .ggrid{gap:7px;margin-top:5px}
+  html.art.drb .lg .gcard{min-height:70px!important;padding:6px!important;border-radius:18px}
+  html.art.drb .lg .gcard b{font-size:12px;padding:4px 5px}
+  html.art.drb .lg .gcard small{font-size:9px;margin-top:1px}
+  html.art.drb .lg .gcard .gpv{height:22px;width:22px}
+  html.art.drb .lg .gcard .gpv svg{width:21px;height:21px}
+  html.art.drb .lg .ghint{font-size:11px;margin-top:6px}
 }

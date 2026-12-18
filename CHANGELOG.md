@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.17] - 2026-12-18
+
+### Changed
+- Preview theme (`?theme=drb`): the game tiles size to their content instead of a fixed height, so the name pill and the subtitle stay inside the tile at 320 as well as 360; the five tile glyphs are redrawn as one clear mark each (speech bubble, three bars, two dice, a single أ, a globe); the home puts the room-code entry in its own card with the join action in teal, and «اعمل غرفة» is the single black primary action; the greeting line under the headline has room to breathe.
+
 ## [3.3.16] - 2026-12-18
 
 ### Added
