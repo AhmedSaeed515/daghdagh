@@ -244,3 +244,10 @@ html.art.drb.nx .lg .art-round{flex:1 1 auto}
   html.art.drb.nx .lg .art-round .llbox>.llr>.ll{flex:0 0 auto!important;min-width:0!important;padding:0 5px!important;font-size:9px!important;line-height:1.1!important;gap:2px!important;letter-spacing:0!important;white-space:nowrap!important}
   html.art.drb.nx .lg .art-round .llbox>.llr>.ll .llc{min-width:12px!important;height:12px!important;font-size:8px!important;padding:0 2px!important}
 }
+
+@media(max-height:700px){
+  html.art.drb.nx .lg .art-round .sb .sp{font-size:11px!important}
+  html.art.drb.nx .lg .art-round .sb .sp .who{display:inline-block!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;max-width:100%!important;min-width:0!important}
+  html.art.drb.nx .lg .art-round .sb .sp .who .av{vertical-align:-4px!important}
+  html.art.drb.nx .lg .art-round .sb .sp b{font-size:12.5px!important}
+}
