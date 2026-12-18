@@ -443,6 +443,7 @@ function hostBye(id){const h=H;if(h.ph!=='lobby')return;const i=h.players.findIn
 function pickItems(cfg){return X.picker.pick(cfg.cats,cfg.diff,cfg.n);}
 function hostStart(){
   const h=H;if(h.cfg.mode==='qr'){if(h.players.length<2){hostBroadcast();return;}return qrStart();}
+  if(h.cfg.mode==='mia'){if(h.players.length<2){hostBroadcast();return;}return miaStart();}
   if(h.cfg.mode==='kd'){if(h.players.filter(p=>!p.bot).length<2){hostBroadcast();return;}return kdStart();}
   if(h.cfg.mode==='cl'){if(h.players.filter(p=>!p.bot).length<3){hostBroadcast();return;}return clStart();}
   if(h.cfg.mode==='mf'){if(h.players.filter(p=>!p.bot).length<5){hostBroadcast();return;}return mfStart();}

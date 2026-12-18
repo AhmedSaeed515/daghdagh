@@ -642,3 +642,5 @@ html.art.drb.nx .lg .scin:has(>.roomc) .srow.slider{margin-bottom:2px}
 html.art.drb.nx .lg .scin:has(>.roomc) input.rng{display:block;width:auto!important;margin:10px 14px 6px!important;box-sizing:border-box;padding:0}
 html.art.drb.nx .lg .scin:has(>.roomc) .rngl{padding-inline:16px!important}
 html.art.drb.nx .lg .scin:has(>.roomc) .srow.slider+input.rng{width:calc(100% - 32px)!important;margin:10px auto 6px!important;display:block}
+html.art.drb.nx .lg:has(.qrs) #hpb{display:none!important}
+html.art.drb.nx body:has(.qrs) #hpb,html.art.drb.nx body:has(.qrs) #hpp{display:none!important}
