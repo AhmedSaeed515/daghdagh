@@ -238,3 +238,8 @@ html.art.drb.nx .lg .art-round{flex:1 1 auto}
   html.art.drb.nx .lg .art-round>.sbrk{grid-area:sbrk;justify-self:center}
   html.art.drb.nx .lg .art-round>.btn[data-act=nextq]{grid-area:next;justify-self:stretch;min-height:44px!important}
 }
+
+@media(max-height:700px){
+  html.art.drb.nx .lg .art-round>.llr{gap:4px}
+  html.art.drb.nx .lg .art-round>.llr>.ll{flex:1 1 0;min-width:0;justify-content:center;padding-left:3px;padding-right:3px;font-size:10.5px;line-height:1.15;letter-spacing:0}
+}
