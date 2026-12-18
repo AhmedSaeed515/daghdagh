@@ -651,3 +651,4 @@ html.art.drb.nx .lg .scin:has(>.roomc) input.rng{background-image:linear-gradien
 /* v89 country flags beside names */
 html.art.nx .cfl{display:inline-block;width:1.35em;height:.95em;object-fit:cover;border-radius:3px;vertical-align:-.06em;box-shadow:0 0 0 1px rgba(0,0,0,.18);flex:0 0 auto}
 html.art.nx .cflw{display:inline-flex;align-items:center;gap:.38em;line-height:inherit;vertical-align:baseline}
+html.art.nx .q .cfl,html.art.nx .q.sm .cfl{height:.72em;width:auto;max-height:20px;border-radius:2px}
