@@ -251,3 +251,47 @@ html.art.drb.nx .lg .art-round{flex:1 1 auto}
   html.art.drb.nx .lg .art-round .sb .sp .who .av{vertical-align:-4px!important}
   html.art.drb.nx .lg .art-round .sb .sp b{font-size:12.5px!important}
 }
+
+/* answered state: pills stay pills, the question grows, one action only */
+@media(max-height:700px){
+  html.art.drb.nx .lg .art-round{grid-template-rows:none!important;align-content:start!important}
+  html.art.drb.nx .lg .art-round>.q{height:auto!important;min-height:0!important;max-height:none!important}
+  html.art.drb.nx .lg .art-round.art-reveal>.opts{grid-auto-rows:min-content!important;align-content:start!important}
+  html.art.drb.nx .lg .art-round.art-reveal>.opts .opt{min-height:46px!important;height:auto!important}
+  html.art.drb.nx .lg .art-round.art-reveal>.hbw{display:none!important}
+}
+@media(max-width:359px){
+  html.art.drb.nx .lg .art-round>.rank{display:none!important}
+}
+@media(max-width:600px){
+  html.art.drb.nx .lg .art-round>.sb .sp .who .av{display:none!important}
+  html.art.drb.nx .lg .art-round>.sb .sp .who{display:block!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;min-width:0!important;flex:1 1 auto!important}
+  html.art.drb.nx .lg .art-round>.sb .sp{min-width:0!important}
+}
+
+/* answered state may exceed the screen: let it scroll rather than cut the question */
+html.art.drb.nx .lg .scr:has(.art-round.art-reveal){overflow-y:auto!important;overflow-x:hidden!important}
+html.art.drb.nx .lg .art-round.art-reveal{min-height:auto!important;height:auto!important}
+html.art.drb.nx .lg .art-round.art-reveal>.q{min-height:max-content!important}
+
+/* answered state: options are cards, not circles - the box is tall now, so cap the radius */
+html.art.drb.nx .lg .art-round.art-reveal>.opts .opt{border-radius:24px!important}
+
+@media(max-width:359px){
+  html.art.drb.nx .lg .art-round>.sb .sp{padding:4px 6px!important;font-size:10.5px!important;gap:4px!important}
+  html.art.drb.nx .lg .art-round>.sb .sp b{font-size:11.5px!important}
+}
+
+/* answered state at 360: keep «التالي» above the fold */
+html.art.drb.nx .lg .art-round.art-reveal>.rank{max-height:56px!important;overflow:hidden!important}
+html.art.drb.nx .lg .art-round.art-reveal>.opts .opt{min-height:42px!important}
+html.art.drb.nx .lg .art-round.art-reveal>.opts .opt small{font-size:9.5px!important;line-height:1.2!important}
+
+@media(max-height:560px){
+  html.art.drb.nx .lg .art-round.art-reveal>.rank{display:none!important}
+}
+
+@media(max-height:700px){
+  html.art.drb.nx .lg .art-round.art-reveal>.rank{max-height:none!important;overflow:visible!important}
+  html.art.drb.nx .lg .art-round.art-reveal>.rank>.rk:nth-child(n+2){display:none!important}
+}
