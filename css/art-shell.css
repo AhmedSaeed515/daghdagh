@@ -613,3 +613,8 @@ html.art .lg .ldstep{width:40px;height:40px;min-width:40px;font-size:18px}
 html.art .lg .ldnx{height:40px;margin-top:4px}
 html.art .lg .ldrev .rr{font-size:11px;padding:0 2px}
 }
+html.art .lg .kdhlock{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:rgba(8,8,8,.55);margin-top:6px}
+html.art .lg .kdhlock b{font-size:13px;color:var(--art-ink);font-variant-numeric:tabular-nums}
+html.art .lg .kdhn{display:block;text-align:center;font-size:11px;color:rgba(8,8,8,.5);margin-top:4px}
+html.art .lg .kdhb{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+html.art .lg .kdg b{font-size:12px}

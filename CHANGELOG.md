@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.12] - 2026-12-18
+
+### Changed
+- كولدر: the game picks the country now. The picker step is gone from the flow, the country is chosen on the host phone and never enters the shared state, and guesses are scored there, so no guessing phone ever holds the answer. Every player gets the same guess screen.
+- كولدر: a far guess now carries a distance. «بعيد» and «بعيد خالص» print the kilometres alongside the word, rounded to the nearest 100; close and very close keep their word alone.
+- كولدر: hints are locked when the round starts. The room setting «التلميح بيتفتح بعد» is 5, 10 or 15 minutes, and after it elapses any player can open the next hint, which then shows for everyone. The capital hint is gone; the first hint is now the country's position (hemisphere and latitude/longitude) instead of its capital.
+
 ## [3.3.11] - 2026-12-14
 
 ### Changed
