@@ -618,3 +618,48 @@ html.art .lg .kdhlock b{font-size:13px;color:var(--art-ink);font-variant-numeric
 html.art .lg .kdhn{display:block;text-align:center;font-size:11px;color:rgba(8,8,8,.5);margin-top:4px}
 html.art .lg .kdhb{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
 html.art .lg .kdg b{font-size:12px}
+
+/* ---- dark mode for the art shell ----
+   dark.css was written for the previous component set and never covered this shell,
+   so with .dk on, the shell kept its light ink on a dark ground. These token
+   overrides sit after dark.css and after the light shell rules on purpose. */
+html.dk{--art-paper:#14141a;--art-ink:#f1ede2;--art-raised:#f1ede2;--art-white:#1d1d25;color-scheme:dark}
+html.dk .lg{background:var(--art-paper)!important;color:var(--art-ink)}
+html.dk .lg .art-hero{background:var(--art-red);color:#fff;border:0;box-shadow:none}
+html.dk .lg .art-hero :is(h1,p,small){color:#fff}
+html.dk .lg .art-hero .art-pixel{background:#fff7ed}
+html.dk .lg :is(.btn,.cta){background:var(--art-red);color:#fff;border:1px solid #ffffff40;box-shadow:none}
+html.dk .lg :is(.btn,.cta):active:not(:disabled){background:#fff;color:#14141a;border-color:#fff}
+html.dk .lg .btn:disabled{background:#25252d;color:#8d897e;border-color:#3a3a44}
+html.dk .lg .btn.ghost{background:var(--art-white);color:var(--art-ink);border:1px solid #ffffff26;box-shadow:none}
+html.dk .lg .icon{background:var(--art-white);color:var(--art-ink);border-color:#ffffff40;box-shadow:none}
+html.dk .lg :is(.logo b,.tlt){color:var(--art-ink)}
+html.dk .lg .gcard{background:var(--art-white);color:var(--art-ink);border-color:#ffffff1f}
+html.dk .lg .gcard:active{background:var(--art-red);color:#fff}
+html.dk .lg .gcard small{color:#a8a497}
+html.dk .lg .gcard .gpv{background:var(--art-red);color:#fff}
+html.dk .lg :is(.ghint,.hthint,.hstat){color:#a8a497}
+html.dk .lg :is(.panel,.roomc,.htp){background:var(--art-white);color:var(--art-ink)}
+html.dk .lg .coderow{background:var(--art-white);border-color:#ffffff26}
+html.dk .lg .coderow input{color:var(--art-ink);background:transparent;border-color:#ffffff26}
+html.dk .lg .coderow .cic{color:#a8a497}
+html.dk .lg .art-round :is(.q,.qbox){background:var(--art-white);color:var(--art-ink)}
+html.dk .lg .art-round .opt{background:var(--art-paper);color:var(--art-ink);border-color:#ffffff26}
+html.dk .lg .art-round .opt:active:not(:disabled){background:var(--art-red);color:#fff}
+html.dk .lg .art-round .qmeta :is(span,bdi,.dp){background:var(--art-white);color:var(--art-ink);border-color:#ffffff33}
+html.dk .lg .art-round .llbox{background:var(--art-white);color:var(--art-ink);border-color:#ffffff26}
+html.dk .lg .art-round .ll{background:var(--art-paper);color:var(--art-ink);border-color:#ffffff26}
+html.dk .lg .art-time{background:#fff;color:#14141a}
+html.dk .lg .art-time.low{background:#ff6a52;color:#14141a}
+html.dk .lg .tabs{background:var(--art-white)}
+html.dk .lg .tabs .tab{color:var(--art-ink)}
+html.dk .lg .tabs .tab.on{background:var(--art-red);color:#fff}
+html.dk .lg .art-result-page{color:var(--art-ink)}
+html.dk .lg .art-result-page :is(h1,h2){color:var(--art-ink)}
+html.dk .lg .art-result-page .rk{background:var(--art-white);color:var(--art-ink)}
+html.dk .lg .ghead small{color:#ff6a52}
+/* The rocket canvas already sits behind the app (z-index 0 vs .lg at 1); what read as
+   rockets crossing the type was the paper showing through the letters. Keep the field
+   at full strength in the side margins and faint under the text column. */
+html.art #arcbg{-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.20) 7%,rgba(0,0,0,.20) 13%,rgba(0,0,0,.05) 23%,rgba(0,0,0,.05) 77%,rgba(0,0,0,.20) 87%,rgba(0,0,0,.20) 93%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.20) 7%,rgba(0,0,0,.20) 13%,rgba(0,0,0,.05) 23%,rgba(0,0,0,.05) 77%,rgba(0,0,0,.20) 87%,rgba(0,0,0,.20) 93%,transparent 100%)}
+html.art:not(.dk) .lg .ghead small{color:#a8402c}
