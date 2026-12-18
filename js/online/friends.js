@@ -40,15 +40,24 @@ function curRoom(){try{const r=window.__ONL.debug().room;return r&&r.code?r.code
 function view(){
  const reqs=FR.filter(f=>f.status==='pending'&&!f.mine),out=FR.filter(f=>f.status==='pending'&&f.mine),fl=FR.filter(f=>f.status==='accepted');
  const rm=curRoom();
- const row=(f,btns)=>`<div class="rk"><span class="who" style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px">${f.other?av(f.other.avatar)+E(f.other.name):'<span style="color:var(--mut)">طلب مبعوت</span>'}</span><span style="display:flex;gap:6px">${btns}</span></div>`;
- shell(`<div class="panel center"><div class="frico"><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14c2.8 0 4.5 1.9 4.5 5"/></svg></div>
-  ${ME?`<p>كودك: <b style="font-size:26px;letter-spacing:3px;direction:ltr;display:inline-block" id="mycode">${E(ME.code)}</b></p><p style="color:var(--mut);font-size:13px">ادي الكود ده لصاحبك يضيفك.</p>`:'<p>بحمّل...</p>'}
-  ${msg?`<p style="color:var(--acc)">${E(msg)}</p>`:''}
-  <input id="frcode" maxlength="6" placeholder="كود صاحبك" autocomplete="off" style="direction:ltr;text-align:center;text-transform:uppercase"><button class="btn big" data-fr="add">ضيف صاحب</button></div>
-  ${INV.length?`<div class="sbox"><h3>دعوات</h3>${INV.map(i=>{const f=FR.find(x=>x.oid===i.from_id);return `<div class="rk"><span class="who">${f&&f.other?E(f.other.name):'صاحب'} داعيك</span><span><button class="btn" data-fr="joinr" data-v="${E(i.room)}" data-i="${i.id}">ادخل</button> <button class="btn ghost" data-fr="dismiss" data-i="${i.id}">×</button></span></div>`}).join('')}</div>`:''}
-  ${reqs.length?`<div class="sbox"><h3>طلبات صداقة</h3>${reqs.map(f=>row(f,`<button class="btn" data-fr="acc" data-v="${f.id}">قبول</button><button class="btn ghost" data-fr="rej" data-v="${f.id}">رفض</button>`)).join('')}</div>`:''}
-  <div class="sbox"><h3>أصحابي (${fl.length})</h3>${fl.length?fl.map(f=>row(f,`${rm?`<button class="btn" data-fr="inv" data-v="${f.oid}">ادعيه</button>`:''}<button class="btn ghost" data-fr="del" data-v="${f.id}">حذف</button>`)).join(''):'<p style="color:var(--mut);font-size:13px">لسه مفيش أصحاب. ضيف حد بالكود بتاعه.</p>'}${rm?'':'<p style="color:var(--mut);font-size:12px">افتح غرفة أونلاين الأول عشان تدعي أصحابك لها.</p>'}</div>
-  ${out.length?`<p style="color:var(--mut);font-size:13px">طلبات مبعوتة مستنية: ${out.length}</p>`:''}`,{title:'صحابي',nav:true,back:false});}
+ const tile=f=>`<div class="fc">${av(f.other?f.other.avatar:'')}<b>${f.other?E(f.other.name):'صاحب'}</b>${rm?`<button class="fcta" data-fr="inv" data-v="${f.oid}">${sent[f.oid]?'اتبعتت ✓':'ادعيه'}</button>`:''}<button class="fx" data-fr="del" data-v="${f.id}" aria-label="حذف صاحب">×</button></div>`;
+ shell(`<div class="f2">
+  <div class="fcode">
+    <div class="fct"><small>كودك</small>${ME?`<button type="button" class="fcc" id="mycode" data-fr="copy">${E(ME.code)}</button>`:'<b class="fcc">—</b>'}</div>
+    <span class="fhint">${ME?'ادي الكود ده لصاحبك يضيفك':'بحمّل...'}</span>
+  </div>
+  <div class="fadd">
+    <input id="frcode" maxlength="6" placeholder="كود صاحبك" autocomplete="off" inputmode="text">
+    <button class="btn big" data-fr="add">ضيف صاحب</button>
+  </div>
+  ${msg?`<p class="fmsg">${E(msg)}</p>`:''}
+  ${INV.length?`<div class="fstrip">${INV.map(i=>{const f=FR.find(x=>x.oid===i.from_id);return `<div class="fi"><span>${f&&f.other?E(f.other.name):'صاحب'} داعيك للعب</span><span class="fb"><button class="btn sm" data-fr="joinr" data-v="${E(i.room)}" data-i="${i.id}">ادخل</button><button class="btn sm ghost" data-fr="dismiss" data-i="${i.id}">×</button></span></div>`}).join('')}</div>`:''}
+  ${reqs.length?`<div class="freq"><div class="fhd">طلبات <i>${reqs.length}</i></div>${reqs.map(f=>`<div class="fr2"><span class="who">${f.other?av(f.other.avatar):''}<b>${f.other?E(f.other.name):'صاحب'}</b></span><span class="fb"><button class="btn sm" data-fr="acc" data-v="${f.id}">قبول</button><button class="btn sm ghost" data-fr="rej" data-v="${f.id}">رفض</button></span></div>`).join('')}</div>`:''}
+  <div class="fhd">أصحابي <i>${fl.length}</i></div>
+  ${fl.length?`<div class="fgrid">${fl.map(tile).join('')}</div>`:`<div class="fempty"><b>لسه مفيش أصحاب</b><span>ابعت كودك لصاحبك أو اكتب كوده فوق.</span></div>`}
+  ${rm?'':`<p class="fnote">افتح غرفة أونلاين الأول عشان تدعي أصحابك لها.</p>`}
+  ${out.length?`<p class="fnote">${out.length} طلب مبعوت مستني.</p>`:''}
+ </div>`,{title:'صحابي',nav:true,back:false});}
 async function open(){
  msg='';if(typeof clearTimer==='function')clearTimer();try{window.setTabK&&setTabK('friends')}catch(e){}view();
  try{await load();}catch(e){msg='حصلت مشكلة في الاتصال: '+e.message;}
@@ -60,6 +69,7 @@ async function act(t){
   else if(k==='acc'||k==='rej')await api('/rpc/respond_friend',{method:'POST',body:{fid:+v,accept:k==='acc'}});
   else if(k==='del')await api('/friendships?id=eq.'+v,{method:'DELETE'});
   else if(k==='inv'){const rc=curRoom();if(rc){await api('/invites',{method:'POST',body:{from_id:ME.id,to_id:v,room:rc}});msg='اتبعتله الدعوة ✓';sent[v]=1;t.textContent='اتبعتت ✓';t.disabled=true;busy=false;if(document.getElementById('frinv'))return;}}
+  else if(k==='copy'){const c=ME?ME.code:'';const el=document.getElementById('mycode');const done=()=>{if(!el)return;const t=el.textContent;el.textContent='\u0627\u062a\u0646\u0633\u062e \u2713';setTimeout(()=>{el.textContent=t},1300)};if(c&&navigator.clipboard)navigator.clipboard.writeText(c).then(done).catch(done);busy=false;return;}
   else if(k==='dismiss'){await api('/invites?id=eq.'+t.dataset.i,{method:'DELETE'});}
   else if(k==='joinr'){await api('/invites?id=eq.'+t.dataset.i,{method:'DELETE'}).catch(()=>{});busy=false;return window.__ONL.joinCode(v);}
   await load();
@@ -80,6 +90,7 @@ function fill(){const b=document.getElementById('frinv');if(!b)return;
  const go=()=>{const fl=FR.filter(f=>f.status==='accepted'&&f.other);b.innerHTML=fl.length?fl.map(f=>`<div class="rk"><span class="who" style="display:flex;align-items:center;gap:10px;font-weight:800">${av(f.other.avatar)}${E(f.other.name)}</span><button class="btn sm" data-fr="inv" data-v="${f.oid}" ${sent[f.oid]?'disabled':''}>${sent[f.oid]?'اتبعتت ✓':'ادعيه'}</button></div>`).join(''):'<p style="color:var(--mut);font-size:13px">لسه مفيش أصحاب. ضيفهم من تاب صحابي.</p>';};
  if(ME)go();else{b.textContent='بحمّل...';load().then(go).catch(()=>{b.textContent='مش قادر أحمّل الأصحاب';});}}
 function box(){return '<h3>ادعي من أصحابك</h3><div class="rank" id="frinv"></div>';}
+window.__FRDBG=(me,fr,inv)=>{ME=me;FR=fr;INV=inv||[];msg='';view();};
 window.SBX={session:()=>session(),raw};
 window.FR={open,act,sync,fill,box,list:()=>FR.filter(f=>f.status==='accepted'&&f.other).map(f=>({oid:f.oid,name:f.other.name,av:f.other.avatar})),invite:async(oid)=>{const rc=curRoom();if(!rc)return false;await api('/invites',{method:'POST',body:{from_id:ME.id,to_id:oid,room:rc}});return true;},boot:()=>{let n='';try{n=JSON.parse(localStorage.getItem('lo3ba_myname')||'""')}catch(e){}if(SES||n){sync();}}};
 })();
