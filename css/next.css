@@ -240,6 +240,7 @@ html.art.drb.nx .lg .art-round{flex:1 1 auto}
 }
 
 @media(max-height:700px){
-  html.art.drb.nx .lg .art-round .llbox>.llr{gap:4px!important;overflow:hidden!important;justify-content:stretch!important}
-  html.art.drb.nx .lg .art-round .llbox>.llr>.ll{flex:1 1 0!important;min-width:0!important;max-width:33.3%!important;justify-content:center!important;padding-left:3px!important;padding-right:3px!important;font-size:10.5px!important;line-height:1.15!important;letter-spacing:0!important;white-space:nowrap!important;box-sizing:border-box!important}
+  html.art.drb.nx .lg .art-round .llbox>.llr{gap:4px!important;justify-content:center!important;overflow:visible!important}
+  html.art.drb.nx .lg .art-round .llbox>.llr>.ll{flex:0 0 auto!important;min-width:0!important;padding:0 5px!important;font-size:9px!important;line-height:1.1!important;gap:2px!important;letter-spacing:0!important;white-space:nowrap!important}
+  html.art.drb.nx .lg .art-round .llbox>.llr>.ll .llc{min-width:12px!important;height:12px!important;font-size:8px!important;padding:0 2px!important}
 }
