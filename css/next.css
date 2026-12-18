@@ -644,3 +644,6 @@ html.art.drb.nx .lg .scin:has(>.roomc) .rngl{padding-inline:16px!important}
 html.art.drb.nx .lg .scin:has(>.roomc) .srow.slider+input.rng{width:calc(100% - 32px)!important;margin:10px auto 6px!important;display:block}
 html.art.drb.nx .lg:has(.qrs) #hpb{display:none!important}
 html.art.drb.nx body:has(.qrs) #hpb,html.art.drb.nx body:has(.qrs) #hpp{display:none!important}
+
+/* v88 slider fill */
+html.art.drb.nx .lg .scin:has(>.roomc) input.rng{background-image:linear-gradient(to right,var(--drb-accent,#8fd728) 0 var(--p,0%),transparent var(--p,0%))!important;background-repeat:no-repeat!important;background-size:calc(100% - 22px) 100%!important;background-position:11px 0!important}
