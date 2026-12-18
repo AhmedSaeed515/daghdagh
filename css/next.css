@@ -213,7 +213,7 @@ html.art.drb.nx .lg .art-round{flex:1 1 auto}
 
 /* short screens: the three bottom controls become one row, and the report link moves up into the meta line */
 @media(max-height:700px){
-  html.art.drb.nx .lg .art-round{display:grid;grid-template-columns:1fr auto;grid-template-areas:"sb sb" "time time" "meta rep" "q q" "opts opts" "ll ll" "idk hbw";column-gap:8px;row-gap:6px;align-content:start}
+  html.art.drb.nx .lg .art-round{display:grid;grid-template-columns:1fr auto;grid-template-areas:"sb sb" "time time" "meta rep" "q q" "opts opts" "ll ll" "idk hbw" "res res" "sbrk sbrk" "next next";column-gap:8px;row-gap:6px;align-content:start}
   html.art.drb.nx .lg .art-round>.sb{grid-area:sb}
   html.art.drb.nx .lg .art-round>.art-time{grid-area:time;justify-self:start}
   html.art.drb.nx .lg .art-round>.qmeta{grid-area:meta}
@@ -231,4 +231,10 @@ html.art.drb.nx .lg .art-round{flex:1 1 auto}
 @media(max-height:700px){
   html.art.drb.nx .lg .art-round>.hbw{height:38px!important;overflow:hidden!important}
   html.art.drb.nx .lg .art-round>.hbw>:nth-child(n+2){display:none!important}
+}
+
+@media(max-height:700px){
+  html.art.drb.nx .lg .art-round>.res{grid-area:res;justify-self:center;margin:0}
+  html.art.drb.nx .lg .art-round>.sbrk{grid-area:sbrk;justify-self:center}
+  html.art.drb.nx .lg .art-round>.btn[data-act=nextq]{grid-area:next;justify-self:stretch;min-height:44px!important}
 }
