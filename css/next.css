@@ -235,8 +235,8 @@ html.art.drb.nx .lg .art-round{flex:1 1 auto}
 
 @media(max-height:700px){
   html.art.drb.nx .lg .art-round>.res{grid-area:res;justify-self:center;margin:0}
-  html.art.drb.nx .lg .art-round>.sbrk{grid-area:sbrk;justify-self:center}
-  html.art.drb.nx .lg .art-round>.btn[data-act=nextq]{grid-area:next;justify-self:stretch;min-height:44px!important}
+  html.art.drb.nx .lg .art-round>.sbrk,html.art.drb.nx .lg .art-round>.rank{grid-area:sbrk;justify-self:center;max-width:100%}
+  html.art.drb.nx .lg .art-round>.btn[data-act=nextq],html.art.drb.nx .lg .art-round>.btn[data-o=skip]{grid-area:next;justify-self:stretch;min-height:44px!important}
 }
 
 @media(max-height:700px){
