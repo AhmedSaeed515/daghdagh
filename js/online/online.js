@@ -70,7 +70,31 @@ function openNet(srv,topic,onmsg){
     close(){stop=true;try{ctrl&&ctrl.abort()}catch(e){}}
   };
 }
-async function probe(srv){try{const c=new AbortController();const t=setTimeout(()=>c.abort(),4500);const r=await fetch('https://'+srv+'/lgz-probe-'+rid(6),{method:'POST',body:'{"t":"ping"}',signal:c.signal});clearTimeout(t);return r.ok;}catch(e){return false}}
+// Relay health: a relay that answers 429/403/5xx or times out is put on hold for a minute, so a short
+// throttle on one server is not turned into a long one by probing it again and again.
+const SRV_HOLD=60*1000;
+const SRV_FAIL={};
+const srvHeld=s=>!!(SRV_FAIL[s]&&Date.now()<SRV_FAIL[s]);
+async function probe(srv){
+  if(srvHeld(srv))return false;
+  try{const c=new AbortController();const t=setTimeout(()=>c.abort(),4500);
+    const r=await fetch('https://'+srv+'/lgz-probe-'+rid(6),{method:'POST',body:'{"t":"ping"}',signal:c.signal});
+    clearTimeout(t);
+    if(r.ok){delete SRV_FAIL[srv];return true;}
+    if(r.status===429||r.status===403||r.status>=500)SRV_FAIL[srv]=Date.now()+SRV_HOLD;
+    return false;
+  }catch(e){SRV_FAIL[srv]=Date.now()+SRV_HOLD;return false}
+}
+// The player never sits on a dead button: say plainly that the room could not open and offer a retry.
+function relayDown(allHeld){
+  ddStyle();
+  const old=document.getElementById('ddrelay');if(old)old.remove();
+  const d=document.createElement('div');d.className='ddc';d.id='ddrelay';d.setAttribute('role','alertdialog');
+  d.innerHTML='<div><h3>الغرفة مش راضية تفتح</h3><p>'+(allHeld?'خدمة الاتصال مشغولة دلوقتي. استنى دقيقة وجرّب تاني، والغرفة هتفتح عادي.':'مقدرتش أوصل لخدمة الاتصال. اتأكد من النت وجرّب تاني بعد دقيقة.')+'</p><button type="button" class="y">جرّب تاني</button><button type="button" class="n">رجوع</button></div>';
+  d.querySelector('.n').onclick=()=>{d.remove();if(X.games)X.games();};
+  d.querySelector('.y').onclick=()=>{d.remove();create();};
+  document.body.appendChild(d);
+}
 function ddStyle(){if(document.getElementById('ddcs'))return;const st=document.createElement('style');st.id='ddcs';st.textContent='.ddc{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px}.ddc>div{max-width:300px;width:100%;background:#fff3cf;color:#1b1b1b;border:4px solid #1b1b1b;box-shadow:6px 6px 0 #1b1b1b;padding:20px 16px;text-align:center;font-family:Cairo,sans-serif}.ddc h3{margin:0 0 8px;font-size:22px;font-weight:900}.ddc p{margin:0 0 14px;font-size:14px}.ddc button{font:inherit;font-weight:900;background:#ffd23f;color:#1b1b1b;border:3px solid #1b1b1b;box-shadow:3px 3px 0 #1b1b1b;padding:9px 22px;margin:0 4px;cursor:pointer}.ddc button.n{background:#fff}.ddc input{font:inherit;width:100%;box-sizing:border-box;padding:8px;border:3px solid #1b1b1b;margin:0 0 8px;text-align:center;font-weight:700}.ddc .epg{grid-template-columns:repeat(6,1fr);gap:4px;margin:0 0 6px}.ddc .epg .avb{padding:3px;border-radius:10px;border:3px solid transparent;box-shadow:none;margin:0;background:#fff}.ddc .epg .avb.on{border-color:#1b1b1b;background:#ffd23f}.ddc .epg .avb svg{width:100%;height:auto;display:block}.ddc .epm{color:#b3261e;min-height:16px;font-size:12px;margin:0 0 6px}';document.head.appendChild(st);}
 function ddAsk(t,p,yes){ddStyle();const d=document.createElement('div');d.className='ddc';d.setAttribute('role','alertdialog');d.innerHTML='<div><h3>'+t+'</h3><p>'+p+'</p><button type="button" class="y">أيوه</button><button type="button" class="n">لأ</button></div>';d.querySelector('.n').onclick=()=>d.remove();d.querySelector('.y').onclick=()=>{d.remove();yes()};document.body.appendChild(d);}
 
@@ -184,8 +208,9 @@ async function create(){
   warn('بجهّز الغرفة...');
   let code=null,sb=false;
   if(window.SBX&&!window.__NOSB){for(let a=0;a<3&&!code;a++){const c='4'+rid(4);try{const r=await sbRpc('create_room',{c,p:ME.id});if(r==='ok'){code=c;sb=true;}}catch(e){break}}}
-  if(!code){let idx=-1;for(let i=0;i<SERVERS.length;i++){if(await probe(SERVERS[i])){idx=i;break}}
-  if(idx<0)return warn('معرفتش أوصل لخدمة الاتصال دلوقتي. جرّب تاني بعد شوية.');
+  if(!code){let idx=-1,held=0;
+  for(let i=0;i<SERVERS.length;i++){const srv=SERVERS[i];if(srvHeld(srv)){held++;continue}if(await probe(srv)){idx=i;break}}
+  if(idx<0)return relayDown(held>=SERVERS.length);
   code=(idx+1)+rid(4);}
   room={code,host:true,sb:sb};
   H={players:[{id:ME.id,name:ME.name,av:ME.av,score:0,right:0}],pending:[],cfg:{...lobbyCfg,cats:lobbyCfg.cats.slice()},r:0,ph:'lobby',seq:0,items:[],ans:{},fakes:{},votes:{},opts:[],owners:[],right:-1,ends:0};
@@ -238,6 +263,7 @@ function sendJoin(){
     const h=document.querySelector('.panel.center h2');if(h)h.textContent='بدخّلك الغرفة '+room.code+'...';
     NET.send({t:'join',id:ME.id,name:ME.name,av:ME.av});joinT=setTimeout(sendJoin,4000);return;
   }
+  if(joinTries===6&&room&&room.code){const si=+String(room.code)[0]-1;if(si>=0&&si<SERVERS.length&&srvHeld(SERVERS[si])){leave();msg='خدمة الاتصال مشغولة دلوقتي، فمقدرتش أدخلك الغرفة. استنى دقيقة وجرّب تاني.';return lobbyView();}}
   if(joinTries++>=40){leave();msg='الغرفة مردتش. اتأكد من الكود وإن صاحبها لسه فاتح اللعبة.';return lobbyView();}
   NET.send({t:'join',id:ME.id,name:ME.name,av:ME.av});
   joinT=setTimeout(sendJoin,4000);

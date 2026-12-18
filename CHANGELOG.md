@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.15] - 2026-12-18
+
+### Fixed
+- A room that cannot open now says so. If the relays that carry a room are rate-limited or unreachable, the player gets a card: «الغرفة مش راضية تفتح» with a plain line («خدمة الاتصال مشغولة دلوقتي. استنى دقيقة وجرّب تاني، والغرفة هتفتح عادي.») and two buttons, «جرّب تاني» and «رجوع», instead of a dead create button.
+- A relay that answers 429, 403 or a 5xx, or times out, is put on hold for a minute and skipped when the next room is created, so a short throttle is not turned into a long one by re-probing it. Joining a room on a held relay now says the connection service is busy rather than making the player wait out the whole retry loop.
+
 ## [3.3.14] - 2026-12-18
 
 ### Removed
