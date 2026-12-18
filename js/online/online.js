@@ -11,6 +11,9 @@ const MODE_TILES={
  mf:{name:'المافيا',tag:'ليل ونهار وتصويت',svg:'<svg viewBox="0 0 32 32" class="pvEye" fill="none" stroke="currentColor" stroke-width="2.2"><g class="eye"><path d="M3 16c4-6 8.5-9 13-9s9 3 13 9c-4 6-8.5 9-13 9s-9-3-13-9z"/><circle class="pup" cx="16" cy="16" r="3.6" fill="currentColor" stroke="none"/></g></svg>'}
 };
 window.MODE_TILES=MODE_TILES;
+// المافيا is pulled from the game for now: the tile is off the grid in js/app/app.js and createGame refuses it here.
+// Flip to true to bring it back; the mode code below is untouched.
+const MF_OPEN=false;
 function initOnline(X){
 const {esc,shuffle,norm,Q,CATS,shell:shellRaw,sfx,app,avh,avOK}=X;
 // Re-render guard: the host heartbeat and every state tick call view(). Skip the DOM swap when the markup is
@@ -1654,7 +1657,7 @@ document.addEventListener('input',e=>{if(e.target.id==='orans')rkSug();});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='orans'){e.preventDefault();rkSend(e.target.value);return;}if(e.target.id==='ofake')doFake();if(e.target.id==='clcap'){e.preventDefault();clCapSend(e.target.value);}if(e.target.id==='kdq'){e.preventDefault();kdSendGuess(e.target.value);}if(e.target.id==='kdpick'){e.preventDefault();kdPickLocal(e.target.value);}if(e.target.id==='oname'||e.target.id==='ocode'){const c=(document.getElementById('ocode')||{}).value;c?join():create();}});
 document.addEventListener('change',e=>{if(e.target.id==='orng'&&H&&H.ph==='lobby'){H.cfg.n=Math.max(10,Math.min(30,+e.target.value||10));hostBroadcast();}});
 (function(){const m=/[?&]tv=([A-Za-z0-9]{5})/.exec(location.search);if(m)setTimeout(()=>tvCode(m[1]),400);})();
-return {open,leave,joinCode,create,join,hostClosed,hostStart:()=>hostStart(),debug:()=>({S,H,room}),mf:()=>({role:MF.role,mates:MF.mates,res:MF.res}),createGame:(m)=>{lobbyCfg.mode=m||'classic';if(lobbyCfg.mode==='ld'&&lobbyCfg.maxP>LDMAX)lobbyCfg.maxP=LDMAX;if(lobbyCfg.mode==='mf')lobbyCfg.maxP=Math.min(16,Math.max(5,lobbyCfg.maxP));return create();}};
+return {open,leave,joinCode,create,join,hostClosed,hostStart:()=>hostStart(),debug:()=>({S,H,room}),mf:()=>({role:MF.role,mates:MF.mates,res:MF.res}),createGame:(m)=>{if(m==='mf'&&!MF_OPEN){if(X.games)return X.games();return X.home();}lobbyCfg.mode=m||'classic';if(lobbyCfg.mode==='ld'&&lobbyCfg.maxP>LDMAX)lobbyCfg.maxP=LDMAX;if(lobbyCfg.mode==='mf')lobbyCfg.maxP=Math.min(16,Math.max(5,lobbyCfg.maxP));return create();}};
 }
 
 ;

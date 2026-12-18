@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.14] - 2026-12-18
+
+### Removed
+- المافيا is off the game grid and out of the flow. The tile is gone from «اختار لعبتك» (the grid now lists سباق إجابات, رتّب القايمة, كذّاب الزهر, حروف الدول and كولدر) and `createGame('mf')` sends you back to the grid instead of opening a mafia room, so no link, button or invite can land in one. The mode code, its lobby, its rounds and its settings are all still in `js/online/online.js`; `MF_OPEN` at the top of that file turns it back on.
+
 ## [3.3.13] - 2026-12-18
 
 ### Fixed
