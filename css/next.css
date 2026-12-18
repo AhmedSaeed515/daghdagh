@@ -610,3 +610,7 @@ html.art.drb.nx .lg .qrs .mres.no b{color:#c0392b}
 html.art.drb.nx .lg .qrs .qlist.big{max-height:none;min-height:120px}
 html.art.drb.nx .lg .qrs .qrow .clw{font-weight:800;font-size:13.5px;color:var(--art-ink);text-align:start;flex:1.6;min-width:0}
 html.art.drb.nx .lg .qrs .qrow{flex-wrap:nowrap}
+html.art.drb.nx .lg:has(.qrs){min-height:100%}
+html.art.drb.nx .lg .qrs{min-height:calc(100dvh - 150px);display:flex;flex-direction:column;justify-content:center}
+html.art.drb.nx .lg .qrs .qlist{flex:0 1 auto;max-height:none}
+html.art.drb.nx .lg .qrs .qhd+*{margin-top:0}

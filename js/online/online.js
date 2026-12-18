@@ -1262,7 +1262,7 @@ let qrT=null;
 function qrTick(){
   if(qrT)clearInterval(qrT);
   const el=()=>document.getElementById('qrt');
-  const draw=()=>{const e=el();if(!e){clearInterval(qrT);qrT=null;return;}const s=Math.max(0,Math.round(((S&&S.ends)||0)-(Date.now()+off))/1000);e.textContent=s+' ث';};
+  const draw=()=>{const e=el();if(!e){clearInterval(qrT);qrT=null;return;}const s=Math.max(0,Math.ceil((((S&&S.ends)||0)-(Date.now()+off))/1000));e.textContent=s+' ث';};
   draw();qrT=setInterval(draw,500);
 }
 
