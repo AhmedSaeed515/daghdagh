@@ -7,6 +7,8 @@ const MODE_TILES={
  rk:{name:'رتّب القايمة',tag:'رتّب 10 عناصر بالدور',svg:'<svg viewBox="0 0 32 32" class="pvRank" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M8 9h16M11 16h10M14 23h4"/></svg>'},
  ld:{name:'كذّاب الزهر',tag:'زهر سري وزايدات',svg:'<svg viewBox="0 0 32 32" class="pvDice" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="4" y="6" width="15" height="15" rx="4"/><circle cx="9" cy="11" r="1.6" fill="currentColor" stroke="none"/><circle cx="14" cy="16" r="1.6" fill="currentColor" stroke="none"/><rect x="15" y="15" width="13" height="13" rx="3.5"/><circle cx="21.5" cy="21.5" r="1.6" fill="currentColor" stroke="none"/></svg>'},
  kd:{name:'كولدر',tag:'دولة سرية وقريب وبعيد',svg:'<svg viewBox="0 0 32 32" class="pvKd" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="16" cy="16" r="11"/><path d="M5 16h22M16 5c4.2 4.2 4.2 17.6 0 22M16 5c-4.2 4.2-4.2 17.6 0 22"/></svg>'},
+ qr:{name:'قرّب',tag:'خمّن الرقم، الأقرب يكسب',svg:'<svg viewBox="0 0 32 32" class="pvQr" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 22a11 11 0 1 1 22 0"/><path d="M16 22l6-7"/><circle cx="16" cy="22" r="2"/></svg>'},
+ mia:{name:'مين أنا',tag:'خمّن الاسم من تلميحاتهم',svg:'<svg viewBox="0 0 32 32" class="pvMia" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="16" cy="12" r="7"/><path d="M9 27c1.6-4.2 4-6.2 7-6.2s5.4 2 7 6.2"/><path d="M12.5 11.5c.6-.9 1.5-1.4 2.4-1.4M20.6 8.4l1.2-1.2M21.2 12h1.7"/></svg>'},
  cl:{name:'حروف الدول',tag:'حرف بحرف وعواصم',svg:'<svg viewBox="0 0 32 32" class="pvLet"><text x="16" y="25" font-size="24" font-weight="900" fill="currentColor" text-anchor="middle" font-family="Cairo,sans-serif">أ</text></svg>'},
  mf:{name:'المافيا',tag:'ليل ونهار وتصويت',svg:'<svg viewBox="0 0 32 32" class="pvEye" fill="none" stroke="currentColor" stroke-width="2.2"><g class="eye"><path d="M3 16c4-6 8.5-9 13-9s9 3 13 9c-4 6-8.5 9-13 9s-9-3-13-9z"/><circle class="pup" cx="16" cy="16" r="3.6" fill="currentColor" stroke="none"/></g></svg>'}
 };
@@ -299,6 +301,9 @@ function onNet(m){
     if(m.t==='cll')return clLetter(m.id,m.ch);
     if(m.t==='clc')return clChallenge(m.id);
     if(m.t==='clk')return clCapital(m.id,m.x);
+    if(m.t==='qrg'){if(H&&H.ph==='qr')qrGuess(m.id,m.v);return;}
+    if(m.t==='miac'){if(H&&H.ph==='mia')miaClue(m.id,m.v);return;}
+    if(m.t==='miag'){if(H&&H.ph==='mia')miaGuess(m.id,m.v);return;}
     if(m.t==='kdg'){if(KD.secret)kdHandleGuess(m.id,m.c);return;}
     if(m.t==='kdw'){if(H&&H.ph==='kd')kdOpenHint();return;}
     if(m.t==='kdauto'&&m.to===ME.id){kdAutoPick();return;}
@@ -311,6 +316,7 @@ function onNet(m){
   if(m.t==='st'){if(S&&m.seq<=S.seq)return;applyState(m.s,m.now,m.seq);}
   if(m.t==='iw'&&m.to===ME.id){IW={r:m.r,th:m.th,w:m.w};view();}
   if(m.t==='ld'&&m.to===ME.id){LD={r:m.r,d:m.d||[]};if(S&&S.mode==='ld')view();}
+  if(m.t==='mian'&&m.to===ME.id){MIA={r:m.r,nm:m.nm};if(S&&S.mode==='mia')view();}
   if(m.t==='mfm'&&m.to===ME.id){MF={role:m.r,mates:m.m||[],res:null};if(S&&S.mode==='mf')view();}
   if(m.t==='mfs'&&m.to===ME.id){MF={role:MF.role,mates:MF.mates,res:{i:m.i,m:m.m}};if(S&&S.mode==='mf')view();}
   if(m.t==='fh'&&m.to===ME.id&&S&&m.r===S.r){mine.hide=m.hide;view();}
@@ -339,6 +345,8 @@ function pubState(extra){
   if(h.cfg.mode==='imp'){s.th=h.iw?h.iw.theme:'';s.rn=h.rounds;if(h.ph==='ir'){s.imp=h.players.findIndex(p=>p.id===h.iw.imp);s.word=h.iw.word;s.iv=h.players.map(p=>{const k=h.iv[p.id];return k===undefined?-1:k});s.gain=h.gain;}return Object.assign(s,extra||{});}
   if(h.cfg.mode==='rk'&&h.rk){const k=h.rk,L=rkL();s.rt=h.cfg.rt||30;s.rcs=(h.cfg.rcs||[]).slice();
     s.rk={id:L.id,t:L.t,n:L.items.length,f:L.items.map((_,i)=>(k.found[i]||k.over)?L.disp[i]:''),x:k.found.slice(),o:k.own.slice(),tu:k.turn,m:k.msg,mk:k.mk,mo:k.mo||-1,ov:k.over?1:0,h:k.hint||'',hp:k.hp||0,hu:k.hu||0,hb:(!k.over&&k.fail>=2*h.players.length)?1:0,v:k.vote?{by:(h.players[k.vote.by]||{}).name||'',y:Object.values(k.vote.v).filter(x=>x).length}:null};return Object.assign(s,extra||{});}
+  if(h.cfg.mode==='qr'&&h.qr){const k=h.qr;s.qr={st:k.step,rd:k.round,n:k.n,q:k.q?{t:k.q.t,u:k.q.u}:null,a:(k.st==='res'&&k.last)?k.last.a:null,gs:(k.last?k.last.rows:[]).map(r=>({i:r.i,g:r.g,pt:r.pt})),ans:h.players.map(p=>k.g[p.id]!==undefined?1:0)};return Object.assign(s,extra||{});}
+  if(h.cfg.mode==='mia'&&h.mia){const k=h.mia;s.mia={st:k.step,rd:k.round,n:k.n,gs:k.guesser,cl:k.clues.map(c=>{const p=h.players.find(x=>x.id===c.i)||{};return {n:p.name||'',a:p.av||'',w:c.w}}),last:k.last?{g:k.last.g,r:k.last.right,by:k.last.by}:null,reveal:(k.step==='res')?(k.name||''):''};return Object.assign(s,extra||{});}
   if(h.cfg.mode==='kd'&&h.kd){const k=h.kd;
     s.kd={st:k.step,t:k.turn,p:k.picker,rd:k.round,hat:(k.g0||k.t0||0)+kdWaitMs(h),
       gs:k.guesses.map(g=>({n:g.name,b:g.band||'',r:g.right?1:0,by:g.by,km:g.km||0})),
@@ -434,7 +442,8 @@ function botPlan(){
 function hostBye(id){const h=H;if(h.ph!=='lobby')return;const i=h.players.findIndex(p=>p.id===id);if(i>=0&&id!==ME.id){h.players.splice(i,1);hostBroadcast();}}
 function pickItems(cfg){return X.picker.pick(cfg.cats,cfg.diff,cfg.n);}
 function hostStart(){
-  const h=H;if(h.cfg.mode==='kd'){if(h.players.filter(p=>!p.bot).length<2){hostBroadcast();return;}return kdStart();}
+  const h=H;if(h.cfg.mode==='qr'){if(h.players.length<2){hostBroadcast();return;}return qrStart();}
+  if(h.cfg.mode==='kd'){if(h.players.filter(p=>!p.bot).length<2){hostBroadcast();return;}return kdStart();}
   if(h.cfg.mode==='cl'){if(h.players.filter(p=>!p.bot).length<3){hostBroadcast();return;}return clStart();}
   if(h.cfg.mode==='mf'){if(h.players.filter(p=>!p.bot).length<5){hostBroadcast();return;}return mfStart();}
   if(h.cfg.mode==='ld'){h.players=h.players.filter(p=>!p.bot);if(h.players.length<2){hostBroadcast();return;}return ldStart();}
@@ -519,6 +528,7 @@ function hostTick(){
   else if(h.ph==='vt'&&now>=h.ends+800)hostReveal();
   else if(h.ph==='rv'&&now>=h.ends)hostNext();
   else if(h.ph==='rk'&&h.rk&&h.rk.vote&&now>=h.rk.vote.end)rkVoteEnd(1);
+  else if(h.ph==='qr'&&h.qr&&h.qr.step==='guess'&&h.ends&&now>=h.ends+600)qrReveal();
   else if(h.ph==='ld'&&h.ld&&now>=h.ends){const k=h.ld;if(k.bid)ldChallenge((h.players[k.turn]||{}).id,h.r);else ldBid((h.players[k.turn]||{}).id,h.r,1,2);}
   else if(h.ph==='lr'&&h.ld&&now>=h.ends)ldNextRound();
   else if(h.ph==='kd'&&h.kd&&now>=h.ends){const k=h.kd;
@@ -1183,6 +1193,168 @@ const KD_HINTS=['الموقع','القارة','كأس العالم','جغراف�
 const KD_WC={'البرازيل':5,'المانيا':4,'ايطاليا':4,'ارجنتين':3,'اوروغواي':2,'فرنسا':2,'انجلترا':1,'اسبانيا':1};
 const KD_HOSTW={'قطر':1,'روسيا':1,'جنوب افريقيا':1,'البرازيل':1,'المانيا':1,'فرنسا':1,'المكسيك':1,'امريكا':1,'ايطاليا':1,'اسبانيا':1,'كوريا الجنوبية':1,'اليابان':1,'سويسرا':1,'السويد':1,'تشيلي':1,'انجلترا':1,'الارجنتين':1,'اوروغواي':1};
 const KD_REG={Africa:'افريقيا',Asia:'اسيا',Europe:'اوروبا',Americas:'الامريكتين',Oceania:'اوقيانوسيا'};
+// ---- «قرّب»: سؤال جوابه رقم، كل واحد يخمّن، والنقط بتتقسم على حسب القرب ----
+function qrPickQ(){const L=window.NUMQ||[];if(!L.length)return null;return L[Math.floor(Math.random()*L.length)];}
+function qrStart(){
+  const h=H;h.players.forEach(p=>{p.score=0;});
+  h.qr={round:0,n:Math.max(3,Math.min(8,(h.cfg.n|0)||5)),g:{},pts:{},q:null,last:null,step:'guess'};
+  h.ph='qr';qrBegin();
+}
+function qrBegin(){
+  const h=H,k=h.qr;if(!k)return;
+  if(k.round>=k.n)return qrFinish();
+  k.q=qrPickQ();k.step='guess';k.g={};k.pts={};k.last=null;k.t0=Date.now();
+  h.lim=45;h.ends=Date.now()+45000;hostBroadcast();
+}
+function qrGuess(id,v){
+  const h=H,k=h.qr;if(!h||h.ph!=='qr'||!k||k.step!=='guess')return;
+  const val=Number(String(v).replace(/[^\d.-]/g,''));if(!isFinite(val))return;
+  k.g[id]=val;
+  const humans=h.players.filter(p=>!p.bot);
+  if(humans.length&&humans.every(p=>k.g[p.id]!==undefined))return qrReveal();
+  hostBroadcast();
+}
+function qrReveal(){
+  const h=H,k=h.qr;if(!k||k.step!=='guess'||!k.q)return;
+  const a=k.q.a;
+  const rows=h.players.map(p=>({i:p.id,g:k.g[p.id],d:(k.g[p.id]===undefined?null:Math.abs(k.g[p.id]-a))}));
+  const ds=rows.filter(r=>r.d!==null).map(r=>r.d);
+  const maxD=ds.length?Math.max.apply(null,ds):1,minD=ds.length?Math.min.apply(null,ds):0,span=Math.max(1,maxD);
+  rows.forEach(r=>{
+    let pt=0;
+    if(r.d!==null){pt=Math.round(10*(1-(r.d/span)));if(r.d===minD&&pt<1)pt=1;}
+    r.pt=pt;const p=h.players.find(x=>x.id===r.i);if(p)p.score=(p.score|0)+pt;k.pts[r.i]=pt;
+  });
+  k.step='res';k.last={a,rows:rows.map(r=>({i:r.i,g:r.g,pt:r.pt,d:r.d}))};
+  h.ends=0;h.lim=0;hostBroadcast();
+}
+function qrNext(){const h=H,k=h.qr;if(!k)return;k.round++;qrBegin();}
+function qrFinish(){const h=H;if(!h.qr)return;h.qr.step='done';h.ph='fin';hostBroadcast();}
+function qrSend(v){
+  if(!S||S.mode!=='qr'||S.ph!=='qr'||!S.qr||S.qr.st!=='guess')return;
+  const x=String(v==null?'':v).trim();if(!x)return;
+  if(room.host)qrGuess(ME.id,x);else NET.send({t:'qrg',id:ME.id,v:x});
+  mine.qg={rd:S.qr.rd,v:x};view();
+}
+function qrView(host){
+  const k=S.qr||{st:'guess',rd:0,n:5,q:null,gs:[]};
+  const my=myIndex();
+  const answered=k.st==='guess'&&!!mine.qg&&mine.qg.rd===k.rd;
+  const hd=`<div class="qhd"><b>قرّب</b><span>${k.rd+1}/${k.n}</span>${k.st==='guess'&&S.ends?'<i id="qrt">—</i>':''}</div>`;
+  const qq=`<div class="qq">${esc(k.q?k.q.t:'')}</div>`;
+  if(k.st==='res'){
+    const rows=(k.gs||[]).slice().sort((a,b)=>b.pt-a.pt);
+    const list=rows.map(r=>{const p=S.pl.find(x=>x.i===r.i)||{};const isMe=r.i===ME.id;return `<div class="qrow${isMe?' cur':''}"><span class="who">${avh(p.a||'')}${esc(p.n||(isMe?'انت':''))}</span><b>${r.g===null?'—':mfLobbyNum(r.g)}</b><i class="pt">+${r.pt}</i></div>`}).join('');
+    shell(`<section class="qrs">${hd}${qq}
+      <div class="qans"><small>الإجابة</small><b>${mfLobbyNum(k.last?k.last.a:(k.a||0))}</b><span>${esc(k.q?k.q.u:'')}</span></div>
+      <div class="qlist">${list||'<div class="qrow"><span class="who">محدش خمّن</span></div>'}</div>
+      ${host?'<button class="btn big" data-o="qrn">السؤال الجاي</button>':`<div class="qwait">مستني صاحب الغرفة...</div>`}</section>`);
+    return;
+  }
+  shell(`<section class="qrs">${hd}${qq}
+    <div class="qunit">اكتب رقم بـ${esc(k.q?k.q.u:'')}</div>
+    ${answered?`<div class="qdone">تخمينك <b>${esc(mine.qg.v)}</b><span>مستني الباقي...</span></div>`
+    :`<div class="qin"><input id="qrg" inputmode="decimal" autocomplete="off" placeholder="0"><button class="btn" data-o="qrs">ابعت</button></div>`}
+  </section>`);
+  qrTick();
+}
+let qrT=null;
+function qrTick(){
+  if(qrT)clearInterval(qrT);
+  const el=()=>document.getElementById('qrt');
+  const draw=()=>{const e=el();if(!e){clearInterval(qrT);qrT=null;return;}const s=Math.max(0,Math.round(((S&&S.ends)||0)-(Date.now()+off))/1000);e.textContent=s+' ث';};
+  draw();qrT=setInterval(draw,500);
+}
+
+// ---- «مين أنا»: تخمين اسم من تلميحات مكتوبة ----
+let MIA={};
+function miaPool(){const all=(window.MIA_NAMES||['نجيب محفوظ']);return all.slice();}
+function miaStart(){
+  const h=H;h.players.forEach(p=>{p.score=0;});
+  h.mia={round:0,n:Math.max(3,Math.min(8,(h.cfg.n|0)||5)),guesser:0,name:'',clues:[],step:'clue',last:null,used:[]};
+  h.ph='mia';miaBegin();
+}
+function miaBegin(){
+  const h=H,k=h.mia;if(!k)return;
+  if(k.round>=k.n)return miaFinish();
+  const P=h.players;if(!P.length)return miaFinish();
+  k.guesser=k.round%P.length;
+  const pool=miaPool().filter(n=>k.used.indexOf(n)<0);
+  const nm=(pool.length?pool:miaPool())[Math.floor(Math.random()*((pool.length?pool:miaPool()).length))];
+  k.name=nm;k.used.push(nm);
+  k.clues=[];k.step='clue';k.last=null;k.t0=Date.now();
+  h.lim=60;h.ends=Date.now()+60000;
+  P.forEach((p,i)=>{if(i!==k.guesser)NET.send({t:'mian',to:p.id,r:k.round,nm:nm});});
+  hostBroadcast();
+}
+function miaClue(id,w){
+  const h=H,k=h.mia;if(!h||h.ph!=='mia'||!k||k.step!=='clue')return;
+  const x=String(w==null?'':w).trim();if(!x)return;
+  if(h.players[k.guesser]&&h.players[k.guesser].id===id)return;
+  const i=h.players.findIndex(p=>p.id===id);if(i<0)return;
+  k.clues=k.clues.filter(c=>c.i!==id);
+  k.clues.push({i:id,w:x.slice(0,80)});
+  hostBroadcast();
+}
+function miaGuess(id,v){
+  const h=H,k=h.mia;if(!h||h.ph!=='mia'||!k||k.step!=='clue')return;
+  if(!h.players[k.guesser]||h.players[k.guesser].id!==id)return;
+  miaReveal(String(v==null?'':v).trim());
+}
+function miaReveal(g){
+  const h=H,k=h.mia;if(!k||k.step!=='clue')return;
+  const right=!!g&&norm(g)===norm(k.name||'');
+  if(right){const p=h.players[k.guesser];if(p)p.score=(p.score|0)+10;}
+  k.step='res';k.last={g:g||'',right:right?1:0,by:k.guesser};
+  h.ends=0;h.lim=0;hostBroadcast();
+}
+function miaNext(){const h=H,k=h.mia;if(!k)return;k.round++;miaBegin();}
+function miaFinish(){const h=H;if(!h.mia)return;h.mia.step='done';h.ph='fin';hostBroadcast();}
+function miaSendClue(v){
+  if(!S||S.mode!=='mia'||S.ph!=='mia'||!S.mia||S.mia.st!=='clue')return;
+  const x=String(v==null?'':v).trim();if(!x)return;
+  if(room.host)miaClue(ME.id,x);else NET.send({t:'miac',id:ME.id,v:x});
+  mine.clue={rd:S.mia.rd,w:x};view();
+}
+function miaSendGuess(v){
+  if(!S||S.mode!=='mia'||S.ph!=='mia'||!S.mia||S.mia.st!=='clue')return;
+  const x=String(v==null?'':v).trim();if(!x)return;
+  if(room.host)miaGuess(ME.id,x);else NET.send({t:'miag',id:ME.id,v:x});
+  mine.guess={rd:S.mia.rd,v:x};view();
+}
+function miaView(host){
+  const k=S.mia||{st:'clue',rd:0,n:5,cl:[],gs:0};
+  const isG=myIndex()===(k.gs|0);
+  const nm=(MIA&&MIA.r===k.rd)?MIA.nm:'';
+  const hd=`<div class="qhd"><b>مين أنا؟</b><span>${k.rd+1}/${k.n}</span>${isG&&k.st==='clue'?'<i>انت بتخمّن</i>':''}</div>`;
+  const clues=(k.cl||[]).map(c=>`<div class="qrow"><span class="who">${avh(c.a||'')}${esc(c.n||'')}</span><span class="clw">${esc(c.w)}</span></div>`).join('');
+  if(k.st==='res'){
+    const L=k.last||{};const by=(S.pl[L.by|0]||{}).n||'';
+    shell(`<section class="qrs mia">${hd}
+      <div class="mname"><small>الاسم كان</small><b>${esc(k.reveal||'')}</b></div>
+      <div class="mres ${L.r?'ok':'no'}">${L.r?'<b>صح ✓</b>':'<b>مش هو ✗</b>'}<span>${esc(by)}${L.g?' خمّن '+esc(L.g):' ما خمّنش'}</span></div>
+      <div class="qlist">${clues||'<div class="qrow"><span class="who">مفيش تلميحات</span></div>'}</div>
+      ${host?'<button class="btn big" data-o="mian">الدور الجاي</button>':'<div class="qwait">مستني صاحب الغرفة...</div>'}</section>`);
+    return;
+  }
+  if(isG){
+    const sent=!!mine.guess&&mine.guess.rd===k.rd;
+    shell(`<section class="qrs mia">${hd}
+      <div class="qlist big">${clues||'<div class="qrow"><span class="who">مستني التلميحات...</span></div>'}</div>
+      ${sent?`<div class="qdone">تخمينك <b>${esc(mine.guess.v)}</b><span>مستني الباقي...</span></div>`
+      :`<div class="qin"><input id="miain" autocomplete="off" placeholder="الاسم؟"><button class="btn" data-o="miag">خمّن</button></div>`}
+    </section>`);
+    return;
+  }
+  const sentC=!!mine.clue&&mine.clue.rd===k.rd;
+  shell(`<section class="qrs mia">${hd}
+    <div class="mname"><small>الاسم اللي بتوصفه</small><b>${esc(nm||'...')}</b></div>
+    ${sentC?`<div class="qdone">تلميحك <b>${esc(mine.clue.w)}</b><span>مستني التخمين...</span></div>`
+    :`<div class="qin"><input id="miain" autocomplete="off" placeholder="اكتب تلميح واحد"><button class="btn" data-o="miac">ابعت</button></div>`}
+    <div class="qlist">${clues||''}</div>
+  </section>`);
+}
+
 function kdGeo(){ if(window.__kdGeo)return window.__kdGeo; const m={}; (window.COUNTRIES_GEO||[]).forEach(r=>{m[CL_NORM(r[0])]={n:r[0],lat:r[1],lon:r[2],reg:r[3]}}); window.__kdGeo=m; return m; }
 function kdCaps(){ if(window.__kdCap)return window.__kdCap; const m={}; (window.COUNTRIES_AR||[]).forEach(c=>{m[CL_NORM(c[0])]=c[1]}); window.__kdCap=m; return m; }
 function kdDist(a,b){
@@ -1363,6 +1535,8 @@ function view0(){
   if(S.ph==='lobby')return ['mf','ld'].includes(S.mode)?mfLobby(host):lobbyRoom(host);
   if(S.ph==='fin')return finView();
   if(S.mode==='imp')return impView(host);
+  if(S.mode==='qr')return qrView(host);
+  if(S.mode==='mia')return miaView(host);
   if(S.mode==='kd')return kdView(host);
   if(S.mode==='cl')return clView(host);
   if(S.mode==='mf')return mfView(host);
@@ -1514,7 +1688,7 @@ function lobbyRoom(host){
   ${host&&H.pending.length?`<h3>طلبات انضمام 🙋</h3><div class="rank">${H.pending.map(p=>`<div class="rk pend"><span class="who">${avh(p.av)}${esc(p.name)}</span><span style="display:flex;gap:6px"><button class="btn sm" data-o="ok" data-v="${p.id}">قبول</button><button class="btn sm ghost" data-o="no" data-v="${p.id}">رفض</button></span></div>`).join('')}</div>`:''}
   ${window.FR&&FR.box?FR.box():''}
   ${cfgHtml}
-  ${host?`<div class="warn">${S.mode==='cl'&&S.pl.length<3?'حروف الدول محتاجة 3 لاعبين على الأقل':S.mode==='mf'&&S.pl.length<5?'المافيا محتاجة 5 لاعبين على الأقل':S.mode==='imp'&&S.pl.length<3?'اللعبة دي محتاجة 3 لاعبين على الأقل':S.pl.length<2?'استنى لاعب واحد على الأقل يدخل':S.tn&&new Set(S.pl.map(p=>p.tm)).size<2?'لازم فريقين فيهم لاعبين':!['imp','rk','ld'].includes(S.mode)&&S.cats.length<1?'اختار فئة واحدة على الأقل':''}</div><button class="btn big" data-o="start" ${S.pl.length<2||(S.mode==='imp'&&S.pl.length<3)||(S.mode==='mf'&&S.pl.length<5)||(S.mode==='cl'&&S.pl.length<3)||(!['imp','rk','ld','mf','cl','kd'].includes(S.mode)&&S.cats.length<1)||(S.tn&&new Set(S.pl.map(p=>p.tm)).size<2)?'disabled':''}>ابدأ اللعبة</button><p style="color:var(--mut);font-size:13px">خلّي شاشتك مفتوحة طول اللعبة، لأن موبايلك هو اللي بيدير الغرفة.</p>`:'<p class="warn">مستني صاحب الغرفة يبدأ...</p>'}
+  ${host?`<div class="warn">${S.mode==='cl'&&S.pl.length<3?'حروف الدول محتاجة 3 لاعبين على الأقل':S.mode==='mf'&&S.pl.length<5?'المافيا محتاجة 5 لاعبين على الأقل':S.mode==='imp'&&S.pl.length<3?'اللعبة دي محتاجة 3 لاعبين على الأقل':S.pl.length<2?'استنى لاعب واحد على الأقل يدخل':S.tn&&new Set(S.pl.map(p=>p.tm)).size<2?'لازم فريقين فيهم لاعبين':!['imp','rk','ld','qr'].includes(S.mode)&&S.cats.length<1?'اختار فئة واحدة على الأقل':''}</div><button class="btn big" data-o="start" ${S.pl.length<2||(S.mode==='imp'&&S.pl.length<3)||(S.mode==='mf'&&S.pl.length<5)||(S.mode==='cl'&&S.pl.length<3)||(!['imp','rk','ld','mf','cl','kd','qr'].includes(S.mode)&&S.cats.length<1)||(S.tn&&new Set(S.pl.map(p=>p.tm)).size<2)?'disabled':''}>ابدأ اللعبة</button><p style="color:var(--mut);font-size:13px">خلّي شاشتك مفتوحة طول اللعبة، لأن موبايلك هو اللي بيدير الغرفة.</p>`:'<p class="warn">مستني صاحب الغرفة يبدأ...</p>'}
   ${host?'<button class="btn ghost" data-o="closeall">اقفل الغرفة للكل</button>':''}<button class="btn ghost" data-o="leave">خروج</button></div>`);
   if(window.FR&&FR.fill)setTimeout(FR.fill,0);
 }
@@ -1630,6 +1804,11 @@ document.addEventListener('click',e=>{
     case 'fake':return doFake();
     case 'copycode':{const sm=document.querySelector('.roomc small');const done=()=>{if(!sm)return;const t=sm.textContent;sm.textContent='اتنسخ ✓';setTimeout(()=>{sm.textContent=t},1300)};if(navigator.clipboard)navigator.clipboard.writeText(S.code).then(done).catch(done);else prompt('الكود',S.code);return;}
     case 'tvlink':{const u=location.origin+location.pathname+'?tv='+S.code;if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>warn('اتنسخ لينك شاشة التلفزيون. افتحه على الشاشة.')).catch(()=>prompt('افتح اللينك ده على التلفزيون',u));else prompt('افتح اللينك ده على التلفزيون',u);return;}
+    case 'qrs':{const el=document.getElementById('qrg');qrSend(el?el.value:'');return;}
+    case 'qrn':if(H&&H.ph==='qr')qrNext();return;
+    case 'miac':{const el=document.getElementById('miain');miaSendClue(el?el.value:'');return;}
+    case 'miag':{const el=document.getElementById('miain');miaSendGuess(el?el.value:'');return;}
+    case 'mian':if(H&&H.ph==='mia')miaNext();return;
     case 'skip':if(H&&H.ph==='rv')hostNext();return;
     case 'ivs':if(H&&H.ph==='id')impVoteStart();return;
     case 'inx':if(H&&H.ph==='ir')impNext();return;
@@ -1703,7 +1882,7 @@ document.addEventListener('input',e=>{if(e.target.id==='orans')rkSug();});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='orans'){e.preventDefault();rkSend(e.target.value);return;}if(e.target.id==='ofake')doFake();if(e.target.id==='clcap'){e.preventDefault();clCapSend(e.target.value);}if(e.target.id==='kdq'){e.preventDefault();kdSendGuess(e.target.value);}if(e.target.id==='kdpick'){e.preventDefault();kdPickLocal(e.target.value);}if(e.target.id==='oname'||e.target.id==='ocode'){const c=(document.getElementById('ocode')||{}).value;c?join():create();}});
 document.addEventListener('change',e=>{if(e.target.id==='orng'&&H&&H.ph==='lobby'){H.cfg.n=Math.max(10,Math.min(30,+e.target.value||10));hostBroadcast();}});
 (function(){const m=/[?&]tv=([A-Za-z0-9]{5})/.exec(location.search);if(m)setTimeout(()=>tvCode(m[1]),400);})();
-return {open,leave,joinCode,create,join,hostClosed,hostStart:()=>hostStart(),debug:()=>({S,H,room}),rig:(st,rm,h)=>{if(!/[?&]theme=next/.test(location.search))return;S=st;room=rm;if(h!==undefined)H=h;mine={};view();},mf:()=>({role:MF.role,mates:MF.mates,res:MF.res}),createGame:(m)=>{if(m==='mf'&&!MF_OPEN){if(X.games)return X.games();return X.home();}lobbyCfg.mode=m||'classic';if(lobbyCfg.mode==='ld'&&lobbyCfg.maxP>LDMAX)lobbyCfg.maxP=LDMAX;if(lobbyCfg.mode==='mf')lobbyCfg.maxP=Math.min(16,Math.max(5,lobbyCfg.maxP));return create();}};
+return {open,leave,joinCode,create,join,hostClosed,hostStart:()=>hostStart(),debug:()=>({S,H,room}),rig:(st,rm,h,ex)=>{if(!/[?&]theme=next/.test(location.search))return;S=st;room=rm;if(h!==undefined)H=h;mine={};if(ex&&ex.MIA)MIA=ex.MIA;view();},mf:()=>({role:MF.role,mates:MF.mates,res:MF.res}),createGame:(m)=>{if(m==='mf'&&!MF_OPEN){if(X.games)return X.games();return X.home();}lobbyCfg.mode=m||'classic';if(lobbyCfg.mode==='ld'&&lobbyCfg.maxP>LDMAX)lobbyCfg.maxP=LDMAX;if(lobbyCfg.mode==='mf')lobbyCfg.maxP=Math.min(16,Math.max(5,lobbyCfg.maxP));return create();}};
 }
 
 ;
