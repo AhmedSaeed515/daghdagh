@@ -1584,7 +1584,21 @@ function finView(){
       rows.map(x=>`<div class="rk"><span class="who">${avh(x.p.a)}${esc(x.p.n)}${x.i===ME.id?' (أنت)':''}</span><span>${MFN[x.r]||''}</span></div>`).join('')),);
   }
   const rows=S.pl.map((p,i)=>({p,i})).sort((a,b)=>b.p.s-a.p.s);const tie=rows.length>1&&rows[0].p.s===rows[1].p.s;
-  sfx.win();shell(`<div class="art-result-page"><svg aria-hidden="true" class="art-pixel" viewBox="0 0 96 77" shape-rendering="crispEdges"><path fill="#080808" d="M21 5h55v10h15v25H77v8H60v13h12v11H26V61h12V48H20v-8H7V15h14z"/><path fill="#fff" d="M26 10h44v22H59v11H37V32H26zM12 21h10v13H12zm64 0h10v13H76zM43 48h12v17h12v3H31v-3h12z"/><path fill="#080808" d="M47 12h4v8h8v5h-8v8h-4v-8h-8v-5h8z"/></svg><h1>${tie?'تعادل':'فوز!'}</h1>${tie?'':`<h2>الفائز: ${esc(rows[0].p.n)}</h2>`}${S.tn?(()=>{const t=tmTotals(S.pl,S.tn).map((v,k)=>({v,k})).sort((a,b)=>b.v-a.v);return `<div class="rank">${t.map((x,j)=>`<div class="rk" style="border-inline-start:6px solid ${TM[x.k][1]}"><span class="who">${j+1}. فريق ${TM[x.k][0]}</span><span>${x.v} نقطة</span></div>`).join('')}</div>`;})():''}<div class="rank">${rows.map((x,k)=>`<div class="rk"><span class="who">${k+1}. ${avh(x.p.a)}${esc(x.p.n)}${x.p.i===ME.id?' (أنت)':''}</span><span>${x.p.s} ${S.mode==='ld'?'زهر':'نقطة'}</span></div>`).join('')}</div>
+  const top=rows.slice(0,3),rest=rows.slice(3);
+  const rankOf=x=>rows.indexOf(x)+1;
+  const podOrder=[top[1],top[0],top[2]].filter(Boolean);
+  const pods=podOrder.map(x=>`<div class="pod r${rankOf(x)}" style="--i:${rankOf(x)-1}"><span class="pn">${rankOf(x)}</span><span class="av">${avh(x.p.a)}</span><b>${esc(x.p.n)}</b><em>${x.p.s}</em><i class="pbar"></i></div>`).join('');
+  const restHtml=rest.length?`<div class="frest">${rest.map(x=>`<div class="fr"><span>${rankOf(x)}. ${avh(x.p.a)}${esc(x.p.n)}</span><b>${x.p.s}</b></div>`).join('')}</div>`:'';
+  const teamHtml=S.tn?(()=>{const t=tmTotals(S.pl,S.tn).map((v,k)=>({v,k})).sort((a,b)=>b.v-a.v);return `<div class="ftm">${t.map((x,j)=>`<div class="ft" style="--t:${TM[x.k][1]}"><i>${TM[x.k][0]}</i><b>${x.v}</b></div>`).join('')}</div>`;})():'';
+  sfx.win();
+  shell(`<div class="art-result-page fin2">
+  <div class="fhero">
+    <svg aria-hidden="true" class="art-pixel" viewBox="0 0 96 77" shape-rendering="crispEdges"><path fill="#080808" d="M21 5h55v10h15v25H77v8H60v13h12v11H26V61h12V48H20v-8H7V15h14z"/><path fill="#fff" d="M26 10h44v22H59v11H37V32H26zM12 21h10v13H12zm64 0h10v13H76zM43 48h12v17h12v3H31v-3h12z"/><path fill="#080808" d="M47 12h4v8h8v5h-8v8h-4v-8h-8v-5h8z"/></svg>
+    <div class="ftitle"><h1>${tie?'تعادل':'فوز!'}</h1><p>${tie?'محدش كسب لوحده':esc(rows[0].p.n)+' خد المركز الأول'}</p></div>
+  </div>
+  ${teamHtml}
+  <div class="pod3">${pods}</div>
+  ${restHtml}
   ${room.host?'<button class="btn big" data-o="again">العب تاني بنفس الغرفة</button>':'<p class="warn">صاحب الغرفة ممكن يبدأ جولة جديدة...</p>'}<button class="btn ghost" data-o="leave">خروج</button></div>`);
 }
 function updateBar(){
