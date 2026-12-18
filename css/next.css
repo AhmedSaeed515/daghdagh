@@ -1,0 +1,212 @@
+/* Daghdagh "next" — preview only, loaded when <html> has .nx (?theme=next).
+   Home is a new composition, not the old one recoloured: one hero, one primary
+   card, the join card behind it, chips for the stats, a floating nav. */
+html.nx{--nx-r:28px;--nx-ease:cubic-bezier(.22,.9,.24,1);--nx-fast:.22s;--nx-mid:.42s}
+html.nx .lg{font-family:var(--drb-display)}
+
+/* ---------- shell ---------- */
+html.nx .lg .scr{display:flex;flex-direction:column;gap:14px;padding:0 18px}
+html.nx .lg .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:10px 2px 8px;background:linear-gradient(var(--drb-ground) 72%,transparent)}
+
+/* ---------- hero ---------- */
+/* text and mark are two grid columns, so they cannot collide at any width or height */
+html.art.drb.nx .lg .art-home{position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:end!important;column-gap:10px!important;flex:0 0 auto!important;height:auto!important;min-height:0!important;padding:6px 2px 10px!important;background:none!important;border:0!important;box-shadow:none!important;outline:0!important;overflow:visible!important}
+html.art.drb.nx .lg .art-home>div{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:6px;max-width:100%!important;z-index:2}
+html.art.drb.nx .lg .art-home small{order:0;font-size:11.5px;font-weight:700;color:var(--drb-mut);letter-spacing:.06em;margin:0 0 2px;background:none!important;padding:0!important;display:block!important;width:auto!important}
+html.art.drb.nx .lg .art-home h1{order:1;margin:0;font-size:clamp(30px,9.4vw,42px)!important;line-height:1.02!important;letter-spacing:-.035em;color:var(--drb-ink)}
+html.art.drb.nx .lg .art-home p{order:3;margin:10px 0 0;font-size:12.5px;font-weight:600;color:var(--drb-mut);max-width:18ch;line-height:1.45}
+/* the mark carries no wordmark in the preview: the header is the one place it lives */
+html.art.drb.nx .lg .art-home .art-pixel{display:none!important}
+html.art.drb.nx .lg .art-home::after{content:""!important;display:block!important;position:static!important;grid-column:2;grid-row:1;align-self:end;width:clamp(118px,34vw,158px)!important;height:auto!important;aspect-ratio:328/282;margin:0 0 2px!important;background:url(../assets/mascot-idle-nx.svg) center bottom/contain no-repeat!important;z-index:1;animation:nx-float 6.4s ease-in-out infinite;pointer-events:none}
+html.art.drb.nx.dk .lg .art-home::after{background-image:url(../assets/mascot-idle-nx-dk.svg)!important}
+@media(prefers-reduced-motion:reduce){html.art.drb.nx .lg .art-home::after{background-image:url(../assets/mascot-idle-nx.svg)!important}}
+/* the header keeps the wordmark; the tiny mark beside it duplicated it */
+html.art.drb.nx .lg .top .logo img{display:none!important}
+html.art.drb.nx .lg .top .logo b{font-size:19px}
+
+/* centring the column is fine until it overflows; then it must fall back to the top, or the first line slides under the header */
+html.art.drb.nx .lg .scin{justify-content:safe center!important}
+
+/* ---------- one primary card ---------- */
+html.nx .lg .hometabs{display:flex;flex-direction:column;gap:10px;background:none!important;padding:0!important;border:0!important}
+html.nx .lg .hometabs .ht{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:0 18px;border:0;border-radius:var(--nx-r);font-family:var(--drb-display);font-size:17px;font-weight:800;text-align:start;transition:transform var(--nx-fast) var(--nx-ease),box-shadow var(--nx-fast) var(--nx-ease),background var(--nx-fast) linear}
+html.nx .lg .hometabs .ht svg{width:20px;height:20px;flex:0 0 auto}
+html.nx .lg .hometabs .ht.on{background:var(--drb-accent);color:#0B1405;box-shadow:0 10px 22px -14px rgba(11,20,5,.9)}
+html.nx .lg .hometabs .ht:not(.on){background:var(--drb-surface);color:var(--drb-ink);min-height:54px;font-size:15px}
+html.nx .lg .hometabs .ht:active{transform:scale(.975)}
+html.nx .lg .hometabs .ht.on::after{display:none}
+html.nx.dk .lg .hometabs .ht:not(.on){background:var(--drb-surface);color:var(--drb-ink)}
+html.nx.dk .lg .hometabs .ht.on{background:var(--drb-accent);color:#0B1405}
+
+/* ---------- join card ---------- */
+html.nx .lg .htp{background:var(--drb-surface);border:0;border-radius:var(--nx-r);padding:12px;display:none}
+html.nx .lg .htp.on{display:block;animation:nx-in var(--nx-mid) var(--nx-ease) both}
+html.nx .lg #htp-code{display:block!important;animation:nx-in var(--nx-mid) var(--nx-ease) .1s both}
+html.nx .lg #htp-room{display:none!important}
+html.nx .lg .htp .hthint{margin:0;font-size:13px;font-weight:600;color:var(--drb-mut);line-height:1.55}
+html.nx .lg .htp .coderow{display:flex;align-items:center;gap:10px;background:var(--drb-ground);border-radius:18px;padding:6px 12px;min-height:56px}
+html.nx .lg .htp .coderow .cic{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--drb-panel);color:#0B1405;flex:0 0 auto}
+html.nx .lg .htp .coderow input{flex:1;min-width:0;border:0!important;background:transparent!important;color:var(--drb-ink);font-family:var(--drb-display);font-weight:800;font-size:20px;letter-spacing:.16em;text-align:center;min-height:44px;box-shadow:none!important;outline:0!important}
+html.nx .lg .htp .coderow input::placeholder{letter-spacing:0;font-size:14px;font-weight:600;color:var(--drb-mut)}
+html.art.drb.nx .lg #htp-code .cta{margin-top:10px;width:100%;min-height:48px!important;border:0!important;border-radius:18px;background:rgba(143,215,40,.2)!important;color:var(--drb-mid)!important;font-family:var(--drb-display);font-weight:800;font-size:16px!important;box-shadow:inset 0 0 0 1.5px rgba(74,124,14,.5)!important;transition:transform var(--nx-fast) var(--nx-ease),background var(--nx-fast) linear}
+html.art.drb.nx .lg #htp-code .cta:active{transform:scale(.985);background:rgba(143,215,40,.34)!important}
+html.art.drb.nx.dk .lg #htp-code .cta{background:rgba(143,215,40,.14)!important;color:var(--drb-accent)!important;box-shadow:inset 0 0 0 1.5px rgba(143,215,40,.45)!important}
+html.art.drb.nx.dk .lg #htp-code .cta:active{background:rgba(143,215,40,.26)!important}
+
+/* ---------- stats + foot ---------- */
+html.nx .lg .hstat{margin:2px 0 0;font-size:12px!important;font-weight:600!important;color:var(--drb-mut)!important;letter-spacing:.01em}
+html.nx .lg .foot{display:flex;gap:8px;justify-content:center;margin:2px 0 0}
+html.nx .lg .foot .link{background:var(--drb-surface);border:0;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:700;color:var(--drb-ink)}
+
+/* ---------- floating nav with a sliding indicator ---------- */
+html.nx .lg .hometabs+.htp~.foot,html.nx .lg .foot{padding-bottom:0}
+html.nx .lg .bnav,html.nx .lg nav.nav{position:fixed;inset-inline:14px;bottom:14px;border-radius:999px;background:var(--drb-ink);padding:6px;display:flex;gap:4px;box-shadow:0 18px 34px -20px rgba(11,20,5,.7)}
+html.nx.dk .lg .bnav,html.nx.dk .lg nav.nav{background:var(--drb-surface)}
+
+/* ---------- motion ---------- */
+@keyframes nx-in{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes nx-float{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-9px) rotate(.8deg)}}
+@keyframes nx-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+html.nx .lg .art-home>div{animation:nx-rise .5s var(--nx-ease) both}
+html.nx .lg .art-home h1{animation:nx-rise .58s var(--nx-ease) both}
+html.nx .lg .hometabs .ht{animation:nx-rise .5s var(--nx-ease) both}
+html.nx .lg .hometabs .ht:nth-child(1){animation-delay:.06s}
+html.nx .lg .hometabs .ht:nth-child(2){animation-delay:.12s}
+html.nx .lg .hstat{animation:nx-rise .5s var(--nx-ease) .18s both}
+html.nx .lg .foot{animation:nx-rise .5s var(--nx-ease) .24s both}
+/* short screens: the mark shrinks and the slogan line stands down so nothing scrolls */
+@media(max-height:600px){
+  html.art.drb.nx .lg .art-home{padding:8px 2px 6px!important;column-gap:8px!important}
+  html.art.drb.nx .lg .art-home h1{font-size:clamp(26px,8.6vw,32px)!important}
+  html.art.drb.nx .lg .art-home p{display:none!important}
+  html.art.drb.nx .lg .art-home::after{width:clamp(92px,26vw,114px)!important}
+  html.nx .lg .scr{gap:10px}
+  html.art.drb.nx .lg #htp-code .coderow{min-height:50px}
+}
+/* very short screens (360x520): the same screen, tightened until the foot clears the nav */
+@media(max-height:540px){
+  html.art.drb.nx .lg .art-home{padding:4px 2px 2px!important}
+  html.art.drb.nx .lg .art-home::after{width:clamp(78px,23vw,98px)!important}
+  html.art.drb.nx .lg .art-home h1{font-size:clamp(24px,8vw,28px)!important}
+  html.nx .lg .scr{gap:8px}
+  html.art.drb.nx .lg .hometabs .ht.on{min-height:44px!important}
+  html.art.drb.nx .lg #htp-code{padding:9px!important}
+  html.art.drb.nx .lg #htp-code .coderow{min-height:46px}
+  html.art.drb.nx .lg #htp-code .cta{min-height:44px!important;margin-top:8px!important}
+  html.nx .lg .foot .link{padding:5px 12px;font-size:11.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  html.nx .lg *{animation:none!important;transition:none!important}
+}
+
+/* ================= the round ================= */
+/* order: timer line, score, one meta line, the question, the answers, a slim row of lifelines, a quiet idk */
+html.art.drb.nx .lg .art-round{display:flex;flex-direction:column;gap:12px;padding:0;background:none;border:0;box-shadow:none}
+html.art.drb.nx .lg .art-round>.barw{order:0;display:flex;align-items:center;gap:8px;margin:0;padding:0}
+html.art.drb.nx .lg .art-round>.sb{order:1;display:flex;gap:8px;flex-wrap:wrap;background:none;padding:0}
+html.art.drb.nx .lg .art-round>.qmeta{order:2}
+html.art.drb.nx .lg .art-round>.q{order:3}
+html.art.drb.nx .lg .art-round>.opts{order:4}
+html.art.drb.nx .lg .art-round>.res{order:5}
+html.art.drb.nx .lg .art-round>.sbrk{order:6}
+html.art.drb.nx .lg .art-round>.llbox{order:5}
+html.art.drb.nx .lg .art-round>.idk{order:6}
+html.art.drb.nx .lg .art-round>.btn[data-act=nextq]{order:6}
+
+/* timer: a thin line, live, at the top of the round */
+html.art.drb.nx .lg .art-round .bar{flex:1;height:6px;border-radius:999px;background:rgba(11,20,5,.14);overflow:hidden;position:relative}
+html.art.drb.nx.dk .lg .art-round .bar{background:rgba(234,254,214,.16)}
+html.art.drb.nx .lg .art-round .bar i{display:block;height:100%;border-radius:999px;background:var(--drb-accent);transition:width .12s linear,background .2s linear}
+html.art.drb.nx .lg .art-round .bar i.low{background:var(--drb-coral)}
+html.art.drb.nx .lg .art-round .spdl{display:none!important}
+
+/* score: pills, the player whose turn it is carries the weight */
+html.art.drb.nx .lg .art-round .sb .sp{background:var(--drb-surface);border:0;border-radius:999px;padding:5px 10px;display:flex;align-items:center;gap:8px;font-size:12.5px}
+html.art.drb.nx .lg .art-round .sb .sp.cur{box-shadow:inset 0 0 0 1.5px var(--drb-accent)}
+html.art.drb.nx .lg .art-round .sb .sp b{font-family:var(--drb-display);font-weight:800;font-size:14px}
+
+/* one meta line: category, difficulty, what the question is worth */
+html.art.drb.nx .lg .art-round .qmeta{display:flex;align-items:center;gap:8px;background:none;padding:0;margin:0;font-size:12px;font-weight:700;color:var(--drb-mut);line-height:1.2;flex-wrap:wrap}
+html.art.drb.nx .lg .art-round .qmeta>span{background:none!important;padding:0!important;border-radius:0!important;font-size:12px!important;font-weight:700!important;color:var(--drb-mut)!important;display:inline-flex;align-items:center;gap:4px}
+html.art.drb.nx .lg .art-round .qmeta>span+span::before{content:"·";margin-inline-end:6px;opacity:.5;font-weight:800}
+html.art.drb.nx .lg .art-round .qmeta svg{width:13px;height:13px}
+
+/* the question leads */
+html.art.drb.nx .lg .art-round .q{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;min-height:0!important;font-family:var(--drb-display);font-weight:800;font-size:clamp(26px,8.2vw,36px)!important;line-height:1.1;letter-spacing:-.022em;color:var(--drb-ink);text-align:start}
+
+/* lifelines: a slim row of small pills under the answers, not a panel */
+html.art.drb.nx .lg .art-round .llbox{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+html.art.drb.nx .lg .art-round .llt{display:none!important}
+html.art.drb.nx .lg .art-round .llr{display:flex;gap:8px;justify-content:center}
+html.art.drb.nx .lg .art-round .ll{background:var(--drb-surface)!important;border:0!important;border-radius:999px!important;min-height:34px;padding:0 12px;font-size:11.5px;font-weight:700;color:var(--drb-ink);box-shadow:none!important;display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}
+html.art.drb.nx .lg .art-round .ll .llc{font-size:10px;font-weight:800;background:var(--drb-ground);color:var(--drb-mid);border-radius:999px;min-width:15px;height:15px;display:inline-grid;place-items:center;padding:0 3px}
+html.art.drb.nx .lg .art-round .ll:disabled{opacity:.45}
+html.art.drb.nx .lg .art-round .ll:active:not(:disabled){transform:scale(.96)}
+
+/* idk: a real control, but the quietest one on the screen */
+html.art.drb.nx .lg .art-round>.idk{background:var(--drb-surface)!important;color:var(--drb-mut)!important;border:0!important;box-shadow:none!important;min-height:40px!important;border-radius:999px!important;font-size:13.5px!important;font-weight:700}
+html.art.drb.nx.dk .lg .art-round>.idk{background:var(--drb-surface)!important;color:var(--drb-mut)!important}
+
+@media(max-height:600px){
+  html.art.drb.nx .lg .art-round{gap:9px}
+  html.art.drb.nx .lg .art-round .q{font-size:clamp(22px,7.2vw,28px)!important}
+}
+
+/* host round: score first, then the clock, the question, the answers, the slim lifeline row, and the quiet controls last */
+html.art.drb.nx .lg .art-round>.sb{order:0;flex-wrap:nowrap;gap:6px;overflow:hidden}
+html.art.drb.nx .lg .art-round>.art-time{order:1;align-self:flex-start;background:var(--drb-surface)!important;color:var(--drb-ink)!important;border:0!important;border-radius:999px!important;min-height:26px!important;padding:0 12px!important;font-size:12.5px!important;font-weight:800;box-shadow:none!important;display:inline-flex;align-items:center;gap:5px}
+html.art.drb.nx .lg .art-round>.art-time.low{background:var(--drb-coral)!important;color:#0B1405!important}
+html.art.drb.nx .lg .art-round>.bar{order:1;display:none!important}
+html.art.drb.nx .lg .art-round>.qmeta{order:2}
+html.art.drb.nx .lg .art-round>.q{order:3}
+html.art.drb.nx .lg .art-round>.opts{order:4}
+html.art.drb.nx .lg .art-round>.llbox{order:5}
+html.art.drb.nx .lg .art-round>.res{order:5}
+html.art.drb.nx .lg .art-round>.sbrk{order:6}
+html.art.drb.nx .lg .art-round>.rep{order:6;background:none!important;border:0!important;box-shadow:none!important;color:var(--drb-mut)!important;font-size:11.5px!important;font-weight:600;align-self:center;min-height:0!important;padding:2px 0!important}
+html.art.drb.nx .lg .art-round>.btn{order:7}
+html.art.drb.nx .lg .art-round>.hbw{order:8;min-height:38px!important;font-size:13px!important;border-radius:999px!important}
+html.art.drb.nx .lg .art-round .sb .sp{padding:4px 8px!important;font-size:11.5px!important;gap:5px!important;min-width:0;flex:1 1 0}
+html.art.drb.nx .lg .art-round .sb .sp .who{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:4px;min-width:0}
+html.art.drb.nx .lg .art-round .sb .sp .who .av{width:18px;height:18px;flex:0 0 auto}
+html.art.drb.nx .lg .art-round .sb .sp b{font-size:13px}
+html.art.drb.nx .lg .art-round{gap:9px}
+
+/* one clock, both views: a pill, never a bar */
+html.art.drb.nx .lg .art-round>.barw{order:1;display:flex;justify-content:flex-start;background:none!important;padding:0!important;margin:0!important;gap:0}
+html.art.drb.nx .lg .art-round>.barw .bar{display:inline-flex!important;width:auto!important;height:auto!important;background:none!important;padding:0!important;overflow:visible!important}
+html.art.drb.nx .lg .art-round>.barw #bar{display:inline-flex!important;align-items:center;gap:4px;width:auto!important;height:auto!important;background:var(--drb-surface)!important;border-radius:999px!important;padding:5px 12px!important;font-size:12.5px;font-weight:800;color:var(--drb-ink);transition:background .2s linear}
+html.art.drb.nx .lg .art-round>.barw #bar::after{content:attr(data-s) " ث"}
+html.art.drb.nx .lg .art-round>.barw #bar.low{background:var(--drb-coral)!important;color:#0B1405!important}
+html.art.drb.nx .lg .art-round>.barw .spdl{display:none!important}
+html.art.drb.nx.dk .lg .art-round>.barw #bar{background:var(--drb-surface)!important}
+
+/* the screen fills: score at the top, the answers take the spare height because that is where the thumb is */
+html.art.drb.nx .lg .art-round{min-height:100%;justify-content:flex-start;gap:9px}
+html.art.drb.nx .lg .art-round>.opts{flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px;align-content:stretch}
+html.art.drb.nx .lg .art-round>.opts .opt{height:100%;min-height:54px}
+html.art.drb.nx .lg .art-round .ll svg{width:13px;height:13px;flex:0 0 auto}
+html.art.drb.nx .lg .art-round .ll span{font-size:11.5px}
+html.art.drb.nx .lg .scin:has(.art-round){flex:1 1 auto;min-height:0!important}
+html.art.drb.nx .lg .art-round{flex:1 1 auto}
+/* short screens: the round tightens so the quiet controls stay on the screen */
+@media(max-height:600px){
+  html.art.drb.nx .lg .art-round{gap:7px}
+  html.art.drb.nx .lg .art-round .q{font-size:clamp(21px,6.6vw,25px)!important;line-height:1.08}
+  html.art.drb.nx .lg .art-round>.opts{padding:8px!important;gap:7px!important}
+  html.art.drb.nx .lg .art-round>.opts .opt{min-height:46px}
+  html.art.drb.nx .lg .art-round .ll{min-height:30px;padding:0 10px;font-size:11px}
+  html.art.drb.nx .lg .art-round>.idk,html.art.drb.nx .lg .art-round>.btn.ghost{min-height:34px!important;font-size:12.5px!important}
+  html.art.drb.nx .lg .art-round>.hbw{min-height:34px!important;font-size:12px!important}
+  html.art.drb.nx .lg .art-round>.art-time{min-height:24px!important;font-size:12px!important}
+}
+@media(max-height:600px){
+  html.art.drb.nx .lg .art-round{gap:6px}
+  html.art.drb.nx .lg .art-round>.opts{padding:7px!important;gap:6px!important}
+  html.art.drb.nx .lg .art-round>.opts .opt{min-height:44px}
+  html.art.drb.nx .lg .art-round .ll{min-height:28px;padding:0 9px}
+  html.art.drb.nx .lg .art-round .llr{gap:6px}
+  html.art.drb.nx .lg .art-round>.idk,html.art.drb.nx .lg .art-round>.btn.ghost{min-height:32px!important}
+  html.art.drb.nx .lg .art-round>.hbw{min-height:32px!important}
+  html.art.drb.nx .lg .art-round>.rep{font-size:11px!important}
+}
