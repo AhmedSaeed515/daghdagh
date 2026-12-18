@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.16] - 2026-12-18
+
+### Added
+- A second visual theme, off by default: open the game with `?theme=drb` and it renders in the paper-and-yellow language from the reference Ahmed sent (cream ground with faint doodles, Alexandria headings, coloured game tiles, black pill actions, teal for continue). The live default is unchanged unless the parameter is there; nothing else loads the fonts or the stylesheet rules.
+- Arabic type for that theme: Alexandria for headings and Rubik for text, both open-licensed from Google Fonts, since neither Unbounded nor Space Grotesk carries Arabic.
+
 ## [3.3.15] - 2026-12-18
 
 ### Fixed
