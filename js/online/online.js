@@ -345,7 +345,7 @@ function pubState(extra){
   if(h.cfg.mode==='imp'){s.th=h.iw?h.iw.theme:'';s.rn=h.rounds;if(h.ph==='ir'){s.imp=h.players.findIndex(p=>p.id===h.iw.imp);s.word=h.iw.word;s.iv=h.players.map(p=>{const k=h.iv[p.id];return k===undefined?-1:k});s.gain=h.gain;}return Object.assign(s,extra||{});}
   if(h.cfg.mode==='rk'&&h.rk){const k=h.rk,L=rkL();s.rt=h.cfg.rt||30;s.rcs=(h.cfg.rcs||[]).slice();
     s.rk={id:L.id,t:L.t,n:L.items.length,f:L.items.map((_,i)=>(k.found[i]||k.over)?L.disp[i]:''),x:k.found.slice(),o:k.own.slice(),tu:k.turn,m:k.msg,mk:k.mk,mo:k.mo||-1,ov:k.over?1:0,h:k.hint||'',hp:k.hp||0,hu:k.hu||0,hb:(!k.over&&k.fail>=2*h.players.length)?1:0,v:k.vote?{by:(h.players[k.vote.by]||{}).name||'',y:Object.values(k.vote.v).filter(x=>x).length}:null};return Object.assign(s,extra||{});}
-  if(h.cfg.mode==='qr'&&h.qr){const k=h.qr;s.qr={st:k.step,rd:k.round,n:k.n,q:k.q?{t:k.q.t,u:k.q.u}:null,a:(k.st==='res'&&k.last)?k.last.a:null,gs:(k.last?k.last.rows:[]).map(r=>({i:r.i,g:r.g,pt:r.pt})),ans:h.players.map(p=>k.g[p.id]!==undefined?1:0)};return Object.assign(s,extra||{});}
+  if(h.cfg.mode==='qr'&&h.qr){const k=h.qr;s.qr={st:k.step,rd:k.round,n:k.n,q:k.q?{t:k.q.t,u:k.q.u}:null,a:(k.step==='res'&&k.last)?k.last.a:null,gs:(k.last?k.last.rows:[]).map(r=>({i:r.i,g:r.g,pt:r.pt})),ans:h.players.map(p=>k.g[p.id]!==undefined?1:0)};return Object.assign(s,extra||{});}
   if(h.cfg.mode==='mia'&&h.mia){const k=h.mia;s.mia={st:k.step,rd:k.round,n:k.n,gs:k.guesser,cl:k.clues.map(c=>{const p=h.players.find(x=>x.id===c.i)||{};return {n:p.name||'',a:p.av||'',w:c.w}}),last:k.last?{g:k.last.g,r:k.last.right,by:k.last.by}:null,reveal:(k.step==='res')?(k.name||''):''};return Object.assign(s,extra||{});}
   if(h.cfg.mode==='kd'&&h.kd){const k=h.kd;
     s.kd={st:k.step,t:k.turn,p:k.picker,rd:k.round,hat:(k.g0||k.t0||0)+kdWaitMs(h),
@@ -1246,7 +1246,7 @@ function qrView(host){
     const rows=(k.gs||[]).slice().sort((a,b)=>b.pt-a.pt);
     const list=rows.map(r=>{const p=S.pl.find(x=>x.i===r.i)||{};const isMe=r.i===ME.id;return `<div class="qrow${isMe?' cur':''}"><span class="who">${avh(p.a||'')}${esc(p.n||(isMe?'انت':''))}</span><b>${r.g===null?'—':mfLobbyNum(r.g)}</b><i class="pt">+${r.pt}</i></div>`}).join('');
     shell(`<section class="qrs">${hd}${qq}
-      <div class="qans"><small>الإجابة</small><b>${mfLobbyNum(k.last?k.last.a:(k.a||0))}</b><span>${esc(k.q?k.q.u:'')}</span></div>
+      <div class="qans"><small>الإجابة</small><b>${mfLobbyNum(k.a!=null?k.a:((k.last&&k.last.a)||0))}</b><span>${esc(k.q?k.q.u:'')}</span></div>
       <div class="qlist">${list||'<div class="qrow"><span class="who">محدش خمّن</span></div>'}</div>
       ${host?'<button class="btn big" data-o="qrn">السؤال الجاي</button>':`<div class="qwait">مستني صاحب الغرفة...</div>`}</section>`);
     return;
@@ -1277,7 +1277,7 @@ function miaStart(){
 function miaBegin(){
   const h=H,k=h.mia;if(!k)return;
   if(k.round>=k.n)return miaFinish();
-  const P=h.players;if(!P.length)return miaFinish();
+  const P=h.players;if(P.length<2)return miaFinish();
   k.guesser=k.round%P.length;
   const pool=miaPool().filter(n=>k.used.indexOf(n)<0);
   const nm=(pool.length?pool:miaPool())[Math.floor(Math.random()*((pool.length?pool:miaPool()).length))];
@@ -1688,7 +1688,7 @@ function lobbyRoom(host){
   ${host&&H.pending.length?`<h3>طلبات انضمام 🙋</h3><div class="rank">${H.pending.map(p=>`<div class="rk pend"><span class="who">${avh(p.av)}${esc(p.name)}</span><span style="display:flex;gap:6px"><button class="btn sm" data-o="ok" data-v="${p.id}">قبول</button><button class="btn sm ghost" data-o="no" data-v="${p.id}">رفض</button></span></div>`).join('')}</div>`:''}
   ${window.FR&&FR.box?FR.box():''}
   ${cfgHtml}
-  ${host?`<div class="warn">${S.mode==='cl'&&S.pl.length<3?'حروف الدول محتاجة 3 لاعبين على الأقل':S.mode==='mf'&&S.pl.length<5?'المافيا محتاجة 5 لاعبين على الأقل':S.mode==='imp'&&S.pl.length<3?'اللعبة دي محتاجة 3 لاعبين على الأقل':S.pl.length<2?'استنى لاعب واحد على الأقل يدخل':S.tn&&new Set(S.pl.map(p=>p.tm)).size<2?'لازم فريقين فيهم لاعبين':!['imp','rk','ld','qr'].includes(S.mode)&&S.cats.length<1?'اختار فئة واحدة على الأقل':''}</div><button class="btn big" data-o="start" ${S.pl.length<2||(S.mode==='imp'&&S.pl.length<3)||(S.mode==='mf'&&S.pl.length<5)||(S.mode==='cl'&&S.pl.length<3)||(!['imp','rk','ld','mf','cl','kd','qr'].includes(S.mode)&&S.cats.length<1)||(S.tn&&new Set(S.pl.map(p=>p.tm)).size<2)?'disabled':''}>ابدأ اللعبة</button><p style="color:var(--mut);font-size:13px">خلّي شاشتك مفتوحة طول اللعبة، لأن موبايلك هو اللي بيدير الغرفة.</p>`:'<p class="warn">مستني صاحب الغرفة يبدأ...</p>'}
+  ${host?`<div class="warn">${S.mode==='cl'&&S.pl.length<3?'حروف الدول محتاجة 3 لاعبين على الأقل':S.mode==='mf'&&S.pl.length<5?'المافيا محتاجة 5 لاعبين على الأقل':S.mode==='imp'&&S.pl.length<3?'اللعبة دي محتاجة 3 لاعبين على الأقل':S.pl.length<2?'استنى لاعب واحد على الأقل يدخل':S.tn&&new Set(S.pl.map(p=>p.tm)).size<2?'لازم فريقين فيهم لاعبين':!['imp','rk','ld','qr','mia'].includes(S.mode)&&S.cats.length<1?'اختار فئة واحدة على الأقل':''}</div><button class="btn big" data-o="start" ${S.pl.length<2||(S.mode==='imp'&&S.pl.length<3)||(S.mode==='mf'&&S.pl.length<5)||(S.mode==='cl'&&S.pl.length<3)||(!['imp','rk','ld','mf','cl','kd','qr','mia'].includes(S.mode)&&S.cats.length<1)||(S.tn&&new Set(S.pl.map(p=>p.tm)).size<2)?'disabled':''}>ابدأ اللعبة</button><p style="color:var(--mut);font-size:13px">خلّي شاشتك مفتوحة طول اللعبة، لأن موبايلك هو اللي بيدير الغرفة.</p>`:'<p class="warn">مستني صاحب الغرفة يبدأ...</p>'}
   ${host?'<button class="btn ghost" data-o="closeall">اقفل الغرفة للكل</button>':''}<button class="btn ghost" data-o="leave">خروج</button></div>`);
   if(window.FR&&FR.fill)setTimeout(FR.fill,0);
 }

@@ -635,3 +635,10 @@ html.art.drb.nx.dk .lg .scin:has(>.roomc) .seg>button:not(.on){background:rgba(2
 html.art.drb.nx .lg .top .tlt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.art.drb.nx .lg .top{gap:8px}
 html.art.drb.nx .lg .top .rchip{max-width:40%;overflow:hidden}
+html.art.drb.nx .lg .scin:has(>.roomc) .srow .rv{font-size:13px!important;font-weight:800!important;font-family:var(--drb-display)}
+html.art.drb.nx .lg .scin:has(>.roomc) .rng{width:100%!important;margin:10px 0 4px!important;box-sizing:border-box;padding-inline:2px}
+html.art.drb.nx .lg .scin:has(>.roomc) .rngl{padding-inline:4px;margin-bottom:8px}
+html.art.drb.nx .lg .scin:has(>.roomc) .srow.slider{margin-bottom:2px}
+html.art.drb.nx .lg .scin:has(>.roomc) input.rng{display:block;width:auto!important;margin:10px 14px 6px!important;box-sizing:border-box;padding:0}
+html.art.drb.nx .lg .scin:has(>.roomc) .rngl{padding-inline:16px!important}
+html.art.drb.nx .lg .scin:has(>.roomc) .srow.slider+input.rng{width:calc(100% - 32px)!important;margin:10px auto 6px!important;display:block}
