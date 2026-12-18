@@ -647,3 +647,7 @@ html.art.drb.nx body:has(.qrs) #hpb,html.art.drb.nx body:has(.qrs) #hpp{display:
 
 /* v88 slider fill */
 html.art.drb.nx .lg .scin:has(>.roomc) input.rng{background-image:linear-gradient(to right,var(--drb-accent,#8fd728) 0 var(--p,0%),transparent var(--p,0%))!important;background-repeat:no-repeat!important;background-size:calc(100% - 22px) 100%!important;background-position:11px 0!important}
+
+/* v89 country flags beside names */
+html.art.nx .cfl{display:inline-block;width:1.35em;height:.95em;object-fit:cover;border-radius:3px;vertical-align:-.06em;box-shadow:0 0 0 1px rgba(0,0,0,.18);flex:0 0 auto}
+html.art.nx .cflw{display:inline-flex;align-items:center;gap:.38em;line-height:inherit;vertical-align:baseline}

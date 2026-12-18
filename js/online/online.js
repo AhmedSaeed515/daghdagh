@@ -1174,7 +1174,7 @@ function clView(host,tv){
       ${k.last?`<div class="ldlast">${esc(k.last.why)}</div>`:''}</div>`;
   }else if(k.st==='capital'){
     const meT=k.t===my&&k.al[my];
-    body=`<div class="ldcard clcard"><div class="ldlast">الدولة اتكملت</div><div class="clword">${esc(k.capName||'')}</div>
+    body=`<div class="ldcard clcard"><div class="ldlast">الدولة اتكملت</div><div class="clword"><span class="cflw">${cflag(k.capName)}${esc(k.capName||'')}</span></div>
       ${meT?`<div class="ldlast">اكتب عاصمتها</div>`:(k.al[my]?`<div class="clwait"><span class="dots"><i></i><i></i><i></i></span><b>مستني ${esc((S.pl[k.t]||{}).n||'')} يكتب العاصمة</b></div>`:`<div class="clwait"><b>إنت خرجت من اللعبة</b><span>بتتفرج على الباقي</span></div>`)}
       ${meT?`<div class="rin"><input class="mdin" id="clcap" maxlength="24" placeholder="العاصمة" autocomplete="off"><button class="btn" data-o="clsend">ابعت</button></div>`:''}</div>`;
   }else if(k.st==='res'){
@@ -1356,6 +1356,7 @@ function miaView(host){
   </section>`);
 }
 
+function cflag(name){try{const r=(window.COUNTRY_BY_NAME&&name)?window.COUNTRY_BY_NAME(String(name).trim()):null;if(!r)return '';return '<img class="cfl" src="https://flagcdn.com/w40/'+r[1]+'.png" alt="" loading="lazy" decoding="async">'}catch(e){return ''}}
 function kdGeo(){ if(window.__kdGeo)return window.__kdGeo; const m={}; (window.COUNTRIES_GEO||[]).forEach(r=>{m[CL_NORM(r[0])]={n:r[0],lat:r[1],lon:r[2],reg:r[3]}}); window.__kdGeo=m; return m; }
 function kdCaps(){ if(window.__kdCap)return window.__kdCap; const m={}; (window.COUNTRIES_AR||[]).forEach(c=>{m[CL_NORM(c[0])]=c[1]}); window.__kdCap=m; return m; }
 function kdDist(a,b){
@@ -1486,7 +1487,7 @@ function kdView(host,tv){
   const head=`<div class="ldpills">${pills}</div>`;
   const bar=k.st==='res'?'':'<div class="bar"><i id="obar"></i></div>';
   const hintsHtml=(k.hs&&k.hs.length)?`<div class="kdhints">${k.hs.map(x=>`<div class="kdh"><b>${esc(x.w)}</b> ${esc(x.t)}</div>`).join('')}</div>`:'';
-  const guesses=(k.gs||[]).slice(-4).map(g=>`<div class="kdg ${g.r?'good':''}"><span>${esc(g.n)}</span><b>${g.r?'صح':kdBandHtml(g.b,g.km)}</b></div>`).join('');
+  const guesses=(k.gs||[]).slice(-4).map(g=>`<div class="kdg ${g.r?'good':''}"><span class="cflw">${cflag(g.n)}${esc(g.n)}</span><b>${g.r?'صح':kdBandHtml(g.b,g.km)}</b></div>`).join('');
   if(tv){
     const body=`<div class="qbox big">${esc(k.last?k.last.n:'')}${k.last&&!k.last.r&&k.last.b?` — ${kdBandHtml(k.last.b,k.last.km)}`:''}</div>`;
     return shell(`${bar}${head}${body}`);
@@ -1504,8 +1505,8 @@ function kdView(host,tv){
         return used<KD_HINTS.length?`<div class="kdhb"><button class="btn ghost kdhbtn" data-o="kdhint">افتح تلميح</button><small class="kdhn">${KD_HINTS.length-used} متاحين</small></div>`:'<div class="kdhn">التلميحات خلصت</div>';})()}</div>`;
   }else if(k.st==='res'){
     const L=k.last||{};
-    body=`<div class="ldcard clcard"><div class="res ${L.r?'good':'bad'}">${L.r?`${esc((S.pl[L.by]||{}).n||'')} خمّن صح: ${esc(L.n)}`:`${esc(L.n||'محدش خمّن')}${L.b?(' — '+kdBandHtml(L.b,L.km)):''}`}</div>
-      ${L.r?`<div class="ldlast">الدولة كانت ${esc(k.rev||'')}</div>`:''}
+    body=`<div class="ldcard clcard"><div class="res ${L.r?'good':'bad'}">${L.r?`${esc((S.pl[L.by]||{}).n||'')} خمّن صح: ${esc(L.n)}`:`<span class="cflw">${cflag(L.n)}${esc(L.n||'محدش خمّن')}</span>${L.b?(' — '+kdBandHtml(L.b,L.km)):''}`}</div>
+      ${L.r?`<div class="ldlast">الدولة كانت <span class="cflw">${cflag(k.rev)}${esc(k.rev||'')}</span></div>`:''}
       ${host?'<div class="kdend"><button class="btn big" data-o="kdn">الجولة الجاية</button><button class="btn ghost" data-o="kdfin">نهاية اللعبة</button></div>':`<div class="clwait"><span class="dots"><i></i><i></i><i></i></span><b>مستني صاحب الغرفة يبدأ الجولة الجاية</b></div>`}</div>`;
   }
   shell(`<div class="art-board">${bar}${head}${body}</div>`);
