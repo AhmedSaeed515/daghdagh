@@ -522,14 +522,14 @@ html.art.drb.nx .lg .pf .sg{display:grid;grid-template-columns:repeat(4,minmax(0
 html.art.drb.nx .lg .pf .sg div{background:var(--art-paper);border-radius:12px;padding:6px 2px}
 html.art.drb.nx .lg .pf .sg b{display:block;font-size:17px;font-weight:900;color:var(--art-ink)}
 html.art.drb.nx .lg .pf .sg small{font-size:10.5px;font-weight:800;color:#5c5a52}
-html.art.drb.nx .lg .pf .cards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:0!important}
-html.art.drb.nx .lg .pf .cards .mode{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;background:var(--art-white)!important;border:0!important;border-radius:16px!important;padding:10px 6px!important;min-height:74px!important;text-align:center!important;box-shadow:none!important}
-html.art.drb.nx .lg .pf .cards .mode .ic{width:26px;height:26px;display:grid;place-items:center;color:var(--art-ink);margin:0}
-html.art.drb.nx .lg .pf .cards .mode .ic svg{width:22px;height:22px}
-html.art.drb.nx .lg .pf .cards .mode .tx{display:block!important;min-width:0}
-html.art.drb.nx .lg .pf .cards .mode .tx b{display:block;font-size:11.5px!important;font-weight:900!important;color:var(--art-ink)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-html.art.drb.nx .lg .pf .cards .mode .tx small{display:none!important}
-html.art.drb.nx .lg .pf .cards .mode .ch{display:none!important}
+html.art.drb.nx .lg .scin:has(.pf) .cards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:0!important}
+html.art.drb.nx .lg .scin:has(.pf) .cards .mode{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;background:var(--art-white)!important;border:0!important;border-radius:16px!important;padding:10px 6px!important;min-height:74px!important;text-align:center!important;box-shadow:none!important}
+html.art.drb.nx .lg .scin:has(.pf) .cards .mode .ic{width:26px;height:26px;display:grid;place-items:center;color:var(--art-ink);margin:0}
+html.art.drb.nx .lg .scin:has(.pf) .cards .mode .ic svg{width:22px;height:22px}
+html.art.drb.nx .lg .scin:has(.pf) .cards .mode .tx{display:block!important;min-width:0}
+html.art.drb.nx .lg .scin:has(.pf) .cards .mode .tx b{display:block;font-size:11.5px!important;font-weight:900!important;color:var(--art-ink)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html.art.drb.nx .lg .scin:has(.pf) .cards .mode .tx small{display:none!important}
+html.art.drb.nx .lg .scin:has(.pf) .cards .mode .ch{display:none!important}
 html.art.drb.nx .lg .pf>p{font-size:11.5px!important;color:#5c5a52!important;text-align:start}
 html.art.drb.nx .lg .pf{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important}
 html.art.drb.nx .lg .pf .avgrid .avb{max-height:44px}
@@ -540,3 +540,15 @@ html.art.drb.nx .lg .pf{padding-bottom:96px!important}
 html.art.drb.nx .lg .pf #pfsave{position:relative!important;z-index:2}
 html.art.drb.nx .lg .pf .avgrid .avb{max-height:40px}
 @media (max-width:340px){html.art.drb.nx .lg .pf .avgrid .avb{max-height:33px}html.art.drb.nx .lg .pf .avgrid{gap:5px!important}html.art.drb.nx .lg .pf h3{margin:2px 4px 0!important}html.art.drb.nx .lg .pf #pfname{height:44px!important}}
+
+html.art.drb.nx .lg .scin:has(>.roomc)>.panel.center{gap:3px!important;row-gap:3px!important;flex:1 1 auto!important;min-height:0!important}
+html.art.drb.nx .lg .fin2{margin-bottom:auto!important;margin-top:0!important}
+html.art.drb.nx .lg .f2{padding-bottom:150px!important}
+html.art.drb.nx .lg .pf{padding-bottom:150px!important}
+html.art.drb.nx .lg .fin2 .fhero .art-pixel{display:block!important;opacity:1!important;visibility:visible!important}
+
+html.art.drb.nx .lg .scr.hasnav>.scin:has(.pf),html.art.drb.nx .lg .scr.hasnav>.scin:has(.f2){padding-bottom:150px!important}
+
+html.art.drb.nx .lg .scin:has(.pf) .cards{margin-bottom:150px!important}
+html.art.drb.nx .lg .scin:has(.pf)>p:last-of-type{margin-bottom:150px!important}
+html.art.drb.nx .lg .navgap{height:108px;width:100%;flex:0 0 auto}
