@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.13] - 2026-12-18
+
+### Fixed
+- كولدر: the hint countdown now runs on the game clock, not the round clock. It starts when the match starts, keeps counting across rounds, and does not reset when a new country begins; once it has elapsed the hint stays openable for whichever country is current. Measured on a two-player room: 4:59 at the first second of round 1, 4:09 fifty seconds in, 3:49 in round 2 after the round break. The 5/10/15 minute setting is unchanged.
+
 ## [3.3.12] - 2026-12-18
 
 ### Changed
