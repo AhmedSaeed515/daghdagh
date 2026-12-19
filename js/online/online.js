@@ -1190,7 +1190,7 @@ function clView(host,tv){
       ${L.out?'<div class="ldlast">وخرج من اللعبة</div>':''}
       ${host?'<button class="btn big" data-o="cln">الجولة الجاية</button>':`<div class="clwait"><span class="dots"><i></i><i></i><i></i></span><b>مستني صاحب الغرفة يبدأ الجولة الجاية</b></div>`}</div>`;
   }
-  shell(`<div class="art-board">${bar}${head}${body}</div>`);
+  shell(`<div class="art-board clbd">${bar}${head}${body}</div>`);
 }
 
 // ---------- كولدر: واحد بيسأل عن دولة، والباقي بيخمنوا، والرد بيقولهم قريب ولا بعيد ----------
