@@ -787,3 +787,9 @@ html.art.drb.nx .lg .clbd .clk{box-shadow:0 0 0 1.5px rgba(11,20,5,.22)}
 html.art.drb.nx .lg .clbd .btn.ch:disabled{background:var(--art-white)!important;color:rgba(11,20,5,.55)!important;box-shadow:inset 0 0 0 1.5px rgba(11,20,5,.30)!important}
 html.art.drb.nx .lg .clbd .btn.big{background:var(--drb-ink)!important;color:var(--art-white)!important;border-radius:14px;min-height:46px;font-size:14.5px;font-weight:900;box-shadow:none}
 html.art.drb.nx .lg .rkbd .btn.big{background:var(--drb-ink)!important;color:var(--art-white)!important;border-radius:14px;min-height:46px;font-size:14.5px;font-weight:900;box-shadow:none}
+
+/* bottom nav: pin both ends so the bar can never drift past the viewport edge.
+   The bar was centring with left:50% + translateX(-50%) while also carrying a
+   14px inline margin, which pushed its right edge 2px off a 360 screen. */
+html.art.drb.nx .lg .tabs{left:0;right:0;margin:10px auto 12px;width:min(500px,calc(100% - 24px));transform:none}
+html.art.drb.nx .lg .tabs .tab{min-width:0}
