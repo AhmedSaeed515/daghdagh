@@ -2,7 +2,7 @@
 
 ## Hosting
 
-The site is served by GitHub Pages from the `main` branch, root folder (`Settings > Pages`). URL: https://ahmedsaeed515.github.io/daghdagh/
+The site is served by Cloudflare Pages and deploys from the `main` branch of this repository. URL: https://daghdagh.pages.dev/
 
 ## Release steps
 
