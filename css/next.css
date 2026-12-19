@@ -822,3 +822,14 @@ html.art.drb.nx.dk.arc,html.art.drb.nx.dk.arc body{background:#0B1405!important}
 /* art-shell.css paints a fixed 92px paper strip with a dot grid across the top of the page
    (body::before, masked to fade). That strip is the band; the new field needs none of it. */
 html.art.drb.nx.arc body::before{display:none!important}
+
+/* Lobby on a short screen: the mode option chips used to wrap into six rows and push
+   the «ابدأ اللعبة» button below the fold (145px off at 320x568, 17px at 360x640).
+   Below 620 of height the chip rows become one swipeable line, and the screen content
+   is allowed to scroll as a safety net instead of being clipped by .scr. */
+html.art.drb.nx #scin{overflow-y:auto;overflow-x:hidden;min-height:0}
+@media (max-height:660px){
+  html.art.drb.nx .lg .chips{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 22px),transparent)}
+  html.art.drb.nx .lg .chips::-webkit-scrollbar{display:none;width:0;height:0}
+  html.art.drb.nx .lg .chips>*{flex:0 0 auto}
+}
