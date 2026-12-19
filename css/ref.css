@@ -1471,3 +1471,22 @@ html.art.drb.nx .app-shell:not(#v3root) .player-badge{color:var(--mint)!importan
   html.art.drb.nx .app-shell:not(#v3root) .card-art{width:clamp(40px,4.4vw,66px)!important}
   html.art.drb.nx .app-shell:not(#v3root) .section-head{margin-bottom:clamp(8px,1vw,14px)!important}
 }
+/* short phones: compact the home screen so the fold lands between controls, never through a button */
+@media (max-height:640px){
+  html.art.drb.nx .app-shell:not(#v3root) .ticker-wrap{padding:5px 0!important}
+  html.art.drb.nx .app-shell:not(#v3root) .top-bar{min-height:46px!important;padding-top:2px!important;padding-bottom:2px!important}
+  html.art.drb.nx .app-shell:not(#v3root) .home-hero{padding:9px 10px!important;gap:8px!important;margin-bottom:8px!important;border-radius:16px!important}
+  html.art.drb.nx .app-shell:not(#v3root) .home-hero-art{width:56px!important}
+  html.art.drb.nx .app-shell:not(#v3root) .home-title{font-size:19px!important;margin:0 0 4px!important}
+  html.art.drb.nx .app-shell:not(#v3root) .home-greet{font-size:10px!important;margin-bottom:1px!important}
+  html.art.drb.nx .app-shell:not(#v3root) .home-hero .sticker{font-size:9px!important;padding:1px 6px!important}
+  html.art.drb.nx .app-shell:not(#v3root) .arcade-btn{padding:9px 12px!important;font-size:14px!important;min-height:0!important}
+  html.art.drb.nx .app-shell:not(#v3root) .join-card{padding:9px 10px!important}
+  html.art.drb.nx .app-shell:not(#v3root) .join-label{font-size:11px!important;margin-bottom:5px!important}
+  html.art.drb.nx .app-shell:not(#v3root) .code-inputs{gap:6px!important;margin-bottom:7px!important}
+  html.art.drb.nx .app-shell:not(#v3root) .code-box{height:34px!important;font-size:16px!important}
+  html.art.drb.nx .app-shell:not(#v3root) .pill-sticker{padding:5px 10px!important;font-size:10.5px!important}
+  html.art.drb.nx .app-shell:not(#v3root) .bottom-nav{padding:6px 4px!important}
+  html.art.drb.nx .app-shell:not(#v3root) .nav-item span{font-size:10px!important}
+  html.art.drb.nx .app-shell:not(#v3root) .nav-item svg{width:17px!important;height:17px!important}
+}
