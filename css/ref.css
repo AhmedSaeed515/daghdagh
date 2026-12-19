@@ -1811,3 +1811,7 @@ html.art.drb.nx.dk .lg{
   --shadow-olive:4px 4px 0 #24380F;
   background:#050A02!important;
 }
+
+/* the profile's login card is the last block on the screen: keep it inside the
+   visible area at rest so the bottom band never clips it on a 360x800 phone */
+html.art.drb.nx .app-shell:not(#v3root) .lga-card{margin-top:2px!important;padding:8px 12px!important}
