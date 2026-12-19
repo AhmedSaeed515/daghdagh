@@ -813,3 +813,5 @@ html.art.drb.nx .lg .tabs::after{content:"";position:absolute;left:-14px;right:-
 /* the sticky header painted the field colour over the animated layer and left a hard band;
    the field is the same colour underneath, so the header needs no fill of its own */
 html.art.drb.nx .lg .top{background:none!important}
+/* the page canvas was still paper above the panel's rounded top corners; make it the field */
+html.art.drb.nx.arc{background-color:var(--drb-ground)!important;background-image:none!important}
