@@ -36,7 +36,7 @@ function shell(inner,{back=true,nav=false,title='',scrollKey=''}={}){
     +'<header class="top-bar">'+head+'</header>'
     +'<main class="screens-wrap"><section class="screen active"><div class="scr"><div class="scin">'+inner+'</div></div></section></main>'
     +'<div class="ticker-bottom'+(nav?'':' nobar')+'" aria-hidden="true">'+v3track('ticker-track-rev',V3_BOT)+'</div>'
-    +(nav?v3nav(TAB==='me'?'me':TAB==='home'?'home':'games'):'');
+    +(nav?v3nav((TAB==='me'||TAB==='profile')?'me':TAB==='home'?'home':'games'):'');
   sparkle();
   const _st=(scrollKey&&scrollKey===LASTSCR)?LASTSCR:null;LASTSCR=scrollKey;
 }
@@ -553,9 +553,11 @@ const V3_TOP=['مين هيصيح الأول؟','كله بالـ 4 أرقام','�
 const V3_BOT=['GG','كله تمام','مين الغدار؟','دغدغها'];
 function v3track(cls,list){let o='';for(let r=0;r<2;r++)for(const p of list)o+='<span>'+p+'</span><span>•</span>';return '<div class="'+cls+'">'+o+'</div>';}
 function v3nav(active){
-  const items=[['home','الرئيسية','<path d="M12 3l9 8h-3v10h-5v-6h-2v6H6V11H3l9-8z"/>'],
+  let items=[['home','الرئيسية','<path d="M12 3l9 8h-3v10h-5v-6h-2v6H6V11H3l9-8z"/>'],
                ['games','الألعاب','<path d="M6 8h12a4 4 0 014 4v4a3 3 0 01-5.2 2l-2-2H9.2l-2 2A3 3 0 012 16v-4a4 4 0 014-4zm2 3v2H6v2h2v2h2v-2h2v-2h-2v-2H8zm8 1a1.25 1.25 0 100 2.5A1.25 1.25 0 0016 12zm2 2.5a1.25 1.25 0 100 2.5 1.25 1.25 0 000-2.5z"/>'],
                ['me','حسابي','<path d="M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9zm-8 9c0-3.9 3.6-7 8-7s8 3.1 8 7H4z"/>']];
+  var _inRoom=false;try{_inRoom=!!(typeof ONL!=='undefined'&&ONL&&ONL.meta&&ONL.meta().code)}catch(e){}
+  if(active!=='games'&&!_inRoom)items=items.filter(function(it){return it[0]!=='games'});
   return '<div class="bottom-nav-wrap"><nav class="bottom-nav" aria-label="التنقل الرئيسي">'+items.map(([k,label,p])=>
     '<button class="nav-item'+(k===active?' active':'')+'" data-tab="'+k+'" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">'+p+'</svg><span>'+label+'</span></button>').join('')+'</nav></div>';
 }
