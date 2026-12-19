@@ -80,7 +80,6 @@ const ICL={half:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
    ${QuestionReport.card()}
    <button class="mode" data-act="arcade"><span class="ic">${IC.rocket}</span><span class="tx"><b>${store.get('arcade',true)?'وقّف الخلفية المتحركة':'شغّل الخلفية المتحركة'}</b><small>صواريخ بكسل في الخلفية.</small></span><span class="ch">‹</span></button>
    <button class="mode" data-act="howto"><span class="ic">${IC.q}</span><span class="tx"><b>إزاي ألعب؟</b><small>قواعد اللعب.</small></span><span class="ch">‹</span></button>
-   <button class="mode" data-act="theme"><span class="ic">${store.get('dark',false)?IC.sun:IC.moon}</span><span class="tx"><b>${store.get('dark',false)?'الوضع الفاتح':'الوضع الداكن'}</b><small>بدّل بين الفاتح والداكن.</small></span><span class="ch">‹</span></button>
    <button class="mode" data-act="sound"><span class="ic">${store.get('sound',true)?IC.on:IC.off}</span><span class="tx"><b>الصوت</b><small>${store.get('sound',true)?'شغال - دوس للكتم':'مكتوم - دوس للتشغيل'}</small></span><span class="ch">‹</span></button></div>`;
   shell(`<div class="panel pf center">${first?`<h2>أهلاً بيك في دغدغ!</h2><p>${localStorage.getItem("lo3ba_acct")?"اكتب اسمك واختار أفاتار. بيتحفظوا على حسابك.":"اعمل بروفايلك الأول. بيتحفظ على موبايلك بس."}</p>`:`<div class="pfhero"><div class="big-av">${avh(PF.av,'avxl')}</div><div class="pfi"><small>بروفايلي</small><h2>${esc(PF.name||'لاعب')}</h2></div></div>`}
   <h3>اسمك</h3><input id="pfname" maxlength="14" value="${esc(PF.name)}" placeholder="اكتب اسمك" autocomplete="off">
@@ -693,7 +692,6 @@ function profileForm(first){
     <button class="mode-btn" data-act="install" type="button">ثبّت التطبيق</button>
     <button class="mode-btn" data-act="howto" type="button">إزاي ألعب؟</button>
     <button class="mode-btn" data-act="arcade" type="button">الخلفية المتحركة</button>
-    <button class="mode-btn" data-act="theme" type="button">الوضع الفاتح/الداكن</button>
     <button class="mode-btn" data-act="sound" type="button">الصوت</button>
   </div>${window.LGAuth?LGAuth.card():''}`;
   refShell(`<div class="section-head"><h2 class="section-title">اختار <span>شخصيتك</span></h2>
