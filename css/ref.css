@@ -1363,3 +1363,10 @@ html.art.drb.nx .lg{background:var(--ink)!important}
 .screen .lime-card .card-title,.screen .lime-card .card-desc,.screen .lime-card .sticker-sm,.screen .lime-card .player-badge{color:var(--ink)!important}
 /* clear the fixed nav and the counter-marquee under the scrolling content */
 .screens-wrap{padding-bottom:170px!important}
+/* shell geometry: the strips never shrink, the screens area is the scroller, nothing sits under the fixed strips */
+.app-shell{height:100dvh!important;min-height:0!important;overflow:hidden!important}
+.app-shell>.ticker-wrap,.app-shell>.top-bar{flex:0 0 auto!important}
+.app-shell>.ticker-wrap{padding:8px 0!important}
+.app-shell>.screens-wrap{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;
+  padding-bottom:150px!important;-webkit-overflow-scrolling:touch}
+.app-shell>.ticker-bottom{bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
