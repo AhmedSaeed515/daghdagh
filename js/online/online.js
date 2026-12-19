@@ -305,7 +305,8 @@ function onNet(m){
     if(m.t==='miac'){if(H&&H.ph==='mia')miaClue(m.id,m.v);return;}
     if(m.t==='miag'){if(H&&H.ph==='mia')miaGuess(m.id,m.v);return;}
     if(m.t==='kdg'){if(KD.secret)kdHandleGuess(m.id,m.c);return;}
-    if(m.t==='kdw'){if(H&&H.ph==='kd')kdOpenHint();return;}
+    if(m.t==='kdw'){if(H&&H.ph==='kd')kdHintVoteStart(m.id);return;}
+    if(m.t==='kdv'){if(H&&H.ph==='kd')kdHintVote(m.id,m.k);return;}
     if(m.t==='kdauto'&&m.to===ME.id){kdAutoPick();return;}
     if(m.t==='kdpicked'){if(H&&H.ph==='kd')kdBegin('guess');return;}
     if(m.t==='kdr'){if(H&&H.ph==='kd')kdAddGuess(m.c,m.by,m.band,m.right,m.km);return;}
@@ -329,6 +330,7 @@ function applyState(s,now,seq){
   const prev=S;S=s;S.seq=seq;off=now-Date.now();lastSt=Date.now();clearTimeout(joinT);
   if(!prev||prev.r!==s.r||(prev.q&&s.q&&prev.q.t!==s.q.t))mine={};else if(prev.ph!==s.ph)mine={fk:mine.fk};
   if(!s.rk||!s.rk.v)mine.vv=0;
+  if(!s.kd||!s.kd.hv||mine.kdvId!==s.kd.hv.id){mine.kdv=0;mine.kdvId=(s.kd&&s.kd.hv)?s.kd.hv.id:0;}
   if(room&&room.tv){clearInterval(tvT);view();startUi();return;}
   if(!s.pl.some(p=>p.i===ME.id)){ // not a member: game running, wait for the host to approve
     if(s.ph!=='lobby'){S=null;clearTimeout(joinT);joinTries=0;joinT=setTimeout(sendJoin,3000);shell(`<div class="panel center"><div class="big-emoji">⏳</div><h2>اللعبة شغالة</h2><p>مستني صاحب الغرفة يوافق على دخولك...</p><button class="btn ghost" data-o="leave">رجوع</button></div>`);return;}
@@ -353,6 +355,8 @@ function pubState(extra){
       hs:k.hints.map(x=>({w:x.w,t:x.t})),
       hinted:k.hints.map(x=>x.w),
       last:k.last?{by:k.last.by,n:k.last.name,r:k.last.right?1:0,b:k.last.band||'',km:k.last.km||0}:null,
+      hv:k.hv?{by:(h.players[k.hv.by]||{}).name||'',y:Object.values(k.hv.v).filter(x=>x).length,id:k.hv.id}:null,
+      hvm:k.hvm||'',
       rev:(k.step==='res'&&k.rev)?k.rev:null};
     return Object.assign(s,extra||{});}
   if(h.cfg.mode==='cl'&&h.cl){const k=h.cl;s.cl={px:k.prefix||'',t:k.turn,st:k.step,hp:h.players.map(p=>p.hp4|0),al:h.players.map(p=>p.alive?1:0),last:k.last||null,capName:k.cap?k.cap.raw:''};return Object.assign(s,extra||{});}
@@ -386,6 +390,7 @@ function hostBroadcast(){
   const prev=S;S=s;S.seq=h.seq;off=0;lastSt=now;
   if(!prev||prev.r!==s.r||(prev.q&&s.q&&prev.q.t!==s.q.t))mine={};else if(prev.ph!==s.ph)mine={fk:mine.fk};
   if(!s.rk||!s.rk.v)mine.vv=0;
+  if(!s.kd||!s.kd.hv||mine.kdvId!==s.kd.hv.id){mine.kdv=0;mine.kdvId=(s.kd&&s.kd.hv)?s.kd.hv.id:0;}
   if(prev&&s.ph==='rv'&&prev.ph!=='rv'){setTimeout(()=>sfx.round(),900);const k=0;if(s.pt&&s.pt[k]>0)sfx.ok();else sfx.bad();}
   view();startUi();
 }
@@ -529,6 +534,7 @@ function hostTick(){
   else if(h.ph==='vt'&&now>=h.ends+800)hostReveal();
   else if(h.ph==='rv'&&now>=h.ends)hostNext();
   else if(h.ph==='rk'&&h.rk&&h.rk.vote&&now>=h.rk.vote.end)rkVoteEnd(1);
+  else if(h.ph==='kd'&&h.kd&&h.kd.hv&&now>=h.kd.hv.end)kdHintVoteEnd(1);
   else if(h.ph==='qr'&&h.qr&&h.qr.step==='guess'&&h.ends&&now>=h.ends+600)qrReveal();
   else if(h.ph==='ld'&&h.ld&&now>=h.ends){const k=h.ld;if(k.bid)ldChallenge((h.players[k.turn]||{}).id,h.r);else ldBid((h.players[k.turn]||{}).id,h.r,1,2);}
   else if(h.ph==='lr'&&h.ld&&now>=h.ends)ldNextRound();
@@ -1403,7 +1409,7 @@ function kdStart(){
 function kdNewCountry(){
   const h=H,k=h.kd;if(!k)return;
   const g=kdList();KD.secret=g[Math.floor(Math.random()*g.length)].n;
-  k.step='guess';k.turn=0;k.guesses=[];k.hints=[];k.last=null;k.rev=null;k.t0=Date.now();
+  k.step='guess';k.turn=0;k.guesses=[];k.hints=[];k.last=null;k.rev=null;k.hv=null;k.hvm='';k.t0=Date.now();
   h.lim=60;h.ends=Date.now()+60000;hostBroadcast();
 }
 function kdNext(){const h=H,k=h.kd;if(!k)return;kdNewCountry();}
@@ -1442,6 +1448,29 @@ function kdOpenHint(){
   if(!next)return;
   const t=kdHintText(KD.secret,next);if(!t)return;
   kdAddHint(next,t);
+}
+function kdHintVoteStart(id){
+  const h=H,k=h.kd;if(!h||h.ph!=='kd'||!k||k.step!=='guess'||k.hv)return;
+  if(Date.now()<(k.g0||k.t0||0)+kdWaitMs(h))return;
+  const used=(k.hints||[]).map(x=>x.w);
+  if(used.length>=KD_HINTS.length)return;
+  if(!kdHintText(KD.secret,KD_HINTS.filter(w=>used.indexOf(w)<0)[0]))return;
+  const i=h.players.findIndex(p=>p.id===id);if(i<0)return;
+  k.hvm='';k.hv={by:i,id:Date.now(),v:{[id]:1},end:Date.now()+25000};hostBroadcast();
+}
+function kdHintVote(id,yn){
+  const h=H,k=h.kd;if(!h||!k||!k.hv)return;if(k.hv.v[id]!==undefined)return;
+  if(!h.players.some(p=>p.id===id))return;
+  k.hv.v[id]=yn?1:0;
+  if(h.players.every(p=>k.hv.v[p.id]!==undefined))kdHintVoteEnd(1);else hostBroadcast();
+}
+function kdHintVoteEnd(force){
+  const h=H,k=h.kd;if(!k||!k.hv)return;
+  const total=h.players.length,y=Object.values(k.hv.v).filter(x=>x).length;
+  if(!force&&Object.keys(k.hv.v).length<total)return hostBroadcast();
+  k.hv=null;
+  if(y>total/2){k.hvm='';kdOpenHint();}
+  else{k.hvm='الأغلبية ماوافقتش على التلميح، تقدروا تطلبوه تاني';hostBroadcast();}
 }
 function kdAddHint(w,t){
   const h=H,k=h.kd;if(!h||h.ph!=='kd'||!k||k.step!=='guess')return;
@@ -1500,9 +1529,11 @@ function kdView(host,tv){
       ${hintsHtml}
       <div class="kdrow"><input class="mdin" id="kdq" placeholder="اسم الدولة" autocomplete="off" list="kdls"><datalist id="kdls">${(window.COUNTRIES_AR||[]).map(c=>`<option value="${esc(c[0])}">`).join('')}</datalist><button class="btn" data-o="kdgo">خمّن</button></div>
       ${(()=>{const left=Math.max(0,Math.round(((k.hat||0)-(Date.now()+off))/1000));
+        if(k.hv)return `<div class="kdhvote"><b>${esc(k.hv.by)} طلب تلميح</b><span>${k.hv.y} من ${S.pl.length} موافقين، ولازم أكتر من النص</span>${mine.kdv?'<span>صوتك اتسجل، مستنيين الباقي</span>':'<div class="rvb"><button class="btn" data-o="kdhy" data-v="1">موافق ✓</button><button class="btn ghost" data-o="kdhy" data-v="0">لا ✗</button></div>'}</div>`;
         if(left>0)return `<div class="kdhlock">التلميح بيتفتح بعد <b id="kdhl">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b></div>`;
         const used=(k.hinted||[]).length;
-        return used<KD_HINTS.length?`<div class="kdhb"><button class="btn ghost kdhbtn" data-o="kdhint">افتح تلميح</button><small class="kdhn">${KD_HINTS.length-used} متاحين</small></div>`:'<div class="kdhn">التلميحات خلصت</div>';})()}</div>`;
+        if(used>=KD_HINTS.length)return '<div class="kdhn">التلميحات خلصت</div>';
+        return `${k.hvm?`<div class="kdhn">${esc(k.hvm)}</div>`:''}<div class="kdhb"><button class="btn ghost kdhbtn" data-o="kdhint">اطلب تلميح</button><small class="kdhn">${KD_HINTS.length-used} متاحين</small></div>`;})()}</div>`;
   }else if(k.st==='res'){
     const L=k.last||{};
     body=`<div class="ldcard clcard"><div class="res ${L.r?'good':'bad'}">${L.r?`${esc((S.pl[L.by]||{}).n||'')} خمّن صح: ${esc(L.n)}`:`<span class="cflw">${cflag(L.n)}${esc(L.n||'محدش خمّن')}</span>${L.b?(' — '+kdBandHtml(L.b,L.km)):''}`}</div>
@@ -1839,7 +1870,8 @@ document.addEventListener('click',e=>{
     case 'cln':if(H&&H.ph==='cl'){clBegin('letter');}return;
     case 'kdpicksend':{const el=document.getElementById('kdpick');return kdPickLocal(el?el.value:'');}
     case 'kdgo':{const el=document.getElementById('kdq');return kdSendGuess(el?el.value:'');}
-    case 'kdhint':return kdSendHint(v);
+    case 'kdhint':{if(!S||S.mode!=='kd'||S.ph!=='kd'||!S.kd||S.kd.hv)return;if(room.host)kdHintVoteStart(ME.id);else NET.send({t:'kdw',id:ME.id});return view();}
+    case 'kdhy':{if(!S||!S.kd||!S.kd.hv||mine.kdv)return;const kk=v==='1'?1:0;mine.kdv=1;if(room.host)kdHintVote(ME.id,kk);else NET.send({t:'kdv',id:ME.id,k:kk});return view();}
     case 'kdn':if(H&&H.ph==='kd'){kdNext();}return;
     case 'kdfin':if(H&&H.ph==='kd'){H.ph='fin';H.ends=0;hostBroadcast();view();}return;
     case 'mfflip':{MF.seen=1;const el=document.querySelector('.roleflip');if(el){el.classList.add('flipped');setTimeout(()=>{try{view()}catch(e){}},750);}else view();return;}
@@ -1885,7 +1917,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id
 document.addEventListener('input',e=>{if(e.target.id==='orng'){e.target.style.setProperty('--p',Math.max(0,Math.min(100,((+e.target.value-10)/20)*100))+'%')}});
 document.addEventListener('change',e=>{if(e.target.id==='orng'&&H&&H.ph==='lobby'){H.cfg.n=Math.max(10,Math.min(30,+e.target.value||10));hostBroadcast();}});
 (function(){const m=/[?&]tv=([A-Za-z0-9]{5})/.exec(location.search);if(m)setTimeout(()=>tvCode(m[1]),400);})();
-return {open,leave,joinCode,create,join,hostClosed,hostStart:()=>hostStart(),debug:()=>({S,H,room}),rig:(st,rm,h,ex)=>{if(!/[?&]theme=next/.test(location.search))return;S=st;room=rm;if(h!==undefined)H=h;mine={};if(ex&&ex.MIA)MIA=ex.MIA;view();},mf:()=>({role:MF.role,mates:MF.mates,res:MF.res}),createGame:(m)=>{if(m==='mf'&&!MF_OPEN){if(X.games)return X.games();return X.home();}lobbyCfg.mode=m||'classic';if(lobbyCfg.mode==='ld'&&lobbyCfg.maxP>LDMAX)lobbyCfg.maxP=LDMAX;if(lobbyCfg.mode==='mf')lobbyCfg.maxP=Math.min(16,Math.max(5,lobbyCfg.maxP));return create();}};
+return {open,leave,joinCode,create,join,hostClosed,hostStart:()=>hostStart(),debug:()=>({S,H,room}),rig:(st,rm,h,ex)=>{if(!/[?&]theme=next/.test(location.search))return;S=st;room=rm;if(h!==undefined)H=h;mine={};if(ex&&ex.MIA)MIA=ex.MIA;if(ex&&ex.KD)KD.secret=ex.KD;view();},mf:()=>({role:MF.role,mates:MF.mates,res:MF.res}),createGame:(m)=>{if(m==='mf'&&!MF_OPEN){if(X.games)return X.games();return X.home();}lobbyCfg.mode=m||'classic';if(lobbyCfg.mode==='ld'&&lobbyCfg.maxP>LDMAX)lobbyCfg.maxP=LDMAX;if(lobbyCfg.mode==='mf')lobbyCfg.maxP=Math.min(16,Math.max(5,lobbyCfg.maxP));return create();}};
 }
 
 ;

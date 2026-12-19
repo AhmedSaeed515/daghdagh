@@ -687,3 +687,10 @@ html.art.drb.nx .lg .ldb .ldsum,html.art.drb.nx .lg .ldb .ldres{background:var(-
 html.art.drb.nx .lg .ldb .ldres.good{background:#dff3c8}
 html.art.drb.nx .lg .ldb .ldres.bad{background:#ffe2db}
 html.art.drb.nx .lg .ldb .ldnx{margin-top:2px}
+
+html.art.drb.nx .lg .ldcard .kdhvote{background:var(--art-white);border-radius:16px;padding:10px 12px;display:grid;gap:6px;text-align:center;box-shadow:0 0 0 1.5px rgba(0,0,0,.07);margin-top:4px}
+html.art.drb.nx .lg .ldcard .kdhvote b{font-size:14px;font-weight:900;color:var(--drb-ink)}
+html.art.drb.nx .lg .ldcard .kdhvote>span{font-size:12px;font-weight:800;color:var(--drb-mut)}
+html.art.drb.nx .lg .ldcard .kdhvote .rvb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+html.art.drb.nx .lg .ldcard .kdhvote .rvb .btn{min-height:44px;border-radius:14px;font-weight:900}
+html.art.drb.nx .lg .ldcard .kdhvote .rvb .btn.ghost{background:transparent;border:1.5px solid var(--drb-ink);color:var(--drb-ink)}
