@@ -1883,3 +1883,8 @@ html.art.drb.nx .app-shell:not(#v3root) .roomc .rb3>.rbb{
 html.art.drb.nx .app-shell:not(#v3root) .roomc .rb3>.rbb>span,
 html.art.drb.nx .app-shell:not(#v3root) .roomc .rb3>.rbb>.ic{font-size:clamp(16px,2.1vw,22px)!important;line-height:1!important}
 html.art.drb.nx .app-shell:not(#v3root) .roomc .rb3>.rbb>b{display:block!important;font-size:inherit!important;font-weight:900!important;color:inherit!important}
+
+/* rank board: the last action clears the bottom ticker on short phones */
+html.art.drb.nx .app-shell:not(#v3root) .rkbd{
+  padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important;
+}
