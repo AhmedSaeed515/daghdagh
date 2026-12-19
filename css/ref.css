@@ -1379,38 +1379,38 @@ html.art.drb.nx .app-shell:not(#v3root) .lime-card .player-badge{color:var(--ink
 .app-shell>.ticker-bottom.nobar{bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
 /* ---- room, question and results screens in the base language ---- */
 
-html.art.drb.nx .app-shell:not(#v3root) .roomc{background:linear-gradient(155deg,var(--forest),#12210B);border:3px solid var(--green);border-radius:22px;box-shadow:5px 5px 0 var(--olive);padding:14px;text-align:center}
-html.art.drb.nx .app-shell:not(#v3root) .roomc small{display:block;font-size:11px;font-weight:800;color:var(--lime)}
-html.art.drb.nx .app-shell:not(#v3root) .roomc .code{font-family:var(--font-mono);font-size:34px;font-weight:900;color:var(--mint);letter-spacing:.14em;background:none;border:0;padding:4px 0}
-html.art.drb.nx .app-shell:not(#v3root) .roomc .rb3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-html.art.drb.nx .app-shell:not(#v3root) .rbb{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--forest);border:2.5px solid var(--olive);border-radius:12px;color:var(--mint);font-weight:900;font-size:12px;padding:9px 6px;box-shadow:3px 3px 0 #050A02}
-html.art.drb.nx .app-shell:not(#v3root) .panel{background:var(--forest);border:3px solid var(--olive);border-radius:20px;box-shadow:4px 4px 0 #050A02;padding:14px}
-html.art.drb.nx .app-shell:not(#v3root) .panel h3{color:var(--mint);font-size:12.5px;font-weight:900;margin:10px 0 6px;opacity:.9}
-html.art.drb.nx .app-shell:not(#v3root) .hrow{display:flex;justify-content:space-between;align-items:center}
-html.art.drb.nx .app-shell:not(#v3root) .plist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-html.art.drb.nx .app-shell:not(#v3root) .pl{background:var(--ink);border:2px solid var(--olive);border-radius:12px;padding:6px 4px;text-align:center;color:var(--mint);font-size:11px;font-weight:800;overflow:hidden}
-html.art.drb.nx .app-shell:not(#v3root) .mlabel{display:flex;justify-content:space-between;align-items:center;color:var(--mint);font-weight:900;font-size:13px}
-html.art.drb.nx .app-shell:not(#v3root) .chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px}
-html.art.drb.nx .app-shell:not(#v3root) .chip{flex:0 0 auto;background:var(--forest);border:2px solid var(--olive);border-radius:999px;color:var(--mint);font-size:11.5px;font-weight:800;padding:6px 11px}
-html.art.drb.nx .app-shell:not(#v3root) .chip.on{background:var(--lime);border-color:var(--ink);color:var(--ink)}
-html.art.drb.nx .app-shell:not(#v3root) .srow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ink);border:2px solid var(--olive);border-radius:12px;padding:9px 11px;margin:7px 0;color:var(--mint);font-size:12.5px;font-weight:800}
-html.art.drb.nx .app-shell:not(#v3root) .seg{display:flex;gap:6px;background:var(--ink);border:2px solid var(--olive);border-radius:12px;padding:4px}
-html.art.drb.nx .app-shell:not(#v3root) .seg button{flex:1;background:none;border:0;border-radius:9px;color:var(--mint);font-weight:900;font-size:11.5px;padding:8px 6px}
-html.art.drb.nx .app-shell:not(#v3root) .seg button.on{background:var(--lime);color:var(--ink)}
-html.art.drb.nx .app-shell:not(#v3root) .stepper{display:inline-flex;align-items:center;gap:8px}
-html.art.drb.nx .app-shell:not(#v3root) .stepper button{width:26px;height:26px;border-radius:8px;background:var(--forest);border:2px solid var(--olive);color:var(--lime);font-weight:900}
-html.art.drb.nx .app-shell:not(#v3root) .warn{background:var(--ink);border:2px dashed var(--olive);border-radius:12px;padding:9px 11px;color:var(--mint);font-size:12px;margin:8px 0}
+html.art.drb.nx .app-shell:not(#v3root) .roomc{background:linear-gradient(155deg,var(--forest),#12210B)!important;border:3px solid var(--green)!important;border-radius:22px!important;box-shadow:5px 5px 0 var(--olive)!important;padding:14px!important;text-align:center!important}
+html.art.drb.nx .app-shell:not(#v3root) .roomc small{display:block!important;font-size:11px!important;font-weight:800!important;color:var(--lime)!important}
+html.art.drb.nx .app-shell:not(#v3root) .roomc .code{font-family:var(--font-mono)!important;font-size:34px!important;font-weight:900!important;color:var(--mint)!important;letter-spacing:.14em!important;background:none!important;border:0!important;padding:4px 0!important}
+html.art.drb.nx .app-shell:not(#v3root) .roomc .rb3{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin-top:10px!important}
+html.art.drb.nx .app-shell:not(#v3root) .rbb{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;background:var(--forest)!important;border:2.5px solid var(--olive)!important;border-radius:12px!important;color:var(--mint)!important;font-weight:900!important;font-size:12px!important;padding:9px 6px!important;box-shadow:3px 3px 0 #050A02!important}
+html.art.drb.nx .app-shell:not(#v3root) .panel{background:var(--forest)!important;border:3px solid var(--olive)!important;border-radius:20px!important;box-shadow:4px 4px 0 #050A02!important;padding:14px!important}
+html.art.drb.nx .app-shell:not(#v3root) .panel h3{color:var(--mint)!important;font-size:12.5px!important;font-weight:900!important;margin:10px 0 6px!important;opacity:.9!important}
+html.art.drb.nx .app-shell:not(#v3root) .hrow{display:flex!important;justify-content:space-between!important;align-items:center!important}
+html.art.drb.nx .app-shell:not(#v3root) .plist{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+html.art.drb.nx .app-shell:not(#v3root) .pl{background:var(--ink)!important;border:2px solid var(--olive)!important;border-radius:12px!important;padding:6px 4px!important;text-align:center!important;color:var(--mint)!important;font-size:11px!important;font-weight:800!important;overflow:hidden!important}
+html.art.drb.nx .app-shell:not(#v3root) .mlabel{display:flex!important;justify-content:space-between!important;align-items:center!important;color:var(--mint)!important;font-weight:900!important;font-size:13px!important}
+html.art.drb.nx .app-shell:not(#v3root) .chips{display:flex!important;gap:7px!important;overflow-x:auto!important;padding-bottom:2px!important}
+html.art.drb.nx .app-shell:not(#v3root) .chip{flex:0 0 auto!important;background:var(--forest)!important;border:2px solid var(--olive)!important;border-radius:999px!important;color:var(--mint)!important;font-size:11.5px!important;font-weight:800!important;padding:6px 11px!important}
+html.art.drb.nx .app-shell:not(#v3root) .chip.on{background:var(--lime)!important;border-color:var(--ink)!important;color:var(--ink)!important}
+html.art.drb.nx .app-shell:not(#v3root) .srow{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;background:var(--ink)!important;border:2px solid var(--olive)!important;border-radius:12px!important;padding:9px 11px!important;margin:7px 0!important;color:var(--mint)!important;font-size:12.5px!important;font-weight:800!important}
+html.art.drb.nx .app-shell:not(#v3root) .seg{display:flex!important;gap:6px!important;background:var(--ink)!important;border:2px solid var(--olive)!important;border-radius:12px!important;padding:4px!important}
+html.art.drb.nx .app-shell:not(#v3root) .seg button{flex:1!important;background:none!important;border:0!important;border-radius:9px!important;color:var(--mint)!important;font-weight:900!important;font-size:11.5px!important;padding:8px 6px!important}
+html.art.drb.nx .app-shell:not(#v3root) .seg button.on{background:var(--lime)!important;color:var(--ink)!important}
+html.art.drb.nx .app-shell:not(#v3root) .stepper{display:inline-flex!important;align-items:center!important;gap:8px!important}
+html.art.drb.nx .app-shell:not(#v3root) .stepper button{width:26px!important;height:26px!important;border-radius:8px!important;background:var(--forest)!important;border:2px solid var(--olive)!important;color:var(--lime)!important;font-weight:900!important}
+html.art.drb.nx .app-shell:not(#v3root) .warn{background:var(--ink)!important;border:2px dashed var(--olive)!important;border-radius:12px!important;padding:9px 11px!important;color:var(--mint)!important;font-size:12px!important;margin:8px 0!important}
 html.art.drb.nx .app-shell:not(#v3root) .btn{background:var(--lime)!important;color:var(--ink)!important;border:3px solid var(--ink)!important;border-radius:14px!important;box-shadow:4px 4px 0 var(--olive)!important;font-weight:900!important;font-size:15px!important;padding:11px 14px!important}
 html.art.drb.nx .app-shell:not(#v3root) .btn.ghost{background:var(--forest)!important;color:var(--mint)!important;border-color:var(--olive)!important;box-shadow:3px 3px 0 #050A02!important}
 html.art.drb.nx .app-shell:not(#v3root) .btn.sm{font-size:12px!important;padding:6px 10px!important;min-height:0!important}
-html.art.drb.nx .app-shell:not(#v3root) .qbox{background:var(--forest);border:3px solid var(--green);border-radius:18px;box-shadow:4px 4px 0 var(--olive);padding:14px;color:var(--mint);font-weight:900;font-size:18px;text-align:center;line-height:1.35}
-html.art.drb.nx .app-shell:not(#v3root) .opts{display:flex;flex-direction:column;gap:9px;margin-top:10px}
-html.art.drb.nx .app-shell:not(#v3root) .opt{background:var(--forest);border:3px solid var(--olive);border-radius:14px;color:var(--mint);font-weight:900;font-size:14.5px;padding:13px 14px;box-shadow:3px 3px 0 #050A02;text-align:right}
-html.art.drb.nx .app-shell:not(#v3root) .opt.right{border-color:var(--lime);background:#243B12;color:var(--lime)}
-html.art.drb.nx .app-shell:not(#v3root) .qmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--mint);font-size:11.5px;font-weight:800;opacity:.9}
-html.art.drb.nx .app-shell:not(#v3root) .bar{height:10px;border-radius:999px;background:var(--ink);border:2px solid var(--olive);overflow:hidden}
-html.art.drb.nx .app-shell:not(#v3root) .bar i{display:block;height:100%;background:var(--lime)}
-html.art.drb.nx .app-shell:not(#v3root) .rank .rk{display:flex;justify-content:space-between;align-items:center;background:var(--ink);border:2px solid var(--olive);border-radius:12px;padding:9px 11px;margin:6px 0;color:var(--mint);font-weight:800;font-size:13px}
+html.art.drb.nx .app-shell:not(#v3root) .qbox{background:var(--forest)!important;border:3px solid var(--green)!important;border-radius:18px!important;box-shadow:4px 4px 0 var(--olive)!important;padding:14px!important;color:var(--mint)!important;font-weight:900!important;font-size:18px!important;text-align:center!important;line-height:1.35!important}
+html.art.drb.nx .app-shell:not(#v3root) .opts{display:flex!important;flex-direction:column!important;gap:9px!important;margin-top:10px!important}
+html.art.drb.nx .app-shell:not(#v3root) .opt{background:var(--forest)!important;border:3px solid var(--olive)!important;border-radius:14px!important;color:var(--mint)!important;font-weight:900!important;font-size:14.5px!important;padding:13px 14px!important;box-shadow:3px 3px 0 #050A02!important;text-align:right!important}
+html.art.drb.nx .app-shell:not(#v3root) .opt.right{border-color:var(--lime)!important;background:#243B12!important;color:var(--lime)!important}
+html.art.drb.nx .app-shell:not(#v3root) .qmeta{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;color:var(--mint)!important;font-size:11.5px!important;font-weight:800!important;opacity:.9!important}
+html.art.drb.nx .app-shell:not(#v3root) .bar{height:10px!important;border-radius:999px!important;background:var(--ink)!important;border:2px solid var(--olive)!important;overflow:hidden!important}
+html.art.drb.nx .app-shell:not(#v3root) .bar i{display:block!important;height:100%!important;background:var(--lime)!important}
+html.art.drb.nx .app-shell:not(#v3root) .rank .rk{display:flex!important;justify-content:space-between!important;align-items:center!important;background:var(--ink)!important;border:2px solid var(--olive)!important;border-radius:12px!important;padding:9px 11px!important;margin:6px 0!important;color:var(--mint)!important;font-weight:800!important;font-size:13px!important}
 /* ---- fluid layout: the app fills the screen, nothing is a fixed phone column ---- */
 html.art.drb.nx body{overflow-x:hidden!important}
 html.art.drb.nx .lg{max-width:none!important;width:100%!important;margin:0!important;border-left:0!important;border-right:0!important}
@@ -1428,7 +1428,7 @@ html.art.drb.nx .app-shell:not(#v3root) .section-sub{font-size:clamp(11px,1.4vw,
 html.art.drb.nx .app-shell:not(#v3root) .sticker{font-size:clamp(10px,1.2vw,13px)!important}
 html.art.drb.nx .app-shell:not(#v3root) .arcade-btn{font-size:clamp(14px,1.7vw,19px)!important;padding:clamp(11px,1.6vw,17px) clamp(14px,2vw,22px)!important}
 html.art.drb.nx .app-shell:not(#v3root) .home-hero{padding:clamp(12px,2vw,24px)!important;gap:clamp(8px,1.6vw,22px)!important}
-html.art.drb.nx .app-shell:not(#v3root) .home-hero-art{width:clamp(84px,13vw,170px)!important;height:auto!important;aspect-ratio:140/120}
+html.art.drb.nx .app-shell:not(#v3root) .home-hero-art{width:clamp(84px,13vw,170px)!important;height:auto!important;aspect-ratio:140/120!important}
 html.art.drb.nx .app-shell:not(#v3root) .join-card{padding:clamp(12px,2vw,22px)!important}
 html.art.drb.nx .app-shell:not(#v3root) .code-box{height:clamp(42px,7vw,64px)!important;font-size:clamp(18px,3vw,28px)!important}
 html.art.drb.nx .app-shell:not(#v3root) .pill-sticker{font-size:clamp(11px,1.3vw,15px)!important;padding:clamp(7px,1.1vw,12px) clamp(12px,1.8vw,20px)!important}
@@ -1490,3 +1490,22 @@ html.art.drb.nx .app-shell:not(#v3root) .player-badge{color:var(--mint)!importan
   html.art.drb.nx .app-shell:not(#v3root) .nav-item span{font-size:10px!important}
   html.art.drb.nx .app-shell:not(#v3root) .nav-item svg{width:17px!important;height:17px!important}
 }
+/* lobby contrast pass: every row reads on the dark card */
+html.art.drb.nx .app-shell:not(#v3root) .mlabel{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--mint)!important;display:flex!important;justify-content:space-between!important;align-items:center!important;padding:2px 2px 6px!important;font-weight:900!important}
+html.art.drb.nx .app-shell:not(#v3root) .mlabel b{color:var(--lime)!important;font-size:clamp(13px,1.5vw,17px)!important}
+html.art.drb.nx .app-shell:not(#v3root) .mlabel .link{color:var(--lime)!important;background:transparent!important;border:0!important;font-weight:900!important;font-size:12.5px!important}
+html.art.drb.nx .app-shell:not(#v3root) .srow{background:var(--ink)!important;border:2px solid var(--olive)!important;color:var(--mint)!important;box-shadow:none!important}
+html.art.drb.nx .app-shell:not(#v3root) .srow .lb{color:var(--mint)!important;font-weight:800!important;font-size:clamp(11.5px,1.3vw,14px)!important;display:flex!important;align-items:center!important;gap:6px!important}
+html.art.drb.nx .app-shell:not(#v3root) .srow b,html.art.drb.nx .app-shell:not(#v3root) .srow .rv{color:var(--lime)!important;font-weight:900!important;font-size:clamp(12px,1.4vw,15px)!important}
+html.art.drb.nx .app-shell:not(#v3root) .srow .stepper b{color:var(--mint)!important}
+html.art.drb.nx .app-shell:not(#v3root) .srow .btn,html.art.drb.nx .app-shell:not(#v3root) .srow .btn.ghost{background:var(--lime)!important;color:var(--ink)!important;border:2px solid var(--ink)!important;box-shadow:2px 2px 0 var(--olive)!important;font-size:12px!important;padding:6px 10px!important}
+html.art.drb.nx .app-shell:not(#v3root) .rng{background:transparent!important}
+html.art.drb.nx .app-shell:not(#v3root) .rngl span{color:var(--mint)!important;opacity:.6!important;font-size:10.5px!important}
+html.art.drb.nx .app-shell:not(#v3root) .panel h3{color:var(--mint)!important;opacity:.85!important}
+html.art.drb.nx .app-shell:not(#v3root) .hrow i{color:var(--lime)!important;font-style:normal!important;font-weight:900!important}
+html.art.drb.nx .app-shell:not(#v3root) .pl{background:var(--ink)!important;border:2px solid var(--olive)!important;color:var(--mint)!important}
+html.art.drb.nx .app-shell:not(#v3root) .pl b{display:block!important;color:var(--mint)!important;font-size:11px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;margin-top:2px!important}
+html.art.drb.nx .app-shell:not(#v3root) .pl .avl,html.art.drb.nx .app-shell:not(#v3root) .pl .av{width:34px!important;height:34px!important;margin:0 auto!important}
+html.art.drb.nx .app-shell:not(#v3root) .warn{background:var(--ink)!important;color:var(--mint)!important;border:2px dashed var(--olive)!important}
+html.art.drb.nx .app-shell:not(#v3root) .chip{color:var(--mint)!important;background:var(--forest)!important;border:2px solid var(--olive)!important}
+html.art.drb.nx .app-shell:not(#v3root) .chip.on{background:var(--lime)!important;color:var(--ink)!important;border-color:var(--ink)!important}
