@@ -23,7 +23,23 @@ function tabsHtml(){
   return `<div class="tabs">${t('home','الرئيسية')}${t('friends','صحابي')}${t('me','حسابي')}</div>`;
 }
 
-let LASTSCR=null,LASTENTRY=null;function shell(inner,{back=true,nav=false,title='',scrollKey=''}={}){const _a=app();_a.classList.toggle('art-result-screen',inner.includes('class="art-result-page"'));const _entry=title+'|'+nav,_k=_entry+'|'+scrollKey;const _o=document.getElementById('scr'),_st=(_k===LASTSCR&&_o)?_o.scrollTop:0;LASTSCR=_k;if(_entry!==LASTENTRY){LASTENTRY=_entry;_a.classList.remove('enter');void _a.offsetWidth;_a.classList.add('enter');}_a.innerHTML=`<div class="top">${back?'<button class="icon" data-act="back" aria-label="رجوع">→</button>':'<span></span>'}${title?`<div class="tlt">${title}</div>`:`<div class="logo"><img src="assets/logo.svg" alt="" width="34" height="34" style="vertical-align:middle;margin-inline-end:8px"><b>دغدغ</b></div>`}<button class="icon" data-act="sound">${store.get('sound',true)?IC.on:IC.off}</button></div><div class="scr${nav?' hasnav':''}" id="scr"><div class="scin" id="scin">${inner}</div></div>${nav?tabsHtml():''}`;if(_st){const _n=document.getElementById('scr');if(_n)_n.scrollTop=_st;}requestAnimationFrame(()=>{fitScr();fitQ();try{document.fonts&&document.fonts.ready&&document.fonts.ready.then(()=>fitQ())}catch(e){}if(_st){const _n=document.getElementById('scr');if(_n)_n.scrollTop=_st;}});}
+let LASTSCR=null,LASTENTRY=null;
+/* one chrome for every screen: the marquee strips, the header, the scrolling screen area, the nav */
+function shell(inner,{back=true,nav=false,title='',scrollKey=''}={}){
+  const _a=app();_a.className='lg-app app-shell';
+  const snd=store.get('sound',true);
+  const head=back
+    ? '<button class="toggle-btn" data-act="back" aria-label="رجوع">→</button><div class="brand-badge">'+(title||'دغدغ')+'</div><div class="topbar-gap"></div>'
+    : '<div class="brand-badge">'+(title||'دغدغ')+'</div><div class="top-actions"><button class="toggle-btn active" data-act="arcade" type="button" aria-label="تشغيل أو إيقاف الحركة"><span>حركة</span></button><button class="toggle-btn'+(snd?' active':'')+'" data-act="sound" type="button" aria-label="تشغيل أو إيقاف الصوت"><span>صوت</span></button></div>';
+  _a.innerHTML='<div class="bg-sparkles" aria-hidden="true"></div>'
+    +'<div class="ticker-wrap" aria-hidden="true">'+v3track('ticker-track',V3_TOP)+'</div>'
+    +'<header class="top-bar">'+head+'</header>'
+    +'<main class="screens-wrap"><section class="screen active"><div class="scr"><div class="scin">'+inner+'</div></div></section></main>'
+    +'<div class="ticker-bottom'+(nav?'':' nobar')+'" aria-hidden="true">'+v3track('ticker-track-rev',V3_BOT)+'</div>'
+    +(nav?v3nav(TAB==='me'?'me':TAB==='home'?'home':'games'):'');
+  sparkle();
+  const _st=(scrollKey&&scrollKey===LASTSCR)?LASTSCR:null;LASTSCR=scrollKey;
+}
 function fitScr(){const s=document.getElementById('scr'),n=document.getElementById('scin');if(!s||!n)return;n.style.zoom='';s.classList.remove('fit');if(n.querySelector('.search,.catsec,.avgrid,.sbox,.f2')){s.classList.add('free');return;}s.classList.remove('free');const cs=getComputedStyle(s),av=s.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),h=n.getBoundingClientRect().height;if(h>av+1){const z=av/h;if(z<(n.querySelector('.hero,.rgrid,.jgrid,.jlls,.mdp')?.55:.78)){s.classList.add('free');return;}s.classList.add('fit');n.style.zoom=z.toFixed(3);}}
 function fitQ(){const q=document.querySelector('.art-round .q');if(!q)return;q.style.removeProperty('font-size');const cs=getComputedStyle(q);const fs=parseFloat(cs.fontSize);let lh=parseFloat(cs.lineHeight);if(!lh||lh<fs*0.8)lh=fs*1.15;const maxH=lh*2+2;let s=fs,g=0;while(q.getBoundingClientRect().height>maxH+1&&s>16&&g++<30){s-=1;q.style.setProperty('font-size',s+'px','important')}}
 addEventListener('resize',()=>requestAnimationFrame(fitScr));
