@@ -32,7 +32,6 @@
 .lg .pvDice .d1{animation:ddDice1 1.9s cubic-bezier(.4,.1,.3,1) infinite;transform-origin:50% 50%}
 .lg .pvDice .d2{animation:ddDice2 1.9s cubic-bezier(.4,.1,.3,1) infinite .15s;transform-origin:50% 50%}
 
-/* mafia preview: a wide wandering pupil and a hard blink */
 @keyframes ddBlink{0%,80%,100%{transform:scaleY(1)}84%,88%{transform:scaleY(.08)}92%{transform:scaleY(1)}}
 @keyframes ddPupil{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
 .lg .pvEye .eye{animation:ddBlink 2.4s ease-in-out infinite;transform-origin:50% 50%}
@@ -97,19 +96,6 @@
 @media (max-height:700px){.lg .ghint{display:none}}
 
 /* ---- مافيا role card: a card that flips over to show your role ---- */
-.lg .roleflip{perspective:900px;margin:4px auto 10px;width:min(320px,92%);cursor:pointer;display:block;background:none;border:0;padding:0;font:inherit;color:inherit}
-.lg .roleflip .rfi{display:block;position:relative;width:100%;aspect-ratio:3/4;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.9,.2,1)}
-.lg .roleflip.flipped .rfi{transform:rotateY(180deg)}
-.lg .roleflip .rfb{display:flex;position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:3px solid var(--line);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;text-align:center;box-shadow:5px 5px 0 var(--line)}
-.lg .roleflip .rbk{background:var(--card3);color:var(--tx)}
-.lg .roleflip .rbk span{font-size:52px;font-weight:900;line-height:1;color:var(--y);text-shadow:3px 3px 0 var(--line)}
-.lg .roleflip .rbk b{font-size:22px}
-.lg .roleflip .rbk small{font-size:12px;color:var(--mut);font-weight:700}
-.lg .roleflip .rfr{background:var(--card2);color:var(--tx);transform:rotateY(180deg)}
-.lg .roleflip .rfr b{font-size:34px;font-weight:900;color:var(--y)}
-.lg .roleflip .rfr small{font-size:12.5px;font-weight:700;color:var(--mut);line-height:1.5}
-.lg .roleflip:active .rfi{transform:scale(.985)}
-@media (max-height:620px){.lg .roleflip .rfi{aspect-ratio:auto;height:190px}.lg .roleflip .rbk span{font-size:40px}.lg .roleflip .rfr b{font-size:27px}}
 
 /* ---- حروف الدول ---- */
 @keyframes ddLetA{0%,100%{opacity:1;transform:translateX(0)}50%{opacity:.25;transform:translateX(-3px)}}

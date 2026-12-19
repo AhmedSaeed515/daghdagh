@@ -103,7 +103,7 @@ function linkJoin(){
 }
 function games(){
   clearTimer();G=null;if(typeof ONL!=='undefined'&&ONL)ONL.leave();TAB='games';
-  const T=window.MODE_TILES||{},order=['classic','qr','mia','rk','ld','cl','kd']; // المافيا is off the grid for now; its mode code stays in js/online/online.js
+  const T=window.MODE_TILES||{},order=['classic','qr','mia','rk','ld','cl','kd'];
   const tiles=order.filter(k=>T[k]).map(k=>`<button class="gcard" data-act="pickmode" data-v="${k}"><span class="gpv">${T[k].svg}</span><b>${T[k].name}</b><small>${T[k].tag}</small></button>`).join('');
   setTimeout(()=>{const sc=document.getElementById('scr');if(sc)sc.scrollTop=0;try{window.scrollTo(0,0)}catch(e){}},0);
   shell(`<div class="ghead art-games-head"><small>دغدغ مع صحابك</small><h1>اختار لعبتك</h1><p class="gsub">كل لعبة ليها كود غرفة تبعته لصحابك.</p></div><div class="ggrid">${tiles}</div><div class="navgap"></div><p class="ghint">دوس على اللعبة وهتفتحلك الغرفة على طول.</p>`,{title:'الألعاب',nav:true});

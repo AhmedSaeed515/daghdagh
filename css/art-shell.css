@@ -77,7 +77,7 @@ html.art .lg .ggrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--art-
 html.art .lg .gcard .gpv{background:var(--art-red);color:var(--art-white);border:0;box-shadow:none;width:44px;height:44px}html.art .lg .gcard .gpv svg{width:29px;height:29px}
 /* Room settings and round chrome */
 html.art .lg :is(.pl,.sp,.pill,.srow,.rbb,.rank,.rk,.llbox,.qmeta,.barw){border-radius:12px}html.art .lg .roomc{background:var(--art-white);color:var(--art-ink)}html.art .lg :is(.chip,.rbb,.stepper button,.seg button,.catrev,.ll){box-shadow:none;border:1px solid var(--art-ink);border-radius:var(--art-pill);background:var(--art-white);color:var(--art-ink);transform:none}html.art .lg :is(.chip.on,.seg .on){background:var(--art-ink);color:var(--art-white)}html.art .lg input{background:var(--art-white);color:var(--art-ink);border:1px solid var(--art-ink);border-radius:12px;box-shadow:none}
-html.art .lg :is(.ldcard,.roleflip,.rfb,.mrv,.ldp,.clcard,.qbox,.rklist,.rkc,.rkcells,.kdh,.kdg,.hpc){box-shadow:none}html.art .lg :is(.ldcard,.roleflip,.rfb,.clcard,.qbox){border-radius:var(--art-card)}
+html.art .lg :is(.ldcard,.rfb,.mrv,.ldp,.clcard,.qbox,.rklist,.rkc,.rkcells,.kdh,.kdg,.hpc){box-shadow:none}html.art .lg :is(.ldcard,.rfb,.clcard,.qbox){border-radius:var(--art-card)}
 html.art .lg .art-round .sb{margin:0 0 8px}html.art .lg .art-round .sp{background:var(--art-white);color:var(--art-ink);border:1px solid #08080830;padding:3px 8px}html.art .lg .art-round .sp.cur{border-color:var(--art-red)}html.art .lg .art-round .qmeta{border:0;background:none;color:var(--art-ink);margin:0 0 9px;padding:4px 0;font-size:11px;gap:5px}html.art .lg .art-round .qmeta .dp{border-radius:var(--art-pill);border:1px solid var(--art-ink);box-shadow:none;background:var(--art-white);color:var(--art-ink)}
 html.art .lg .art-round .q{font-size:21px;line-height:1.5;padding:12px;margin:0 0 9px;background:var(--art-white);color:var(--art-ink);border:0;box-shadow:none}html.art .lg .art-round .q.sm{font-size:18px}html.art .lg .art-round .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 9px;counter-reset:none;padding:5px;background:var(--art-white);border-radius:20px}
 html.art .lg .art-round .opt{display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;padding:7px;min-height:61px;font:700 13px/1.5 var(--art-family);white-space:normal;overflow-wrap:anywhere;color:var(--art-ink);background:var(--art-paper);border:1px solid #08080822;border-radius:20px;box-shadow:none;transform:none;gap:3px}html.art .lg .art-round .opt::before,html.art .lg .art-round .opt::after{display:none!important}html.art .lg .art-round .opt:not(:disabled):active,html.art .lg .art-round .opt.picked,html.art .lg .art-round .opt.right{background:var(--art-ink);color:var(--art-white)}html.art .lg .art-round .opt.wrong{background:var(--art-red);color:var(--art-white)}html.art .lg .art-round .opt small{color:inherit;font-size:10px}
@@ -263,7 +263,7 @@ html.art .lg .art-board .ldp.on{background:var(--art-red);color:var(--art-white)
 html.art .lg .qbox{padding:10px 16px;box-sizing:border-box;width:100%;text-align:center;overflow-wrap:anywhere}
 html.art .lg .art-board .qbox{font-size:clamp(15px,4.6vw,20px);line-height:1.3}
 html.art .lg .art-board .qbox.big{font-size:clamp(18px,5.4vw,26px)}
-html.art .lg .art-board .mfrole{margin:0}
+
 html.art .lg .art-board{gap:7px;padding:9px}
 html.art .lg .art-board .opt{min-height:46px;padding-block:6px}
 html.art .lg .art-board .btn{min-height:42px}
@@ -433,20 +433,20 @@ html.art .lg .clgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;ma
 html.art .lg .clk{padding:9px 0;font:900 17px/1 inherit}
 @media (max-height:620px){html.art .lg .clgrid{gap:3px}html.art .lg .clk{padding:6px 0;font:900 15px/1 inherit}}
 /* Mafia in-round: the board is the card, the panel inside it is flat, and the picker rows are hairlines */
-html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)){min-height:calc(100dvh - 150px)}
-html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)) .qbox{background:transparent}
+
+
 html.art .lg .art-board .opt{border:1px solid var(--art-ink);box-shadow:none;border-radius:12px;background:var(--art-white);color:var(--art-ink)}
 html.art .lg .art-board .opt:active{background:var(--art-red);color:var(--art-white);border-color:var(--art-red)}
-html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)) .ldp{flex:0 0 auto}
-html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)) .roleflip .rfi{aspect-ratio:auto;height:min(30dvh,200px)}
-html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)) .roleflip{margin:2px auto 4px}
-html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)) .ldpills{margin-top:26px}
+
+
+
+
 html.art .lg .art-board .opt{padding:7px 12px;min-height:0}
 html.art .lg .art-round .opt{min-height:44px;padding:8px 12px}
 html.art .lg .art-board:has(.opts) .opts{max-height:calc(100dvh - 320px);overflow-y:auto;scrollbar-width:none}
-html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)){justify-content:safe center}
-html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)){position:relative}
-html.art .lg .art-board:is(:has(.mfrole),:has(.roleflip)) > .atm{position:absolute;top:10px;inset-inline-start:12px;margin:0}
+
+
+
 html.art .lg .art-result-page .rank{-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}
 /* كذّاب الزهر in-round: the card is the card, controls are hairlines, primaries are pills; the dice keep their own rule */
 html.art.arc .lg .ldcard{border-radius:var(--art-card);outline:1px solid var(--art-ink);outline-offset:-1px;box-shadow:none;background:var(--art-paper)}
