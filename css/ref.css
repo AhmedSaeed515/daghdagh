@@ -1786,3 +1786,6 @@ html.art.drb.nx .app-shell .anim-tile-3{transform-origin:95px 49px;animation:til
 html.art.drb.nx .app-shell .anim-globe-ring{transform-origin:60px 54px;animation:globeSpin 6s linear infinite}
 html.art.drb.nx .app-shell .anim-globe-pulse{transform-origin:60px 54px;animation:radarPulse 2.4s ease-out infinite}
 html.art.drb.nx .app-shell .anim-key-pulse{transform-origin:center;animation:keyPulse 2s ease-in-out infinite}
+/* tap pixel burst and win confetti, the file's own classes and timings */
+.px-burst{position:fixed;width:9px;height:9px;border:2px solid var(--ink);pointer-events:none;z-index:150;animation:pxBurstOut .52s ease-out forwards}
+.px-confetti{position:fixed;top:-14px;width:10px;height:10px;border:2px solid var(--ink);pointer-events:none;z-index:140;animation:pxFall var(--dur,1.3s) cubic-bezier(.25,.46,.45,.94) forwards}
