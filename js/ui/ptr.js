@@ -1,7 +1,7 @@
 // Pull-to-refresh: a deliberate long pull from the very top, held for a moment, on menu screens only. Never during a question or a room.
 (function(){
 var TH=130,HOLD=700,DEAD=28,el=null,sy=0,sx=0,on=false,dy=0,armedAt=0,armed=false,cancelled=false;
-function safe(){return !!document.querySelector('.tabs')&&!document.querySelector('.bar i[data-s]')&&!document.getElementById('obar')&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));}
+function safe(){var nav=document.querySelector('.bottom-nav')||document.querySelector('.tabs');return !!nav&&!document.querySelector('.roomc')&&!document.querySelector('.bar i[data-s]')&&!document.getElementById('obar')&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));}
 function atTop(t){for(var n=t;n&&n!==document.body;n=n.parentNode){if(n.nodeType===1&&n.scrollTop>0)return false;}return (window.scrollY||0)<=0;}
 function ui(){if(el)return el;el=document.createElement('div');el.id='ptr';el.setAttribute('aria-hidden','true');el.innerHTML='<svg viewBox="0 0 7 7" width="21" height="21" shape-rendering="crispEdges"><path d="M3 0h1v5H3zM1 3h1v1H1zM2 4h1v1H2zM4 4h1v1H4zM5 3h1v1H5z" fill="currentColor"/></svg><span class="pm">'+new Array(9).join('<i></i>')+'</span><b>اسحب لتحت</b>';document.body.appendChild(el);return el;}
 function draw(){var e=ui(),p=Math.min(1,dy/TH),n=Math.round(p*8),s=e.querySelectorAll('.pm i');for(var i=0;i<8;i++)s[i].className=i<n?'f':'';

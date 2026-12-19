@@ -856,8 +856,15 @@ html.art.drb.nx .app-shell .avatar-tile>img.avimg{
 }
 
 /* room screens: let the scroll region end cleanly, never against a card edge */
-html.art.drb.nx .lg .screens-wrap{scroll-padding-bottom:16px;overscroll-behavior:contain}
+html.art.drb.nx .lg .screens-wrap{scroll-padding-bottom:16px}
 html.art.drb.nx .lg .screens-wrap>.screen>.scr>.scin{padding-bottom:16px!important}
 html.art.drb.nx .lg .scin:has(>.roomc)>.panel.center{padding-bottom:14px!important}
 html.art.drb.nx .lg .scin:has(>.roomc)>.panel.center>.srow:last-child,
 html.art.drb.nx .lg .scin:has(>.roomc)>.panel.center>*:last-child{margin-bottom:0!important}
+
+/* bottom bar: equal halves, centred; grows to three equal items when the games tab is present */
+html.art.drb.nx .app-shell .bottom-nav-wrap[data-n="2"]{width:236px!important;max-width:calc(100% - 28px)!important}
+html.art.drb.nx .app-shell .bottom-nav-wrap[data-n="3"]{width:min(372px,calc(100% - 24px))!important;max-width:calc(100% - 24px)!important}
+html.art.drb.nx .app-shell .bottom-nav{display:flex!important;grid-template-columns:none!important;gap:5px!important;width:100%!important}
+html.art.drb.nx .app-shell .bottom-nav .nav-item{flex:1 1 0!important;min-width:0!important}
+html.art.drb.nx .app-shell .bottom-nav .nav-item.active{background:var(--lime)!important;color:var(--ink)!important;opacity:1!important}
