@@ -1915,7 +1915,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id
 document.addEventListener('input',e=>{if(e.target.id==='orng'){e.target.style.setProperty('--p',Math.max(0,Math.min(100,((+e.target.value-10)/20)*100))+'%')}});
 document.addEventListener('change',e=>{if(e.target.id==='orng'&&H&&H.ph==='lobby'){H.cfg.n=Math.max(10,Math.min(30,+e.target.value||10));hostBroadcast();}});
 (function(){const m=/[?&]tv=([A-Za-z0-9]{5})/.exec(location.search);if(m)setTimeout(()=>tvCode(m[1]),400);})();
-return {open,leave,joinCode,create,join,hostClosed,hostStart:()=>hostStart(),debug:()=>({S,H,room,KD:KD.secret}),rig:(st,rm,h,ex)=>{if(!/[?&]theme=next/.test(location.search))return;S=st;room=rm;if(h!==undefined)H=h;mine={};if(ex&&ex.MIA)MIA=ex.MIA;if(ex&&ex.KD)KD.secret=ex.KD;view();},mf:()=>({role:MF.role,mates:MF.mates,res:MF.res}),createGame:(m)=>{if(m==='mf'&&!MF_OPEN){if(X.games)return X.games();return X.home();}lobbyCfg.mode=m||'classic';if(lobbyCfg.mode==='ld'&&lobbyCfg.maxP>LDMAX)lobbyCfg.maxP=LDMAX;if(lobbyCfg.mode==='mf')lobbyCfg.maxP=Math.min(16,Math.max(5,lobbyCfg.maxP));return create();}};
+return {open,leave,joinCode,create,join,hostClosed,hostStart:()=>hostStart(),debug:()=>({S,H,room}),rig:(st,rm,h,ex)=>{if(!/[?&]theme=next/.test(location.search))return;S=st;room=rm;if(h!==undefined)H=h;mine={};if(ex&&ex.MIA)MIA=ex.MIA;if(ex&&ex.KD)KD.secret=ex.KD;view();},mf:()=>({role:MF.role,mates:MF.mates,res:MF.res}),createGame:(m)=>{if(m==='mf'&&!MF_OPEN){if(X.games)return X.games();return X.home();}lobbyCfg.mode=m||'classic';if(lobbyCfg.mode==='ld'&&lobbyCfg.maxP>LDMAX)lobbyCfg.maxP=LDMAX;if(lobbyCfg.mode==='mf')lobbyCfg.maxP=Math.min(16,Math.max(5,lobbyCfg.maxP));return create();}};
 }
 
 ;
