@@ -694,3 +694,9 @@ html.art.drb.nx .lg .ldcard .kdhvote>span{font-size:12px;font-weight:800;color:v
 html.art.drb.nx .lg .ldcard .kdhvote .rvb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 html.art.drb.nx .lg .ldcard .kdhvote .rvb .btn{min-height:44px;border-radius:14px;font-weight:900}
 html.art.drb.nx .lg .ldcard .kdhvote .rvb .btn.ghost{background:transparent;border:1.5px solid var(--drb-ink);color:var(--drb-ink)}
+
+html.art.drb.nx .lg .atm{display:inline-flex;align-self:flex-start;width:max-content;align-items:center;gap:5px;margin:0 0 8px;padding:5px 12px;border-radius:999px;background:var(--drb-surface);color:var(--drb-ink);direction:ltr;transition:background .2s linear}
+html.art.drb.nx .lg .atm .atn{display:inline-flex;align-items:center;font-size:13px;font-weight:800;color:var(--drb-ink);font-variant-numeric:tabular-nums;animation:none}
+html.art.drb.nx .lg .atm .atu{font-size:12px;font-weight:800;color:var(--drb-mut);padding-top:0}
+html.art.drb.nx .lg .atm:has(.atn.lo){background:var(--drb-coral)}
+html.art.drb.nx .lg .atm:has(.atn.lo) .atn,html.art.drb.nx .lg .atm:has(.atn.lo) .atu{color:#0B1405}
