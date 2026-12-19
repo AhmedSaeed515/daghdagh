@@ -1766,3 +1766,23 @@ html.art.drb.nx .app-shell .btn.big,html.art.drb.nx .app-shell .btn.primary,html
 html.art.drb.nx .app-shell .btn.big::after,html.art.drb.nx .app-shell .btn.primary::after,html.art.drb.nx .app-shell .btn:not(.ghost):not(.link)::after,html.art.drb.nx .app-shell .rbb.lime::after,html.art.drb.nx .app-shell .shimmer-fx::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.55) 46%,transparent 62%);transform:translateX(-120%);animation:shimmerSweep 4.8s ease-in-out infinite}
 /* motion toggle kills the whole layer */
 html.art.drb.nx .app-shell.motion-off *,html.art.drb.nx .app-shell.motion-off *::before,html.art.drb.nx .app-shell.motion-off *::after{animation:none!important;transition:none!important}
+/* glyph and game-art animations, exactly as the file declares them */
+html.art.drb.nx .app-shell .anim-float{animation:floatSlow 2.6s ease-in-out infinite}
+html.art.drb.nx .app-shell .anim-spark{transform-origin:70px 44px;animation:sparkPulse 1.4s ease-in-out infinite}
+html.art.drb.nx .app-shell .anim-bolt{transform-origin:center;animation:boltPulse 1.3s ease-in-out infinite}
+html.art.drb.nx .app-shell .anim-tick-1{animation:tickWave 1.2s ease-in-out infinite 0s}
+html.art.drb.nx .app-shell .anim-tick-2{animation:tickWave 1.2s ease-in-out infinite .2s}
+html.art.drb.nx .app-shell .anim-tick-3{animation:tickWave 1.2s ease-in-out infinite .4s}
+html.art.drb.nx .app-shell .anim-needle{transform-origin:60px 68px;animation:needleSwing 2.6s ease-in-out infinite}
+html.art.drb.nx .app-shell .anim-qmark{transform-origin:60px 22px;animation:floatQ 2.2s ease-in-out infinite}
+html.art.drb.nx .app-shell .anim-blink{animation:blinkEye 3.4s infinite}
+html.art.drb.nx .app-shell .anim-rank-a{animation:rankSwapA 3s ease-in-out infinite}
+html.art.drb.nx .app-shell .anim-rank-b{animation:rankSwapB 3s ease-in-out infinite}
+html.art.drb.nx .app-shell .anim-die-1{transform-origin:40px 52px;animation:dieTilt1 3.2s ease-in-out infinite}
+html.art.drb.nx .app-shell .anim-die-2{transform-origin:80px 40px;animation:dieTilt2 3.2s ease-in-out infinite}
+html.art.drb.nx .app-shell .anim-tile-1{transform-origin:25px 49px;animation:tilePop 1.8s ease-in-out infinite 0s}
+html.art.drb.nx .app-shell .anim-tile-2{transform-origin:60px 41px;animation:tilePop 1.8s ease-in-out infinite .3s}
+html.art.drb.nx .app-shell .anim-tile-3{transform-origin:95px 49px;animation:tilePop 1.8s ease-in-out infinite .6s}
+html.art.drb.nx .app-shell .anim-globe-ring{transform-origin:60px 54px;animation:globeSpin 6s linear infinite}
+html.art.drb.nx .app-shell .anim-globe-pulse{transform-origin:60px 54px;animation:radarPulse 2.4s ease-out infinite}
+html.art.drb.nx .app-shell .anim-key-pulse{transform-origin:center;animation:keyPulse 2s ease-in-out infinite}
