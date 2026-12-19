@@ -43,13 +43,12 @@ function shell(inner,{back=true,nav=false,title='',scrollKey=''}={}){
 function fitScr(){const s=document.getElementById('scr'),n=document.getElementById('scin');if(!s||!n)return;n.style.zoom='';s.classList.remove('fit');if(n.querySelector('.search,.catsec,.avgrid,.sbox,.f2')){s.classList.add('free');return;}s.classList.remove('free');const cs=getComputedStyle(s),av=s.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),h=n.getBoundingClientRect().height;if(h>av+1){const z=av/h;if(z<(n.querySelector('.hero,.rgrid,.jgrid,.jlls,.mdp')?.55:.78)){s.classList.add('free');return;}s.classList.add('fit');n.style.zoom=z.toFixed(3);}}
 function fitQ(){const q=document.querySelector('.art-round .q');if(!q)return;q.style.removeProperty('font-size');const cs=getComputedStyle(q);const fs=parseFloat(cs.fontSize);let lh=parseFloat(cs.lineHeight);if(!lh||lh<fs*0.8)lh=fs*1.15;const maxH=lh*2+2;let s=fs,g=0;while(q.getBoundingClientRect().height>maxH+1&&s>16&&g++<30){s-=1;q.style.setProperty('font-size',s+'px','important')}}
 addEventListener('resize',()=>requestAnimationFrame(fitScr));
-const AVS=(window.DD_AV25_IDS||[]).slice();
-const AVBY=window.DD_AV25_BY_ID||{};
-if(window.DD_AV25_MOUNT)window.DD_AV25_MOUNT();
-const avOK=a=>AVS.includes(a)?a:AVS[[...String(a||'x')].reduce((q,c)=>q+c.codePointAt(0),0)%AVS.length];
-const avh=(a,c)=>{const k=avOK(a),o=AVBY[k];return `<span class="av ${c||''}" role="img" aria-label="${o?o.name:''}">${o?o.svg:''}</span>`;};
-const AVSRC={};
-const avSrc=a=>{const k=avOK(a);if(AVSRC[k])return AVSRC[k];const o=AVBY[k];let svg=o?o.svg:'';if(svg&&svg.indexOf('xmlns')<0)svg=svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');const url=svg?('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace(/currentColor/g,'#0B1405'))):'';AVSRC[k]=url;return url;};
+const AVS=(window.DD_AV20_IDS||[]).slice();
+const AVBY=window.DD_AV20_BY_ID||{};
+const AVMAP=window.DD_AV_MAP||{};
+const avOK=a=>{const m=AVMAP[a]||a;return AVS.includes(m)?m:AVS[[...String(a||'x')].reduce((q,c)=>q+c.codePointAt(0),0)%AVS.length];};
+const avh=(a,c)=>{const k=avOK(a),o=AVBY[k];return `<span class="av ${c||''} av-anim av-${k}" role="img" aria-label="${o?o.name:''}"><img class="avimg" alt="" src="${o?o.src:''}" decoding="async"></span>`;};
+const avSrc=a=>{const k=avOK(a);const o=AVBY[k];return o?o.src:'';};
 window.avSrc=avSrc;
 window.avh=avh;window.setTabK=k=>{TAB=k};
 /* give each rendered avatar its own timing so a screen full of them is not in lockstep */
@@ -688,7 +687,7 @@ function profileForm(first){
   if(!PF||PF.first!==first)PF={first,name:String(store.get('myname','')),av:store.get('myav','')};
   TAB=first?'':'me';
   const av=PF.av||AVS[0];if(!PF.av)PF.av=av;
-  const tiles=AVS.map(a=>'<button type="button" class="avatar-tile'+(a===av?' selected':'')+'" data-pf="av" data-v="'+a+'" aria-label="'+((AVBY[a]||{}).name||'أفاتار')+'"><img class="avimg" alt="" width="56" height="56" decoding="sync" src="'+avSrc(a)+'"></button>').join('');
+  const tiles=AVS.map(a=>'<button type="button" class="avatar-tile'+(a===av?' selected':'')+'" data-pf="av" data-v="'+a+'" aria-label="'+((AVBY[a]||{}).name||'أفاتار')+'"><img class="avimg av-anim av-'+a+'" alt="" width="56" height="56" decoding="sync" src="'+avSrc(a)+'"></button>').join('');
   const extra=first?'':`<div class="mode-switch" style="margin-top:18px">
     <button class="mode-btn" data-act="friends" type="button">صحابي</button>
     <button class="mode-btn" data-act="install" type="button">ثبّت التطبيق</button>

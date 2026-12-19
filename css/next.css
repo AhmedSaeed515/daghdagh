@@ -868,3 +868,81 @@ html.art.drb.nx .app-shell:not(#v3root) .bottom-nav-wrap[data-n="3"]{width:min(3
 html.art.drb.nx .app-shell .bottom-nav{display:flex!important;grid-template-columns:none!important;gap:5px!important;width:100%!important}
 html.art.drb.nx .app-shell .bottom-nav .nav-item{flex:1 1 0!important;min-width:0!important}
 html.art.drb.nx .app-shell .bottom-nav .nav-item.active{background:var(--lime)!important;color:var(--ink)!important;opacity:1!important}
+
+/* =========================================================
+   DAGHDAGH Y2K ARCADE POLISH (Layered over mint-and-ink)
+   Paste at the END of css/next.css
+   ========================================================= */
+html.art.drb.nx .lg .ggrid > .gcard {
+  border: 2.5px solid var(--drb-ink) !important;
+  box-shadow: 3px 3px 0 var(--drb-ink) !important;
+  transition: transform .12s cubic-bezier(.22,.9,.24,1),
+              box-shadow .12s cubic-bezier(.22,.9,.24,1) !important;
+  will-change: transform;
+  animation: nxCardPop .28s cubic-bezier(.22,.9,.24,1) both;
+}
+html.art.drb.nx .lg .ggrid > .gcard:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0 var(--drb-ink) !important;
+}
+html.art.drb.nx.dk .lg .ggrid > .gcard {
+  border-color: var(--drb-accent) !important;
+  box-shadow: 3px 3px 0 rgba(143,215,40,.45) !important;
+}
+@keyframes nxCardPop {
+  from { opacity: 0; transform: translateY(10px) scale(.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+html.art.drb.nx .lg .ggrid > .gcard:nth-child(1) { animation-delay: .03s; }
+html.art.drb.nx .lg .ggrid > .gcard:nth-child(2) { animation-delay: .07s; }
+html.art.drb.nx .lg .ggrid > .gcard:nth-child(3) { animation-delay: .11s; }
+html.art.drb.nx .lg .ggrid > .gcard:nth-child(4) { animation-delay: .15s; }
+html.art.drb.nx .lg .ggrid > .gcard:nth-child(5) { animation-delay: .19s; }
+html.art.drb.nx .lg .ggrid > .gcard:nth-child(6) { animation-delay: .23s; }
+html.art.drb.nx .lg .ggrid > .gcard:nth-child(7) { animation-delay: .27s; }
+
+html.art.drb.nx .lg .hometabs .ht.on {
+  border: 2.5px solid var(--drb-ink) !important;
+  box-shadow: 4px 4px 0 var(--drb-ink) !important;
+  overflow: hidden;
+  transition: transform .12s ease, box-shadow .12s ease !important;
+}
+html.art.drb.nx .lg .hometabs .ht.on:active {
+  transform: translate(3px, 3px) !important;
+  box-shadow: 1px 1px 0 var(--drb-ink) !important;
+}
+@keyframes nxShimmer {
+  0%, 72% { transform: translateX(130%) skewX(-22deg); opacity: 0; }
+  80%     { opacity: .45; }
+  100%    { transform: translateX(-160%) skewX(-22deg); opacity: 0; }
+}
+html.art.drb.nx .lg .hometabs .ht.on::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, #EAFED6, transparent);
+  pointer-events: none;
+  animation: nxShimmer 3.8s ease-in-out infinite;
+}
+
+html.art.drb.nx .lg #htp-code {
+  border: 2.5px solid var(--drb-ink) !important;
+  box-shadow: 3px 3px 0 var(--drb-ink) !important;
+}
+html.art.drb.nx.dk .lg #htp-code {
+  border-color: rgba(143,215,40,.45) !important;
+  box-shadow: 3px 3px 0 rgba(143,215,40,.25) !important;
+}
+html.art.drb.nx .lg .art-round > .opts .opt {
+  transition: transform .1s ease, box-shadow .1s ease !important;
+}
+html.art.drb.nx .lg .art-round > .opts .opt:active {
+  transform: scale(.96) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.art.drb.nx .lg .ggrid > .gcard,
+  html.art.drb.nx .lg .hometabs .ht.on::before {
+    animation: none !important;
+  }
+}

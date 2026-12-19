@@ -171,3 +171,116 @@
 .lg .mfl-tools{display:flex;justify-content:space-between;align-items:center}.lg .mfl-tools button{border:0;background:transparent;text-decoration:underline;color:#e4cdab;min-height:29px;padding:0 3px;font-size:11px}.lg .mfl button:focus-visible,.lg .mfl-strip:focus-visible,.mfl-dialog button:focus-visible{outline:2px solid #fff2a3;outline-offset:2px}
 @media(max-height:620px){.lg .mfl{gap:6px}.lg .mfl-scene{min-height:123px;margin-bottom:-6px}.lg .mfl-nighttitle{padding-top:9px}.lg .mfl-nighttitle h1{font-size:39px}.lg .mfl-strip{grid-auto-rows:64px;max-height:132px}.lg .mfl-portrait{width:43px;height:41px}.lg .mfl-portrait .av{width:32px;height:32px}}
 @media(max-height:540px){.lg .mfl{gap:4px}.lg .mfl-scene{min-height:103px;margin-bottom:-4px}.lg .mfl-nighttitle h1{font-size:34px}.lg .mfl-nighttitle p{margin-top:0}.lg .mfl-strip{grid-auto-rows:58px;max-height:120px}.lg .mfl-config,.lg .mfl-guestconfig{min-height:34px}.lg .mfl button.mfl-start{min-height:37px}.lg .mfl-tools button{min-height:25px}}
+
+/* ---- image avatars (his 20 characters) ---- */
+html.art .lg .av:has(>img.avimg){background:transparent!important;border:0!important;box-shadow:none!important}
+.av>img.avimg{width:100%;height:100%;object-fit:contain;display:block;border:0;box-shadow:none;background:none}
+.avatar-tile>img.avimg{width:56px;height:56px;object-fit:contain;display:block;border:0;box-shadow:none;background:none}
+
+/* =========================================================
+   DAGHDAGH — ARCADE MICRO-FEEDBACK + 20 AVATAR ANIMATIONS
+   Paste at the END of css/anim.css
+   Only transform & opacity — 60fps mobile safe.
+   ========================================================= */
+
+@keyframes ddUrgentPulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.07); }
+}
+html.art.drb.nx .lg .art-round > .art-time.low,
+html.art.drb.nx .lg .art-round > .barw #bar.low {
+  animation: ddUrgentPulse .65s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes ddBadShake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-6px); }
+  40%      { transform: translateX(6px); }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(4px); }
+}
+html.art.drb.nx .lg .rkbd .res.bad,
+html.art.drb.nx .lg .clbd .res.bad,
+html.art.drb.nx .lg .ldb .ldres.bad {
+  animation: ddBadShake .36s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes ddGoodPop {
+  0%   { transform: scale(.94); opacity: 0; }
+  60%  { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+html.art.drb.nx .lg .rkbd .res.good,
+html.art.drb.nx .lg .clbd .res.good,
+html.art.drb.nx .lg .ldb .ldres.good {
+  animation: ddGoodPop .32s cubic-bezier(.22,.9,.24,1) both;
+}
+
+/* ---- 20 Unique Avatar Animations ---- */
+.av-anim {
+  display: inline-block;
+  transform-origin: 50% 85%;
+  will-change: transform, opacity;
+}
+.av-anim.is-select { animation: ddAvPop .34s cubic-bezier(.22,.9,.24,1) both !important; }
+@keyframes ddAvPop {
+  0%   { transform: scale(.86); }
+  55%  { transform: scale(1.14) rotate(-3deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+.av-anim.is-win { animation: ddAvWin .6s cubic-bezier(.22,.9,.24,1) infinite !important; }
+@keyframes ddAvWin {
+  0%, 100% { transform: translateY(0) scale(1) rotate(0); }
+  30%      { transform: translateY(-9px) scale(1.07) rotate(-6deg); }
+  65%      { transform: translateY(-5px) scale(1.04) rotate(6deg); }
+}
+
+.av-base      { animation: ddBase 2.2s ease-in-out infinite; }
+.av-warrior   { animation: ddWarrior 1.4s ease-in-out infinite; }
+.av-detective { animation: ddDetect 2.6s ease-in-out infinite; }
+.av-champ     { animation: ddChamp 1.8s ease-in-out infinite; }
+.av-king      { animation: ddKing 2.8s ease-in-out infinite; }
+.av-wizard    { animation: ddWizard 2.1s ease-in-out infinite; }
+.av-astro     { animation: ddAstro 3.2s ease-in-out infinite; }
+.av-pirate    { animation: ddPirate 2.2s ease-in-out infinite; }
+.av-chef      { animation: ddChef 1.5s ease-in-out infinite; }
+.av-doctor    { animation: ddDoc 2.4s ease-in-out infinite; }
+.av-ninja     { animation: ddNinja 2.2s ease-in-out infinite; }
+.av-dj        { animation: ddDJ .55s ease-in-out infinite; }
+.av-cowboy    { animation: ddCowboy 1.3s ease-in-out infinite; }
+.av-hero      { animation: ddHero 2s ease-in-out infinite; }
+.av-biz       { animation: ddBiz 2.5s ease-in-out infinite; }
+.av-artist    { animation: ddArtist 2.4s ease-in-out infinite; }
+.av-rock      { animation: ddRock .7s ease-in-out infinite; }
+.av-pilot     { animation: ddPilot 2.6s ease-in-out infinite; }
+.av-clown     { animation: ddClown 1.1s ease-in-out infinite; }
+.av-athlete   { animation: ddAthlete .65s ease-in-out infinite; }
+
+@keyframes ddBase    { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-3px) scale(.98,1.03)} }
+@keyframes ddWarrior { 0%,100%{transform:rotate(-2deg)} 35%{transform:rotate(6deg) translateY(-3px)} 70%{transform:rotate(-3deg)} }
+@keyframes ddDetect  { 0%,100%{transform:translateX(-2px) rotate(-3deg)} 50%{transform:translateX(2px) rotate(3deg)} }
+@keyframes ddChamp   { 0%,100%{transform:translateY(0) scale(1)} 40%{transform:translateY(-6px) scale(1.05)} }
+@keyframes ddKing    { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-3px) rotate(1.5deg)} }
+@keyframes ddWizard  { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-5px) scale(1.04)} }
+@keyframes ddAstro   { 0%,100%{transform:translateY(0) rotate(-3deg)} 50%{transform:translateY(-8px) rotate(3deg)} }
+@keyframes ddPirate  { 0%,100%{transform:rotate(-5deg) translateY(0)} 50%{transform:rotate(5deg) translateY(-2px)} }
+@keyframes ddChef    { 0%,100%{transform:translateY(0) scaleY(1)} 45%{transform:translateY(-4px) scaleY(1.04)} }
+@keyframes ddDoc     { 0%,100%{transform:scale(1)} 50%{transform:scale(1.03) translateY(-2px)} }
+@keyframes ddNinja   { 0%,78%,100%{opacity:1;transform:translateX(0)} 85%{opacity:.35;transform:translateX(-4px)} 92%{opacity:.8;transform:translateX(3px)} }
+@keyframes ddDJ      { 0%,100%{transform:translateY(0) scaleY(1)} 50%{transform:translateY(2px) scaleY(.94)} }
+@keyframes ddCowboy  { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-5px) rotate(2deg)} }
+@keyframes ddHero    { 0%,100%{transform:translateY(0) rotate(-3deg)} 50%{transform:translateY(-7px) rotate(-1deg) scale(1.03)} }
+@keyframes ddBiz     { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-2px)} }
+@keyframes ddArtist  { 0%,100%{transform:rotate(-2deg) translateY(0)} 50%{transform:rotate(2deg) translateY(-3px)} }
+@keyframes ddRock    { 0%,100%{transform:rotate(-4deg) translateY(0)} 50%{transform:rotate(4deg) translateY(-3px)} }
+@keyframes ddPilot   { 0%,100%{transform:rotate(-6deg) translateY(0)} 50%{transform:rotate(6deg) translateY(-4px)} }
+@keyframes ddClown   { 0%,100%{transform:scale(1,1) translateY(0)} 45%{transform:scale(.93,1.08) translateY(-6px)} }
+@keyframes ddAthlete { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-4px) rotate(2deg)} }
+
+@media (prefers-reduced-motion: reduce) {
+  .av-anim, .av-anim.is-select, .av-anim.is-win,
+  .lg .gcard .gpv svg * {
+    animation: none !important;
+  }
+}
