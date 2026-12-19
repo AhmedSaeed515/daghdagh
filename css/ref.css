@@ -1574,3 +1574,35 @@ html.art.drb.nx .app-shell:not(#v3root) .roomc .rb3{width:100%!important}
 html.art.drb.nx .app-shell:not(#v3root) .roomc .rb3 .rbb{width:auto!important;min-width:0!important}
 html.art.drb.nx .app-shell:not(#v3root) .rbb b{display:block!important;font-size:clamp(11px,1.3vw,14px)!important;line-height:1.1!important;color:inherit!important;font-weight:900!important}
 html.art.drb.nx .app-shell:not(#v3root) .rbb .ic{display:block!important}
+/* results screen on the base language: forest and mint surfaces, no red retro skin */
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page{background:transparent!important;background-image:none!important;color:var(--mint)!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;display:flex!important;flex-direction:column!important;gap:clamp(12px,1.8vw,20px)!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page::before,html.art.drb.nx .app-shell:not(#v3root) .art-result-page::after{display:none!important;background:none!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .fhero{background:linear-gradient(155deg,var(--forest),#12210B)!important;border:3px solid var(--green)!important;border-radius:22px!important;box-shadow:5px 5px 0 var(--olive)!important;padding:clamp(14px,2.2vw,26px)!important;display:flex!important;align-items:center!important;gap:clamp(10px,1.6vw,20px)!important;text-align:right!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .fhero .art-pixel{width:clamp(56px,8vw,96px)!important;height:auto!important;flex:none!important}
+html.art.drb.nx .app-shell:not(#v3root) .ftitle h1{color:var(--lime)!important;font-size:clamp(24px,3.6vw,40px)!important;margin:0!important;line-height:1.1!important}
+html.art.drb.nx .app-shell:not(#v3root) .ftitle p{color:var(--mint)!important;opacity:.85!important;font-size:clamp(12px,1.5vw,16px)!important;margin:4px 0 0!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page h1{color:var(--lime)!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page h2{color:var(--mint)!important;font-size:clamp(14px,1.7vw,19px)!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .pod3{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:clamp(8px,1.4vw,14px)!important;align-items:end!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .pod{background:var(--forest)!important;border:3px solid var(--olive)!important;border-radius:18px!important;box-shadow:4px 4px 0 #050A02!important;color:var(--mint)!important;padding:clamp(8px,1.2vw,14px)!important;text-align:center!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .pod.r1{border-color:var(--lime)!important;background:#1F3312!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .pod b{color:var(--mint)!important;font-size:clamp(11px,1.3vw,15px)!important;display:block!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .pod em{color:var(--lime)!important;font-style:normal!important;font-weight:900!important;font-size:clamp(15px,2vw,24px)!important;display:block!important;margin-top:2px!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .pod em small{color:var(--mint)!important;font-size:10px!important;font-weight:800!important;opacity:.8!important;margin-inline-start:3px!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .pod .pn{color:var(--ink)!important;background:var(--lime)!important;border-radius:999px!important;font-weight:900!important;font-size:11px!important;padding:1px 7px!important;display:inline-block!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .frest{display:flex!important;flex-direction:column!important;gap:8px!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .fr{display:flex!important;justify-content:space-between!important;align-items:center!important;background:var(--ink)!important;border:2px solid var(--olive)!important;border-radius:12px!important;padding:10px 12px!important;color:var(--mint)!important;font-weight:800!important;font-size:clamp(12px,1.4vw,15px)!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .fr b{color:var(--lime)!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .fr small{color:var(--mint)!important;opacity:.8!important;font-size:10px!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .rank{display:flex!important;flex-direction:column!important;gap:8px!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .rank .rk{background:var(--ink)!important;border:2px solid var(--olive)!important;border-radius:12px!important;padding:10px 12px!important;color:var(--mint)!important;font-weight:800!important;font-size:clamp(12px,1.4vw,15px)!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .rank .rk span{color:var(--mint)!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .rank .rk b{color:var(--lime)!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .ftm{display:flex!important;gap:10px!important;justify-content:center!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .btn.big{width:100%!important;background:var(--lime)!important;color:var(--ink)!important;border:3px solid var(--ink)!important;box-shadow:4px 4px 0 var(--olive)!important;font-size:clamp(15px,1.8vw,19px)!important;min-height:56px!important;border-radius:16px!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .btn.ghost{width:100%!important;background:transparent!important;color:var(--mint)!important;border:2.5px solid var(--olive)!important;box-shadow:none!important;font-size:clamp(13px,1.5vw,16px)!important;min-height:48px!important;border-radius:14px!important;margin-top:2px!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .warn{background:var(--ink)!important;color:var(--mint)!important;border:2px dashed var(--olive)!important}
+/* content stops above the bottom marquee band, never scrolls under it */
+html.art.drb.nx .app-shell:not(#v3root)>.screens-wrap{margin-bottom:calc(115px + env(safe-area-inset-bottom,0px))!important;padding-bottom:16px!important}
+/* sparkles stay out of the header band */
+html.art.drb.nx .app-shell:not(#v3root) .bg-sparkles{inset:96px 0 auto 0!important;height:calc(100% - 96px)!important;overflow:hidden!important}
