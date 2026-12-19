@@ -1289,7 +1289,6 @@
       100% { transform: scale(1.22); opacity: 0; }
     }
 
-    .anim-key-pulse { transform-origin: center; animation: keyPulse 2s ease-in-out infinite; }
     @keyframes keyPulse {
       0%, 100% { transform: scale(1) rotate(-4deg); }
       50% { transform: scale(1.08) rotate(4deg); }
@@ -1785,7 +1784,11 @@ html.art.drb.nx .app-shell .anim-tile-2{transform-origin:60px 41px;animation:til
 html.art.drb.nx .app-shell .anim-tile-3{transform-origin:95px 49px;animation:tilePop 1.8s ease-in-out infinite .6s}
 html.art.drb.nx .app-shell .anim-globe-ring{transform-origin:60px 54px;animation:globeSpin 6s linear infinite}
 html.art.drb.nx .app-shell .anim-globe-pulse{transform-origin:60px 54px;animation:radarPulse 2.4s ease-out infinite}
-html.art.drb.nx .app-shell .anim-key-pulse{transform-origin:center;animation:keyPulse 2s ease-in-out infinite}
 /* tap pixel burst and win confetti, the file's own classes and timings */
 .px-burst{position:fixed;width:9px;height:9px;border:2px solid var(--ink);pointer-events:none;z-index:150;animation:pxBurstOut .52s ease-out forwards}
 .px-confetti{position:fixed;top:-14px;width:10px;height:10px;border:2px solid var(--ink);pointer-events:none;z-index:140;animation:pxFall var(--dur,1.3s) cubic-bezier(.25,.46,.45,.94) forwards}
+
+/* phones have no gutter between the page edge and the text, and RTL line endings run to that edge, so the decoration is off there; wide screens keep it in the real gutters */
+@media (max-width:700px){
+  html.art.drb.nx .app-shell:not(#v3root) .bg-sparkles{display:none!important}
+}
