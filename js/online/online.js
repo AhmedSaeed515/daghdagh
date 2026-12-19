@@ -636,6 +636,15 @@ function hintPop(k){
   return `<div class="hntp" style="position:fixed;inset:0;z-index:90;background:rgba(21,21,21,.62);display:flex;align-items:center;justify-content:center;padding:14px"><style>.hntp .hc{width:100%;max-width:330px;background:#fff;color:#151515;border:3px solid #151515;border-radius:16px;box-shadow:5px 5px 0 #151515;overflow:hidden;text-align:center}html.dk .hntp .hc{background:#25252d;color:#f1ede2;border-color:#f1ede2;box-shadow:5px 5px 0 #f1ede2}.hntp .hh{background:#ffd23f;color:#151515;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:18px;padding:8px;border-bottom:3px solid #151515}.hntp .hn{display:inline-block;margin:12px 0 6px;background:#151515;color:#fff;border-radius:10px;padding:2px 12px;font-weight:800;font-size:14px}.hntp .ht{font-weight:900;font-size:21px;line-height:1.45;padding:4px 14px 14px}</style><div class="hc"><div class="hh">${bulb}<span>تلميح للكل</span></div>${k.hp?`<span class="hn">العنصر رقم ${k.hp}</span>`:''}<div class="ht">${esc(k.h)}</div></div></div>`;
 }
 const rkT=t=>String(t||'').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u,'');
+function rkFit(){
+  try{
+    document.querySelectorAll('.rkbd .rs span').forEach(sp=>{
+      sp.style.fontSize='';
+      let fs=parseFloat(getComputedStyle(sp).fontSize)||14,guard=0;
+      while(sp.scrollWidth>sp.clientWidth+1&&fs>8&&guard++<40){fs-=0.5;sp.style.fontSize=fs+'px';}
+    });
+  }catch(e){}
+}
 function rkView(host,tv){
   const k=S.rk,my=myIndex(),meT=!tv&&k.tu===my,over=!!k.ov,n=k.n,nf=k.x.filter(Boolean).length;
   const pc=i=>RKC[i%RKC.length];
@@ -652,6 +661,7 @@ function rkView(host,tv){
   shell(`<div class="art-board tight rkbd">${over?'':'<div class="bar"><i id="obar"></i></div>'}<div class="rsb ${cls}">${cards}</div><div class="rhd"><div class="rt">${esc(rkT(k.t))}</div><div class="rc"><span class="rbar"><i style="width:${Math.round(100*nf/n)}%"></i></span><b>${nf}/${n}</b></div></div><div class="rgrid ${n>12?'dense':n>8?'mid':''}">${slots}</div>${foot}${hintPop(k)}</div>`);
   if(k.hu&&k.hu>Date.now()+off){clearTimeout(rkHT);rkHT=setTimeout(()=>{try{view()}catch(e){}},k.hu-(Date.now()+off)+80);}
   if(!over&&typeof turnWatch==='function')turnWatch(k.tu);
+  rkFit();
   const on=document.querySelector('.rsb .rp.on');if(on&&cnt>4&&on.scrollIntoView)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
 }
 // ---------- imposter mode ----------
