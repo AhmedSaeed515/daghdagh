@@ -1855,3 +1855,31 @@ html.art.drb.nx .app-shell:not(#v3root) .seg>button svg{width:13px!important;hei
 @media (max-width:360px){
   html.art.drb.nx .app-shell:not(#v3root) .seg>button{font-size:10px!important;padding:9px 3px!important;gap:2px!important}
 }
+
+/* room card: the two actions split the card's inner width, no dead space */
+html.art.drb.nx .app-shell:not(#v3root) .rb3{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:10px!important;
+  margin:12px 0 0!important;
+  width:100%!important;
+  max-width:100%!important;
+  flex-direction:row!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .rb3>.rbb{
+  width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  min-height:clamp(58px,7vw,74px)!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  padding:clamp(10px,1.5vw,16px) 8px!important;
+  font-size:clamp(11px,1.3vw,14px)!important;
+  border-radius:16px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .rb3>.rbb>span,
+html.art.drb.nx .app-shell:not(#v3root) .rb3>.rbb>.ic{font-size:clamp(16px,2.1vw,22px)!important;line-height:1!important}
+html.art.drb.nx .app-shell:not(#v3root) .rb3>.rbb>b{display:block!important;font-size:inherit!important;font-weight:900!important;color:inherit!important}
