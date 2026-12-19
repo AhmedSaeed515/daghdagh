@@ -370,5 +370,322 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id
 
 const ONL=initOnline({picker,app,esc,shuffle,norm,Q,CATS,shell,sfx,home,store,catsBrowser,avh,avOK,setTab:k=>{TAB=k},catsOpen:()=>!!catBr,games:()=>games()});
 window.__picker=picker;window.__catsBrowser=catsBrowser;window.__CFG=CFG;window.__sfx=sfx;window.__ONL=ONL;window.__lgHome=home;window.shell=shell;window.CATS=CATS;
+/* initial screen painted at the end of boot, after the ported screens are defined */
+
+
+/* ===== four screens rebuilt on the daghdagh-arcade-v3 base (inside boot scope) ===== */
+const V3GAMES = [
+      {
+        id: 'speed-quiz',
+        k: 'classic',
+        title: 'سباق إجابات',
+        desc: 'سرعة + أدرينالين',
+        badge: 'مولّعة',
+        players: '2-16',
+        lime: true,
+        svg: (onLime = true) => `
+          <svg viewBox="0 0 120 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="14" y="66" width="92" height="16" rx="4" fill="#0B1405" stroke="${onLime ? '#3D5F1A' : '#73B824'}" stroke-width="3"/>
+            <rect class="anim-tick-1" x="22" y="71" width="16" height="6" rx="1" fill="#A6F03B"/>
+            <rect class="anim-tick-2" x="44" y="71" width="16" height="6" rx="1" fill="#73B824"/>
+            <rect class="anim-tick-3" x="66" y="71" width="16" height="6" rx="1" fill="#EAFED6"/>
+            <path class="anim-bolt" d="M68 8L34 44H56L50 62L88 28H64L68 8Z" fill="${onLime ? '#0B1405' : '#A6F03B'}" stroke="${onLime ? '#EAFED6' : '#0B1405'}" stroke-width="3"/>
+          </svg>`
+      },
+      {
+        id: 'qarrab',
+        k: 'qr',
+        title: 'قرّب',
+        desc: 'خمّنها بالحبّ',
+        badge: 'بالـ vibes',
+        players: '2-8',
+        lime: false,
+        svg: () => `
+          <svg viewBox="0 0 120 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 68 A42 42 0 0 1 102 68" stroke="#3D5F1A" stroke-width="14"/>
+            <path d="M18 68 A42 42 0 0 1 46 28" stroke="#73B824" stroke-width="14"/>
+            <path d="M52 26 A42 42 0 0 1 82 32" stroke="#A6F03B" stroke-width="14"/>
+            <g class="anim-needle">
+              <polygon points="60,68 55,68 60,22 65,68" fill="#EAFED6" stroke="#0B1405" stroke-width="2"/>
+            </g>
+            <rect x="52" y="60" width="16" height="16" rx="4" fill="#A6F03B" stroke="#0B1405" stroke-width="3"/>
+          </svg>`
+      },
+      {
+        id: 'who-am-i',
+        k: 'mia',
+        title: 'مين أنا',
+        desc: 'اسأل واكشفهم',
+        badge: 'حكاية',
+        players: '2-8',
+        lime: false,
+        svg: () => `
+          <svg viewBox="0 0 120 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="34" y="54" width="52" height="32" rx="10" fill="#3D5F1A" stroke="#A6F03B" stroke-width="3"/>
+            <rect x="40" y="34" width="40" height="30" rx="8" fill="#0B1405" stroke="#A6F03B" stroke-width="3"/>
+            <rect class="anim-blink" x="50" y="46" width="6" height="6" fill="#A6F03B"/>
+            <rect class="anim-blink" x="64" y="46" width="6" height="6" fill="#A6F03B"/>
+            <g class="anim-qmark">
+              <rect x="48" y="6" width="24" height="22" rx="5" fill="#A6F03B" stroke="#0B1405" stroke-width="3"/>
+              <text x="60" y="23" text-anchor="middle" fill="#0B1405" font-family="monospace" font-weight="900" font-size="18">?</text>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'rank-list',
+        k: 'rk',
+        title: 'رتّب القايمة',
+        desc: 'مخّك صاحي؟',
+        badge: 'تحدّي',
+        players: '2-8',
+        lime: false,
+        svg: () => `
+          <svg viewBox="0 0 120 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g class="anim-rank-a">
+              <rect x="16" y="14" width="88" height="20" rx="6" fill="#A6F03B" stroke="#0B1405" stroke-width="3"/>
+              <rect x="24" y="20" width="12" height="8" rx="2" fill="#0B1405"/>
+              <rect x="44" y="21" width="48" height="6" rx="2" fill="#1A2B11"/>
+            </g>
+            <g class="anim-rank-b">
+              <rect x="16" y="38" width="88" height="20" rx="6" fill="#73B824" stroke="#0B1405" stroke-width="3"/>
+              <rect x="24" y="44" width="12" height="8" rx="2" fill="#EAFED6"/>
+              <rect x="44" y="45" width="38" height="6" rx="2" fill="#0B1405"/>
+            </g>
+            <rect x="16" y="62" width="88" height="20" rx="6" fill="#3D5F1A" stroke="#A6F03B" stroke-width="2.5"/>
+            <rect x="24" y="68" width="12" height="8" rx="2" fill="#A6F03B"/>
+            <rect x="44" y="69" width="42" height="6" rx="2" fill="#EAFED6"/>
+          </svg>`
+      },
+      {
+        id: 'dice-liar',
+        k: 'ld',
+        title: 'كذّاب الزهر',
+        desc: 'بلاش حوارات',
+        badge: 'شكوك',
+        players: '2-8',
+        lime: false,
+        svg: () => `
+          <svg viewBox="0 0 120 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g class="anim-die-1">
+              <rect x="18" y="30" width="44" height="44" rx="9" fill="#EAFED6" stroke="#0B1405" stroke-width="4"/>
+              <circle cx="31" cy="43" r="4.5" fill="#0B1405"/>
+              <circle cx="49" cy="61" r="4.5" fill="#0B1405"/>
+              <circle cx="40" cy="52" r="4.5" fill="#0B1405"/>
+            </g>
+            <g class="anim-die-2">
+              <rect x="58" y="18" width="44" height="44" rx="9" fill="#A6F03B" stroke="#0B1405" stroke-width="4"/>
+              <circle cx="71" cy="31" r="4" fill="#0B1405"/>
+              <circle cx="89" cy="31" r="4" fill="#0B1405"/>
+              <circle cx="71" cy="49" r="4" fill="#0B1405"/>
+              <circle cx="89" cy="49" r="4" fill="#0B1405"/>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'letters',
+        k: 'cl',
+        title: 'حروف الدول',
+        desc: 'حرف واحد ويقلب',
+        badge: 'كلاسيك',
+        players: '3-8',
+        lime: true,
+        svg: (onLime = true) => `
+          <svg viewBox="0 0 120 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g class="anim-tile-1">
+              <rect x="10" y="30" width="30" height="38" rx="7" fill="${onLime ? '#0B1405' : '#A6F03B'}" stroke="${onLime ? '#EAFED6' : '#0B1405'}" stroke-width="3"/>
+              <text x="25" y="57" text-anchor="middle" fill="${onLime ? '#A6F03B' : '#0B1405'}" font-weight="900" font-size="22">م</text>
+            </g>
+            <g class="anim-tile-2">
+              <rect x="45" y="22" width="30" height="38" rx="7" fill="${onLime ? '#1A2B11' : '#EAFED6'}" stroke="#0B1405" stroke-width="3"/>
+              <text x="60" y="49" text-anchor="middle" fill="${onLime ? '#EAFED6' : '#0B1405'}" font-weight="900" font-size="22">ب</text>
+            </g>
+            <g class="anim-tile-3">
+              <rect x="80" y="30" width="30" height="38" rx="7" fill="${onLime ? '#0B1405' : '#73B824'}" stroke="${onLime ? '#EAFED6' : '#0B1405'}" stroke-width="3"/>
+              <text x="95" y="57" text-anchor="middle" fill="${onLime ? '#A6F03B' : '#EAFED6'}" font-weight="900" font-size="22">أ</text>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'kolder',
+        k: 'kd',
+        title: 'كولدر',
+        desc: 'ساقع ولا مولّع؟ قرّب تكسب',
+        badge: 'الشلّة كلها',
+        players: '2-8',
+        fullWidth: true,
+        svg: () => `
+          <svg viewBox="0 0 120 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle class="anim-globe-pulse" cx="60" cy="54" r="36" stroke="#A6F03B" stroke-width="3"/>
+            <circle cx="60" cy="54" r="34" fill="#0B1405" stroke="#A6F03B" stroke-width="3.5"/>
+            <ellipse cx="60" cy="54" rx="16" ry="34" stroke="#73B824" stroke-width="2.5"/>
+            <line x1="26" y1="54" x2="94" y2="54" stroke="#73B824" stroke-width="2.5"/>
+            <g class="anim-globe-ring">
+              <circle cx="60" cy="54" r="42" stroke="#3D5F1A" stroke-width="2.5" stroke-dasharray="10 8"/>
+            </g>
+            <rect x="54" y="48" width="12" height="12" rx="2" fill="#A6F03B" stroke="#0B1405" stroke-width="2.5"/>
+          </svg>`
+      }
+    ];
+
+const V3_TOP=['مين هيصيح الأول؟','كله بالـ 4 أرقام','بلاش غش يا نجم','الجو نار في دغدغ'];
+const V3_BOT=['GG','كله تمام','مين الغدار؟','دغدغها'];
+function v3track(cls,list){let o='';for(let r=0;r<2;r++)for(const p of list)o+='<span>'+p+'</span><span>•</span>';return '<div class="'+cls+'">'+o+'</div>';}
+function v3nav(active){
+  const items=[['home','الرئيسية','<path d="M12 3l9 8h-3v10h-5v-6h-2v6H6V11H3l9-8z"/>'],
+               ['games','الألعاب','<path d="M6 8h12a4 4 0 014 4v4a3 3 0 01-5.2 2l-2-2H9.2l-2 2A3 3 0 012 16v-4a4 4 0 014-4zm2 3v2H6v2h2v2h2v-2h2v-2h-2v-2H8zm8 1a1.25 1.25 0 100 2.5A1.25 1.25 0 0016 12zm2 2.5a1.25 1.25 0 100 2.5 1.25 1.25 0 000-2.5z"/>'],
+               ['me','حسابي','<path d="M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9zm-8 9c0-3.9 3.6-7 8-7s8 3.1 8 7H4z"/>']];
+  return '<div class="bottom-nav-wrap"><nav class="bottom-nav" aria-label="التنقل الرئيسي">'+items.map(([k,label,p])=>
+    '<button class="nav-item'+(k===active?' active':'')+'" data-tab="'+k+'" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">'+p+'</svg><span>'+label+'</span></button>').join('')+'</nav></div>';
+}
+function refShell(inner,{screen='home'}={}){
+  const _a=app();_a.className='lg-app app-shell';
+  const snd=store.get('sound',true);
+  _a.innerHTML='<div class="bg-sparkles" aria-hidden="true"></div>'
+   +'<div class="ticker-wrap" aria-hidden="true">'+v3track('ticker-track',V3_TOP)+'</div>'
+   +'<header class="top-bar"><div class="brand-badge">دغدغ</div><div class="top-actions">'
+   +'<button class="toggle-btn active" data-act="arcade" type="button" aria-label="تشغيل أو إيقاف الحركة"><span>حركة</span></button>'
+   +'<button class="toggle-btn'+(snd?' active':'')+'" data-act="sound" type="button" aria-label="تشغيل أو إيقاف الصوت"><span>صوت</span></button>'
+   +'</div></header>'
+   +'<main class="screens-wrap"><section class="screen active" id="screen-'+screen+'">'+inner+'</section></main>'
+   +'<div class="ticker-bottom" aria-hidden="true">'+v3track('ticker-track-rev',V3_BOT)+'</div>'
+   +v3nav(screen);
+  sparkle();
+}
+function sparkle(){
+  const el=document.querySelector('.bg-sparkles');if(!el||el.childElementCount)return;
+  const spots=[[6,9,0],[88,4,1],[18,17,1],[72,22,0],[34,31,1],[8,44,0],[80,49,1],[24,58,0],[64,63,1],[12,74,1],[86,79,0],[40,88,1]];
+  el.innerHTML=spots.map(([x,y,k],i)=>'<svg class="bg-spark" style="left:'+x+'%;top:'+y+'%;animation-delay:'+((i*0.7)%7).toFixed(1)+'s" width="'+(k?12:10)+'" height="'+(k?12:10)+'" viewBox="0 0 '+(k?12:10)+' '+(k?12:10)+'">'+(k?'<path d="M5 0h2v5h5v2H7v5H5V7H0V5h5z" fill="#A6F03B"/>':'<rect width="10" height="10" fill="#73B824"/>')+'</svg>').join('');
+}
+function welcome(){
+  TAB='';clearTimer();
+  refShell(`<div class="login-card"><span class="sticker login-sticker-pos">يلا ندخل</span>
+  <div class="login-art" aria-hidden="true">
+            <svg viewBox="0 0 130 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="anim-key-pulse">
+              <rect x="20" y="28" width="44" height="44" rx="12" fill="#A6F03B" stroke="#0B1405" stroke-width="4"/>
+              <circle cx="42" cy="50" r="10" fill="#0B1405"/>
+              <rect x="64" y="42" width="48" height="16" rx="4" fill="#EAFED6" stroke="#0B1405" stroke-width="4"/>
+              <rect x="88" y="58" width="10" height="14" fill="#A6F03B" stroke="#0B1405" stroke-width="3"/>
+              <rect x="102" y="58" width="8" height="10" fill="#73B824" stroke="#0B1405" stroke-width="3"/>
+            </svg>
+          </div>
+  <h2 class="login-title">أهلاً بيك في دغدغ!</h2>
+  <p class="login-sub">سجّل دخول عشان اسمك وأفاتارك يفضلوا محفوظين وسط الشلّة.</p>
+  <div class="login-stack">
+    <button class="arcade-btn shimmer-fx" data-lga="google" type="button">ادخل بحساب جوجل</button>
+    <div id="lgaMsg" class="lga-msg"></div>
+    <button class="arcade-btn secondary" data-lga="open" type="button">ادخل بالإيميل</button>
+    <button class="guest-link" data-act="guest" type="button">كمّل من غير حساب</button>
+  </div></div>`,{screen:'login'});
+}
+function games(){
+  TAB='';
+  refShell(`<div class="section-head"><h2 class="section-title">اختار <span>لعبتك</span></h2>
+  <p class="section-sub">كل لعبة ليها كود.. ابعته للشلّة وخلي الضحك يضرب في السقف.</p></div>
+  <div class="games-grid">${V3GAMES.map(g=>{
+    const cls='game-card'+(g.lime?' lime-card':'')+(g.fullWidth?' full-width shimmer-fx':'');
+    const top='<div class="card-top"><span class="sticker-sm">'+g.badge+'</span><span class="player-badge">'+g.players+'</span></div>';
+    if(g.fullWidth)return '<button type="button" class="'+cls+'" data-act="pickmode" data-v="'+g.k+'"><div class="card-meta">'+top+'<h3 class="card-title">'+g.title+'</h3><p class="card-desc">'+g.desc+'</p></div><div class="card-art">'+g.svg()+'</div></button>';
+    return '<button type="button" class="'+cls+'" data-act="pickmode" data-v="'+g.k+'"><div>'+top+'<h3 class="card-title">'+g.title+'</h3><p class="card-desc">'+g.desc+'</p></div><div class="card-art">'+g.svg(!g.lime)+'</div></button>';
+  }).join('')}</div>`,{screen:'games'});
+}
+function home(){
+  clearTimer();G=null;if(typeof ONL!=='undefined'&&ONL)ONL.leave();
+  TAB='home';
+  const nc=Object.keys(CATS).length;
+  refShell(`<div class="home-hero">
+          <!-- [NEW] Rotating dashed radar aura -->
+          <svg class="hero-aura" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+            <circle cx="100" cy="100" r="88" stroke="#A6F03B" stroke-width="3" stroke-dasharray="10 8"/>
+            <circle cx="100" cy="100" r="62" stroke="#73B824" stroke-width="2" stroke-dasharray="6 10"/>
+          </svg>
+          <!-- [NEW] Orbiting Micro-Stickers -->
+          <span class="sticker dark orbit-sticker" style="top: 8px; left: 10px; font-size: 9.5px; padding: 2px 7px;">NO CAP</span>
+          <span class="sticker alt orbit-sticker delay" style="bottom: 10px; left: 118px; font-size: 9.5px; padding: 2px 7px;">GG</span>
+
+          <div>
+            <div class="home-greet" id="homeGreet">أهلاً ${esc(store.get('myname',''))}</div>
+            <h1 class="home-title">العب مع <span>صحابك</span></h1>
+            <span class="sticker">${Q.length} سؤال • ${nc} فئة</span>
+          </div>
+          <!-- Animated Pixel SVG: Cracked Game Controller wearing a Pixel Tarboush (Fez) -->
+          <div class="home-hero-art" aria-hidden="true">
+            <svg viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="anim-float">
+              <rect x="48" y="16" width="44" height="24" rx="4" fill="#3D5F1A" stroke="#0B1405" stroke-width="4"/>
+              <rect x="52" y="20" width="36" height="8" fill="#73B824"/>
+              <path d="M92 22 L106 26 L104 42" stroke="#A6F03B" stroke-width="4" stroke-linecap="square"/>
+              <rect x="100" y="38" width="8" height="8" fill="#A6F03B" stroke="#0B1405" stroke-width="2"/>
+              <g transform="rotate(-8 45 76)">
+                <rect x="12" y="54" width="54" height="38" rx="12" fill="#EAFED6" stroke="#0B1405" stroke-width="4"/>
+                <rect x="24" y="69" width="20" height="8" fill="#0B1405"/>
+                <rect x="30" y="63" width="8" height="20" fill="#0B1405"/>
+                <path d="M62 54 L56 66 L64 76 L58 92" stroke="#0B1405" stroke-width="4" stroke-linejoin="miter"/>
+              </g>
+              <g transform="rotate(8 95 76)">
+                <rect x="74" y="54" width="54" height="38" rx="12" fill="#A6F03B" stroke="#0B1405" stroke-width="4"/>
+                <circle cx="102" cy="66" r="4.5" fill="#0B1405"/>
+                <circle cx="112" cy="74" r="4.5" fill="#0B1405"/>
+                <circle cx="92" cy="74" r="4.5" fill="#0B1405"/>
+                <circle cx="102" cy="82" r="4.5" fill="#0B1405"/>
+                <path d="M78 54 L84 66 L76 76 L82 92" stroke="#0B1405" stroke-width="4" stroke-linejoin="miter"/>
+              </g>
+              <path class="anim-spark" d="M70 40 L74 49 L83 45 L77 54 L85 60 L75 60 L70 69 L65 60 L55 60 L63 54 L57 45 L66 49 Z" fill="#A6F03B" stroke="#0B1405" stroke-width="2.5"/>
+            </svg>
+          </div>
+        </div>
+  <button class="arcade-btn shimmer-fx" data-act="games" type="button">+ اعمل غرفة</button>
+  <div class="join-card">
+    <div class="join-label"><span>ادخل بكود الغرفة</span><span class="sticker alt" style="font-size:10px;">5 خانات</span></div>
+    <div class="code-inputs" id="homeCodeInputs">
+      <input class="code-box" type="text" maxlength="1" data-code="0" aria-label="الخانة الأولى" />
+      <input class="code-box" type="text" maxlength="1" data-code="1" aria-label="الخانة الثانية" />
+      <input class="code-box" type="text" maxlength="1" data-code="2" aria-label="الخانة الثالثة" />
+      <input class="code-box" type="text" maxlength="1" data-code="3" aria-label="الخانة الرابعة" />
+      <input class="code-box" type="text" maxlength="1" data-code="4" aria-label="الخانة الخامسة" />
+    </div>
+    <input id="ocode" type="hidden" maxlength="5" />
+    <button class="arcade-btn secondary" data-act="joincode" type="button">ادخل الغرفة</button>
+  </div>
+  <div id="frstrip"></div>
+  <div class="home-pills">
+    <button class="pill-sticker" data-act="howto" type="button">إزاي ألعب؟</button>
+    <button class="pill-sticker" data-act="install" type="button">ثبّتها كتطبيق</button>
+  </div>`,{screen:'home'});
+  frStrip();
+}
+function profileForm(first){
+  clearTimer();if(typeof ONL!=='undefined'&&ONL)ONL.leave();
+  if(!PF||PF.first!==first)PF={first,name:String(store.get('myname','')),av:store.get('myav','')};
+  TAB=first?'':'me';
+  const av=PF.av||AVS[0];if(!PF.av)PF.av=av;
+  const tiles=AVS.map(a=>'<button type="button" class="avatar-tile'+(a===av?' selected':'')+'" data-pf="av" data-v="'+a+'" aria-label="أفاتار">'+avh(a,'avt')+'</button>').join('');
+  const extra=first?'':`<div class="mode-switch" style="margin-top:18px">
+    <button class="mode-btn" data-act="friends" type="button">صحابي</button>
+    <button class="mode-btn" data-act="install" type="button">ثبّت التطبيق</button>
+    <button class="mode-btn" data-act="howto" type="button">إزاي ألعب؟</button>
+    <button class="mode-btn" data-act="arcade" type="button">الخلفية المتحركة</button>
+    <button class="mode-btn" data-act="theme" type="button">الوضع الفاتح/الداكن</button>
+    <button class="mode-btn" data-act="sound" type="button">الصوت</button>
+  </div>${window.LGAuth?LGAuth.card():''}`;
+  refShell(`<div class="section-head"><h2 class="section-title">اختار <span>شخصيتك</span></h2>
+  <p class="section-sub">${first?'اعمل بروفايلك السريع.. بيتحفظ على موبايلك بس.':'بروفايلك.. اسمك وأفاتارك في اللعب.'}</p></div>
+  <div class="profile-preview shimmer-fx"><div class="preview-avatar">${avh(av,'avt')}</div><div>
+    <div class="preview-name" id="v3pname">${esc(PF.name||'نجم دغدغ')}</div>
+    <div class="preview-tag">جاهز يخش أوضة ويصيح</div></div></div>
+  <div class="terminal-input-wrap"><label class="terminal-label" for="pfname">اسمك في اللعب</label>
+    <input class="terminal-input" id="pfname" type="text" maxlength="14" placeholder="اكتب اسمك..." value="${esc(PF.name||'')}" /></div>
+  <div class="terminal-label" style="margin-bottom:8px;">اختار أفاتار (${AVS.length} شخصية)</div>
+  <div class="avatar-grid">${tiles}</div>
+  <button class="arcade-btn shimmer-fx" id="pfsave" data-pf="save" type="button" ${PF.name&&PF.av?'':'disabled'}>يلا نبدأ!</button>${extra}`,{screen:first?'login':'profile'});
+  const nm=document.getElementById('pfname');
+  if(nm)nm.addEventListener('input',()=>{PF.name=nm.value.trim().slice(0,14);const pv=document.getElementById('v3pname');if(pv)pv.textContent=PF.name||'نجم دغدغ';const sv=document.getElementById('pfsave');if(sv)sv.disabled=!(PF.name&&PF.av);});
+}
+document.addEventListener('input',e=>{const b=e.target.closest&&e.target.closest('[data-code]');if(!b)return;
+  const box=b.closest('.code-inputs');const v=[...box.querySelectorAll('[data-code]')].map(i=>i.value.toUpperCase()).join('');
+  const hid=document.getElementById('ocode');if(hid)hid.value=v;
+  if(b.value){const nx=b.nextElementSibling;if(nx&&nx.dataset&&nx.dataset.code!==undefined)nx.focus();}});
+/* app.js boots before this file loads, so paint the first screen again on the new base */
+
+
 JR?linkJoin():(profileOk()?home():((window.LGAuth&&!localStorage.getItem('lo3ba_guest')&&!localStorage.getItem('lo3ba_acct'))?welcome():profileForm(true)));
+
 }
