@@ -810,3 +810,6 @@ html.art.drb.nx .lg .cards .mode .tx b{white-space:normal!important;overflow-wra
 html.art.drb.nx.arc,html.art.drb.nx.arc body{background-image:none!important}
 /* nothing may peek through the 12px gap between the fixed bar and the screen edge */
 html.art.drb.nx .lg .tabs::after{content:"";position:absolute;left:-14px;right:-14px;top:100%;height:28px;background:var(--drb-ground);pointer-events:none}
+/* the sticky header painted the field colour over the animated layer and left a hard band;
+   the field is the same colour underneath, so the header needs no fill of its own */
+html.art.drb.nx .lg .top{background:none!important}
