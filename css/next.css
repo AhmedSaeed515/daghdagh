@@ -815,3 +815,7 @@ html.art.drb.nx .lg .tabs::after{content:"";position:absolute;left:-14px;right:-
 html.art.drb.nx .lg .top{background:none!important}
 /* the page canvas was still paper above the panel's rounded top corners; make it the field */
 html.art.drb.nx.arc{background-color:var(--drb-ground)!important;background-image:none!important}
+/* arcade.css paints the document paper (#efece3 + a 16px dot grid) with !important; that is
+   what showed above the panel and around its rounded top corners. Flat field instead. */
+html.art.drb.nx.arc,html.art.drb.nx.arc body{background:#EAFED6!important}
+html.art.drb.nx.dk.arc,html.art.drb.nx.dk.arc body{background:#0B1405!important}
