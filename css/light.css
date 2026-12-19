@@ -1,0 +1,402 @@
+/* =========================================================
+   DAGHDAGH — light theme surfaces
+   The design's surfaces are ink cards; in light mode each one is
+   repainted as a paper card with an ink edge, and the light text
+   that sat on ink becomes ink on paper. Generated from ref.css so
+   every card, row and chip that exists there is covered.
+   ========================================================= */
+html.art.drb.nx:not(.dk):not(#v3root) body{background:#EAFED6!important}
+html.art.drb.nx:not(.dk):not(#v3root) .lg{background:#EAFED6!important;color:#0B1405!important}
+
+/* ink surfaces -> paper */
+html.art.drb.nx:not(.dk):not(#v3root) .lg .screen .code-box{
+  background:#FFFFFF!important;
+  border-color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .lg{
+  background:#FFFFFF!important;
+  border-color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .lime-card .sticker-sm{
+  background:#FFFFFF!important;
+  border-color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .pl{
+  background:#FFFFFF!important;
+  border-color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .srow{
+  background:#FFFFFF!important;
+  border-color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .seg{
+  background:#FFFFFF!important;
+  border-color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .warn{
+  background:#FFFFFF!important;
+  border-color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .bar{
+  background:#FFFFFF!important;
+  border-color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .rank .rk{
+  background:#FFFFFF!important;
+  border-color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) /* badges on the lime cards: dark chip with lime type, html.art.drb.nx:not(.dk):not(#v3root) player count in ink on the lime */
+html.art.drb.nx .app-shell:not(#v3root) .lime-card .sticker-sm{
+  background:#FFFFFF!important;
+  border-color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .srow{
+  background:#FFFFFF!important;
+  border-color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .pl{
+  background:#FFFFFF!important;
+  border-color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .warn{
+  background:#FFFFFF!important;
+  border-color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .terminal-input{
+  background:#FFFFFF!important;
+  border-color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .art-result-page .fr{
+  background:#FFFFFF!important;
+  border-color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .art-result-page .rank .rk{
+  background:#FFFFFF!important;
+  border-color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .art-result-page .warn{
+  background:#FFFFFF!important;
+  border-color:#0B1405!important;
+}
+
+/* forest surfaces -> pale paper */
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .rbb{
+  background:#F4FFE6!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .panel{
+  background:#F4FFE6!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .chip{
+  background:#F4FFE6!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .stepper button{
+  background:#F4FFE6!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .btn.ghost{
+  background:#F4FFE6!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .qbox{
+  background:#F4FFE6!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .opt{
+  background:#F4FFE6!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .chip{
+  background:#F4FFE6!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) /* profile: dark account card, html.art.drb.nx:not(.dk):not(#v3root) a real avatar grid, html.art.drb.nx:not(.dk):not(#v3root) two columns on a wide window */
+html.art.drb.nx .app-shell:not(#v3root) .lga-card{
+  background:#F4FFE6!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .avatar-tile{
+  background:#F4FFE6!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .profile-preview{
+  background:#F4FFE6!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .srow .stepper button{
+  background:#F4FFE6!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .art-result-page .pod{
+  background:#F4FFE6!important;
+}
+
+/* light text -> ink */
+html.art.drb.nx:not(.dk):not(#v3root) /* the older sheets stay loaded for the screens not yet ported; keep the ported screens' type from being overridden */
+.screen .login-title, html.art.drb.nx:not(.dk):not(#v3root) .lg .screen .home-title, html.art.drb.nx:not(.dk):not(#v3root) .lg .screen .section-title, html.art.drb.nx:not(.dk):not(#v3root) .lg .screen .card-title, html.art.drb.nx:not(.dk):not(#v3root) .lg .screen .preview-name, html.art.drb.nx:not(.dk):not(#v3root) .lg .screen .terminal-input, html.art.drb.nx:not(.dk):not(#v3root) .lg .screen .terminal-label, html.art.drb.nx:not(.dk):not(#v3root) .lg .screen .player-row, html.art.drb.nx:not(.dk):not(#v3root) .lg .screen .players-head{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .lg .screen .arcade-btn.secondary{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .roomc .code{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .rbb{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .panel h3{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .pl{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .mlabel{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .chip{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .srow{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .seg button{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .warn{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .btn.ghost{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .qbox{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .opt{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .qmeta{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .rank .rk{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .player-badge{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) /* lobby contrast pass: every row reads on the dark card */
+html.art.drb.nx .app-shell:not(#v3root) .mlabel{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .srow{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .srow .lb{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .srow .stepper b{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .rngl span{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .panel h3{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .pl{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .pl b{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .warn{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .chip{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) /* profile: dark account card, html.art.drb.nx:not(.dk):not(#v3root) a real avatar grid, html.art.drb.nx:not(.dk):not(#v3root) two columns on a wide window */
+html.art.drb.nx .app-shell:not(#v3root) .lga-card{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .profile-preview{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .preview-name{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .terminal-label{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .srow .stepper b{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .rc-code{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .rc-code{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) /* results screen on the base language: forest and mint surfaces, html.art.drb.nx:not(.dk):not(#v3root) no red retro skin */
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .ftitle p{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .art-result-page h2{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .art-result-page .pod{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .art-result-page .pod b{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .art-result-page .pod em small{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .art-result-page .fr{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .art-result-page .fr small{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .art-result-page .rank .rk{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .art-result-page .rank .rk span{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .art-result-page .btn.ghost{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .art-result-page .warn{
+  color:#0B1405!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) /* empty seats: dashed box with the remaining count, html.art.drb.nx:not(.dk):not(#v3root) the file's own markup */
+html.art.drb.nx .app-shell:not(#v3root) .plist .empty{
+  color:#0B1405!important;
+}
+
+/* lime text -> readable green */
+html.art.drb.nx:not(.dk):not(#v3root) .lg .screen .section-title span, html.art.drb.nx:not(.dk):not(#v3root) .lg .screen .home-title span{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .lg .screen .home-greet{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .lg .screen .guest-link{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .lg .screen .code-box{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .lg .screen .sticker.dark{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .lime-card .sticker-sm{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .roomc small{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .stepper button{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .opt.right{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) /* badges on the lime cards: dark chip with lime type, html.art.drb.nx:not(.dk):not(#v3root) player count in ink on the lime */
+html.art.drb.nx .app-shell:not(#v3root) .lime-card .sticker-sm{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .mlabel b{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .mlabel .link{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .srow b, html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .srow .rv{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .hrow i{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .lga-card b{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .avatar-tile.selected{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .terminal-input{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .srow .stepper button{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .rc-label{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .ftitle h1{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .art-result-page h1{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .art-result-page .pod.r1{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .art-result-page .pod em{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .art-result-page .fr b{
+  color:#3F6B0C!important;
+}
+html.art.drb.nx:not(.dk):not(#v3root) .app-shell:not(#v3root) .art-result-page .rank .rk b{
+  color:#3F6B0C!important;
+}
+
+/* the shell and the remaining chrome */
+html.art.drb.nx:not(.dk):not(#v3root) .lg-app.app-shell{background:#EAFED6!important;color:#0B1405!important}
+html.art.drb.nx:not(.dk):not(#v3root) .lg .sticker.dark{background:#0B1405!important;color:#EAFED6!important}
+html.art.drb.nx:not(.dk):not(#v3root) .lg .sticker.alt{background:#A6F03B!important;color:#0B1405!important}
+html.art.drb.nx:not(.dk):not(#v3root) .lg .arcade-btn.secondary{background:#FFFFFF!important;color:#0B1405!important;border-color:#0B1405!important}
+html.art.drb.nx:not(.dk):not(#v3root) .lg :is(.preview-tag,.empty,.rc-label,.home-greet,.terminal-label,.section-title,.rc-code,.home-title){color:#0B1405!important}
+html.art.drb.nx:not(.dk):not(#v3root) .lg :is(.home-title,.section-title) span{color:#3F6B0C!important}
+
+/* final pass: anything still carrying light-on-ink text */
+body html.art.drb.nx:not(.dk):not(#v3root) .lg .sticker.dark{background:#0B1405!important;color:#EAFED6!important}
+body html.art.drb.nx:not(.dk):not(#v3root) .lg :is(.section-sub,.preview-tag,.empty,.hint,.sub,.meta,.note,.desc,.mut){color:#0B1405!important;opacity:1!important}
+body html.art.drb.nx:not(.dk):not(#v3root) .lg .lga-card{background:#FFFFFF!important;color:#0B1405!important}
+body html.art.drb.nx:not(.dk):not(#v3root) .lg .lga-card :is(b,small,span,p){color:#0B1405!important}
+
+/* ---------- component pass: paper cards ---------- */
+html.art.drb.nx:not(.dk) :is(#v3root,.lg) :is(.home-hero,.panel,.htp,.roomc,.lga-card,.profile-preview,.gcard,.game-card,.tabs,.search,.mode,.catc){
+  background:#FFFFFF!important;
+  color:#0B1405!important;
+  border:2.5px solid #0B1405!important;
+  box-shadow:4px 4px 0 #0B1405!important;
+}
+html.art.drb.nx:not(.dk) :is(#v3root,.lg) :is(.home-hero,.panel,.htp,.roomc,.lga-card,.profile-preview,.gcard,.game-card,.tabs,.search,.mode,.catc) :is(h1,h2,h3,b,small,p,span,label,strong,em){
+  color:#0B1405!important;
+  -webkit-text-fill-color:#0B1405;
+}
+html.art.drb.nx:not(.dk) :is(#v3root,.lg) :is(.home-hero,.panel,.htp) :is(.home-title,h1) span{color:#3F6B0C!important}
+html.art.drb.nx:not(.dk) :is(#v3root,.lg) :is(.code-box,.coderow input,#homeCodeInputs input,#pfname,.terminal-input,#frcode){
+  background:#FFFFFF!important;color:#0B1405!important;border:2.5px solid #0B1405!important;
+}
+html.art.drb.nx:not(.dk) :is(#v3root,.lg) .bottom-nav{background:#FFFFFF!important;border:2.5px solid #0B1405!important;box-shadow:4px 4px 0 #0B1405!important}
+html.art.drb.nx:not(.dk) :is(#v3root,.lg) .bottom-nav .nav-item{color:#0B1405!important}
+html.art.drb.nx:not(.dk) :is(#v3root,.lg) .bottom-nav .nav-item.active{background:#A6F03B!important;color:#0B1405!important}
+html.art.drb.nx:not(.dk) :is(#v3root,.lg) .bottom-nav .nav-item svg{fill:#0B1405!important}
+html.art.drb.nx:not(.dk) :is(#v3root,.lg) .bottom-nav .nav-item.active svg{fill:#0B1405!important}
+html.art.drb.nx:not(.dk) :is(#v3root,.lg) :is(.home-greet,.section-sub,.rc-label,.empty,.preview-tag,.terminal-label,.hint,.meta){color:#0B1405!important;opacity:1!important}
+html.art.drb.nx:not(.dk) :is(#v3root,.lg) :is(.sticker.dark,.orbit-sticker){background:#0B1405!important;color:#EAFED6!important;-webkit-text-fill-color:#EAFED6}
+html.art.drb.nx:not(.dk) :is(#v3root,.lg) :is(.sticker:not(.dark):not(.alt)){background:#A6F03B!important;color:#0B1405!important}
+
+/* ---------- component pass 2: match the shell's own specificity ---------- */
+html.art.drb.nx:not(.dk) .app-shell:not(#v3root) :is(.home-hero,.panel,.htp,.roomc,.lga-card,.profile-preview,.gcard,.game-card,.tabs,.search,.mode,.catc,.plist,.pl,.fin2,.fr){
+  background:#FFFFFF!important;
+  color:#0B1405!important;
+  border:2.5px solid #0B1405!important;
+  box-shadow:4px 4px 0 #0B1405!important;
+}
+html.art.drb.nx:not(.dk) .app-shell:not(#v3root) :is(.home-hero,.panel,.htp,.roomc,.lga-card,.profile-preview,.gcard,.game-card,.tabs,.search,.mode,.catc,.plist,.pl) :is(h1,h2,h3,b,small,p,span,label,strong,em,div){
+  color:#0B1405!important;-webkit-text-fill-color:#0B1405;
+}
+html.art.drb.nx:not(.dk) .app-shell:not(#v3root) :is(.home-hero,.panel,.htp) :is(.home-title,h1) span{color:#3F6B0C!important;-webkit-text-fill-color:#3F6B0C}
+html.art.drb.nx:not(.dk) .app-shell:not(#v3root) :is(.btn.ghost,.arcade-btn.secondary,.chip,.pill,.hint-btn){
+  background:#FFFFFF!important;color:#0B1405!important;border:2.5px solid #0B1405!important;box-shadow:3px 3px 0 #0B1405!important;
+}
+html.art.drb.nx:not(.dk) .app-shell:not(#v3root) :is(.btn.ghost,.arcade-btn.secondary,.chip,.pill){-webkit-text-fill-color:#0B1405}
