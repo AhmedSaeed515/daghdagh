@@ -4,7 +4,7 @@ if("serviceWorker" in navigator){
   const born=Date.now();let pending=false,reloaded=false;
   // Auto-reload only at breaks: home/tabs, or a standalone reveal/final screen. In an online room (a reload would leave it)
   // or mid-question, show a small non-blocking banner instead.
-  const inRoom=()=>{try{return !!(window.__ONL&&__ONL.debug().room);}catch(e){return false;}};
+  const inRoom=()=>{try{return !!(window.__ONL&&__ONL.meta&&__ONL.meta().code);}catch(e){return false;}};
   const typing=()=>{const a=document.activeElement;return !!(a&&/INPUT|TEXTAREA/.test(a.tagName)&&a.value);};
   const safe=()=>{if(inRoom()||typing())return false;
     return !!document.querySelector('.tabs,[data-act="nextq"],[data-act="again"],[data-act="bnext"]');};

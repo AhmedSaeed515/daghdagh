@@ -1,6 +1,6 @@
 // Room code chip in the header while an online game runs. Tap to copy.
 (function(){
-function code(){try{var o=window.__ONL,r=o&&o.debug&&o.debug().room;return r&&r.code?String(r.code):'';}catch(e){return '';}}
+function code(){try{var o=window.__ONL,m=o&&o.meta&&o.meta();return m&&m.code?String(m.code):'';}catch(e){return '';}}
 var pend=false;
 function upd(){pend=false;var c=code(),top=document.querySelector('.lg .top'),ex=document.querySelector('.rchip');
  if(!c||!top||document.querySelector('.roomc')||document.querySelector('.tabs')){if(ex)ex.remove();return;}
