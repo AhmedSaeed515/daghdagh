@@ -90,7 +90,13 @@ function pfClick(t){
   const inp=document.getElementById('pfname');if(inp)PF.name=inp.value.trim().slice(0,14);
   const k=t.dataset.pf,v=t.dataset.v;
   if(k==='g'){PF.g=v;return profileForm(PF.first);}
-  if(k==='av'){PF.av=v;return profileForm(PF.first);}
+  if(k==='av'){PF.av=v;
+    const box=t.closest('.avgrid,.avatar-grid')||document;
+    box.querySelectorAll('[data-pf="av"]').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);b.classList.toggle('selected',b.dataset.v===v);});
+    const pv=document.querySelector('.profile-preview .preview-avatar');
+    if(pv&&typeof avh==='function')pv.innerHTML=avh(v,'avt');
+    const sv=document.getElementById('pfsave');if(sv)sv.disabled=!(PF.name&&PF.av);
+    return;}
   if(k==='save'&&pfValid()){store.set('myname',PF.name);store.set('myav',PF.av);PF=null;if(window.LGAuth)LGAuth.push();if(window.FR&&FR.sync)FR.sync();return home();}
 }
 const SLOGAN='العب، اتحدّى، دغدغ';

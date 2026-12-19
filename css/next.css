@@ -833,3 +833,17 @@ html.art.drb.nx #scin{overflow-y:auto;overflow-x:hidden;min-height:0}
   html.art.drb.nx .lg .chips::-webkit-scrollbar{display:none;width:0;height:0}
   html.art.drb.nx .lg .chips>*{flex:0 0 auto}
 }
+
+/* lobby pass: full-width empty-seats row, one line, no decoration inside cards, one-line segment labels */
+html.art.drb.nx .lg .scin:has(>.roomc)>.panel.center>.plist>.empty,
+html.art.drb.nx .lg .panel .plist>.empty,
+html.art.drb.nx .lg .panel .plist [class*="empty"]{
+  display:flex!important;grid-column:1/-1!important;width:auto!important;min-width:0!important;
+  align-items:center!important;justify-content:center!important;
+  white-space:nowrap!important;word-break:keep-all!important;
+  min-height:46px!important;height:auto!important;padding:0 12px!important;
+  font-size:12.5px!important;line-height:1!important;
+}
+html.art.drb.nx .lg .panel [class*="spark"],
+html.art.drb.nx .lg .scin [class*="spark"]{display:none!important}
+html.art.drb.nx .lg .panel .seg button{white-space:nowrap!important;font-size:10px!important;padding:0 5px!important;letter-spacing:0}
