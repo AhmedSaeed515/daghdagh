@@ -819,3 +819,6 @@ html.art.drb.nx.arc{background-color:var(--drb-ground)!important;background-imag
    what showed above the panel and around its rounded top corners. Flat field instead. */
 html.art.drb.nx.arc,html.art.drb.nx.arc body{background:#EAFED6!important}
 html.art.drb.nx.dk.arc,html.art.drb.nx.dk.arc body{background:#0B1405!important}
+/* art-shell.css paints a fixed 92px paper strip with a dot grid across the top of the page
+   (body::before, masked to fade). That strip is the band; the new field needs none of it. */
+html.art.drb.nx.arc body::before{display:none!important}
