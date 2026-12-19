@@ -859,7 +859,9 @@ function ldDiceAsk(){
 function ldView(host,tv){
   ldCss();
   const k=S.ld,my=myIndex(),dl=k.d||[],tot=dl.reduce((a,b)=>a+b,0),pc=i=>RKC[i%RKC.length];
-  const pills=S.pl.map((p,i)=>`<div class="ldp ${i===k.t&&dl[i]>0?'on':''} ${dl[i]<=0?'out':''}" style="--tc:${pc(i)}"><span>${esc(p.n)}</span></div>`).join('');
+  const maxD=S.ldp||5;
+  const dz=i=>{const n=Math.max(0,Math.min(maxD,dl[i]|0));let h='';for(let j=0;j<maxD;j++)h+=`<i class="dd${j<n?'':' off'}"></i>`;return `<span class="dz">${h}</span>`};
+  const pills=S.pl.map((p,i)=>`<div class="ldp ${i===k.t&&dl[i]>0?'on':''} ${dl[i]<=0?'out':''}" style="--tc:${pc(i)}"><span class="nm">${esc(p.n)}</span>${dz(i)}</div>`).join('');
   const head=`<div class="ldpills">${pills}</div>`;
   const bar=S.ph==='ld'?'<div class="bar"><i id="obar"></i></div>':'';
   if(tv){
