@@ -854,3 +854,10 @@ html.art.drb.nx .app-shell .avatar-tile>img.avimg{
   width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
   object-fit:contain!important;display:block!important;pointer-events:none!important;
 }
+
+/* room screens: let the scroll region end cleanly, never against a card edge */
+html.art.drb.nx .lg .screens-wrap{scroll-padding-bottom:16px;overscroll-behavior:contain}
+html.art.drb.nx .lg .screens-wrap>.screen>.scr>.scin{padding-bottom:16px!important}
+html.art.drb.nx .lg .scin:has(>.roomc)>.panel.center{padding-bottom:14px!important}
+html.art.drb.nx .lg .scin:has(>.roomc)>.panel.center>.srow:last-child,
+html.art.drb.nx .lg .scin:has(>.roomc)>.panel.center>*:last-child{margin-bottom:0!important}
