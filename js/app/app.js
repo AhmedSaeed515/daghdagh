@@ -49,7 +49,7 @@ if(window.DD_AV25_MOUNT)window.DD_AV25_MOUNT();
 const avOK=a=>AVS.includes(a)?a:AVS[[...String(a||'x')].reduce((q,c)=>q+c.codePointAt(0),0)%AVS.length];
 const avh=(a,c)=>{const k=avOK(a),o=AVBY[k];return `<span class="av ${c||''}" role="img" aria-label="${o?o.name:''}">${o?o.svg:''}</span>`;};
 const AVSRC={};
-const avSrc=a=>{const k=avOK(a);if(AVSRC[k])return AVSRC[k];const o=AVBY[k];const svg=o?o.svg:'';const url=svg?('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace(/currentColor/g,'#0B1405'))):'';AVSRC[k]=url;return url;};
+const avSrc=a=>{const k=avOK(a);if(AVSRC[k])return AVSRC[k];const o=AVBY[k];let svg=o?o.svg:'';if(svg&&svg.indexOf('xmlns')<0)svg=svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');const url=svg?('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace(/currentColor/g,'#0B1405'))):'';AVSRC[k]=url;return url;};
 window.avSrc=avSrc;
 window.avh=avh;window.setTabK=k=>{TAB=k};
 /* give each rendered avatar its own timing so a screen full of them is not in lockstep */
