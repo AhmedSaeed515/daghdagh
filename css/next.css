@@ -804,3 +804,9 @@ html.art.drb.nx .lg .scin{justify-content:safe flex-start!important}
 html.art.drb.nx .lg .cards .mode .tx b{white-space:normal!important;overflow-wrap:anywhere;line-height:1.22}
 /* and when two columns cannot hold the longest label, use one */
 @media (max-width:359px){html.art.drb.nx .lg .cards{grid-template-columns:1fr!important}}
+
+/* one continuous field: the old dot texture showed as a solid band behind the sticky
+   header and read as a rendering seam, so drop it under the new design */
+html.art.drb.nx.arc,html.art.drb.nx.arc body{background-image:none!important}
+/* nothing may peek through the 12px gap between the fixed bar and the screen edge */
+html.art.drb.nx .lg .tabs::after{content:"";position:absolute;left:-14px;right:-14px;top:100%;height:28px;background:var(--drb-ground);pointer-events:none}
