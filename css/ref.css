@@ -1531,3 +1531,32 @@ html.art.drb.nx .app-shell:not(#v3root) .terminal-label{color:var(--mint)!import
 }
 html.art.drb.nx .app-shell:not(#v3root) .btn{white-space:nowrap!important}
 html.art.drb.nx .app-shell:not(#v3root) .panel>.btn,html.art.drb.nx .app-shell:not(#v3root) .panel .btn+.btn{min-width:0!important}
+/* lobby rows: full-width buttons instead of pills that overflow, and names that wrap instead of truncating */
+html.art.drb.nx .app-shell:not(#v3root) .panel>.btn{width:100%!important;margin-top:8px!important;display:block!important}
+html.art.drb.nx .app-shell:not(#v3root) .pl b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15!important;word-break:break-word!important;font-size:10.5px!important}
+html.art.drb.nx .app-shell:not(#v3root) .plist{grid-template-columns:repeat(auto-fill,minmax(clamp(72px,10vw,120px),1fr))!important}
+html.art.drb.nx .app-shell:not(#v3root) .srow .stepper button{width:28px!important;height:28px!important;background:var(--forest)!important;border:2px solid var(--olive)!important;color:var(--lime)!important;border-radius:8px!important;font-size:16px!important;font-weight:900!important}
+html.art.drb.nx .app-shell:not(#v3root) .srow .stepper b{color:var(--mint)!important;min-width:22px!important;text-align:center!important;display:inline-block!important}
+/* room-code block: the code and one copy action, nothing else in the box */
+html.art.drb.nx .app-shell:not(#v3root) .roomc{padding:clamp(16px,2.4vw,26px)!important;border-radius:24px!important;text-align:right!important}
+html.art.drb.nx .app-shell:not(#v3root) .rc-label{font-size:clamp(12px,1.5vw,15px)!important;font-weight:900!important;color:var(--lime)!important;letter-spacing:.02em!important}
+html.art.drb.nx .app-shell:not(#v3root) .rc-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;margin-top:8px!important}
+html.art.drb.nx .app-shell:not(#v3root) .rc-code{font-family:var(--font-mono),ui-monospace,monospace!important;font-size:clamp(34px,7.5vw,64px)!important;font-weight:900!important;letter-spacing:.16em!important;color:var(--mint)!important;line-height:1!important}
+html.art.drb.nx .app-shell:not(#v3root) .rc-copy{background:var(--lime)!important;color:var(--ink)!important;border:3px solid var(--ink)!important;border-radius:14px!important;box-shadow:3px 3px 0 var(--olive)!important;font-weight:900!important;font-size:clamp(12px,1.4vw,16px)!important;padding:clamp(10px,1.4vw,14px) clamp(12px,1.8vw,18px)!important;white-space:nowrap!important}
+html.art.drb.nx .app-shell:not(#v3root) .rb3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin-top:12px!important}
+html.art.drb.nx .app-shell:not(#v3root) .rbb{padding:12px 8px!important;font-size:clamp(11px,1.3vw,14px)!important;border-radius:14px!important}
+/* breathing room across the lobby */
+html.art.drb.nx .app-shell:not(#v3root) .panel{padding:clamp(16px,2.2vw,26px)!important;border-radius:24px!important}
+html.art.drb.nx .app-shell:not(#v3root) .panel h3{font-size:clamp(13px,1.5vw,16px)!important;margin:18px 0 9px!important}
+html.art.drb.nx .app-shell:not(#v3root) .panel h3:first-child{margin-top:2px!important}
+html.art.drb.nx .app-shell:not(#v3root) .srow{padding:clamp(12px,1.6vw,16px) clamp(12px,1.6vw,16px)!important;margin:10px 0!important;font-size:clamp(13px,1.5vw,16px)!important;border-radius:14px!important;min-height:52px!important}
+html.art.drb.nx .app-shell:not(#v3root) .srow .lb{font-size:clamp(13px,1.5vw,16px)!important}
+html.art.drb.nx .app-shell:not(#v3root) .srow b,html.art.drb.nx .app-shell:not(#v3root) .srow .rv{font-size:clamp(14px,1.6vw,17px)!important}
+html.art.drb.nx .app-shell:not(#v3root) .seg{padding:6px!important;border-radius:14px!important;gap:8px!important}
+html.art.drb.nx .app-shell:not(#v3root) .seg button{padding:12px 8px!important;font-size:clamp(12px,1.4vw,15px)!important;border-radius:10px!important}
+html.art.drb.nx .app-shell:not(#v3root) .plist{gap:12px!important}
+html.art.drb.nx .app-shell:not(#v3root) .pl{padding:10px 6px!important;border-radius:14px!important;min-height:76px!important}
+html.art.drb.nx .app-shell:not(#v3root) .pl .avl,html.art.drb.nx .app-shell:not(#v3root) .pl .av{width:40px!important;height:40px!important}
+html.art.drb.nx .app-shell:not(#v3root) .panel>.btn{min-height:54px!important;font-size:clamp(15px,1.7vw,19px)!important}
+html.art.drb.nx .app-shell:not(#v3root) .mlabel{padding:4px 2px 10px!important}
+html.art.drb.nx .app-shell:not(#v3root) .warn{padding:12px 14px!important;font-size:clamp(12px,1.4vw,14px)!important;margin:12px 0!important}
