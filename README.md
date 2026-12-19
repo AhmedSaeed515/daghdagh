@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/logo.svg" alt="Daghdagh logo" width="120"></p>
+<p align="center"><img src="assets/logo-master.jpg" alt="Daghdagh logo" width="420"></p>
 
 # دغدغ (Daghdagh)
 
