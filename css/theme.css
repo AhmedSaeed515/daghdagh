@@ -492,3 +492,8 @@ html,body{height:100%;overflow:hidden;position:fixed;width:100%;inset:0}
 @media (max-width:345px){.lg .top{gap:6px}.lg .top>.logo b{display:none}}
 /* the header title gets its own surface so background sprites never sit under it */
 .lg .tlt{background:var(--card2);border:2.5px solid var(--line);border-radius:12px;padding:4px 14px;max-width:100%}
+
+/* country flags beside names (shared markup; sizing must not depend on the next theme) */
+.lg .cfl,.cfl{display:inline-block;width:1.35em;height:.95em;object-fit:cover;border-radius:3px;vertical-align:-.06em;margin-inline-end:.38em;flex:0 0 auto}
+.cflw{display:inline-flex;align-items:center;gap:.38em;line-height:inherit;vertical-align:baseline}
+.q .cfl,.q.sm .cfl{height:.72em;width:auto;max-height:20px;margin-inline-end:.3em}

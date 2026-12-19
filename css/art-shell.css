@@ -668,3 +668,18 @@ html.art #arcbg{
   mask-image:linear-gradient(180deg,transparent 0 71%,rgba(0,0,0,.55) 78%,rgba(0,0,0,.9) 84%,rgba(0,0,0,.9) 100%);
 }
 html.art:not(.dk) .lg .ghead small{color:#a8402c}
+
+/* seven tiles: the grid used to be built for six, so shrink the cards until the last row clears the nav */
+html.art .lg .ggrid:has(>.gcard:nth-child(7)){gap:9px}
+html.art .lg .ggrid:has(>.gcard:nth-child(7))>.gcard{min-height:90px;height:auto;padding:6px 4px;gap:2px}
+html.art .lg .ggrid:has(>.gcard:nth-child(7))>.gcard .gpv{width:38px;height:38px}
+html.art .lg .ggrid:has(>.gcard:nth-child(7))>.gcard .gpv svg{width:25px;height:25px}
+html.art .lg .ggrid:has(>.gcard:nth-child(7))>.gcard b{font-size:13px;line-height:1.2}
+html.art .lg .ggrid:has(>.gcard:nth-child(7))>.gcard small{font-size:10px;line-height:1.2}
+@media(max-height:620px){
+html.art .lg .ggrid:has(>.gcard:nth-child(7)){gap:7px}
+html.art .lg .ggrid:has(>.gcard:nth-child(7))>.gcard{min-height:76px;height:auto;padding:4px 3px}
+html.art .lg .ggrid:has(>.gcard:nth-child(7))>.gcard .gpv{width:32px;height:32px}
+html.art .lg .ggrid:has(>.gcard:nth-child(7))>.gcard .gpv svg{width:21px;height:21px}
+html.art .lg .ggrid:has(>.gcard:nth-child(7))>.gcard b{font-size:12px}
+}
