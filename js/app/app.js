@@ -566,6 +566,9 @@ function refShell(inner,{screen='home'}={}){
    +'<div class="ticker-bottom" aria-hidden="true">'+v3track('ticker-track-rev',V3_BOT)+'</div>'
    +v3nav(screen);
   sparkle();
+  _a.classList.toggle('motion-off',!store.get('arcade',true));
+  const _arc=_a.querySelector('[data-act=arcade]');
+  if(_arc&&!_arc.__wired){_arc.__wired=1;_arc.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const on=!store.get('arcade',true);store.set('arcade',on);_a.classList.toggle('motion-off',!on);_arc.classList.toggle('active',on);});}
 }
 function sparkle(){
   const el=document.querySelector('.bg-sparkles');if(!el||el.childElementCount)return;

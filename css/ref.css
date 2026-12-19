@@ -1615,3 +1615,154 @@ html.art.drb.nx .app-shell:not(#v3root)>.screens-wrap{position:relative!importan
 /* empty seats: dashed box with the remaining count, the file's own markup */
 html.art.drb.nx .app-shell:not(#v3root) .plist .empty{display:flex!important;align-items:center!important;justify-content:center!important;min-height:clamp(56px,8vw,84px)!important;background:transparent!important;border:2.5px dashed var(--olive)!important;border-radius:16px!important;color:var(--mint)!important;opacity:.75!important;font-size:clamp(12px,1.5vw,15px)!important;font-weight:800!important;padding:10px!important;margin-top:4px!important;box-shadow:none!important}
 html.art.drb.nx .app-shell:not(#v3root) .bg-sparkles{transform:none!important}
+/* ===== the file's complete animation layer =====
+@keyframes floatSpark {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); opacity: 0.25; }
+      50% { transform: translateY(-20px) rotate(16deg) scale(1.25); opacity: 0.75; }
+    }
+@keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50%); }
+    }
+@keyframes tickerScrollRev {
+      0% { transform: translateX(50%); }
+      100% { transform: translateX(0); }
+    }
+@keyframes microGlitch {
+      0%, 92%, 100% { transform: rotate(-1.5deg) translate(0, 0); text-shadow: none; }
+      93.5% { transform: rotate(-1.5deg) translate(-2px, 1px); text-shadow: 2px 0 var(--green), -2px 0 var(--mint); }
+      95.5% { transform: rotate(-1.5deg) translate(2px, -1px); text-shadow: -2px 0 var(--green), 2px 0 var(--mint); }
+      97% { transform: rotate(-1.5deg) translate(0, 0); text-shadow: none; }
+    }
+@keyframes screenIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+@keyframes stickerWiggle {
+      0%, 100% { transform: rotate(-7deg) translateY(0); }
+      50% { transform: rotate(6deg) translateY(-5px); }
+    }
+@keyframes shimmerSweep {
+      0%, 62% { transform: translateX(-125%); }
+      100% { transform: translateX(125%); }
+    }
+@keyframes avatarBounce {
+      0% { transform: scale(0.85); }
+      55% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+@keyframes fadeInOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+@keyframes splashPop {
+      to { transform: scale(1); }
+    }
+@keyframes fillBar {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+@keyframes pxBurstOut {
+      to { transform: translate(var(--tx), var(--ty)) rotate(180deg) scale(0.15); opacity: 0; }
+    }
+@keyframes pxFall {
+      to { transform: translate(var(--dx, 0px), 105vh) rotate(var(--rot, 360deg)); opacity: 0.15; }
+    }
+@keyframes microShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      55% { transform: translateX(4px); }
+      80% { transform: translateX(-2px); }
+    }
+@keyframes cardPopIn {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+@keyframes floatSlow {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(-2deg); }
+    }
+@keyframes sparkPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.65; }
+    }
+@keyframes boltPulse {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.1) translateY(-3px); }
+    }
+@keyframes tickWave {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 1; }
+    }
+@keyframes needleSwing {
+      0%, 100% { transform: rotate(-42deg); }
+      45% { transform: rotate(36deg); }
+      70% { transform: rotate(8deg); }
+    }
+@keyframes floatQ {
+      0%, 100% { transform: translateY(0); opacity: 1; }
+      50% { transform: translateY(-7px); opacity: 0.7; }
+    }
+@keyframes blinkEye {
+      0%, 44%, 48%, 100% { opacity: 1; }
+      46% { opacity: 0; }
+    }
+@keyframes rankSwapA {
+      0%, 35%, 100% { transform: translateY(0); }
+      50%, 85% { transform: translateY(24px); }
+    }
+@keyframes rankSwapB {
+      0%, 35%, 100% { transform: translateY(0); }
+      50%, 85% { transform: translateY(-24px); }
+    }
+@keyframes dieTilt1 {
+      0%, 70%, 100% { transform: rotate(-8deg) translateY(0); }
+      82% { transform: rotate(12deg) translateY(-6px); }
+      92% { transform: rotate(-14deg) translateY(-2px); }
+    }
+@keyframes dieTilt2 {
+      0%, 70%, 100% { transform: rotate(10deg) translateY(0); }
+      82% { transform: rotate(-15deg) translateY(-7px); }
+      92% { transform: rotate(16deg) translateY(-2px); }
+    }
+@keyframes tilePop {
+      0%, 60%, 100% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(-8px) scale(1.06); }
+    }
+@keyframes globeSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+@keyframes radarPulse {
+      0% { transform: scale(0.7); opacity: 0.9; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+@keyframes keyPulse {
+      0%, 100% { transform: scale(1) rotate(-4deg); }
+      50% { transform: scale(1.08) rotate(4deg); }
+    }
+html.art.drb.nx .app-shell .screen.active{animation:screenIn .28s cubic-bezier(.22,1,.36,1) forwards!important}
+html.art.drb.nx .app-shell .brand-badge{animation:microGlitch 5.5s ease-in-out infinite}
+html.art.drb.nx .app-shell .bg-spark{animation:floatSpark 7s ease-in-out infinite}
+html.art.drb.nx .app-shell .ticker-track{animation:tickerScroll 18s linear infinite!important}
+html.art.drb.nx .app-shell .ticker-track-rev{animation:tickerScrollRev 14s linear infinite!important}
+html.art.drb.nx .app-shell .screen.active .game-card,html.art.drb.nx .app-shell .screen.active .gc{animation:cardPopIn .42s cubic-bezier(.22,1,.36,1) forwards}
+html.art.drb.nx .app-shell .screen.active .gc:nth-child(1){animation-delay:.03s}
+html.art.drb.nx .app-shell .screen.active .gc:nth-child(2){animation-delay:.07s}
+html.art.drb.nx .app-shell .screen.active .gc:nth-child(3){animation-delay:.11s}
+html.art.drb.nx .app-shell .screen.active .gc:nth-child(4){animation-delay:.15s}
+html.art.drb.nx .app-shell .screen.active .gc:nth-child(5){animation-delay:.19s}
+html.art.drb.nx .app-shell .screen.active .gc:nth-child(6){animation-delay:.23s}
+html.art.drb.nx .app-shell .screen.active .gc:nth-child(7){animation-delay:.27s}
+html.art.drb.nx .app-shell .avatar-tile.selected{animation:avatarBounce .35s cubic-bezier(.2,.8,.2,1)}
+html.art.drb.nx .app-shell .overlay.visible{animation:fadeInOverlay .22s ease forwards}
+html.art.drb.nx .app-shell .splash-card{animation:splashPop .34s cubic-bezier(.2,.8,.2,1) both}
+html.art.drb.nx .app-shell .splash-aura,html.art.drb.nx .app-shell .hero-aura{animation:globeSpin 18s linear infinite}
+html.art.drb.nx .app-shell .loading-fill{animation:fillBar 1.05s ease-out forwards}
+html.art.drb.nx .app-shell .orbit-sticker{animation:stickerWiggle 3.1s ease-in-out infinite}
+html.art.drb.nx .app-shell .orbit-sticker.delay{animation-delay:1.4s}
+html.art.drb.nx .app-shell .micro-shake{animation:microShake .26s ease}
+/* lime primaries get the travelling highlight */
+html.art.drb.nx .app-shell .btn.big,html.art.drb.nx .app-shell .btn.primary,html.art.drb.nx .app-shell .btn:not(.ghost):not(.link),html.art.drb.nx .app-shell .rbb.lime,html.art.drb.nx .app-shell .shimmer-fx{position:relative!important;overflow:hidden!important}
+html.art.drb.nx .app-shell .btn.big::after,html.art.drb.nx .app-shell .btn.primary::after,html.art.drb.nx .app-shell .btn:not(.ghost):not(.link)::after,html.art.drb.nx .app-shell .rbb.lime::after,html.art.drb.nx .app-shell .shimmer-fx::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.55) 46%,transparent 62%);transform:translateX(-120%);animation:shimmerSweep 4.8s ease-in-out infinite}
+/* motion toggle kills the whole layer */
+html.art.drb.nx .app-shell.motion-off *,html.art.drb.nx .app-shell.motion-off *::before,html.art.drb.nx .app-shell.motion-off *::after{animation:none!important;transition:none!important}
