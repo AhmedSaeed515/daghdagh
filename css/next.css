@@ -784,3 +784,4 @@ html.art.drb.nx .lg .clbd .cflw{display:inline-flex;align-items:center;gap:6px;j
 html.art.drb.nx .lg .clbd .btn.ch:disabled{background:var(--art-white)!important;color:rgba(11,20,5,.40)!important;box-shadow:inset 0 0 0 1.5px rgba(11,20,5,.22)!important}
 html.art.drb.nx .lg .clbd .btn.ch:not(:disabled){background:var(--drb-ink)!important;color:var(--art-white)!important}
 html.art.drb.nx .lg .clbd .clk{box-shadow:0 0 0 1.5px rgba(11,20,5,.22)}
+html.art.drb.nx .lg .clbd .btn.ch:disabled{background:var(--art-white)!important;color:rgba(11,20,5,.55)!important;box-shadow:inset 0 0 0 1.5px rgba(11,20,5,.30)!important}
