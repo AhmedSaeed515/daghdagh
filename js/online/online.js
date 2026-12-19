@@ -1369,6 +1369,7 @@ function remain(){if(!S||!S.ends)return 0;return Math.max(0,(S.ends-(Date.now()+
 function tmBar(){if(!S.tn)return '';const t=tmTotals(S.pl,S.tn);return `<div class="tmbar">${t.map((v,k)=>`<span class="tmc" style="background:${TM[k][1]}">${TM[k][0]} <b>${v}</b></span>`).join('')}</div>`;}
 function sbHtml(){const my=myIndex();const all=S.pl.map((p,i)=>({p,i}));const top=S.pl.length>8?all.slice().sort((a,b)=>b.p.s-a.p.s).slice(0,5):all;const extra=S.pl.length>8&&my>=0&&!top.some(x=>x.i===my)?`<div class="sp cur"><span class="who">إنت: المركز ${all.slice().sort((a,b)=>b.p.s-a.p.s).findIndex(x=>x.i===my)+1} من ${S.pl.length}</span><b>${S.pl[my].s}</b></div>`:'';return tmBar()+`<div class="sb">${top.map(x=>x.p).map(p=>`<div class="sp ${p.i===ME.id?'cur':''}"><span class="who">${avh(p.a)}${esc(p.n)}</span><b>${p.s}</b></div>`).join('')}${extra}</div>`;}
 function view(){
+  const _sw=document.querySelector('.screens-wrap');const _sy=_sw?_sw.scrollTop:0;const _wy=window.scrollY||0;const _ph=H&&H.ph;
   view0();
   const h=H;const old=document.getElementById('jreq');if(old)old.remove();
   if(room&&room.host&&h&&h.ph!=='lobby'&&h.pending&&h.pending.length){
@@ -1377,6 +1378,7 @@ function view(){
     d.innerHTML=`<span style="flex:1">${esc(p.name)} عايز يدخل اللعبة</span><button class="btn sm" data-o="ok" data-v="${esc(p.id)}">قبول</button><button class="btn sm ghost" data-o="no" data-v="${esc(p.id)}">رفض</button>`;
     document.body.appendChild(d);
   }
+  if((H&&H.ph)===_ph){const _sw2=document.querySelector('.screens-wrap');if(_sw2&&_sy)_sw2.scrollTop=_sy;if(_wy)window.scrollTo(0,_wy);}else{const _sw3=document.querySelector('.screens-wrap');if(_sw3)_sw3.scrollTop=0;if(_wy)window.scrollTo(0,0);}
   hostPop();
 }
 function view0(){
