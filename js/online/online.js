@@ -641,7 +641,7 @@ function rkFit(){
     document.querySelectorAll('.rkbd .rs span').forEach(sp=>{
       sp.style.fontSize='';
       let fs=parseFloat(getComputedStyle(sp).fontSize)||14,guard=0;
-      while(sp.scrollWidth>sp.clientWidth+1&&fs>8&&guard++<40){fs-=0.5;sp.style.fontSize=fs+'px';}
+      while(sp.scrollWidth>sp.clientWidth&&fs>7.5&&guard++<40){fs-=0.5;sp.style.fontSize=fs+'px';}
     });
   }catch(e){}
 }
