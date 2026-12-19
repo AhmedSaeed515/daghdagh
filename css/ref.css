@@ -1822,7 +1822,7 @@ html.art.drb.nx .app-shell:not(#v3root) .seg{
   display:flex!important;
   align-items:stretch!important;
   gap:6px!important;
-  padding:5px!important;
+  padding:6px!important;
   border-radius:999px!important;
   overflow:hidden!important;
   width:100%!important;
@@ -1842,7 +1842,7 @@ html.art.drb.nx .app-shell:not(#v3root) .seg>button{
   white-space:nowrap!important;
   overflow:hidden!important;
   text-overflow:ellipsis!important;
-  border-radius:999px!important;
+  border-radius:10px!important;
 }
 html.art.drb.nx .app-shell:not(#v3root) .seg>button.on{
   background:var(--lime)!important;
@@ -1853,5 +1853,5 @@ html.art.drb.nx .app-shell:not(#v3root) .seg>button svg{width:13px!important;hei
 
 /* narrow phones: the two labels plus the lock fit their frames */
 @media (max-width:360px){
-  html.art.drb.nx .app-shell:not(#v3root) .seg>button{font-size:10.5px!important;padding:9px 4px!important;gap:3px!important}
+  html.art.drb.nx .app-shell:not(#v3root) .seg>button{font-size:10px!important;padding:9px 3px!important;gap:2px!important}
 }
