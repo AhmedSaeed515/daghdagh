@@ -48,6 +48,9 @@ const AVBY=window.DD_AV25_BY_ID||{};
 if(window.DD_AV25_MOUNT)window.DD_AV25_MOUNT();
 const avOK=a=>AVS.includes(a)?a:AVS[[...String(a||'x')].reduce((q,c)=>q+c.codePointAt(0),0)%AVS.length];
 const avh=(a,c)=>{const k=avOK(a),o=AVBY[k];return `<span class="av ${c||''}" role="img" aria-label="${o?o.name:''}">${o?o.svg:''}</span>`;};
+const AVSRC={};
+const avSrc=a=>{const k=avOK(a);if(AVSRC[k])return AVSRC[k];const o=AVBY[k];const svg=o?o.svg:'';const url=svg?('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace(/currentColor/g,'#0B1405'))):'';AVSRC[k]=url;return url;};
+window.avSrc=avSrc;
 window.avh=avh;window.setTabK=k=>{TAB=k};
 /* give each rendered avatar its own timing so a screen full of them is not in lockstep */
 (()=>{if(!window.DD_AV25_PACE||!window.MutationObserver)return;let t=0;const pace=()=>{const n=document.querySelectorAll('.av');for(let i=0;i<n.length;i++)try{window.DD_AV25_PACE(n[i],i)}catch(e){}};const obs=new MutationObserver(()=>{clearTimeout(t);t=setTimeout(pace,50)});try{obs.observe(document.documentElement,{childList:true,subtree:true})}catch(e){}pace();})();
@@ -684,7 +687,7 @@ function profileForm(first){
   if(!PF||PF.first!==first)PF={first,name:String(store.get('myname','')),av:store.get('myav','')};
   TAB=first?'':'me';
   const av=PF.av||AVS[0];if(!PF.av)PF.av=av;
-  const tiles=AVS.map(a=>'<button type="button" class="avatar-tile'+(a===av?' selected':'')+'" data-pf="av" data-v="'+a+'" aria-label="أفاتار">'+avh(a,'avt')+'</button>').join('');
+  const tiles=AVS.map(a=>'<button type="button" class="avatar-tile'+(a===av?' selected':'')+'" data-pf="av" data-v="'+a+'" aria-label="'+((AVBY[a]||{}).name||'أفاتار')+'"><img class="avimg" alt="" width="56" height="56" decoding="sync" src="'+avSrc(a)+'"></button>').join('');
   const extra=first?'':`<div class="mode-switch" style="margin-top:18px">
     <button class="mode-btn" data-act="friends" type="button">صحابي</button>
     <button class="mode-btn" data-act="install" type="button">ثبّت التطبيق</button>

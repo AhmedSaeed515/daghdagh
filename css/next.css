@@ -847,3 +847,10 @@ html.art.drb.nx .lg .panel .plist [class*="empty"]{
 html.art.drb.nx .lg .panel [class*="spark"],
 html.art.drb.nx .lg .scin [class*="spark"]{display:none!important}
 html.art.drb.nx .lg .panel .seg button{white-space:nowrap!important;font-size:10px!important;padding:0 5px!important;letter-spacing:0}
+
+/* avatar tiles: one decoded image per tile instead of a live SVG tree */
+html.art.drb.nx .avatar-tile>.avimg,
+html.art.drb.nx .app-shell .avatar-tile>img.avimg{
+  width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;display:block!important;pointer-events:none!important;
+}
