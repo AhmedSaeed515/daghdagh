@@ -1606,3 +1606,9 @@ html.art.drb.nx .app-shell:not(#v3root) .art-result-page .warn{background:var(--
 html.art.drb.nx .app-shell:not(#v3root)>.screens-wrap{margin-bottom:calc(115px + env(safe-area-inset-bottom,0px))!important;padding-bottom:16px!important}
 /* sparkles stay out of the header band */
 html.art.drb.nx .app-shell:not(#v3root) .bg-sparkles{inset:96px 0 auto 0!important;height:calc(100% - 96px)!important;overflow:hidden!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .frest .fr,html.art.drb.nx .app-shell:not(#v3root) .art-result-page .rank .rk{outline:0!important;box-shadow:none!important;background-image:none!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .pod .pbar{display:none!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .pod{padding-bottom:clamp(10px,1.4vw,16px)!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page .frest{background:transparent!important;border-radius:0!important;padding:0!important;max-height:none!important;overflow:visible!important;animation:none!important}
+html.art.drb.nx .app-shell:not(#v3root) .bg-sparkles{z-index:0!important;pointer-events:none!important}
+html.art.drb.nx .app-shell:not(#v3root)>.screens-wrap{position:relative!important;z-index:1!important}
