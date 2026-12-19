@@ -569,7 +569,7 @@ function refShell(inner,{screen='home'}={}){
 }
 function sparkle(){
   const el=document.querySelector('.bg-sparkles');if(!el||el.childElementCount)return;
-  const spots=[[6,9,0],[88,4,1],[18,17,1],[72,22,0],[34,31,1],[8,44,0],[80,49,1],[24,58,0],[64,63,1],[12,74,1],[86,79,0],[40,88,1]];
+  const spots=[[1.2,6,0],[95.6,10,1],[1.6,26,1],[95.9,34,0],[1.3,48,0],[95.7,56,1],[1.8,70,1],[95.5,76,0],[1.1,88,1],[95.8,92,0]];
   el.innerHTML=spots.map(([x,y,k],i)=>'<svg class="bg-spark" style="left:'+x+'%;top:'+y+'%;animation-delay:'+((i*0.7)%7).toFixed(1)+'s" width="'+(k?12:10)+'" height="'+(k?12:10)+'" viewBox="0 0 '+(k?12:10)+' '+(k?12:10)+'">'+(k?'<path d="M5 0h2v5h5v2H7v5H5V7H0V5h5z" fill="#A6F03B"/>':'<rect width="10" height="10" fill="#73B824"/>')+'</svg>').join('');
 }
 function welcome(){
