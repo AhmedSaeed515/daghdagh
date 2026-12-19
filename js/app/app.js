@@ -629,8 +629,8 @@ function home(){
             <circle cx="100" cy="100" r="62" stroke="#73B824" stroke-width="2" stroke-dasharray="6 10"/>
           </svg>
           <!-- [NEW] Orbiting Micro-Stickers -->
-          <span class="sticker dark orbit-sticker" style="top: 8px; left: 10px; font-size: 9.5px; padding: 2px 7px;">NO CAP</span>
-          <span class="sticker alt orbit-sticker delay" style="bottom: 10px; left: 118px; font-size: 9.5px; padding: 2px 7px;">GG</span>
+          <span class="sticker dark orbit-sticker" style="bottom: 4px; left: 10px; font-size: 9px; padding: 1.5px 6px;">NO CAP</span>
+          <span class="sticker alt orbit-sticker delay" style="bottom: 4px; left: 124px; font-size: 9px; padding: 1.5px 6px;">GG</span>
 
           <div>
             <div class="home-greet" id="homeGreet">أهلاً ${esc(store.get('myname',''))}</div>

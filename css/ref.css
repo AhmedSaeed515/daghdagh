@@ -1792,3 +1792,22 @@ html.art.drb.nx .app-shell .anim-globe-pulse{transform-origin:60px 54px;animatio
 @media (max-width:700px){
   html.art.drb.nx .app-shell:not(#v3root) .bg-sparkles{display:none!important}
 }
+
+/* ---------- dark-mode coherence ----------
+   This layer paints surfaces with --ink, and --ink is mapped to the themed ink
+   token, which the dark palette flips to mint. So in dark mode every surface
+   turned mint while its text stayed mint: a light page with dark cards and
+   washed-out labels. Keep the surface tokens fixed inside .lg in dark mode so
+   the palette is untouched and every label keeps its contrast. */
+html.art.drb.nx.dk body{background:#050A02!important}
+html.art.drb.nx.dk .lg{
+  --ink:#16290C;
+  --mint:#EAFED6;
+  --forest:#0B1405;
+  --olive:#3D5F1A;
+  --green:#73B824;
+  --lime:#A6F03B;
+  --shadow-ink:4px 4px 0 #000;
+  --shadow-olive:4px 4px 0 #24380F;
+  background:#050A02!important;
+}
