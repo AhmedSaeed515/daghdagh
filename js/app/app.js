@@ -25,6 +25,23 @@ function tabsHtml(){
 
 let LASTSCR=null,LASTENTRY=null;
 /* one chrome for every screen: the marquee strips, the header, the scrolling screen area, the nav */
+let NXDIR='fwd',NXLAST='';
+function nxEnter(a){
+  const sec=a.querySelector('.screens-wrap>section');if(!sec)return;
+  sec.classList.add('nx-done');
+  const box=sec.querySelector('.scin')||sec;
+  const fc=box.firstElementChild?box.firstElementChild.className:'';
+  const key=(sec.id||'')+'|'+sec.className+'|'+fc;
+  const prev=NXLAST;NXLAST=key;
+  if(!prev||prev===key)return;
+  const prevFc=prev.split('|')[2];
+  let cls=NXDIR==='back'?'nx-back':'nx-fwd';
+  if(prevFc===fc||NXDIR==='fade')cls='nx-fade';
+  sec.classList.remove('nx-fwd','nx-back','nx-fade');
+  sec.classList.add(cls);
+  sec.addEventListener('animationend',function(){sec.classList.remove(cls)},{once:true});
+  NXDIR='fwd';
+}
 function shell(inner,{back=true,nav=false,title='',scrollKey=''}={}){
   const _a=app();_a.className='lg-app app-shell';
   const snd=store.get('sound',true);
@@ -38,6 +55,7 @@ function shell(inner,{back=true,nav=false,title='',scrollKey=''}={}){
     +'<div class="ticker-bottom'+(nav?'':' nobar')+'" aria-hidden="true">'+v3track('ticker-track-rev',V3_BOT)+'</div>'
     +(nav?v3nav((TAB==='me'||TAB==='profile')?'me':TAB==='home'?'home':'games'):'');
   sparkle();
+  nxEnter(_a);
   const _st=(scrollKey&&scrollKey===LASTSCR)?LASTSCR:null;LASTSCR=scrollKey;
 }
 function fitScr(){const s=document.getElementById('scr'),n=document.getElementById('scin');if(!s||!n)return;n.style.zoom='';s.classList.remove('fit');if(n.querySelector('.search,.catsec,.avgrid,.sbox,.f2')){s.classList.add('free');return;}s.classList.remove('free');const cs=getComputedStyle(s),av=s.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),h=n.getBoundingClientRect().height;if(h>av+1){const z=av/h;if(z<(n.querySelector('.hero,.rgrid,.jgrid,.jlls,.mdp')?.55:.78)){s.classList.add('free');return;}s.classList.add('fit');n.style.zoom=z.toFixed(3);}}
@@ -327,11 +345,12 @@ home=trk('home',home,true);setup=trk('setup',setup);catsBrowser=trk('cats',catsB
 CURV={n:'home',f:()=>home()};const _ool=()=>ONL.open();openOnline=trk('onl',_ool);
 window.__trk=trk;window.__back=doBack;window.__nd=()=>({VH:VH.map(v=>v.n),HD,CURV:CURV&&CURV.n});
 window.__navPopSilent=function(){VH.pop();CURV=null;if(HD>0){HD--;SKIP++;try{history.back();}catch(e){SKIP--;}}};
-window.addEventListener('popstate',()=>{if(SKIP>0){SKIP--;return;}HD=Math.max(0,HD-1);tryBack(true);});
+window.addEventListener('popstate',()=>{if(SKIP>0){SKIP--;return;}NXDIR='back';HD=Math.max(0,HD-1);tryBack(true);});
 
 // ---------- events ----------
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
+  NXDIR=t.dataset.tab?'fade':(t.dataset.act==='back'?'back':'fwd');
   if(!t.dataset.pick&&!t.dataset.bv&&!t.dataset.o)sfx.tap();
   if(t.dataset.pf)return pfClick(t);
   if(t.dataset.tab){const k=t.dataset.tab;if(k==='home')return home();if(k==='cats')return catsBrowser({get:()=>CFG.cats,set:c=>{CFG.cats=c;store.set('cats',c);},onDone:()=>home(),tab:'cats'});if(k==='online')return openOnline();if(k==='friends')return FR.open();if(k==='me')return profileView();return;}
@@ -608,6 +627,7 @@ function refShell(inner,{screen='home'}={}){
    +'<div class="ticker-bottom" aria-hidden="true">'+v3track('ticker-track-rev',V3_BOT)+'</div>'
    +v3nav(screen);
   sparkle();
+  nxEnter(_a);
   _a.classList.toggle('motion-off',!store.get('arcade',true));
   const _arc=_a.querySelector('[data-act=arcade]');
   if(_arc&&!_arc.__wired){_arc.__wired=1;_arc.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const on=!store.get('arcade',true);store.set('arcade',on);_a.classList.toggle('motion-off',!on);_arc.classList.toggle('active',on);});}

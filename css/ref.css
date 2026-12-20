@@ -245,6 +245,8 @@
 
     .screen.active {
       display: block;
+    }
+    .screen.active:not(.nx-done) {
       animation: screenIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
@@ -1739,7 +1741,7 @@ html.art.drb.nx .app-shell:not(#v3root) .bg-sparkles{transform:none!important}
       0%, 100% { transform: scale(1) rotate(-4deg); }
       50% { transform: scale(1.08) rotate(4deg); }
     }
-html.art.drb.nx .app-shell .screen.active{animation:screenIn .28s cubic-bezier(.22,1,.36,1) forwards!important}
+html.art.drb.nx .app-shell .screen.active:not(.nx-done){animation:screenIn .28s cubic-bezier(.22,1,.36,1) forwards!important}
 html.art.drb.nx .app-shell .brand-badge{animation:microGlitch 5.5s ease-in-out infinite}
 html.art.drb.nx .app-shell .bg-spark{animation:floatSpark 7s ease-in-out infinite}
 html.art.drb.nx .app-shell .ticker-track{animation:tickerScroll 18s linear infinite!important}
@@ -1967,3 +1969,15 @@ html[data-theme="blaze"] svg [stroke="#0B1405"],html[data-theme="cyber"] svg [st
 .ticker-track .tk b,.ticker-track-rev .tk b{font:inherit;font-weight:900}
 @keyframes tickerScroll{0%{transform:translateX(0)}100%{transform:translateX(25%)}}
 @keyframes tickerScrollRev{0%{transform:translateX(25%)}100%{transform:translateX(0)}}
+
+/* screen transitions: deeper slides in from the left in RTL, back reverses it, tabs cross-fade */
+@keyframes nxFwd{from{transform:translateX(-20px);opacity:.4}to{transform:translateX(0);opacity:1}}
+@keyframes nxBack{from{transform:translateX(20px);opacity:.4}to{transform:translateX(0);opacity:1}}
+@keyframes nxFade{from{opacity:.4}to{opacity:1}}
+.screens-wrap>section.nx-fwd{animation:nxFwd .19s cubic-bezier(.22,1,.36,1)}
+.screens-wrap>section.nx-back{animation:nxBack .19s cubic-bezier(.22,1,.36,1)}
+.screens-wrap>section.nx-fade{animation:nxFade .17s ease-out}
+@media (prefers-reduced-motion:reduce){
+  .screens-wrap>section.nx-fwd,.screens-wrap>section.nx-back,.screens-wrap>section.nx-fade{animation:none!important}
+}
+html.motion-off .screens-wrap>section,.app-shell.motion-off .screens-wrap>section,.motion-off .screens-wrap>section{animation:none!important}
