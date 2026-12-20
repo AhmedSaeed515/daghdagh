@@ -110,7 +110,7 @@ function linkJoin(){
 }
 function games(){
   clearTimer();G=null;if(typeof ONL!=='undefined'&&ONL)ONL.leave();TAB='games';
-  const T=window.MODE_TILES||{},order=['classic','qr','mia','rk','ld','cl','kd'];
+  const T=window.MODE_TILES||{},order=['classic','qr','mia','rk','ld','cl','kd','ab'];
   const tiles=order.filter(k=>T[k]).map(k=>`<button class="gcard" data-act="pickmode" data-v="${k}"><span class="gpv">${T[k].svg}</span><b>${T[k].name}</b><small>${T[k].tag}</small></button>`).join('');
   setTimeout(()=>{const sc=document.getElementById('scr');if(sc)sc.scrollTop=0;try{window.scrollTo(0,0)}catch(e){}},0);
   shell(`<div class="ghead art-games-head"><small>دغدغ مع صحابك</small><h1>اختار لعبتك</h1><p class="gsub">كل لعبة ليها كود غرفة تبعته لصحابك.</p></div><div class="ggrid">${tiles}</div><div class="navgap"></div><p class="ghint">دوس على اللعبة وهتفتحلك الغرفة على طول.</p>`,{title:'الألعاب',nav:true});
@@ -535,7 +535,6 @@ const V3GAMES = [
         desc: 'ساقع ولا مولّع؟ قرّب تكسب',
         badge: 'الشلّة كلها',
         players: '2-8',
-        fullWidth: true,
         svg: () => `
           <svg viewBox="0 0 120 108" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle class="anim-globe-pulse" cx="60" cy="54" r="36" stroke="#A6F03B" stroke-width="3"/>
@@ -546,6 +545,36 @@ const V3GAMES = [
               <circle cx="60" cy="54" r="42" stroke="#3D5F1A" stroke-width="2.5" stroke-dasharray="10 8"/>
             </g>
             <rect x="54" y="48" width="12" height="12" rx="2" fill="#A6F03B" stroke="#0B1405" stroke-width="2.5"/>
+          </svg>`
+      },
+      {
+        id: 'atobis',
+        k: 'ab',
+        title: 'اتوبيس كومبليت',
+        desc: 'حرف واحد و6 خانات',
+        badge: 'الشلّة كلها',
+        players: '2-16',
+        svg: () => `
+          <svg viewBox="2 12 116 82" class="ab-art" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <g class="ab-smoke"><rect x="10" y="30" width="7" height="7" fill="#A6F03B" opacity="0.85"/></g>
+            <g class="ab-smoke b"><rect x="5" y="21" width="6" height="6" fill="#73B824" opacity="0.9"/></g>
+            <g class="ab-bus">
+              <rect x="14" y="36" width="92" height="40" rx="7" fill="#0B1405" stroke="#A6F03B" stroke-width="3.5"/>
+              <rect x="22" y="44" width="34" height="12" fill="#3D5F1A"/>
+              <rect x="62" y="44" width="34" height="12" fill="#3D5F1A"/>
+              <rect x="96" y="60" width="8" height="6" fill="#A6F03B"/>
+              <rect x="20" y="62" width="10" height="6" fill="#73B824"/>
+              <g class="ab-wheel" style="transform-origin:34px 80px">
+                <circle cx="34" cy="80" r="9" fill="#0B1405" stroke="#A6F03B" stroke-width="3"/>
+                <rect x="32" y="76" width="4" height="8" fill="#A6F03B"/>
+              </g>
+              <g class="ab-wheel" style="transform-origin:86px 80px">
+                <circle cx="86" cy="80" r="9" fill="#0B1405" stroke="#A6F03B" stroke-width="3"/>
+                <rect x="84" y="76" width="4" height="8" fill="#A6F03B"/>
+              </g>
+              <rect x="46" y="19" width="28" height="17" rx="3" fill="#A6F03B" stroke="#0B1405" stroke-width="3"/>
+              <text x="60" y="33" text-anchor="middle" fill="#0B1405" font-weight="900" font-size="13" font-family="Cairo,sans-serif">ب</text>
+            </g>
           </svg>`
       }
     ];
