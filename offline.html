@@ -5,14 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>دغدغ — مفيش نت</title>
 <meta name="theme-color" content="#0B1405">
-<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <style>
   :root{--ink:#0B1405;--forest:#1A2B11;--olive:#3D5F1A;--lime:#A6F03B;--mint:#EAFED6}
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--ink);color:var(--mint);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
   body{display:flex;align-items:center;justify-content:center;padding:24px}
   .card{max-width:360px;width:100%;background:var(--forest);border:3px solid var(--olive);border-radius:20px;padding:22px;text-align:center;box-shadow:4px 4px 0 var(--olive)}
-  .mark{width:96px;height:96px;display:block;margin:0 auto 14px;border-radius:22px}
+  .mark{width:96px;height:96px;margin:0 auto 14px;border-radius:22px;background:var(--lime);color:var(--ink);display:flex;align-items:center;justify-content:center;font:900 34px/1 inherit;font-family:inherit;box-shadow:4px 4px 0 var(--olive)}
   h1{font-size:22px;margin:0 0 8px;color:var(--lime)}
   p{font-size:14px;line-height:1.7;margin:0 0 18px;opacity:.9}
   button{background:var(--lime);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:12px 22px;font:900 16px inherit;font-family:inherit;box-shadow:3px 3px 0 var(--olive);cursor:pointer}
@@ -21,7 +20,7 @@
 </head>
 <body>
   <div class="card">
-    <img class="mark" src="assets/icon-192.png" alt="دغدغ" width="96" height="96">
+    <div class="mark" aria-hidden="true">دغدغ</div>
     <h1>مفيش نت دلوقتي</h1>
     <p>دغدغ محتاج نت عشان يجيب الأسئلة ويكلّم صحابك. اتأكد من الشبكة وجرّب تاني.</p>
     <button type="button" onclick="location.reload()">جرّب تاني</button>

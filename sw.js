@@ -1,8 +1,8 @@
 // Daghdagh service worker: no HTML/JS/CSS is ever cached. The site ships versioned query
 // strings, so the network is always the source of truth. The only thing kept offline is the
 // fallback shell shown when a navigation fails.
-const CACHE = 'dd-offline-v1';
-const OFFLINE = './offline.html';
+const CACHE = 'dd-offline-v2';
+const OFFLINE = './offline';   // Cloudflare Pages serves offline.html at /offline (no redirect in the cache)
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll([OFFLINE])).then(() => self.skipWaiting()));
