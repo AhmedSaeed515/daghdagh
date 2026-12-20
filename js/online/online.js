@@ -272,6 +272,7 @@ function onNet(m){
   if(!m||!m.t)return;
   if(m.t==='close'&&room&&!room.host){if(room.hid&&m.id===room.hid&&m.now>=room.t0-30000)hostClosed();return;}
   if(room.host){
+    try{if(m.id&&H&&H.players){const _sp=H.players.find(x=>x.id===m.id);if(_sp)_sp.seen=Date.now();}}catch(e){}
     if(m.t==='join')return hostJoin(m);
     if(m.t==='ans')return hostAns(m.id,m.r,m.k);
     if(m.t==='fk')return hostFake(m.id,m.r,m.x);
@@ -506,7 +507,7 @@ function hostReveal(){
   h.sk=h.players.map(p=>!!(h.ans[p.id]&&h.ans[p.id].skip));h.rscore=null;h.ph='rv';h.lim=LIM.rv+(h.cfg.mode==='bluff'?3:0);h.ends=Date.now()+h.lim*1000;hostBroadcast();
 }
 function hostPresence(h,now){
-  const pr=h.pr;const ok=p=>p.bot||p.id===ME.id||pr.indexOf(p.id)>=0;
+  const pr=h.pr;const ok=p=>p.bot||p.id===ME.id||pr.indexOf(p.id)>=0||(p.seen&&now-p.seen<45000);
   if(h.ph==='lobby'){h.lowSince=0;const n=h.players.length;if(now-(h.prT||0)>3000){h.prT=now;const keep=h.players.filter(ok);if(keep.length<n&&(h.gone=(h.gone||0)+1)>=15){h.gone=0;h.players=keep;hostBroadcast();}else if(keep.length===n)h.gone=0;}return;}
   const cnt=h.players.filter(ok).length;
   if(cnt<2){if(!h.lowSince)h.lowSince=now;else if(now-h.lowSince>20000){H.lowSince=0;NET.send({t:'close',why:'few'});hostClosed('few');}}else h.lowSince=0;
@@ -1256,6 +1257,7 @@ function kdBegin(step){
 function kdAddGuess(name,byId,band,right,km){
   const h=H,k=h.kd;if(!h||h.ph!=='kd'||!k||k.step!=='guess')return;
   const gi=h.players.findIndex(x=>x.id===byId);if(gi<0)return;
+  if(gi!==(k.turn|0))return;
   if(k.guesses.some(g=>CL_NORM(g.name)===CL_NORM(name)))return;
   k.guesses.push({name,by:gi,band,right:right?1:0,km:km|0});
   const p=h.players[gi];
@@ -1358,7 +1360,7 @@ function kdView(host,tv){
       <div class="clword" style="font-size:20px">؟</div>
       ${guesses?`<div class="kdgs">${guesses}</div>`:''}
       ${hintsHtml}
-      <div class="kdrow"><input class="mdin" id="kdq" placeholder="اسم الدولة" autocomplete="off" list="kdls"><datalist id="kdls">${(window.COUNTRIES_AR||[]).map(c=>`<option value="${esc(c[0])}">`).join('')}</datalist><button class="btn" data-o="kdgo">خمّن</button></div>
+      ${my===k.t?`<div class="kdrow"><input class="mdin" id="kdq" placeholder="اسم الدولة" autocomplete="off" list="kdls"><datalist id="kdls">${(window.COUNTRIES_AR||[]).map(c=>`<option value="${esc(c[0])}">`).join('')}</datalist><button class="btn" data-o="kdgo">خمّن</button></div>`:`<div class="kdwait">دور ${esc((S.pl[k.t]||{}).n||'')}... مستنيين تخمينه</div>`}
       ${(()=>{const left=Math.max(0,Math.round(((k.hat||0)-(Date.now()+off))/1000));
         if(k.hv)return `<div class="kdhvote"><b>${esc(k.hv.by)} طلب تلميح</b><span>${k.hv.y} من ${S.pl.length} موافقين، ولازم أكتر من النص</span>${(k.hv.vl||[]).indexOf(ME.id)>=0?'<span>صوتك اتسجل، مستنيين الباقي</span>':'<div class="rvb"><button class="btn" data-o="kdhy" data-v="1">موافق ✓</button><button class="btn ghost" data-o="kdhy" data-v="0">لا ✗</button></div>'}</div>`;
         if(left>0)return `<div class="kdhlock">التلميح بيتفتح بعد <b id="kdhl">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b></div>`;
