@@ -1888,3 +1888,7 @@ html.art.drb.nx .app-shell:not(#v3root) .roomc .rb3>.rbb>b{display:block!importa
 html.art.drb.nx .app-shell:not(#v3root) .rkbd{
   padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important;
 }
+
+/* celebration stays behind the marquees: nothing draws over the strips */
+html.art.drb.nx .app-shell:not(#v3root)>.ticker-wrap,
+html.art.drb.nx .app-shell:not(#v3root)>.ticker-bottom{z-index:200!important}
