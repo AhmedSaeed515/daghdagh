@@ -535,7 +535,6 @@ const V3GAMES = [
         desc: 'ساقع ولا مولّع؟ قرّب تكسب',
         badge: 'الشلّة كلها',
         players: '2-8',
-        fullWidth: true,
         svg: () => `
           <svg viewBox="0 0 120 108" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle class="anim-globe-pulse" cx="60" cy="54" r="36" stroke="#A6F03B" stroke-width="3"/>
@@ -555,18 +554,26 @@ const V3GAMES = [
         desc: 'حرف واحد و6 خانات',
         badge: 'الشلّة كلها',
         players: '2-16',
-        fullWidth: true,
         svg: () => `
-          <svg viewBox="0 0 120 108" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="14" y="34" width="92" height="44" rx="12" fill="#0B1405" stroke="#A6F03B" stroke-width="3.5"/>
-            <rect x="24" y="44" width="28" height="9" rx="3" fill="#73B824"/>
-            <rect x="58" y="44" width="34" height="9" rx="3" fill="#3D5F1A"/>
-            <rect x="24" y="58" width="68" height="9" rx="3" fill="#3D5F1A"/>
-            <circle cx="34" cy="86" r="7" fill="#A6F03B" stroke="#0B1405" stroke-width="3"/>
-            <circle cx="86" cy="86" r="7" fill="#A6F03B" stroke="#0B1405" stroke-width="3"/>
-            <g class="anim-tile-1">
-              <rect x="46" y="8" width="28" height="24" rx="6" fill="#A6F03B" stroke="#0B1405" stroke-width="3"/>
-              <text x="60" y="26" text-anchor="middle" fill="#0B1405" font-weight="900" font-size="16" font-family="Cairo,sans-serif">ب</text>
+          <svg viewBox="0 0 120 108" class="ab-art" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <g class="ab-smoke"><rect x="12" y="30" width="6" height="6" fill="#73B824"/></g>
+            <g class="ab-smoke b"><rect x="7" y="22" width="5" height="5" fill="#3D5F1A"/></g>
+            <g class="ab-bus">
+              <rect x="14" y="36" width="92" height="40" rx="7" fill="#0B1405" stroke="#A6F03B" stroke-width="3.5"/>
+              <rect x="22" y="44" width="34" height="12" fill="#3D5F1A"/>
+              <rect x="62" y="44" width="34" height="12" fill="#3D5F1A"/>
+              <rect x="96" y="60" width="8" height="6" fill="#A6F03B"/>
+              <rect x="20" y="62" width="10" height="6" fill="#73B824"/>
+              <g class="ab-wheel" style="transform-origin:34px 80px">
+                <circle cx="34" cy="80" r="9" fill="#0B1405" stroke="#A6F03B" stroke-width="3"/>
+                <rect x="32" y="76" width="4" height="8" fill="#A6F03B"/>
+              </g>
+              <g class="ab-wheel" style="transform-origin:86px 80px">
+                <circle cx="86" cy="80" r="9" fill="#0B1405" stroke="#A6F03B" stroke-width="3"/>
+                <rect x="84" y="76" width="4" height="8" fill="#A6F03B"/>
+              </g>
+              <rect x="46" y="19" width="28" height="17" rx="3" fill="#A6F03B" stroke="#0B1405" stroke-width="3"/>
+              <text x="60" y="33" text-anchor="middle" fill="#0B1405" font-weight="900" font-size="13" font-family="Cairo,sans-serif">ب</text>
             </g>
           </svg>`
       }

@@ -1892,3 +1892,26 @@ html.art.drb.nx .app-shell:not(#v3root) .rkbd{
 /* celebration stays behind the marquees: nothing draws over the strips */
 html.art.drb.nx .app-shell:not(#v3root)>.ticker-wrap,
 html.art.drb.nx .app-shell:not(#v3root)>.ticker-bottom{z-index:200!important}
+
+/* atobis card: pixel bus idles, wheels turn, smoke puffs, brakes on tap */
+@keyframes abIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes abWheelSpin{to{transform:rotate(360deg)}}
+@keyframes abPuff{0%{transform:translate(0,0);opacity:0}25%{opacity:.85}100%{transform:translate(-9px,-13px);opacity:0}}
+@keyframes abBrake{0%{transform:translateX(0) scaleY(1)}40%{transform:translateX(3px) scaleY(.95)}70%{transform:translateX(-1.5px) scaleY(1.01)}100%{transform:translateX(0) scaleY(1)}}
+html.art.drb.nx .app-shell:not(#v3root) .game-card .ab-bus{animation:abIdle 1.9s ease-in-out infinite}
+html.art.drb.nx .app-shell:not(#v3root) .game-card .ab-wheel{animation:abWheelSpin 1.15s linear infinite}
+html.art.drb.nx .app-shell:not(#v3root) .game-card .ab-smoke{animation:abPuff 2.3s ease-out infinite}
+html.art.drb.nx .app-shell:not(#v3root) .game-card .ab-smoke.b{animation-delay:.8s}
+html.art.drb.nx .app-shell:not(#v3root) .game-card:hover .ab-bus,
+html.art.drb.nx .app-shell:not(#v3root) .game-card:active .ab-bus{animation:abBrake .3s ease-out 1}
+@media (prefers-reduced-motion:reduce){
+  html.art.drb.nx .app-shell:not(#v3root) .game-card .ab-bus,
+  html.art.drb.nx .app-shell:not(#v3root) .game-card .ab-wheel,
+  html.art.drb.nx .app-shell:not(#v3root) .game-card .ab-smoke{animation:none!important}
+}
+/* picker: eight games, two columns, four even rows on phones */
+@media (max-width:700px){
+  html.art.drb.nx .app-shell:not(#v3root) .games-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  html.art.drb.nx .app-shell:not(#v3root) .game-card.full-width{grid-column:auto!important;flex-direction:column!important;min-height:0!important}
+  html.art.drb.nx .app-shell:not(#v3root) .game-card.full-width .card-art{width:100%!important;height:auto!important}
+}
