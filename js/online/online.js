@@ -355,7 +355,8 @@ function pubState(extra){
   if(h.cfg.mode==='ab'&&h.ab){const k=h.ab;
     s.ab={rd:k.rd|0,st:k.step,l:k.letter,by:k.by|0,cap:k.cap||0,
       me:(k.ans[ME.id]||{}),
-      res:(k.step==='res'&&k.res)?{groups:k.res.groups,pts:k.res.pts}:null};
+      res:(k.step==='res'&&k.res)?{groups:k.res.groups,pts:k.res.pts}:null,
+      mk:(k.step==='res'&&k.mark)?k.mark:null};
     return Object.assign(s,extra||{});}
   if(h.cfg.mode==='cl'&&h.cl){const k=h.cl;s.cl={px:k.prefix||'',t:k.turn,st:k.step,hp:h.players.map(p=>p.hp4|0),al:h.players.map(p=>p.alive?1:0),last:k.last||null,capName:k.cap?k.cap.raw:''};return Object.assign(s,extra||{});}
     if(h.cfg.mode==='ld'){s.lt=h.cfg.lt||30;s.jk=h.cfg.joker!==false;s.ldp=h.cfg.ld===3?3:5;if(h.ld){const k=h.ld;s.ld={t:k.turn,st:k.starter,b:k.bid?{n:k.bid.n,f:k.bid.f,by:k.bid.by}:null,d:h.players.map(p=>p.dl|0),rv:k.rev?{f:k.rev.face,n:k.rev.need,a:k.rev.actual,g:k.rev.good,l:k.rev.loser,bd:k.rev.bidder,ch:k.rev.challenger,dc:k.rev.dice}:null};}return Object.assign(s,extra||{});}
@@ -708,15 +709,30 @@ function abAns(id,key,val){
   k.ans[id]=k.ans[id]||{};
   k.ans[id][key]=String(val||'').slice(0,28);
 }
-function abScore(){
-  const h=H,k=h.ab,groups={},pts={};
-  h.players.forEach(p=>{pts[p.id]=0});
+function abGroups(){
+  const h=H,k=h.ab,groups={};
   const first=abN(k.letter).slice(0,1);
   AB_CATS.forEach(([key])=>{
     const m={};
     h.players.forEach(p=>{
+      const raw=((k.ans[p.id]||{})[key]||'').trim();
+      const n=abN(raw);
+      if(!n)return;
+      (m[n]=m[n]||[]).push(p.id);
+    });
+    groups[key]={m,first};
+  });
+  return {groups,pts:{}};
+}
+function abScore(){
+  const h=H,k=h.ab,groups={},pts={};
+  h.players.forEach(p=>{pts[p.id]=0});
+  AB_CATS.forEach(([key])=>{
+    const m={};
+    h.players.forEach(p=>{
       const n=abN((k.ans[p.id]||{})[key]||'');
-      if(!n||n.slice(0,1)!==first)return;
+      if(!n)return;
+      if(((k.mark||{})[key]||{})[n]!==1)return;
       (m[n]=m[n]||[]).push(p.id);
     });
     Object.keys(m).forEach(n=>{
@@ -725,12 +741,25 @@ function abScore(){
     });
     groups[key]=m;
   });
-  h.players.forEach(p=>{p.score=(p.score|0)+pts[p.id]});
   return {groups,pts};
+}
+function abApply(){
+  const h=H,k=h.ab;if(!k||!k.res)return;
+  h.players.forEach(p=>{p.score=(k.base&&k.base[p.id]!==undefined?k.base[p.id]:0)+((k.pts||{})[p.id]||0)});
 }
 function abStop(byIdx){
   const h=H,k=h.ab;if(!h||h.ph!=='ab'||!k||k.step!=='play')return;
-  k.res=abScore();k.step='res';k.by=byIdx|0;k.cap=0;h.ends=0;hostBroadcast();
+  k.base={};h.players.forEach(p=>{k.base[p.id]=p.score|0});
+  k.mark={};k.pts={};k.res=abGroups();k.step='res';k.by=byIdx|0;k.cap=0;h.ends=0;
+  abApply();hostBroadcast();
+}
+function abMark(key,norm,val){
+  const h=H,k=h.ab;if(!h||!k||k.step!=='res')return;
+  if(!AB_CATS.some(c=>c[0]===key))return;
+  k.mark=k.mark||{};k.mark[key]=k.mark[key]||{};
+  const v=val?1:0;
+  if(k.mark[key][norm]===v)delete k.mark[key][norm];else k.mark[key][norm]=v;
+  k.res=abGroups();k.pts=abScore().pts;abApply();hostBroadcast();
 }
 function abView(host,tv){
   const k=S.ab||{rd:0,st:'play',l:'',me:{},res:null},my=myIndex();
@@ -750,21 +779,32 @@ function abView(host,tv){
       <button class="btn big abb" data-o="abgo">اتوبيس!</button>
     </div>`;
   }else if(k.st==='res'){
-    const res=k.res||{groups:{},pts:{}};
+    const res=k.res||{groups:{}};
+    const mk=k.mk||{};
     const lines=cats.map(([key,lab])=>{
-      const m=res.groups[key]||{};
+      const g=res.groups[key]||{m:{},first:abN(k.l).slice(0,1)};
+      const m=g.m||{},first=g.first||'';
       const names=Object.keys(m);
       const inner=names.length?names.map(n=>{
         const ids=m[n],v=ids.length>1?5:10;
         const who=ids.map(id=>{const p=S.pl.find(x=>x.i===id);return p?p.n:''}).filter(Boolean).join(' · ');
-        return `<div class="abans"><b>${esc(n)}</b><span class="pts ${v>5?'p10':'p5'}">+${v}</span><small>${esc(who)}</small></div>`;
+        const st=(mk[key]||{})[n];
+        const bad=first&&n.slice(0,1)!==first;
+        const pts=st===1?('+'+v):(st===0?'0':'—');
+        const cls=st===1?'p10':(st===0?'p0':'pwait');
+        return `<div class="abans${st===0?' rej':''}">
+          <b>${esc(n)}</b>${bad?'<span class="abwarn" title="مش بادئة بالحرف">!</span>':''}
+          <span class="pts ${cls}">${pts}</span><small>${esc(who)}</small>
+          ${host?`<span class="abmk"><button class="abmkb ok${st===1?' on':''}" data-o="abmk" data-k="${key}" data-v="${esc(n)}" data-y="1" aria-label="صح">✓</button><button class="abmkb no${st===0?' on':''}" data-o="abmk" data-k="${key}" data-v="${esc(n)}" data-y="0" aria-label="غلط">✕</button></span>`:''}
+        </div>`;
       }).join(''):'<div class="abans"><b class="dim">محدش كتب</b><span class="pts p0">0</span></div>';
       return `<div class="abline"><div class="abh">${lab}</div>${inner}</div>`;
     }).join('');
     const tot=S.pl.map(p=>`<div class="ldp" style="--tc:${pc(S.pl.indexOf(p))}"><span>${esc(p.n)}</span><b>${(p.s|0)}</b></div>`).join('');
     body=`<div class="ldcard abcard"><div class="abtop"><span class="ablt">الحرف</span><span class="abbig">${esc(k.l)}</span><span class="abrd">${k.by>=0?'وقّفها '+esc((S.pl[k.by]||{}).n||''):'خلص الوقت'}</span></div>
+      ${host?'<div class="abhint">علّم كل إجابة: صح تنقط، غلط تتصفّر. اللي مش متعلّم مش بيتحسب.</div>':''}
       <div class="abscore">${lines}</div><div class="ldpills abtot">${tot}</div>
-      ${host?`<button class="btn big abb" data-o="abnext">${(k.rd|0)+1>=AB_ROUNDS?'النتيجة':'الجولة الجاية'}</button>`:'<div class="res wait">مستنيين صاحب الغرفة...</div>'}</div>`;
+      ${host?`<button class="btn big abb" data-o="abnext">${(k.rd|0)+1>=AB_ROUNDS?'النتيجة':'الجولة الجاية'}</button>`:'<div class="res wait">مستنيين صاحب الغرفة يعلّم الإجابات...</div>'}</div>`;
   }
   shell(`<style>
     .abcard{display:flex;flex-direction:column;gap:10px;padding:12px}
@@ -787,6 +827,14 @@ function abView(host,tv){
     .pts{border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:900}
     .p10{background:#A6F03B;color:#0B1405}.p5{background:#FFD23F;color:#0B1405}.p0{background:#E4EFD5;color:#5D6B4E}
     .dim{color:var(--drb-mut)}
+    .abans.rej b{text-decoration:line-through;color:var(--drb-mut)}
+    .pwait{background:#EDF3E3;color:#6B7A5C}
+    .abwarn{width:16px;height:16px;border-radius:50%;background:#FFD23F;color:#0B1405;font-size:11px;font-weight:900;display:grid;place-items:center}
+    .abmk{margin-inline-start:6px;display:flex;gap:4px}
+    .abmkb{width:26px;height:26px;border-radius:9px;border:0;font-weight:900;font-size:12px;line-height:1;display:grid;place-items:center;background:#EDF3E3;color:#5D6B4E}
+    .abmkb.ok.on{background:#A6F03B;color:#0B1405}
+    .abmkb.no.on{background:#F3C9C0;color:#8C2B1B}
+    .abhint{font-size:11.5px;font-weight:800;color:var(--drb-mut);text-align:center}
     .abtot{margin:0}
   </style><div class="art-board tight">${head}${body}</div>`);
   if(k.st==='play'){
@@ -795,15 +843,15 @@ function abView(host,tv){
     if(ae&&ae.id&&ae.id.indexOf('ab_')===0){try{const el=document.getElementById(ae.id);if(el){el.focus();const n=el.value.length;el.setSelectionRange(n,n)}}catch(e){}}
   }
 }
-let abT=0;
+const abT={};
 function abSend(el){
   if(!el||!el.dataset)return;
   const key=el.dataset.abk,v=el.value;
-  clearTimeout(abT);
-  abT=setTimeout(()=>{
+  clearTimeout(abT[key]);
+  abT[key]=setTimeout(()=>{
     if(room&&room.host)abAns(ME.id,key,v);
     else NET.send({t:'aba',id:ME.id,k:key,v});
-  },500);
+  },400);
 }
 // ---------- imposter mode ----------
 function impSendWords(){const h=H;if(!h.iw)return;h.players.forEach(p=>{const w=p.id===h.iw.imp?null:h.iw.word;if(p.id===ME.id)IW={r:h.r,th:h.iw.theme,w};else NET.send({t:'iw',to:p.id,r:h.r,th:h.iw.theme,w});});}
@@ -1845,6 +1893,7 @@ document.addEventListener('click',e=>{
     case 'kdgo':{const el=document.getElementById('kdq');return kdSendGuess(el?el.value:'');}
     case 'abgo':{if(!S||S.ph!=='ab'||!S.ab||S.ab.st!=='play')return;if(room.host)abStop(myIndex());else NET.send({t:'abx',id:ME.id});return;}
     case 'abnext':{if(!room.host||!H||H.ph!=='ab')return;abRound();return;}
+    case 'abmk':{if(!room.host)return;abMark(t.dataset.k,t.dataset.v,+(t.dataset.y||0));return;}
     case 'abp':{if(!room.host||!H)return;H.cfg.abPlant=!H.cfg.abPlant;hostBroadcast();return;}
     case 'kdhint':{if(!S||S.mode!=='kd'||S.ph!=='kd'||!S.kd||S.kd.hv)return;if(room.host)kdHintVoteStart(ME.id);else NET.send({t:'kdw',id:ME.id});return view();}
     case 'kdhy':{if(!S||!S.kd||!S.kd.hv||(S.kd.hv.vl||[]).indexOf(ME.id)>=0)return;if(room.host)kdHintVote(ME.id,v==='1');else NET.send({t:'kdv',id:ME.id,k:v==='1'});return view();}

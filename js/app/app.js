@@ -547,6 +547,28 @@ const V3GAMES = [
             </g>
             <rect x="54" y="48" width="12" height="12" rx="2" fill="#A6F03B" stroke="#0B1405" stroke-width="2.5"/>
           </svg>`
+      },
+      {
+        id: 'atobis',
+        k: 'ab',
+        title: 'اتوبيس كومبليت',
+        desc: 'حرف واحد و6 خانات',
+        badge: 'الشلّة كلها',
+        players: '2-16',
+        fullWidth: true,
+        svg: () => `
+          <svg viewBox="0 0 120 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="14" y="34" width="92" height="44" rx="12" fill="#0B1405" stroke="#A6F03B" stroke-width="3.5"/>
+            <rect x="24" y="44" width="28" height="9" rx="3" fill="#73B824"/>
+            <rect x="58" y="44" width="34" height="9" rx="3" fill="#3D5F1A"/>
+            <rect x="24" y="58" width="68" height="9" rx="3" fill="#3D5F1A"/>
+            <circle cx="34" cy="86" r="7" fill="#A6F03B" stroke="#0B1405" stroke-width="3"/>
+            <circle cx="86" cy="86" r="7" fill="#A6F03B" stroke="#0B1405" stroke-width="3"/>
+            <g class="anim-tile-1">
+              <rect x="46" y="8" width="28" height="24" rx="6" fill="#A6F03B" stroke="#0B1405" stroke-width="3"/>
+              <text x="60" y="26" text-anchor="middle" fill="#0B1405" font-weight="900" font-size="16" font-family="Cairo,sans-serif">ب</text>
+            </g>
+          </svg>`
       }
     ];
 
