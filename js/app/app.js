@@ -555,9 +555,9 @@ const V3GAMES = [
         badge: 'الشلّة كلها',
         players: '2-16',
         svg: () => `
-          <svg viewBox="0 0 120 108" class="ab-art" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
-            <g class="ab-smoke"><rect x="12" y="30" width="6" height="6" fill="#73B824"/></g>
-            <g class="ab-smoke b"><rect x="7" y="22" width="5" height="5" fill="#3D5F1A"/></g>
+          <svg viewBox="2 12 116 82" class="ab-art" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <g class="ab-smoke"><rect x="10" y="30" width="7" height="7" fill="#A6F03B" opacity="0.85"/></g>
+            <g class="ab-smoke b"><rect x="5" y="21" width="6" height="6" fill="#73B824" opacity="0.9"/></g>
             <g class="ab-bus">
               <rect x="14" y="36" width="92" height="40" rx="7" fill="#0B1405" stroke="#A6F03B" stroke-width="3.5"/>
               <rect x="22" y="44" width="34" height="12" fill="#3D5F1A"/>
