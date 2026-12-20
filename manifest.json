@@ -1,33 +1,21 @@
 {
-  "name": "دغدغ | Daghdagh",
+  "id": "/",
+  "name": "دغدغ",
   "short_name": "دغدغ",
-  "description": "لعبة أسئلة جماعية بالمصري: آلاف الأسئلة في عشرات الفئات، أعلام ومعالم بالصور، ولعب أونلاين مع صحابك",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "dir": "rtl",
+  "description": "دغدغ | Daghdagh — لعبة أسئلة جماعية بالمصري: آلاف الأسئلة في عشرات الفئات، أعلام ومعالم بالصور، ولعب أونلاين مع صحابك",
   "lang": "ar",
-  "background_color": "#efece3",
-  "theme_color": "#efece3",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#0B1405",
+  "theme_color": "#0B1405",
+  "categories": ["games", "entertainment"],
   "icons": [
-    {
-      "src": "assets/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "assets/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "assets/icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
