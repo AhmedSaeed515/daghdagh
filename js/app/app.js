@@ -57,6 +57,9 @@ window.avh=avh;window.setTabK=k=>{TAB=k};
 let PF=null;
 const pfValid=()=>!!(PF&&PF.name&&PF.av);
 function profileOk(){return !!(store.get('myname','')&&store.get('myav',''));}
+const DD_THEMES=['lime','blaze','cyber'];
+function ddTheme(){try{return document.documentElement.getAttribute('data-theme')||'lime'}catch(e){return 'lime'}}
+function setTheme(v){if(DD_THEMES.indexOf(v)<0)v='lime';try{document.documentElement.setAttribute('data-theme',v);localStorage.setItem('dd_theme',v)}catch(e){}document.querySelectorAll('.theme-sw').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});}
 function statsBox(){const st=store.get('stats',{gp:0,w:0,l:0,d:0,vs:{}});const vs=Object.entries(st.vs||{}).sort((x,y)=>(y[1].w+y[1].l+y[1].d)-(x[1].w+x[1].l+x[1].d)).slice(0,30);
 return `<div class="sbox"><h3>📊 سجل نتايجي</h3><div class="sg"><div><b>${st.gp}</b><small>لعبت</small></div><div class="w"><b>${st.w}</b><small>فزت</small></div><div class="l"><b>${st.l}</b><small>خسرت</small></div><div><b>${st.d||0}</b><small>تعادل</small></div></div>${vs.length?`<div class="svs">${vs.map(([n,v])=>`<div class="rk"><span class="who">${esc(n)}</span><span>فزت ${v.w} • خسرت ${v.l}${v.d?' • تعادل '+v.d:''}</span></div>`).join('')}</div>`:'<p style="color:var(--mut);font-size:13px">العب أونلاين مع صحابك وهتظهر هنا نتايجك ضد كل واحد. بتتحفظ على جهازك بس.</p>'}</div>`;}
 function welcome(){
@@ -366,7 +369,7 @@ document.addEventListener('click',e=>{
     case 'lj':{const el=document.getElementById('ljname');const nm=el?el.value.trim().slice(0,14):'';if(!nm){if(el)el.focus();return;}store.set('myname',nm);if(!store.get('myav',''))store.set('myav',AVS[Math.floor(Math.random()*AVS.length)]);return enterRoomNav(()=>ONL.joinCode(JR));}
     case 'back2home':return home();
     case 'arcade':{const on=!store.get('arcade',true);store.set('arcade',on);if(window.ARC)ARC.set(on);return profileView();}
-    case 'theme':{const d=!store.get('dark',false);store.set('dark',d);document.documentElement.classList.toggle('dk',d);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#14141a':'#efece3';return profileView();}
+    case 'theme':return setTheme(t.dataset.v);
     case 'sound':store.set('sound',!store.get('sound',true));if(TAB==='me')return profileView();t.textContent=store.get('sound',true)?'🔊':'🔇';return;
     case 'padd':CFG.players.push('لاعب '+(CFG.players.length+1));return setup(CFG.mode);
     case 'pdel':CFG.players.pop();return setup(CFG.mode);
@@ -581,7 +584,7 @@ const V3GAMES = [
 
 const V3_TOP=['مين هيصيح الأول؟','كله بالـ 4 أرقام','بلاش غش يا نجم','الجو نار في دغدغ'];
 const V3_BOT=['GG','كله تمام','مين الغدار؟','دغدغها'];
-function v3track(cls,list){let o='';for(let r=0;r<2;r++)for(const p of list)o+='<span>'+p+'</span><span>•</span>';return '<div class="'+cls+'">'+o+'</div>';}
+function v3track(cls,list){let o='';for(let r=0;r<4;r++)for(const p of list)o+='<span class="tk">'+p+'<b aria-hidden="true">•</b></span>';return '<div class="'+cls+'">'+o+'</div>';}
 function v3nav(active){
   if(active==='profile'||active==='login')active='me';
   let items=[['home','الرئيسية','<path d="M12 3l9 8h-3v10h-5v-6h-2v6H6V11H3l9-8z"/>'],
@@ -716,7 +719,9 @@ function profileForm(first){
   TAB=first?'':'me';
   const av=PF.av||AVS[0];if(!PF.av)PF.av=av;
   const tiles=AVS.map(a=>'<button type="button" class="avatar-tile'+(a===av?' selected':'')+'" data-pf="av" data-v="'+a+'" aria-label="'+((AVBY[a]||{}).name||'أفاتار')+'"><img class="avimg av-anim av-'+a+'" alt="" width="56" height="56" decoding="sync" src="'+avSrc(a)+'"></button>').join('');
-  const extra=first?'':`<div class="mode-switch" style="margin-top:18px">
+  const _th=ddTheme();
+  const extra=first?'':`<div class="theme-row"><div class="terminal-label">لونك في اللعبة</div><div class="theme-swatches">${DD_THEMES.map(k=>`<button class="theme-sw sw-${k}${_th===k?' on':''}" data-act="theme" data-v="${k}" type="button" aria-label="${k==='lime'?'أخضر':k==='blaze'?'برتقالي':'أزرق'}"></button>`).join('')}</div></div>
+  <div class="mode-switch" style="margin-top:18px">
     <button class="mode-btn" data-act="friends" type="button">صحابي</button>
     <button class="mode-btn" data-act="install" type="button">ثبّت التطبيق</button>
     <button class="mode-btn" data-act="howto" type="button">إزاي ألعب؟</button>

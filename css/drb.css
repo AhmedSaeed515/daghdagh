@@ -2,8 +2,8 @@
    Off by default: everything here only applies when <html> carries .drb, which the
    inline switch in index.html adds for ?theme=drb. The live art shell is untouched. */
 html.art.drb{
-  --drb-ground:#EAFED6;--drb-ink:#0B1405;--drb-panel:#C7F45B;--drb-accent:#8FD728;--drb-mid:#4A7C0E;
-  --drb-surface:#FFFFFF;--drb-onink:#F3FFE6;--drb-mut:#0B140599;--drb-line:#0B140522;
+  --drb-ground:var(--mint);--drb-ink:var(--ink);--drb-panel:#C7F45B;--drb-accent:#8FD728;--drb-mid:#4A7C0E;
+  --drb-surface:#FFFFFF;--drb-onink:#F3FFE6;--drb-mut:var(--ink)99;--drb-line:var(--ink)22;
   --drb-blue:#7DCAF6;--drb-lav:#A293FF;--drb-pink:#FFBBF4;--drb-coral:#F47575;--drb-green:#7ED08A;
   --drb-paper:var(--drb-ground);--drb-yellow:var(--drb-panel);--drb-teal:var(--drb-mid);
   --drb-display:Alexandria,"Rubik",Cairo,system-ui,sans-serif;
@@ -12,8 +12,8 @@ html.art.drb{
 }
 /* dark: same structure, lime family flipped onto the dark end of the palette */
 html.art.drb.dk{
-  --drb-ground:#0B1405;--drb-ink:#EAFED6;--drb-panel:#1F3D0D;--drb-accent:#8FD728;--drb-mid:#8FD728;
-  --drb-surface:#16290C;--drb-onink:#0B1405;--drb-mut:#EAFED6A6;--drb-line:#EAFED633;
+  --drb-ground:var(--ink);--drb-ink:var(--mint);--drb-panel:#1F3D0D;--drb-accent:#8FD728;--drb-mid:#8FD728;
+  --drb-surface:#16290C;--drb-onink:var(--ink);--drb-mut:var(--mint)A6;--drb-line:var(--mint)33;
   --art-paper:var(--drb-ground);--art-ink:var(--drb-ink);--art-red:var(--drb-panel);--art-white:var(--drb-surface);--art-raised:var(--drb-ink);
 }
 html.art.drb body,html.art.drb .lg{
@@ -38,7 +38,7 @@ html.art.drb .lg .art-home::after{
 @media (prefers-reduced-motion: reduce){
   html.art.drb .lg .art-home::after{background-image:url("../assets/logo.svg")}
 }
-/* dark: the mark's wordmark is drawn in dark ink, so it gets a light variant or it vanishes on #0B1405 */
+/* dark: the mark's wordmark is drawn in dark ink, so it gets a light variant or it vanishes on var(--ink) */
 html.art.drb.dk .lg .art-home::after{background-image:url("../assets/mascot-idle-dk.svg")}
 @media (prefers-reduced-motion: reduce){html.art.drb.dk .lg .art-home::after{background-image:url("../assets/logo.svg")}}
 html.art.drb .lg .art-hero h1{font-size:clamp(30px,9vw,38px);margin:2px 0 6px;max-width:100%}
@@ -139,10 +139,10 @@ html.art.drb .lg .art-round .opt{
   min-height:52px;padding:10px 16px;font-family:inherit;
 }
 html.art.drb .lg .art-round .opt:active:not(:disabled){transform:scale(.985)}
-html.art.drb .lg .art-round .opt.good,html.art.drb .lg .art-round .opt.ok{background:var(--drb-green);color:#0B1405}
-html.art.drb .lg .art-round .opt.bad{background:var(--drb-coral);color:#0B1405}
-html.art.drb .lg .art-round .res{background:var(--drb-green);color:#0B1405;border:0;border-radius:999px;font-weight:700;padding:10px 16px}
-html.art.drb .lg .art-round .res.bad{background:var(--drb-coral);color:#0B1405}
+html.art.drb .lg .art-round .opt.good,html.art.drb .lg .art-round .opt.ok{background:var(--drb-green);color:var(--ink)}
+html.art.drb .lg .art-round .opt.bad{background:var(--drb-coral);color:var(--ink)}
+html.art.drb .lg .art-round .res{background:var(--drb-green);color:var(--ink);border:0;border-radius:999px;font-weight:700;padding:10px 16px}
+html.art.drb .lg .art-round .res.bad{background:var(--drb-coral);color:var(--ink)}
 html.art.drb .lg .art-round .rk{background:var(--drb-surface);border:0;border-radius:999px;padding:6px 10px;margin-block:4px;font-weight:600}
 html.art.drb .lg .art-round .rank{background:transparent;border:0;box-shadow:none}
 /* results */
@@ -217,25 +217,25 @@ html.art.drb.dk body,html.art.drb.dk .lg{
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cg fill='none' stroke='%23C7F45B' stroke-opacity='.13' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M28 62c9-12 18 7 27-3s15 7 24-3'/%3E%3Cpath d='M196 40c7 9 18-7 25 2'/%3E%3Cpath d='M236 168c11-9 5-20 14-27'/%3E%3Cpath d='M46 232c9 9 20-5 29 4'/%3E%3Cpath d='M262 268c-9 7-3 16-9 22'/%3E%3C/g%3E%3Cg fill='%23C7F45B' fill-opacity='.12'%3E%3Cpath d='M96 132l2 7 7 2-7 2-2 7-2-7-7-2 7-2z'/%3E%3Cpath d='M214 214l1.7 5.4 5.4 1.7-5.4 1.7-1.7 5.4-1.7-5.4-5.4-1.7 5.4-1.7z'/%3E%3C/g%3E%3C/svg%3E");
 }
 /* dark: lime primary, dark-end surfaces, pastel tiles keep dark ink so they stay readable */
-html.art.drb.dk .lg :is(.btn,.cta,.hometabs .ht.on,.art-result-page .btn.big){background:var(--drb-accent)!important;color:#0B1405!important;border:0!important}
+html.art.drb.dk .lg :is(.btn,.cta,.hometabs .ht.on,.art-result-page .btn.big){background:var(--drb-accent)!important;color:var(--ink)!important;border:0!important}
 html.art.drb.dk .lg :is(.btn,.cta):active:not(:disabled){background:var(--drb-panel)!important;color:var(--drb-ink)!important}
 html.art.drb.dk .lg .btn.ghost{background:var(--drb-surface)!important;color:var(--drb-ink)!important}
 html.art.drb.dk .lg .tabs{background:var(--drb-panel)}
 html.art.drb.dk .lg .tabs .tab{color:var(--drb-ink)}
-html.art.drb.dk .lg .tabs .tab.on{background:var(--drb-accent);color:#0B1405}
+html.art.drb.dk .lg .tabs .tab.on{background:var(--drb-accent);color:var(--ink)}
 
-/* dark: tile 1 needs a lime that separates from #0B1405, with dark ink on it */
+/* dark: tile 1 needs a lime that separates from var(--ink), with dark ink on it */
 html.art.drb.dk .lg .gcard:nth-child(5n+1){background:#8FD728}
-html.art.drb.dk .lg .gcard:nth-child(5n+1) :is(small,.gpv,.gpv svg){color:#0B1405}
-html.art.drb.dk .lg .gcard:nth-child(5n+1) small{color:#0B1405d9}
-html.art.drb.dk .lg .gcard{color:#0B1405}
+html.art.drb.dk .lg .gcard:nth-child(5n+1) :is(small,.gpv,.gpv svg){color:var(--ink)}
+html.art.drb.dk .lg .gcard:nth-child(5n+1) small{color:var(--ink)d9}
+html.art.drb.dk .lg .gcard{color:var(--ink)}
 html.art.drb.dk .lg .gcard b{background:var(--drb-surface);color:var(--drb-ink)}
-html.art.drb.dk .lg .gcard small{color:#0B1405c9}
-html.art.drb.dk .lg .gcard .gpv,html.art.drb.dk .lg .gcard .gpv svg{color:#0B1405}
+html.art.drb.dk .lg .gcard small{color:var(--ink)c9}
+html.art.drb.dk .lg .gcard .gpv,html.art.drb.dk .lg .gcard .gpv svg{color:var(--ink)}
 html.art.drb.dk .lg :is(.gcard,.panel,.llbox,.opt,.rk,.coderow){box-shadow:0 0 0 1px var(--drb-line)}
 html.art.drb.dk .lg .art-round .opt{background:var(--drb-surface);color:var(--drb-ink)}
 html.art.drb.dk .lg .art-round .ll{background:var(--drb-ground)!important;color:var(--drb-ink)!important}
-html.art.drb.dk .lg .art-result-page .rk:first-child{background:var(--drb-mid);color:#0B1405}
+html.art.drb.dk .lg .art-result-page .rk:first-child{background:var(--drb-mid);color:var(--ink)}
 html.art.drb.dk .lg .icon{background:var(--drb-surface);color:var(--drb-ink)}
 
 /* ---- room / lobby / profile: same paper, same rounded surfaces, no arcade ink ---- */
@@ -247,7 +247,7 @@ html.art.drb .lg .rb3{gap:8px}
 html.art.drb .lg .rbb{background:var(--drb-ground);border:0;border-radius:999px;box-shadow:none;color:var(--drb-ink);min-height:58px}
 html.art.drb .lg .rbb b{font-weight:700;font-size:13px}
 html.art.drb .lg .rbb[data-o="invite"]{background:var(--drb-panel);color:var(--drb-ink)}
-html.art.drb.dk .lg .rbb[data-o="invite"]{background:var(--drb-accent);color:#0B1405}
+html.art.drb.dk .lg .rbb[data-o="invite"]{background:var(--drb-accent);color:var(--ink)}
 html.art.drb .lg .plist .pl{background:var(--drb-ground);border:0;border-radius:18px;box-shadow:none}
 html.art.drb .lg .plist :is(.pl,.pl b){color:var(--drb-ink)}
 html.art.drb .lg .plist em{color:var(--drb-mut)}
@@ -258,7 +258,7 @@ html.art.drb .lg .panel.pf{background:var(--drb-surface);border:0;border-radius:
 html.art.drb .lg #pfname{background:var(--drb-ground);border:0;border-radius:16px;color:var(--drb-ink);font-family:var(--drb-display);font-weight:700;text-align:center;min-height:48px}
 html.art.drb .lg .avgrid .avb{border:0;border-radius:14px;background:var(--drb-ground);box-shadow:none}
 html.art.drb .lg .avgrid .avb.on{background:var(--drb-panel);box-shadow:0 0 0 3px var(--drb-mid)}
-html.art.drb.dk .lg .avgrid .avb.on{background:var(--drb-accent);box-shadow:0 0 0 3px #0B1405}
+html.art.drb.dk .lg .avgrid .avb.on{background:var(--drb-accent);box-shadow:0 0 0 3px var(--ink)}
 html.art.drb .lg .big-av{background:var(--drb-panel);border-radius:24px}
 /* lobby leftovers: tag + pencil as ground pills, avatar frame one token in both modes */
 html.art.drb .lg .plist .pl em{background:var(--drb-surface);color:var(--drb-mut);border:0!important;border-radius:999px;box-shadow:none;padding:3px 10px;font-style:normal;font-weight:700;font-size:11px;letter-spacing:.04em}
@@ -283,7 +283,7 @@ html.art.drb .lg .art-round [data-o="idk"]{background:var(--drb-ground)!importan
 html.art.drb.dk .lg .art-round [data-o="idk"]{background:var(--drb-surface)!important;color:var(--drb-mut)!important}
 /* dark answer area carries the same weight as light: lime field, dark pills */
 html.art.drb.dk .lg .art-round .opts{background:var(--drb-accent)!important}
-html.art.drb.dk .lg .art-round .opt{background:#0B1405!important;color:#EAFED6!important;border:0!important}
+html.art.drb.dk .lg .art-round .opt{background:var(--ink)!important;color:var(--mint)!important;border:0!important}
 html.art.drb.dk .lg .art-round .opt.picked{box-shadow:inset 0 0 0 3px var(--drb-accent)!important}
 html.art.drb.dk .lg .art-round .opt.gone{opacity:.32}
 /* friends screen: token layer, no arcade ink, no lavender placeholder */
@@ -299,17 +299,17 @@ html.art.drb .lg .sbox h3{color:var(--drb-mut);font-size:12px;letter-spacing:.04
 html.art.drb .lg .sbox .rk{background:var(--drb-ground);border:0!important;border-radius:999px;box-shadow:none;padding:8px 12px}
 /* round status pills + kick buttons: no arcade shadow */
 html.art.drb .lg .art-round .res{box-shadow:none!important;border:0!important;border-radius:999px!important;font-weight:700}
-html.art.drb .lg .art-round .res.bad{background:var(--drb-coral)!important;color:#0B1405!important}
-html.art.drb .lg .art-round .res.good{background:var(--drb-accent)!important;color:#0B1405!important}
+html.art.drb .lg .art-round .res.bad{background:var(--drb-coral)!important;color:var(--ink)!important}
+html.art.drb .lg .art-round .res.good{background:var(--drb-accent)!important;color:var(--ink)!important}
 html.art.drb .lg .art-round .res.wait{background:var(--drb-surface)!important;color:var(--drb-mut)!important}
 html.art.drb .lg .kx{background:var(--drb-ground)!important;color:var(--drb-mut)!important;border:0!important;box-shadow:none!important;border-radius:999px!important}
-/* dark header: the round buttons need an edge against #0B1405 or the top reads as one black block */
+/* dark header: the round buttons need an edge against var(--ink) or the top reads as one black block */
 html.art.drb.dk .lg :is(.icon,.top .code,.codechip,.hometabs){background:#1F3D0D!important;box-shadow:0 0 0 1px rgba(199,244,91,.22)!important}
 html.art.drb.dk .lg .hometabs .ht.on{background:var(--drb-accent)!important;box-shadow:none!important}
 /* «مش عارف» still a control in light: surface fill, muted ink, no border */
 html.art.drb:not(.dk) .lg .art-round [data-o="idk"]{background:var(--drb-surface)!important;color:var(--drb-mut)!important}
 /* light theme: one primary treatment, lime with dark ink */
-html.art.drb:not(.dk) .lg .btn:not(.ghost){background:var(--drb-accent)!important;color:#0B1405!important;border:0!important;box-shadow:none!important}
+html.art.drb:not(.dk) .lg .btn:not(.ghost){background:var(--drb-accent)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important}
 html.art.drb:not(.dk) .lg .btn.ghost{background:var(--drb-surface)!important;color:var(--drb-ink)!important;border:0!important;box-shadow:none!important}
 /* quiet skip: surface + muted ink, and it must win over the ghost button rule */
 html.art.drb .lg .art-round .btn.ghost[data-o="idk"]{background:var(--drb-surface)!important;color:var(--drb-mut)!important;border:0!important;box-shadow:none!important}

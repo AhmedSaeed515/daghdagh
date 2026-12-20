@@ -9,8 +9,8 @@
       --radius-lg: 20px;
       --radius-md: 14px;
       --radius-sm: 10px;
-      --shadow-ink: 4px 4px 0 #0B1405;
-      --shadow-olive: 4px 4px 0 #3D5F1A;
+      --shadow-ink: 4px 4px 0 var(--ink);
+      --shadow-olive: 4px 4px 0 var(--olive);
       --font-sans: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
@@ -1453,8 +1453,8 @@ html.art.drb.nx .app-shell:not(#v3root) .lime-card .sticker-sm{background:var(--
 html.art.drb.nx .app-shell:not(#v3root) .lime-card .player-badge{background:transparent!important;color:var(--ink)!important;border-color:var(--ink)!important}
 html.art.drb.nx .app-shell:not(#v3root) .player-badge{color:var(--mint)!important;border-color:var(--olive)!important}
 /* wide layouts: three columns so the six cards fill two full rows and the full-width card closes the grid */
-@media (min-width:700px){
-  html.art.drb.nx .app-shell:not(#v3root) .games-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media (min-width:701px){
+  html.art.drb.nx .app-shell:not(#v3root) .games-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
   html.art.drb.nx .app-shell:not(#v3root) .game-card{min-height:clamp(150px,13vw,200px)!important}
   html.art.drb.nx .app-shell:not(#v3root) .game-card.full-width{grid-column:1/-1!important;min-height:clamp(110px,10vw,150px)!important}
   html.art.drb.nx .app-shell:not(#v3root) .card-art{width:clamp(52px,6vw,92px)!important}
@@ -1802,11 +1802,11 @@ html.art.drb.nx .app-shell .anim-globe-pulse{transform-origin:60px 54px;animatio
 html.art.drb.nx.dk body{background:#050A02!important}
 html.art.drb.nx.dk .lg{
   --ink:#16290C;
-  --mint:#EAFED6;
-  --forest:#0B1405;
-  --olive:#3D5F1A;
-  --green:#73B824;
-  --lime:#A6F03B;
+  --mint:var(--mint);
+  --forest:var(--ink);
+  --olive:var(--olive);
+  --green:var(--green);
+  --lime:var(--lime);
   --shadow-ink:4px 4px 0 #000;
   --shadow-olive:4px 4px 0 #24380F;
   background:#050A02!important;
@@ -1846,7 +1846,7 @@ html.art.drb.nx .app-shell:not(#v3root) .seg>button{
 }
 html.art.drb.nx .app-shell:not(#v3root) .seg>button.on{
   background:var(--lime)!important;
-  color:#0B1405!important;
+  color:var(--ink)!important;
   box-shadow:none!important;
 }
 html.art.drb.nx .app-shell:not(#v3root) .seg>button svg{width:13px!important;height:13px!important;flex:0 0 auto}
@@ -1915,3 +1915,55 @@ html.art.drb.nx .app-shell:not(#v3root) .game-card:active .ab-bus{animation:abBr
   html.art.drb.nx .app-shell:not(#v3root) .game-card.full-width{grid-column:auto!important;flex-direction:column!important;min-height:0!important}
   html.art.drb.nx .app-shell:not(#v3root) .game-card.full-width .card-art{width:100%!important;height:auto!important}
 }
+
+/* picker: one idle motion per card, hover lift, press-down, and a full stop when the device asks for less motion */
+html.art.drb.nx .app-shell:not(#v3root) .game-card:nth-child(8){animation-delay:.31s}
+@media (hover:hover){
+  html.art.drb.nx .app-shell:not(#v3root) .game-card:hover{transform:translate(-2px,-3px) rotate(-1deg)!important;box-shadow:7px 7px 0 var(--ink)!important;border-color:var(--lime)!important}
+  html.art.drb.nx .app-shell:not(#v3root) .game-card.lime-card:hover{border-color:var(--ink)!important;box-shadow:7px 7px 0 var(--olive)!important}
+}
+html.art.drb.nx .app-shell:not(#v3root) .game-card:active{transform:translate(4px,4px) scale(.985)!important;box-shadow:0 0 0 var(--ink)!important;transition-duration:.05s!important}
+@media (prefers-reduced-motion:reduce){
+  html.art.drb.nx .app-shell:not(#v3root) .game-card,
+  html.art.drb.nx .app-shell:not(#v3root) .game-card *,
+  html.art.drb.nx .app-shell:not(#v3root) .game-card *::before,
+  html.art.drb.nx .app-shell:not(#v3root) .game-card *::after{animation:none!important;transition:none!important}
+  html.art.drb.nx .app-shell:not(#v3root) .game-card{opacity:1!important;transform:none!important}
+}
+
+/* ===== colour themes: one palette for every screen ===== */
+html[data-theme="blaze"]{--ink:#160904;--forest:#2B1208;--olive:#9A3412;--green:#EA580C;--lime:#FF7A18;--mint:#FFF1E6}
+html[data-theme="cyber"]{--ink:#040B14;--forest:#0E1C2F;--olive:#1E4D7B;--green:#0284C7;--lime:#38BDF8;--mint:#E0F2FE}
+html[data-theme="blaze"] body{background:#0B0402}
+html[data-theme="cyber"] body{background:#02060C}
+html[data-theme="blaze"] .ticker-wrap{background:var(--lime);color:var(--ink)}
+html[data-theme="cyber"] .ticker-wrap{background:var(--lime);color:var(--ink)}
+/* art drawn with literal palette hexes follows the chosen palette */
+html[data-theme="blaze"] svg [fill="#A6F03B"],html[data-theme="cyber"] svg [fill="#A6F03B"]{fill:var(--lime)}
+html[data-theme="blaze"] svg [fill="#73B824"],html[data-theme="cyber"] svg [fill="#73B824"]{fill:var(--green)}
+html[data-theme="blaze"] svg [fill="#3D5F1A"],html[data-theme="cyber"] svg [fill="#3D5F1A"]{fill:var(--olive)}
+html[data-theme="blaze"] svg [fill="#1A2B11"],html[data-theme="cyber"] svg [fill="#1A2B11"]{fill:var(--forest)}
+html[data-theme="blaze"] svg [fill="#EAFED6"],html[data-theme="cyber"] svg [fill="#EAFED6"]{fill:var(--mint)}
+html[data-theme="blaze"] svg [fill="#0B1405"],html[data-theme="cyber"] svg [fill="#0B1405"]{fill:var(--ink)}
+html[data-theme="blaze"] svg [stroke="#A6F03B"],html[data-theme="cyber"] svg [stroke="#A6F03B"]{stroke:var(--lime)}
+html[data-theme="blaze"] svg [stroke="#73B824"],html[data-theme="cyber"] svg [stroke="#73B824"]{stroke:var(--green)}
+html[data-theme="blaze"] svg [stroke="#3D5F1A"],html[data-theme="cyber"] svg [stroke="#3D5F1A"]{stroke:var(--olive)}
+html[data-theme="blaze"] svg [stroke="#EAFED6"],html[data-theme="cyber"] svg [stroke="#EAFED6"]{stroke:var(--mint)}
+html[data-theme="blaze"] svg [stroke="#0B1405"],html[data-theme="cyber"] svg [stroke="#0B1405"]{stroke:var(--ink)}
+/* colour picker on the profile screen */
+.theme-row{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.theme-swatches{display:flex;gap:9px}
+.theme-sw{width:34px;height:34px;border-radius:50%;border:3px solid var(--olive);padding:0;cursor:pointer;box-shadow:none;transition:transform .12s ease,border-color .12s ease}
+.theme-sw:active{transform:scale(.92)}
+.theme-sw.sw-lime{background:#A6F03B}
+.theme-sw.sw-blaze{background:#FF7A18}
+.theme-sw.sw-cyber{background:#38BDF8}
+.theme-sw.on{border-color:var(--mint);box-shadow:0 0 0 3px var(--olive)}
+
+/* ===== ticker: four identical copies, move exactly one copy = seamless ===== */
+.ticker-track,.ticker-bottom .ticker-track-rev{display:flex!important;width:max-content;align-items:center;gap:0!important}
+.ticker-track .tk,.ticker-track-rev .tk{display:inline-flex;align-items:center;gap:20px;padding-inline-end:20px;flex:0 0 auto}
+.ticker-track-rev .tk{gap:18px;padding-inline-end:18px}
+.ticker-track .tk b,.ticker-track-rev .tk b{font:inherit;font-weight:900}
+@keyframes tickerScroll{0%{transform:translateX(0)}100%{transform:translateX(25%)}}
+@keyframes tickerScrollRev{0%{transform:translateX(25%)}100%{transform:translateX(0)}}
