@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.daghdagh.app",
+        "sha256_cert_fingerprints": ["88:4F:BE:87:AC:5C:77:C4:BB:DD:E8:74:89:AA:58:EE:E8:18:D8:EA:EB:0A:18:F5:1E:2C:C6:67:6F:59:57:BA"]
+      }
+    }]
