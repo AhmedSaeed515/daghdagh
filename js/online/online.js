@@ -1057,14 +1057,14 @@ function ldView(host,tv){
       const noBid=!!(b&&b.n>=tot&&b.f>=6);
       const faces=(S.jk===false?[1,2,3,4,5,6]:[2,3,4,5,6]).map(f=>`<button class="ldf" id="ldf${f}" data-o="ldf" data-v="${f}">${ldDie(f,'sm')}</button>`).join('');
       body=`<div class="ldhead">الجولة ${mfLobbyNum(S.r)} · دورك</div>
-      <div class="ldbid">${b?`<span class="ldchip">${ldDie(b.f,'sm')}<i>×</i><b>${mfLobbyNum(b.n)}</b><em>من ${mfLobbyNum(tot)}</em></span><span class="ldwho">${esc((S.pl[b.by]||{}).n||'')}</span>`:'<span class="ldchip none">لسه مفيش زايدة<em>من '+mfLobbyNum(tot)+'</em></span>'}</div>
+      <div class="ldbid">${b?`<span class="ldchip">${ldDie(b.f,'sm')}<i>×</i><b>${mfLobbyNum(b.n)}</b><em>على الترابيزة ${mfLobbyNum(tot)}</em></span><span class="ldwho">${esc((S.pl[b.by]||{}).n||'')}</span>`:'<span class="ldchip none">لسه مفيش زايدة<em>على الترابيزة '+mfLobbyNum(tot)+'</em></span>'}</div>
       <div class="ldfaces">${faces}</div>
       <div class="ldacts"><button class="ldstep" id="ldm" data-o="ldcnt" data-v="-1">−</button><button class="btn big" id="ldb" data-o="ldb">زايدة</button><button class="ldstep" id="ldp" data-o="ldcnt" data-v="1">+</button><b id="ldcn" hidden></b></div>
       ${noBid?'<div class="ldhint">مفيش زايدة ممكنة، لازم تقول كذّاب</div>':''}
       ${b?'<button class="ldchal" data-o="ldc">كذّاب!</button>':''}`;
     }else{
       body=`<div class="ldhead">الجولة ${mfLobbyNum(S.r)} · ${meOut?'إنت خارج الجولة':'دور '+esc((S.pl[k.t]||{}).n||'')}</div>
-      <div class="ldbid">${b?`<span class="ldchip">${ldDie(b.f,'sm')}<i>×</i><b>${mfLobbyNum(b.n)}</b><em>من ${mfLobbyNum(tot)}</em></span><span class="ldwho">${esc((S.pl[b.by]||{}).n||'')}</span>`:'<span class="ldchip none">لسه مفيش زايدة<em>من '+mfLobbyNum(tot)+'</em></span>'}</div>`;
+      <div class="ldbid">${b?`<span class="ldchip">${ldDie(b.f,'sm')}<i>×</i><b>${mfLobbyNum(b.n)}</b><em>على الترابيزة ${mfLobbyNum(tot)}</em></span><span class="ldwho">${esc((S.pl[b.by]||{}).n||'')}</span>`:'<span class="ldchip none">لسه مفيش زايدة<em>على الترابيزة '+mfLobbyNum(tot)+'</em></span>'}</div>`;
     }
     const fresh=LD.r===S.r&&LD.shown!==LD.r;
     if(fresh)LD.shown=LD.r;
