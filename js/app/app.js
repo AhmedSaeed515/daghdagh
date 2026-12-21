@@ -730,6 +730,7 @@ function home(){
   <div class="home-pills">
     <button class="pill-sticker" data-act="howto" type="button">إزاي ألعب؟</button>
     <button class="pill-sticker" data-act="install" type="button">ثبّتها كتطبيق</button>
+    <a class="pill-sticker" href="/about">عن اللعبة</a>
   </div>`,{screen:'home'});
   frStrip();
 }
