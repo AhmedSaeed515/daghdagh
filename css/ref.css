@@ -508,6 +508,7 @@
     }
 
     a.pill-sticker{display:inline-flex;align-items:center;text-decoration:none}
+    html.art.drb.nx .app-shell:not(#v3root) a.pill-sticker{color:var(--mint)!important;font-family:Alexandria,Rubik,Cairo,system-ui,sans-serif!important}
     .pill-sticker:active {
       transform: translate(3px, 3px);
       box-shadow: 0 0 0 #050A02;
