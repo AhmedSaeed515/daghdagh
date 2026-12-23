@@ -353,6 +353,7 @@ document.addEventListener('click',e=>{
   NXDIR=t.dataset.tab?'fade':(t.dataset.act==='back'?'back':'fwd');
   if(!t.dataset.pick&&!t.dataset.bv&&!t.dataset.o)sfx.tap();
   if(t.dataset.pf)return pfClick(t);
+  if(t.dataset.squad!==undefined)return squadSay(t);
   if(t.dataset.tab){const k=t.dataset.tab;if(k==='home')return home();if(k==='cats')return catsBrowser({get:()=>CFG.cats,set:c=>{CFG.cats=c;store.set('cats',c);},onDone:()=>home(),tab:'cats'});if(k==='online')return openOnline();if(k==='friends')return FR.open();if(k==='me')return profileView();return;}
   if(t.dataset.catf!==undefined){catF=t.dataset.catf;return catsView();}
   if(t.dataset.catt){const c=t.dataset.catt,sel=catBr.get();const i=sel.indexOf(c);if(i>=0){sel.splice(i,1);}else{if(sel.length>=MAXCATS){const sc=document.getElementById('catcount');if(sc){sc.textContent='الحد الأقصى '+MAXCATS+' فئات';setTimeout(()=>catsSync(),1400);}return;}sel.push(c);}catBr.set(sel);return catsSync();}
@@ -670,6 +671,14 @@ function games(){
     return '<button type="button" class="'+cls+'" data-act="pickmode" data-v="'+g.k+'"><div>'+top+'<h3 class="card-title">'+g.title+'</h3><p class="card-desc">'+g.desc+'</p></div><div class="card-art">'+g.svg(!g.lime)+'</div></button>';
   }).join('')}</div>`,{screen:'games'});
 }
+const SQUAD=[['wizard','الساحر','يلا بينا!'],['detective','المحقق','مين هناك؟'],['astro','رائد الفضاء','جاهزين؟'],['pirate','القرصان','بلاش غش!'],['chef','الشيف','أحلى سهرة']];
+let squadT=null;
+function squadSay(btn){
+  document.querySelectorAll('.squad-bub.on').forEach(b=>{b.classList.remove('on');b.textContent='';});
+  const bub=btn.querySelector('.squad-bub');if(!bub)return;
+  bub.textContent=btn.dataset.say||'';bub.classList.add('on');
+  clearTimeout(squadT);squadT=setTimeout(()=>{bub.classList.remove('on');},1500);
+}
 function home(){
   clearTimer();G=null;if(typeof ONL!=='undefined'&&ONL)ONL.leave();
   TAB='home';
@@ -732,7 +741,13 @@ function home(){
     <button class="pill-sticker" data-act="howto" type="button">إزاي ألعب؟</button>
     <button class="pill-sticker" data-act="install" type="button">ثبّتها كتطبيق</button>
     <a class="pill-sticker" href="/about">عن اللعبة</a>
-  </div>`,{screen:'home'});
+  </div>
+  <div class="squad"><div class="squad-stage">
+    <span class="squad-pill">الشلّة جاهزة...</span>
+    <span class="squad-stick squad-stick-l">100% EGY</span>
+    <span class="squad-stick squad-stick-r">GG!</span>
+    <div class="squad-row">${SQUAD.map(([id,nm,say],i)=>`<button class="squad-av" type="button" data-squad="${i}" data-say="${say}" aria-label="${nm}">${avh(id,'squadav')}<span class="squad-bub" role="status"></span></button>`).join('')}</div>
+  </div></div>`,{screen:'home'});
   frStrip();
 }
 function profileForm(first){
