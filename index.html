@@ -69,16 +69,18 @@ html:root,html:root body{background:#0B1405!important}
 <body>
 <div id="dd-intro" class="dd-intro" aria-hidden="true"><span class="dd-stripe"></span><span class="dd-word">دغدغ</span><span class="dd-st s1"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M13.2 2 4.4 13.6h5.8l-.9 8.4 8.9-12.1h-5.9z" fill="#A6F03B"/></svg></span><span class="dd-st s2"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.2" fill="none" stroke="#A6F03B" stroke-width="2.4"/><circle cx="8.6" cy="8.6" r="1.75" fill="#A6F03B"/><circle cx="12" cy="12" r="1.75" fill="#A6F03B"/><circle cx="15.4" cy="15.4" r="1.75" fill="#A6F03B"/></svg></span><span class="dd-st s3"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 2.4l2.95 6 6.55.95-4.75 4.6 1.15 6.5L12 17.4l-5.9 3.05 1.15-6.5L2.5 9.35 9.05 8.4z" fill="#A6F03B"/></svg></span><span class="dd-st s4">يلا!</span></div>
 <script>(function(){var el=document.getElementById('dd-intro');if(!el)return;
-var hard=setTimeout(function(){try{el.remove()}catch(e){}},2400);
+var hard=setTimeout(function(){try{el.remove()}catch(e){}},2600);
 try{if(sessionStorage.getItem('dd_intro')==='1'){clearTimeout(hard);el.remove();return}sessionStorage.setItem('dd_intro','1')}catch(e){}
 try{var done=false;
 function end(){if(done)return;done=true;clearTimeout(hard);try{el.remove()}catch(e){}}
 function go(){if(done)return;el.classList.add('dd-go');setTimeout(end,460)}
+function ready(){return !!document.querySelector('.app-shell')||document.querySelectorAll('#app *').length>40}
+var t0=Date.now();
 el.classList.add('dd-live');
 el.addEventListener('click',end,{passive:true});
 el.addEventListener('touchstart',end,{passive:true});
 el.addEventListener('animationend',function(ev){if(ev.animationName==='ddLift')end()});
-setTimeout(go,1010)}catch(e){clearTimeout(hard);try{el.remove()}catch(_){}}})();</script>
+setTimeout(function(){ (function chk(){if(done)return;if(ready()||Date.now()-t0>880){go();return}requestAnimationFrame(chk)})() },1010)}catch(e){clearTimeout(hard);try{el.remove()}catch(_){}}})();</script>
 <noscript>
 <div dir="rtl" style="min-height:100vh;background:#0B1405;color:#EAFED6;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;padding:28px 20px;line-height:1.9">
   <h1 style="color:#A6F03B;font-size:24px;margin:0 0 10px">دغدغ | لعبة الأسئلة الجماعية</h1>
