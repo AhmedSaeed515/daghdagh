@@ -47,7 +47,7 @@ function shell(inner,{back=true,nav=false,title='',scrollKey=''}={}){
   const snd=store.get('sound',true);
   const head=back
     ? '<button class="toggle-btn" data-act="back" aria-label="رجوع">→</button><div class="brand-badge">'+(title||'دغدغ')+'</div><div class="topbar-gap"></div>'
-    : '<div class="brand-badge">'+(title||'دغدغ')+'</div><div class="top-actions"><button class="toggle-btn active" data-act="arcade" type="button" aria-label="تشغيل أو إيقاف الحركة"><span>حركة</span></button><button class="toggle-btn'+(snd?' active':'')+'" data-act="sound" type="button" aria-label="تشغيل أو إيقاف الصوت"><span>صوت</span></button><button class="toggle-btn active" data-act="themecycle" type="button" aria-label="غيّر لون اللعبة"><span>لون</span></button></div>';
+    : '<div class="brand-badge">'+(title||'دغدغ')+'</div><div class="top-actions"><button class="toggle-btn active" data-act="themecycle" type="button" aria-label="غيّر ثيم اللعبة"><i class="theme-wheel" aria-hidden="true"></i><span>ثيم</span></button><button class="toggle-btn active" data-act="arcade" type="button" aria-label="تشغيل أو إيقاف الحركة"><span>حركة</span></button><button class="toggle-btn'+(snd?' active':'')+'" data-act="sound" type="button" aria-label="تشغيل أو إيقاف الصوت"><span>صوت</span></button></div>';
   _a.innerHTML='<div class="bg-sparkles" aria-hidden="true"></div>'
     +'<div class="ticker-wrap" aria-hidden="true">'+v3track('ticker-track',V3_TOP)+'</div>'
     +'<header class="top-bar">'+head+'</header>'
@@ -623,8 +623,9 @@ function refShell(inner,{screen='home'}={}){
   _a.innerHTML='<div class="bg-sparkles" aria-hidden="true"></div>'
    +'<div class="ticker-wrap" aria-hidden="true">'+v3track('ticker-track',V3_TOP)+'</div>'
    +'<header class="top-bar"><div class="brand-badge">دغدغ</div><div class="top-actions">'
+   +'<button class="toggle-btn active" data-act="themecycle" type="button" aria-label="غيّر ثيم اللعبة"><i class="theme-wheel" aria-hidden="true"></i><span>ثيم</span></button>'
    +'<button class="toggle-btn active" data-act="arcade" type="button" aria-label="تشغيل أو إيقاف الحركة"><span>حركة</span></button>'
-   +'<button class="toggle-btn'+(snd?' active':'')+'" data-act="sound" type="button" aria-label="تشغيل أو إيقاف الصوت"><span>صوت</span></button><button class="toggle-btn active" data-act="themecycle" type="button" aria-label="غيّر لون اللعبة"><span>لون</span></button>'
+   +'<button class="toggle-btn'+(snd?' active':'')+'" data-act="sound" type="button" aria-label="تشغيل أو إيقاف الصوت"><span>صوت</span></button>'
    +'</div></header>'
    +'<main class="screens-wrap"><section class="screen active" id="screen-'+screen+'">'+inner+'</section></main>'
    +'<div class="ticker-bottom" aria-hidden="true">'+v3track('ticker-track-rev',V3_BOT)+'</div>'
