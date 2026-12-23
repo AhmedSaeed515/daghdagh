@@ -107,7 +107,7 @@ function editMe(){
   if(!room||!S||S.ph!=='lobby')return;ddStyle();
   const AV=(window.DD_AV20_IDS||window.DD_AV25_IDS||[]).slice();let cur=avOK(ME.av);
   const d=document.createElement('div');d.className='ddc';d.setAttribute('role','dialog');
-  const draw=()=>{d.innerHTML='<div class="epf"><h3>تعديل بروفايلي</h3><input id="epn" maxlength="14" autocomplete="off" placeholder="اسمك" value="'+esc(ME.name)+'"><div class="avgrid epg">'+AV.map(a=>'<button type="button" class="avb '+(a===cur?'on':'')+'" data-a="'+esc(a)+'" aria-label="'+esc((window.AVNAME||{})[a]||'')+'">'+window.AVSVG[a]+'</button>').join('')+'</div><p class="epm" id="epm"></p><button type="button" class="y">حفظ</button><button type="button" class="n">إلغاء</button></div>';};
+  const draw=()=>{d.innerHTML='<div class="epf"><h3>تعديل بروفايلي</h3><input id="epn" maxlength="14" autocomplete="off" placeholder="اسمك" value="'+esc(ME.name)+'"><div class="avgrid epg">'+AV.map(a=>'<button type="button" class="avb '+(a===cur?'on':'')+'" data-a="'+esc(a)+'" aria-label="'+esc((window.DD_AV20_BY_ID&&window.DD_AV20_BY_ID[a]?window.DD_AV20_BY_ID[a].name:'')||'')+'">'+(window.avh?window.avh(a,'avb-art'):'')+'</button>').join('')+'</div><p class="epm" id="epm"></p><button type="button" class="y">حفظ</button><button type="button" class="n">إلغاء</button></div>';};
   draw();
   d.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
