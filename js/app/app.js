@@ -47,7 +47,7 @@ function shell(inner,{back=true,nav=false,title='',scrollKey=''}={}){
   const snd=store.get('sound',true);
   const head=back
     ? '<button class="toggle-btn" data-act="back" aria-label="رجوع">→</button><div class="brand-badge">'+(title||'دغدغ')+'</div><div class="topbar-gap"></div>'
-    : '<div class="brand-badge">'+(title||'دغدغ')+'</div><div class="top-actions"><button class="toggle-btn active" data-act="arcade" type="button" aria-label="تشغيل أو إيقاف الحركة"><span>حركة</span></button><button class="toggle-btn'+(snd?' active':'')+'" data-act="sound" type="button" aria-label="تشغيل أو إيقاف الصوت"><span>صوت</span></button><button class="toggle-btn active" data-act="themecycle" type="button" aria-label="غيّر لون اللعبة"><span>لون</span></button></div>';
+    : '<div class="brand-badge">'+(title||'دغدغ')+'</div><div class="top-actions"><button class="toggle-btn active" data-act="themecycle" type="button" aria-label="غيّر ثيم اللعبة"><i class="theme-wheel" aria-hidden="true"></i><span>ثيم</span></button><button class="toggle-btn active" data-act="arcade" type="button" aria-label="تشغيل أو إيقاف الحركة"><span>حركة</span></button><button class="toggle-btn'+(snd?' active':'')+'" data-act="sound" type="button" aria-label="تشغيل أو إيقاف الصوت"><span>صوت</span></button></div>';
   _a.innerHTML='<div class="bg-sparkles" aria-hidden="true"></div>'
     +'<div class="ticker-wrap" aria-hidden="true">'+v3track('ticker-track',V3_TOP)+'</div>'
     +'<header class="top-bar">'+head+'</header>'
@@ -356,6 +356,7 @@ document.addEventListener('click',e=>{
   NXDIR=t.dataset.tab?'fade':(t.dataset.act==='back'?'back':'fwd');
   if(!t.dataset.pick&&!t.dataset.bv&&!t.dataset.o)sfx.tap();
   if(t.dataset.pf)return pfClick(t);
+  if(t.dataset.squad!==undefined)return squadSay(t);
   if(t.dataset.tab){const k=t.dataset.tab;if(k==='home')return home();if(k==='cats')return catsBrowser({get:()=>CFG.cats,set:c=>{CFG.cats=c;store.set('cats',c);},onDone:()=>home(),tab:'cats'});if(k==='online')return openOnline();if(k==='friends')return FR.open();if(k==='me')return profileView();return;}
   if(t.dataset.catf!==undefined){catF=t.dataset.catf;return catsView();}
   if(t.dataset.catt){const c=t.dataset.catt,sel=catBr.get();const i=sel.indexOf(c);if(i>=0){sel.splice(i,1);}else{if(sel.length>=MAXCATS){const sc=document.getElementById('catcount');if(sc){sc.textContent='الحد الأقصى '+MAXCATS+' فئات';setTimeout(()=>catsSync(),1400);}return;}sel.push(c);}catBr.set(sel);return catsSync();}
@@ -624,8 +625,9 @@ function refShell(inner,{screen='home'}={}){
   _a.innerHTML='<div class="bg-sparkles" aria-hidden="true"></div>'
    +'<div class="ticker-wrap" aria-hidden="true">'+v3track('ticker-track',V3_TOP)+'</div>'
    +'<header class="top-bar"><div class="brand-badge">دغدغ</div><div class="top-actions">'
+   +'<button class="toggle-btn active" data-act="themecycle" type="button" aria-label="غيّر ثيم اللعبة"><i class="theme-wheel" aria-hidden="true"></i><span>ثيم</span></button>'
    +'<button class="toggle-btn active" data-act="arcade" type="button" aria-label="تشغيل أو إيقاف الحركة"><span>حركة</span></button>'
-   +'<button class="toggle-btn'+(snd?' active':'')+'" data-act="sound" type="button" aria-label="تشغيل أو إيقاف الصوت"><span>صوت</span></button><button class="toggle-btn active" data-act="themecycle" type="button" aria-label="غيّر لون اللعبة"><span>لون</span></button>'
+   +'<button class="toggle-btn'+(snd?' active':'')+'" data-act="sound" type="button" aria-label="تشغيل أو إيقاف الصوت"><span>صوت</span></button>'
    +'</div></header>'
    +'<main class="screens-wrap"><section class="screen active" id="screen-'+screen+'">'+inner+'</section></main>'
    +'<div class="ticker-bottom" aria-hidden="true">'+v3track('ticker-track-rev',V3_BOT)+'</div>'
@@ -672,6 +674,29 @@ function games(){
     if(g.fullWidth)return '<button type="button" class="'+cls+'" data-act="pickmode" data-v="'+g.k+'"><div class="card-meta">'+top+'<h3 class="card-title">'+g.title+'</h3><p class="card-desc">'+g.desc+'</p></div><div class="card-art">'+g.svg()+'</div></button>';
     return '<button type="button" class="'+cls+'" data-act="pickmode" data-v="'+g.k+'"><div>'+top+'<h3 class="card-title">'+g.title+'</h3><p class="card-desc">'+g.desc+'</p></div><div class="card-art">'+g.svg(!g.lime)+'</div></button>';
   }).join('')}</div>`,{screen:'games'});
+}
+const SQUAD=[['king','الملك','يلا بينا!'],['detective','المحقق','مين هناك؟'],['astro','رائد الفضاء','جاهزين؟'],['pirate','القرصان','بلاش غش!'],['chef','الشيف','أحلى سهرة']];
+let squadT=null,squadRot=null,squadIdx=0;
+function squadBub(btn,txt,keep){
+  if(!keep)document.querySelectorAll('.squad-bub.on').forEach(b=>{b.classList.remove('on');b.textContent='';});
+  const bub=btn&&btn.querySelector('.squad-bub');if(!bub)return;
+  bub.textContent=txt||'';bub.classList.add('on');
+}
+function squadCycle(){
+  clearInterval(squadRot);
+  const step=()=>{
+    const avs=[...document.querySelectorAll('.squad-av')];
+    if(!avs.length){clearInterval(squadRot);return;}
+    const a=avs[squadIdx%avs.length],b=avs[(squadIdx+2)%avs.length];
+    squadBub(a,a.dataset.say);squadBub(b,b.dataset.say,1);
+    squadIdx+=1;
+  };
+  step();squadRot=setInterval(step,4000);
+}
+function squadSay(btn){
+  squadBub(btn,btn.dataset.say||'');
+  clearTimeout(squadT);squadT=setTimeout(()=>{document.querySelectorAll('.squad-bub.on').forEach(b=>b.classList.remove('on'));},1500);
+  clearInterval(squadRot);squadRot=setTimeout(squadCycle,2200);
 }
 function home(){
   clearTimer();G=null;if(typeof ONL!=='undefined'&&ONL)ONL.leave();
@@ -735,8 +760,17 @@ function home(){
     <button class="pill-sticker" data-act="howto" type="button">إزاي ألعب؟</button>
     ${INST_OFF?'':'<button class="pill-sticker" data-act="install" type="button">ثبّتها كتطبيق</button>'}
     <a class="pill-sticker" href="/about">عن اللعبة</a>
-  </div>`,{screen:'home'});
-  frStrip();
+  </div>
+  <div class="squad"><div class="squad-stage">
+    <span class="squad-pill">الشلّة جاهزة...</span>
+    <span class="squad-stick squad-stick-l">100% EGY</span>
+    <span class="squad-stick squad-stick-r">GG!</span>
+    <i class="squad-spark sq-s1"></i><i class="squad-spark sq-s2"></i><i class="squad-spark sq-s3"></i><i class="squad-spark sq-s4"></i>
+    <svg class="squad-bolt" viewBox="0 0 8 12" aria-hidden="true"><path d="M5 0 1 7h3l-1 5 4-7H4z"/></svg>
+    <div class="squad-row">${SQUAD.map(([id,nm,say],i)=>`<button class="squad-av" type="button" data-squad="${i}" data-say="${say}" aria-label="${nm}">${avh(id,'squadav')}<span class="squad-bub" role="status"></span></button>`).join('')}</div>
+    <div class="squad-floor" aria-hidden="true"></div>
+  </div></div>`,{screen:'home'});
+  frStrip();squadCycle();
 }
 function profileForm(first){
   clearTimer();if(typeof ONL!=='undefined'&&ONL)ONL.leave();
