@@ -1989,9 +1989,9 @@ html.motion-off .screens-wrap>section,.app-shell.motion-off .screens-wrap>sectio
 .join-card .arcade-btn.secondary:disabled:hover,.join-card .arcade-btn.secondary:disabled:active{transform:none!important}
 
 /* squad stage on the home screen (ported from Ahmed's squad-stage reference) */
-.dd-squad-wrap{padding:14px 0 6px;width:100%;max-width:440px;margin:0 auto}
+.dd-squad-wrap{padding:51px 0 6px;width:100%;max-width:440px;margin:0 auto}
 .dd-squad-stage{position:relative;padding:26px 10px 0;background:radial-gradient(circle at 50% 35%,var(--olive) 0%,var(--forest) 75%);border:2.5px dashed var(--olive);border-radius:20px;overflow:visible;box-shadow:0 6px 0 var(--ink)}
-.dd-squad-pill{position:absolute;top:-17px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--lime);border:3px solid var(--lime);border-radius:8px;padding:3px 18px;font-size:15px;font-weight:900;white-space:nowrap;box-shadow:0 4px 0 var(--ink),inset 0 0 0 2px var(--olive);z-index:6}
+.dd-squad-pill{position:absolute;top:-43.5px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--lime);border:3px solid var(--lime);border-radius:8px;padding:3px 18px;font-size:15px;font-weight:900;white-space:nowrap;box-shadow:0 4px 0 var(--ink),inset 0 0 0 2px var(--olive);z-index:6}
 .dd-stage-sticker{position:absolute;top:-10px;background:var(--lime);color:var(--ink);border:2.5px solid var(--ink);border-radius:7px;padding:2px 9px;font-size:11px;font-weight:900;letter-spacing:.3px;box-shadow:2px 3px 0 var(--ink);z-index:7;direction:ltr;unicode-bidi:isolate;animation:ddStickerFloat 2.8s ease-in-out infinite;will-change:transform}
 .dd-stage-sticker.left{left:-6px;transform:rotate(-9deg);animation-delay:0s}
 .dd-stage-sticker.right{right:-6px;transform:rotate(8deg);animation-delay:.7s}
