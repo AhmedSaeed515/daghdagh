@@ -1,11 +1,18 @@
-// Daghdagh service worker: no HTML/JS/CSS is ever cached. The site ships versioned query
-// strings, so the network is always the source of truth. The only thing kept offline is the
-// fallback shell shown when a navigation fails.
-const CACHE = 'dd-offline-v2';
-const OFFLINE = './offline';   // Cloudflare Pages serves offline.html at /offline (no redirect in the cache)
+// Daghdagh service worker: instant repeat opens without pinning an old build.
+// Navigation is network-first (the shell is always re-fetched and cached), static
+// assets are cache-first but every one of them is requested with a ?v= that changes
+// when the file changes, so a new version is a new URL and the old one is dropped.
+const CACHE = 'dd-cache-v3';
+const OFFLINE = './offline';
+const CORE_ASSETS = ['/', '/index.html', './offline', '/manifest.json'];
+const ASSET_RE = /\.(css|js|png|jpg|jpeg|svg|webp|woff|woff2|json)$/i;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll([OFFLINE])).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(c => Promise.all(CORE_ASSETS.map(u => c.add(u).catch(() => null))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', e => {
@@ -22,10 +29,32 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return;        // fonts, Supabase, ntfy go straight to the network
+  if (url.origin !== location.origin) return;   // fonts, Supabase, ntfy stay on the network
+
   if (req.mode === 'navigate') {
-    // network first; only a failed navigation falls back to the offline shell
-    e.respondWith(fetch(req, { cache: 'no-store' }).catch(() => caches.match(OFFLINE)));
+    e.respondWith(
+      fetch(req)
+        .then(res => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then(hit => hit || caches.match(OFFLINE)))
+    );
+    return;
   }
-  // every other same-origin request: untouched, straight to the network
+
+  if (ASSET_RE.test(url.pathname)) {
+    e.respondWith(
+      caches.match(req).then(hit => hit || fetch(req).then(res => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(() => hit))
+    );
+  }
 });
