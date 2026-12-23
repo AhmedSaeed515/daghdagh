@@ -24,8 +24,8 @@ function adopt(u){
   ls('lo3ba_pid',pidOf(u.uid));ls('lo3ba_acct',u.email||'حساب');
   var nm=u.displayName||'',ph=u.photoURL||'',av=/^av:/.test(ph)?ph.slice(3):'';
   var cn=jget('myname'),ca=jget('myav'),ch=false;
-  if(nm&&nm!==cn){jset('myname',nm.slice(0,14));ch=true;}
-  if(av&&av!==ca){jset('myav',av);ch=true;}
+  if(nm&&!cn){jset('myname',nm.slice(0,14));ch=true;}
+  if(av&&!ca){jset('myav',av);ch=true;}
   if((!nm&&cn)||(!av&&ca))push();
   if(ch&&!ls('lo3ba_adopted_'+u.uid)){ls('lo3ba_adopted_'+u.uid,'1');setTimeout(function(){location.reload();},50);}
   else ls('lo3ba_adopted_'+u.uid,'1');
