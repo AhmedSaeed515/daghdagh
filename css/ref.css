@@ -1139,6 +1139,7 @@
     }
 
     /* Toast */
+    /* .toast / .toast.show: محجوزة لمكوّن تنبيه موحّد — مفيش JS بيستخدمها حاليًا. سايبها زي ما هي بدل ما أشيلها. */
     .toast {
       position: fixed;
       top: 16px;
@@ -1983,3 +1984,34 @@ html[data-theme="blaze"] svg [stroke="#0B1405"],html[data-theme="cyber"] svg [st
   .screens-wrap>section.nx-fwd,.screens-wrap>section.nx-back,.screens-wrap>section.nx-fade{animation:none!important}
 }
 html.motion-off .screens-wrap>section,.app-shell.motion-off .screens-wrap>section,.motion-off .screens-wrap>section{animation:none!important}
+
+/* اتوبيس كومبليت — was re-emitted as an inline <style> on every render inside abView(); parsed once now */
+.abcard{display:flex;flex-direction:column;gap:10px;padding:12px}
+.abtop{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:8px 12px;box-shadow:0 0 0 1.5px rgba(11,20,5,.12)}
+.ablt{font-size:12px;font-weight:800;color:var(--drb-mut)}
+.abbig{width:46px;height:46px;border-radius:14px;background:var(--drb-ink,#0B1405);color:var(--drb-accent,#A6F03B);display:grid;place-items:center;font-size:26px;font-weight:900;line-height:1}
+.abrd{margin-inline-start:auto;font-weight:900;font-size:12.5px;color:var(--drb-mut);font-variant-numeric:tabular-nums}
+.abrows{display:flex;flex-direction:column;gap:7px}
+.abrow{display:flex;align-items:center;gap:8px;background:#fff;border-radius:13px;padding:6px 10px;box-shadow:0 0 0 1.5px rgba(11,20,5,.12)}
+.ablab{width:58px;flex:0 0 auto;font-weight:900;font-size:13px;color:var(--drb-ink,#0B1405)}
+.abin{flex:1;border:0;background:transparent;font:inherit;font-weight:800;font-size:15px;color:var(--drb-ink,#0B1405);min-width:0}
+.abin:focus{outline:none}
+.abplant{align-self:flex-start;font-size:12px}
+.abb{margin-top:2px}
+.abscore{display:flex;flex-direction:column;gap:7px;overflow:auto;max-height:52vh}
+.abline{background:#fff;border-radius:13px;padding:7px 10px;box-shadow:0 0 0 1.5px rgba(11,20,5,.12)}
+.abh{font-weight:900;font-size:12px;color:var(--drb-mut);margin-bottom:3px}
+.abans{display:flex;align-items:center;gap:6px;font-weight:900;font-size:13.5px}
+.abans small{margin-inline-start:auto;font-size:11px;font-weight:800;color:var(--drb-mut)}
+.pts{border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:900}
+.p10{background:#A6F03B;color:#0B1405}.p5{background:#FFD23F;color:#0B1405}.p0{background:#E4EFD5;color:#5D6B4E}
+.dim{color:var(--drb-mut)}
+.abans.rej b{text-decoration:line-through;color:var(--drb-mut)}
+.pwait{background:#EDF3E3;color:#6B7A5C}
+.abwarn{width:16px;height:16px;border-radius:50%;background:#FFD23F;color:#0B1405;font-size:11px;font-weight:900;display:grid;place-items:center}
+.abmk{margin-inline-start:6px;display:flex;gap:4px}
+.abmkb{width:26px;height:26px;border-radius:9px;border:0;font-weight:900;font-size:12px;line-height:1;display:grid;place-items:center;background:#EDF3E3;color:#5D6B4E}
+.abmkb.ok.on{background:#A6F03B;color:#0B1405}
+.abmkb.no.on{background:#F3C9C0;color:#8C2B1B}
+.abhint{font-size:11.5px;font-weight:800;color:var(--drb-mut);text-align:center}
+.abtot{margin:0}
