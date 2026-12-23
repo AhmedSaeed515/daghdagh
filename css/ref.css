@@ -70,7 +70,7 @@
         transparent 4px
       );
       pointer-events: none;
-      z-index: 60;
+      z-index: 5;
     }
 
     /* [NEW] Floating Background Pixel Sparkles */
@@ -140,7 +140,7 @@
       padding: 4px 0;
       overflow: hidden;
       white-space: nowrap;
-      z-index: 40;
+      z-index: 44;
       pointer-events: none;
     }
 
@@ -1615,7 +1615,7 @@ html.art.drb.nx .app-shell:not(#v3root) .art-result-page .pod .pbar{display:none
 html.art.drb.nx .app-shell:not(#v3root) .art-result-page .pod{padding-bottom:clamp(10px,1.4vw,16px)!important}
 html.art.drb.nx .app-shell:not(#v3root) .art-result-page .frest{background:transparent!important;border-radius:0!important;padding:0!important;max-height:none!important;overflow:visible!important;animation:none!important}
 html.art.drb.nx .app-shell:not(#v3root) .bg-sparkles{z-index:0!important;pointer-events:none!important}
-html.art.drb.nx .app-shell:not(#v3root)>.screens-wrap{position:relative!important;z-index:1!important}
+html.art.drb.nx .app-shell:not(#v3root)>.screens-wrap{position:relative!important;z-index:10!important}
 /* empty seats: dashed box with the remaining count, the file's own markup */
 html.art.drb.nx .app-shell:not(#v3root) .plist .empty{display:flex!important;align-items:center!important;justify-content:center!important;min-height:clamp(56px,8vw,84px)!important;background:transparent!important;border:2.5px dashed var(--olive)!important;border-radius:16px!important;color:var(--mint)!important;opacity:.75!important;font-size:clamp(12px,1.5vw,15px)!important;font-weight:800!important;padding:10px!important;margin-top:4px!important;box-shadow:none!important}
 html.art.drb.nx .app-shell:not(#v3root) .bg-sparkles{transform:none!important}
@@ -1894,9 +1894,8 @@ html.art.drb.nx .app-shell:not(#v3root) .rkbd{
   padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important;
 }
 
-/* celebration stays behind the marquees: nothing draws over the strips */
-html.art.drb.nx .app-shell:not(#v3root)>.ticker-wrap,
-html.art.drb.nx .app-shell:not(#v3root)>.ticker-bottom{z-index:200!important}
+/* phase 3: the strips sit in the documented stack (wrap 30, bottom 44), below the nav, toasts and particles */
+html.art.drb.nx .app-shell:not(#v3root)>.ticker-bottom{z-index:44!important}
 
 /* atobis card: pixel bus idles, wheels turn, smoke puffs, brakes on tap */
 @keyframes abIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
@@ -2018,3 +2017,25 @@ html.motion-off .screens-wrap>section,.app-shell.motion-off .screens-wrap>sectio
 
 /* فاز 2: لون مؤشر اللاعب الحالي من باليتة اللعبة */
 html.art.drb.nx .lg .art-round .sp.cur{border-color:#4A7C0E!important}
+
+/* ===== phase 3: the one z-index map for the whole app =====
+   0    #arcbg canvas (js/ui/arcade.js)
+   5    .app-shell::before scanlines (pointer-events:none)
+   10   .app-shell > .screens-wrap
+   25   .top-bar
+   30   .ticker-wrap
+   44   .app-shell > .ticker-bottom
+   45   .bottom-nav-wrap
+   50   #jreq join-request bar
+   60   #hpb host button
+   70   #ptr toast pill / #hpp players sheet
+   80   .overlay
+   90   .hntp rank-hint scrim
+   99   #updbn update bar / #invbn invite bar / .lga / .confetti
+   120  .toast
+   130  .turnflash
+   140  .px-confetti
+   150  .px-burst
+   99990 #dd-intro splash (left as shipped: Ahmed approved it, see phase 6)
+   99999 .ddc confirm dialog
+   Anything above 150 belongs to the splash and the confirm dialog only. */

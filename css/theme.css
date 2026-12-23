@@ -446,7 +446,7 @@ html,body{height:100%;overflow:hidden;position:fixed;width:100%;inset:0}
 #app.rr .roomc .code,#app.rr .pl{animation:none!important}
 
 /* turn change: full-screen colour flash (paired with a short haptic and a quiet tone) */
-.turnflash{position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:0;background:#ff4a36}
+.turnflash{position:fixed;inset:0;z-index:130;pointer-events:none;opacity:0;background:#ff4a36}
 .turnflash.go{animation:turnfl .5s ease-out 1}
 @keyframes turnfl{0%{opacity:0}18%{opacity:.68}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.turnflash.go{animation-duration:.25s}@keyframes turnfl{0%{opacity:0}25%{opacity:.28}100%{opacity:0}}}
