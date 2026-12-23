@@ -40,7 +40,10 @@
 <link rel="stylesheet" href="css/modes.css?v=133"><link rel="stylesheet" href="css/arcade.css?v=13"><link rel="stylesheet" href="css/anim.css?v=15">
 <link rel="stylesheet" href="css/art-shell.css?v=67">
 <link rel="stylesheet" href="css/drb.css?v=20">
-<script>try{document.documentElement.classList.add("drb","nx");var dl=document.createElement("link");dl.rel="stylesheet";dl.href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=Rubik:wght@400;500;600;700&display=swap";document.head.appendChild(dl);var dn=document.createElement("link");dn.rel="stylesheet";dn.href="css/next.css?v=130";document.head.appendChild(dn);var dr=document.createElement("link");dr.rel="stylesheet";dr.href="css/ref.css?v=60";document.head.appendChild(dr);}catch(e){}</script><script>try{var _t=localStorage.getItem('dd_theme');document.documentElement.setAttribute('data-theme',(_t==='blaze'||_t==='cyber'||_t==='lime')?_t:'lime');}catch(e){document.documentElement.setAttribute('data-theme','lime');}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&amp;family=Rubik:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="css/next.css?v=131">
+<link rel="stylesheet" href="css/ref.css?v=61">
+<script>try{document.documentElement.classList.add("drb","nx");}catch(e){}</script><script>try{var _t=localStorage.getItem('dd_theme');document.documentElement.setAttribute('data-theme',(_t==='blaze'||_t==='cyber'||_t==='lime')?_t:'lime');}catch(e){document.documentElement.setAttribute('data-theme','lime');}</script>
 <script>try{if(/[?&]theme=drb/.test(location.search)){document.documentElement.classList.add("drb");var dl=document.createElement("link");dl.rel="stylesheet";dl.href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=Rubik:wght@400;500;600;700&display=swap";document.head.appendChild(dl);}}catch(e){}</script>
 <script>try{if(JSON.parse(localStorage.getItem("lo3ba_arcade"))!==false)document.documentElement.classList.add("arc")}catch(e){document.documentElement.classList.add("arc")}</script><script>try{localStorage.removeItem("lo3ba_dark");document.documentElement.classList.remove("dk")}catch(e){}</script>
 <style>
@@ -74,7 +77,7 @@ try{if(sessionStorage.getItem('dd_intro')==='1'){clearTimeout(hard);el.remove();
 try{var done=false;
 function end(){if(done)return;done=true;clearTimeout(hard);try{el.remove()}catch(e){}}
 function go(){if(done)return;el.classList.add('dd-go');setTimeout(end,460)}
-function ready(){return !!document.querySelector('.app-shell')||document.querySelectorAll('#app *').length>40}
+function ready(){return document.documentElement.hasAttribute('data-booted')}
 var t0=Date.now();
 el.classList.add('dd-live');
 el.addEventListener('click',end,{passive:true});
@@ -89,96 +92,113 @@ setTimeout(function(){ (function chk(){if(done)return;if(ready()||Date.now()-t0>
   <p style="margin:0;font-size:15px;color:#A6F03B">اللعبة محتاجة جافاسكريبت شغّال في المتصفح. فعّل الجافاسكريبت وافتح <span style="direction:ltr;display:inline-block">daghdagh.pages.dev</span> تاني.</p>
 </div>
 </noscript>
-<div class="lg" dir="rtl"><div id="app" class="lg-app"></div></div>
+<div class="lg" dir="rtl"><div id="app" class="lg-app app-shell"><div class="bg-sparkles" aria-hidden="true"><svg class="bg-spark" style="left:1.2%;top:6%;animation-delay:0.0s" width="10" height="10" viewBox="0 0 10 10"><rect width="10" height="10" fill="#73B824"></rect></svg><svg class="bg-spark" style="left:95.6%;top:10%;animation-delay:0.7s" width="12" height="12" viewBox="0 0 12 12"><path d="M5 0h2v5h5v2H7v5H5V7H0V5h5z" fill="#A6F03B"></path></svg><svg class="bg-spark" style="left:1.6%;top:26%;animation-delay:1.4s" width="12" height="12" viewBox="0 0 12 12"><path d="M5 0h2v5h5v2H7v5H5V7H0V5h5z" fill="#A6F03B"></path></svg><svg class="bg-spark" style="left:95.9%;top:34%;animation-delay:2.1s" width="10" height="10" viewBox="0 0 10 10"><rect width="10" height="10" fill="#73B824"></rect></svg><svg class="bg-spark" style="left:1.3%;top:48%;animation-delay:2.8s" width="10" height="10" viewBox="0 0 10 10"><rect width="10" height="10" fill="#73B824"></rect></svg><svg class="bg-spark" style="left:95.7%;top:56%;animation-delay:3.5s" width="12" height="12" viewBox="0 0 12 12"><path d="M5 0h2v5h5v2H7v5H5V7H0V5h5z" fill="#A6F03B"></path></svg><svg class="bg-spark" style="left:1.8%;top:70%;animation-delay:4.2s" width="12" height="12" viewBox="0 0 12 12"><path d="M5 0h2v5h5v2H7v5H5V7H0V5h5z" fill="#A6F03B"></path></svg><svg class="bg-spark" style="left:95.5%;top:76%;animation-delay:4.9s" width="10" height="10" viewBox="0 0 10 10"><rect width="10" height="10" fill="#73B824"></rect></svg><svg class="bg-spark" style="left:1.1%;top:88%;animation-delay:5.6s" width="12" height="12" viewBox="0 0 12 12"><path d="M5 0h2v5h5v2H7v5H5V7H0V5h5z" fill="#A6F03B"></path></svg><svg class="bg-spark" style="left:95.8%;top:92%;animation-delay:6.3s" width="10" height="10" viewBox="0 0 10 10"><rect width="10" height="10" fill="#73B824"></rect></svg></div><div class="ticker-wrap" aria-hidden="true"><div class="ticker-track"><span class="tk">مين هيصيح الأول؟<b aria-hidden="true">•</b></span><span class="tk">كله بالـ 4 أرقام<b aria-hidden="true">•</b></span><span class="tk">بلاش غش يا نجم<b aria-hidden="true">•</b></span><span class="tk">الجو نار في دغدغ<b aria-hidden="true">•</b></span><span class="tk">مين هيصيح الأول؟<b aria-hidden="true">•</b></span><span class="tk">كله بالـ 4 أرقام<b aria-hidden="true">•</b></span><span class="tk">بلاش غش يا نجم<b aria-hidden="true">•</b></span><span class="tk">الجو نار في دغدغ<b aria-hidden="true">•</b></span><span class="tk">مين هيصيح الأول؟<b aria-hidden="true">•</b></span><span class="tk">كله بالـ 4 أرقام<b aria-hidden="true">•</b></span><span class="tk">بلاش غش يا نجم<b aria-hidden="true">•</b></span><span class="tk">الجو نار في دغدغ<b aria-hidden="true">•</b></span><span class="tk">مين هيصيح الأول؟<b aria-hidden="true">•</b></span><span class="tk">كله بالـ 4 أرقام<b aria-hidden="true">•</b></span><span class="tk">بلاش غش يا نجم<b aria-hidden="true">•</b></span><span class="tk">الجو نار في دغدغ<b aria-hidden="true">•</b></span></div></div><header class="top-bar"><div class="brand-badge">دغدغ</div><div class="top-actions"><button class="toggle-btn active" data-act="arcade" type="button" aria-label="تشغيل أو إيقاف الحركة"><span>حركة</span></button><button class="toggle-btn active" data-act="sound" type="button" aria-label="تشغيل أو إيقاف الصوت"><span>صوت</span></button></div></header><main class="screens-wrap"><section class="screen active nx-done" id="screen-login"><div class="login-card"><span class="sticker login-sticker-pos">يلا ندخل</span>
+  <div class="login-art" aria-hidden="true">
+            <svg viewBox="0 0 130 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="anim-key-pulse">
+              <rect x="20" y="28" width="44" height="44" rx="12" fill="#A6F03B" stroke="#0B1405" stroke-width="4"></rect>
+              <circle cx="42" cy="50" r="10" fill="#0B1405"></circle>
+              <rect x="64" y="42" width="48" height="16" rx="4" fill="#EAFED6" stroke="#0B1405" stroke-width="4"></rect>
+              <rect x="88" y="58" width="10" height="14" fill="#A6F03B" stroke="#0B1405" stroke-width="3"></rect>
+              <rect x="102" y="58" width="8" height="10" fill="#73B824" stroke="#0B1405" stroke-width="3"></rect>
+            </svg>
+          </div>
+  <h2 class="login-title">أهلاً بيك في دغدغ!</h2>
+  <p class="login-sub">سجّل دخول عشان اسمك وأفاتارك يفضلوا محفوظين وسط الشلّة.</p>
+  <div class="login-stack">
+    <button class="arcade-btn shimmer-fx" data-lga="google" type="button">ادخل بحساب جوجل</button>
+    <div id="lgaMsg" class="lga-msg"></div>
+    <button class="arcade-btn secondary" data-lga="open" type="button">ادخل بالإيميل</button>
+    <button class="guest-link" data-act="guest" type="button">كمّل من غير حساب</button>
+  </div></div></section></main><div class="ticker-bottom" aria-hidden="true"><div class="ticker-track-rev"><span class="tk">GG<b aria-hidden="true">•</b></span><span class="tk">كله تمام<b aria-hidden="true">•</b></span><span class="tk">مين الغدار؟<b aria-hidden="true">•</b></span><span class="tk">دغدغها<b aria-hidden="true">•</b></span><span class="tk">GG<b aria-hidden="true">•</b></span><span class="tk">كله تمام<b aria-hidden="true">•</b></span><span class="tk">مين الغدار؟<b aria-hidden="true">•</b></span><span class="tk">دغدغها<b aria-hidden="true">•</b></span><span class="tk">GG<b aria-hidden="true">•</b></span><span class="tk">كله تمام<b aria-hidden="true">•</b></span><span class="tk">مين الغدار؟<b aria-hidden="true">•</b></span><span class="tk">دغدغها<b aria-hidden="true">•</b></span><span class="tk">GG<b aria-hidden="true">•</b></span><span class="tk">كله تمام<b aria-hidden="true">•</b></span><span class="tk">مين الغدار؟<b aria-hidden="true">•</b></span><span class="tk">دغدغها<b aria-hidden="true">•</b></span></div></div><div class="bottom-nav-wrap" data-n="2"><nav class="bottom-nav" aria-label="التنقل الرئيسي"><button class="nav-item" data-tab="home" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v10h-5v-6h-2v6H6V11H3l9-8z"></path></svg><span>الرئيسية</span></button><button class="nav-item active" data-tab="me" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9zm-8 9c0-3.9 3.6-7 8-7s8 3.1 8 7H4z"></path></svg><span>حسابي</span></button></nav></div></div></div>
 
-<script src="js/data/numq.js?v=1"></script>
-<script src="js/data/names.js?v=1"></script>
-<script src="js/data/flags1.js?v=132"></script>
-<script src="js/data/flags2.js?v=132"></script>
-<script src="js/data/flags3.js?v=132"></script>
-<script src="js/data/avatars.js?v=132"></script>
-<script src="js/avatars.js?v=1"></script>
-<script src="js/data/countries-ar.js?v=1"></script>
-<script src="js/data/countries-geo.js?v=1"></script>
-<script src="js/data/countries-flags.js?v=1"></script>
-<script src="js/data/qx.js?v=134"></script>
-<script src="js/data/questions/qb2a.js?v=132"></script>
-<script src="js/data/questions/qb3a.js?v=132"></script>
-<script src="js/data/questions/qb4a.js?v=132"></script>
-<script src="js/data/questions/qb5a.js?v=132"></script>
-<script src="js/data/questions/qb6a.js?v=132"></script>
-<script src="js/data/questions/qb7a.js?v=132"></script>
-<script src="js/data/questions/qb8a.js?v=132"></script>
-<script src="js/data/questions/qb9a.js?v=132"></script>
-<script src="js/data/questions/qb10a.js?v=132"></script>
-<script src="js/data/questions/qb11a.js?v=132"></script>
-<script src="js/data/questions/qb12a.js?v=132"></script>
-<script src="js/data/questions/qb13a.js?v=132"></script>
-<script src="js/data/questions/qb14a.js?v=132"></script>
-<script src="js/data/questions/qb15a.js?v=132"></script>
-<script src="js/data/questions/qb16a.js?v=132"></script>
-<script src="js/data/questions/qb17a.js?v=132"></script>
-<script src="js/data/questions/qb18a.js?v=132"></script>
-<script src="js/data/questions/qb19a.js?v=132"></script>
-<script src="js/data/questions/qb20a.js?v=132"></script>
-<script src="js/data/questions/qb21a.js?v=132"></script>
-<script src="js/data/questions/qb22a.js?v=132"></script>
-<script src="js/data/questions/qb23a.js?v=132"></script>
-<script src="js/data/questions/qb24a.js?v=132"></script>
-<script src="js/data/questions/qb25a.js?v=132"></script>
-<script src="js/data/questions/qb25b.js?v=132"></script>
-<script src="js/data/questions/qb26a.js?v=132"></script>
-<script src="js/data/questions/qb27a.js?v=132"></script>
-<script src="js/data/questions/qb28a.js?v=132"></script>
-<script src="js/data/questions/qb29a.js?v=132"></script>
-<script src="js/data/questions/qb30a.js?v=132"></script>
-<script src="js/data/questions/qb31a.js?v=132"></script>
-<script src="js/data/questions/qb32a.js?v=132"></script>
-<script src="js/data/questions/qb33a.js?v=132"></script>
-<script src="js/data/questions/qb34a.js?v=132"></script>
-<script src="js/data/questions/qb35a.js?v=132"></script>
-<script src="js/data/questions/qb36a.js?v=132"></script>
-<script src="js/data/questions/qb37a.js?v=132"></script>
-<script src="js/data/questions/qb38a.js?v=132"></script>
-<script src="js/data/questions/qb39a.js?v=132"></script>
-<script src="js/data/questions/qb40a.js?v=132"></script>
-<script src="js/data/questions/qb41a.js?v=132"></script>
-<script src="js/data/questions/qb42a.js?v=132"></script>
-<script src="js/data/questions/qb43a.js?v=132"></script>
-<script src="js/data/questions/qtmdb.js?v=132"></script>
-<script src="js/data/questions/qfb1.js?v=132"></script>
-<script src="js/data/questions/qfb2.js?v=132"></script>
-<script src="js/data/questions/qfb3.js?v=132"></script>
-<script src="js/data/badwords.js?v=132"></script>
-<script src="js/data/imposter-words.js?v=132"></script>
-<script src="js/data/questions/qb1a.js?v=132"></script>
-<script src="js/data/questions/qb1b.js?v=132"></script>
-<script src="js/data/questions/qb1c.js?v=132"></script>
-<script src="js/data/extra-categories.js?v=132"></script>
-<script src="js/data/core-questions.js?v=132"></script>
-<script src="js/data/category-groups.js?v=132"></script>
-<script src="js/data/audit-fix.js?v=132"></script>
-<script src="js/lib/util.js?v=132"></script>
-<script src="js/lib/store.js?v=132"></script>
-<script src="js/lib/sound.js?v=132"></script>
-<script src="js/ui/logo.js?v=132"></script>
-<script src="js/game/question-picker.js?v=132"></script>
-<script src="js/game/report.js?v=132"></script>
-<script src="js/lib/qr.js?v=1"></script>
-<script src="js/lib/qr-img.js?v=1"></script>
-<script src="js/online/online.js?v=160"></script>
-<script src="js/online/friends.js?v=137"></script>
-<script src="js/modes/rank-lists.js?v=132"></script>
-<script src="js/modes/rank-lists4.js?v=1"></script>
-<script src="js/modes/modes.js?v=138"></script>
-<script src="js/modes/rank-lists2.js?v=2"></script>
-<script src="js/modes/rank-lists3.js?v=1"></script>
-<script src="js/modes/rank-clues.js?v=19"></script>
-<script src="js/auth/auth.js?v=132"></script>
-<script src="js/app/app.js?v=172"></script>
-<script src="js/main.js?v=134"></script>
-<script src="js/ui/icons.js?v=132"></script>
-<script src="js/ui/arcade.js?v=3"></script><script src="js/ui/ptr.js?v=2"></script><script src="js/ui/arcade-timer.js?v=9"></script><script src="js/ui/roomchip.js?v=1"></script>
-<script src="js/ui/turn-alert.js?v=1"></script>
+<script defer src="js/data/numq.js?v=1"></script>
+<script defer src="js/data/names.js?v=1"></script>
+<script defer src="js/data/flags1.js?v=132"></script>
+<script defer src="js/data/flags2.js?v=132"></script>
+<script defer src="js/data/flags3.js?v=132"></script>
+<script defer src="js/data/avatars.js?v=132"></script>
+<script defer src="js/avatars.js?v=1"></script>
+<script defer src="js/data/countries-ar.js?v=1"></script>
+<script defer src="js/data/countries-geo.js?v=1"></script>
+<script defer src="js/data/countries-flags.js?v=1"></script>
+<script defer src="js/data/qx.js?v=134"></script>
+<script defer src="js/data/questions/qb2a.js?v=132"></script>
+<script defer src="js/data/questions/qb3a.js?v=132"></script>
+<script defer src="js/data/questions/qb4a.js?v=132"></script>
+<script defer src="js/data/questions/qb5a.js?v=132"></script>
+<script defer src="js/data/questions/qb6a.js?v=132"></script>
+<script defer src="js/data/questions/qb7a.js?v=132"></script>
+<script defer src="js/data/questions/qb8a.js?v=132"></script>
+<script defer src="js/data/questions/qb9a.js?v=132"></script>
+<script defer src="js/data/questions/qb10a.js?v=132"></script>
+<script defer src="js/data/questions/qb11a.js?v=132"></script>
+<script defer src="js/data/questions/qb12a.js?v=132"></script>
+<script defer src="js/data/questions/qb13a.js?v=132"></script>
+<script defer src="js/data/questions/qb14a.js?v=132"></script>
+<script defer src="js/data/questions/qb15a.js?v=132"></script>
+<script defer src="js/data/questions/qb16a.js?v=132"></script>
+<script defer src="js/data/questions/qb17a.js?v=132"></script>
+<script defer src="js/data/questions/qb18a.js?v=132"></script>
+<script defer src="js/data/questions/qb19a.js?v=132"></script>
+<script defer src="js/data/questions/qb20a.js?v=132"></script>
+<script defer src="js/data/questions/qb21a.js?v=132"></script>
+<script defer src="js/data/questions/qb22a.js?v=132"></script>
+<script defer src="js/data/questions/qb23a.js?v=132"></script>
+<script defer src="js/data/questions/qb24a.js?v=132"></script>
+<script defer src="js/data/questions/qb25a.js?v=132"></script>
+<script defer src="js/data/questions/qb25b.js?v=132"></script>
+<script defer src="js/data/questions/qb26a.js?v=132"></script>
+<script defer src="js/data/questions/qb27a.js?v=132"></script>
+<script defer src="js/data/questions/qb28a.js?v=132"></script>
+<script defer src="js/data/questions/qb29a.js?v=132"></script>
+<script defer src="js/data/questions/qb30a.js?v=132"></script>
+<script defer src="js/data/questions/qb31a.js?v=132"></script>
+<script defer src="js/data/questions/qb32a.js?v=132"></script>
+<script defer src="js/data/questions/qb33a.js?v=132"></script>
+<script defer src="js/data/questions/qb34a.js?v=132"></script>
+<script defer src="js/data/questions/qb35a.js?v=132"></script>
+<script defer src="js/data/questions/qb36a.js?v=132"></script>
+<script defer src="js/data/questions/qb37a.js?v=132"></script>
+<script defer src="js/data/questions/qb38a.js?v=132"></script>
+<script defer src="js/data/questions/qb39a.js?v=132"></script>
+<script defer src="js/data/questions/qb40a.js?v=132"></script>
+<script defer src="js/data/questions/qb41a.js?v=132"></script>
+<script defer src="js/data/questions/qb42a.js?v=132"></script>
+<script defer src="js/data/questions/qb43a.js?v=132"></script>
+<script defer src="js/data/questions/qtmdb.js?v=132"></script>
+<script defer src="js/data/questions/qfb1.js?v=132"></script>
+<script defer src="js/data/questions/qfb2.js?v=132"></script>
+<script defer src="js/data/questions/qfb3.js?v=132"></script>
+<script defer src="js/data/badwords.js?v=132"></script>
+<script defer src="js/data/imposter-words.js?v=132"></script>
+<script defer src="js/data/questions/qb1a.js?v=132"></script>
+<script defer src="js/data/questions/qb1b.js?v=132"></script>
+<script defer src="js/data/questions/qb1c.js?v=132"></script>
+<script defer src="js/data/extra-categories.js?v=132"></script>
+<script defer src="js/data/core-questions.js?v=132"></script>
+<script defer src="js/data/category-groups.js?v=132"></script>
+<script defer src="js/data/audit-fix.js?v=132"></script>
+<script defer src="js/lib/util.js?v=132"></script>
+<script defer src="js/lib/store.js?v=132"></script>
+<script defer src="js/lib/sound.js?v=132"></script>
+<script defer src="js/ui/logo.js?v=132"></script>
+<script defer src="js/game/question-picker.js?v=132"></script>
+<script defer src="js/game/report.js?v=132"></script>
+<script defer src="js/lib/qr.js?v=1"></script>
+<script defer src="js/lib/qr-img.js?v=1"></script>
+<script defer src="js/online/online.js?v=160"></script>
+<script defer src="js/online/friends.js?v=137"></script>
+<script defer src="js/modes/rank-lists.js?v=132"></script>
+<script defer src="js/modes/rank-lists4.js?v=1"></script>
+<script defer src="js/modes/modes.js?v=138"></script>
+<script defer src="js/modes/rank-lists2.js?v=2"></script>
+<script defer src="js/modes/rank-lists3.js?v=1"></script>
+<script defer src="js/modes/rank-clues.js?v=19"></script>
+<script defer src="js/auth/auth.js?v=132"></script>
+<script defer src="js/app/app.js?v=172"></script>
+<script defer src="js/main.js?v=134"></script>
+<script defer src="js/ui/icons.js?v=132"></script>
+<script defer src="js/ui/arcade.js?v=3"></script><script defer src="js/ui/ptr.js?v=2"></script><script defer src="js/ui/arcade-timer.js?v=9"></script><script defer src="js/ui/roomchip.js?v=1"></script>
+<script defer src="js/ui/turn-alert.js?v=1"></script>
 </body>
 </html>

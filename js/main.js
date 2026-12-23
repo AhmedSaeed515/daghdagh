@@ -1,5 +1,6 @@
 // Entry point.
 boot();
+try{document.documentElement.setAttribute("data-booted","1")}catch(e){}
 if("serviceWorker" in navigator){
   const born=Date.now();let pending=false,reloaded=false;
   // Auto-reload only at breaks: home/tabs, or a standalone reveal/final screen. In an online room (a reload would leave it)
