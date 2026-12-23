@@ -81,5 +81,5 @@ function card(){
 }
 window.LGAuth={card:card,push:push,ready:function(){return ready;},user:function(){return user;},open:open,pidOf:pidOf};
 ls('lo3ba_acct',ls('lo3ba_acct'));
-window.addEventListener('load',function(){setTimeout(function(){load().then(function(){ready.then(function(u){ls('lo3ba_acct',u?(u.email||'حساب'):null);});});},800);});
+window.addEventListener('load',function(){setTimeout(function(){if(!ls('lo3ba_acct'))return;load().then(function(){ready.then(function(u){ls('lo3ba_acct',u?(u.email||'حساب'):null);});});},800);});
 })();

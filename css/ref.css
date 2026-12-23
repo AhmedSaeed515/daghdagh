@@ -1514,10 +1514,10 @@ html.art.drb.nx .app-shell:not(#v3root) .bg-sparkles{transform:none!important}
 
 
 @keyframes microGlitch {
-      0%, 92%, 100% { transform: rotate(-1.5deg) translate(0, 0); text-shadow: none; }
-      93.5% { transform: rotate(-1.5deg) translate(-2px, 1px); text-shadow: 2px 0 var(--green), -2px 0 var(--mint); }
-      95.5% { transform: rotate(-1.5deg) translate(2px, -1px); text-shadow: -2px 0 var(--green), 2px 0 var(--mint); }
-      97% { transform: rotate(-1.5deg) translate(0, 0); text-shadow: none; }
+      0%, 92%, 100% { transform: rotate(-1.5deg) translate(0, 0); }
+      93.5% { transform: rotate(-1.5deg) translate(-2px, 1px) skewX(-2deg); }
+      95.5% { transform: rotate(-1.5deg) translate(2px, -1px) skewX(2deg); }
+      97% { transform: rotate(-1.5deg) translate(0, 0); }
     }
 @keyframes screenIn {
       from { opacity: 0; transform: translateY(12px); }
