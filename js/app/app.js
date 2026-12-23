@@ -121,6 +121,7 @@ function pfClick(t){
     return;}
   if(k==='save'&&pfValid()){store.set('myname',PF.name);store.set('myav',PF.av);PF=null;if(window.LGAuth)LGAuth.push();if(window.FR&&FR.sync)FR.sync();return home();}
 }
+const INST_OFF=(()=>{try{return (matchMedia&&matchMedia('(display-mode: standalone)').matches)||(matchMedia&&matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true||/;\s*wv\)/.test(navigator.userAgent||'')||!!window.Capacitor||!!window.AndroidBridge;}catch(e){return false}})();
 const SLOGAN='العب، اتحدّى، دغدغ';
 const artPixel=`<svg class="art-pixel" aria-hidden="true" viewBox="0 0 160 128" shape-rendering="crispEdges"><path fill="#080808" d="M38 25h82v8h15v12h12v19h9v18h-8v14h-17v-8h-20v-8H52v8H31v8H14V82H6V64h9V45h12V33h11z"/><path fill="#fff" d="M40 36h80v8h12v11h10v18h-15l-7-8H44l-8 8H20V55h10V44h10z"/><path fill="#c6371a" d="M45 49h9v8h8v9h-8v8h-9v-8h-8v-9h8zM110 50h8v8h-8zm11 11h8v8h-8z"/><path fill="#080808" d="M70 52h6v5h-6zm14 0h6v5h-6z"/><path fill="#080808" d="M15 12h7v7h-7zm114 3h7v7h-7zM67 104h8v8h-8zM37 113h7v7h-7zM147 32h7v7h-7z"/><path fill="#fff" d="M58 16h6v6h-6zM108 103h6v6h-6z"/></svg>`;
 const JR=(()=>{const m=/[?&#]r=([1-4][A-Za-z2-9]{4})(?![A-Za-z0-9])/.exec(location.search+location.hash);return m?m[1].toUpperCase():''})();
@@ -146,7 +147,7 @@ function home(){
   <div class="htp" id="htp-code"><div class="coderow"><span class="cic">${IC.hash}</span><input id="ocode" maxlength="5" placeholder="اكتب كود الغرفة" autocomplete="off" spellcheck="false"></div><button class="cta" data-act="joincode">ادخل الغرفة</button></div>
   <div id="frstrip"></div>
   <p class="slg hstat" style="text-align:center;color:var(--mut);font-size:13px">${Q.length} سؤال • ${nc} فئة • سباق إجابات ورتّب القايمة مع صحابك أونلاين</p>
-  <div class="foot"><button class="link" data-act="howto">إزاي ألعب؟</button> · <button class="link" data-act="install">ثبّتها كتطبيق</button></div>`,{back:false,nav:true});
+  <div class="foot"><button class="link" data-act="howto">إزاي ألعب؟</button>${INST_OFF?'':' · <button class="link" data-act="install">ثبّتها كتطبيق</button>'}</div>`,{back:false,nav:true});
   frStrip();
 }
 function frStrip(){
@@ -730,7 +731,7 @@ function home(){
   <div id="frstrip"></div>
   <div class="home-pills">
     <button class="pill-sticker" data-act="howto" type="button">إزاي ألعب؟</button>
-    <button class="pill-sticker" data-act="install" type="button">ثبّتها كتطبيق</button>
+    ${INST_OFF?'':'<button class="pill-sticker" data-act="install" type="button">ثبّتها كتطبيق</button>'}
     <a class="pill-sticker" href="/about">عن اللعبة</a>
   </div>`,{screen:'home'});
   frStrip();
@@ -745,7 +746,7 @@ function profileForm(first){
   const extra=first?'':`<div class="theme-row"><div class="terminal-label">لونك في اللعبة</div><div class="theme-swatches">${DD_THEMES.map(k=>`<button class="theme-sw sw-${k}${_th===k?' on':''}" data-act="theme" data-v="${k}" type="button" aria-label="${k==='lime'?'أخضر':k==='blaze'?'برتقالي':'أزرق'}"></button>`).join('')}</div></div>
   <div class="mode-switch" style="margin-top:18px">
     <button class="mode-btn" data-act="friends" type="button">صحابي</button>
-    <button class="mode-btn" data-act="install" type="button">ثبّت التطبيق</button>
+    ${INST_OFF?'':'<button class="mode-btn" data-act="install" type="button">ثبّت التطبيق</button>'}
     <button class="mode-btn" data-act="howto" type="button">إزاي ألعب؟</button>
     <button class="mode-btn" data-act="arcade" type="button">الخلفية المتحركة</button>
     <button class="mode-btn" data-act="sound" type="button">الصوت</button>
