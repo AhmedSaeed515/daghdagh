@@ -758,14 +758,14 @@ function profileForm(first){
         <div class="preview-tag">جاهز يخش أوضة ويصيح</div></div></div>
       <div class="terminal-input-wrap"><label class="terminal-label" for="pfname">اسمك في اللعب</label>
         <input class="terminal-input" id="pfname" type="text" maxlength="14" placeholder="اكتب اسمك..." value="${esc(PF.name||'')}" /></div>
-      <button class="arcade-btn shimmer-fx" id="pfsave" data-pf="save" type="button" ${PF.name&&PF.av?'':'disabled'}>يلا نبدأ!</button>
-      ${extra}
     </div>
     <div class="pf-col">
       <div class="terminal-label" style="margin-bottom:8px;">اختار أفاتار (${AVS.length} شخصية)</div>
       <div class="avatar-grid">${tiles}</div>
+      <button class="arcade-btn shimmer-fx" id="pfsave" data-pf="save" type="button" ${PF.name&&PF.av?'':'disabled'}>${first?'يلا نبدأ!':'حفظ'}</button>
     </div>
-  </div>`,{screen:first?'login':'profile'});
+  </div>
+  ${extra}`,{screen:first?'login':'profile'});
   const nm=document.getElementById('pfname');
   if(nm)nm.addEventListener('input',()=>{PF.name=nm.value.trim().slice(0,14);const pv=document.getElementById('v3pname');if(pv)pv.textContent=PF.name||'نجم دغدغ';const sv=document.getElementById('pfsave');if(sv)sv.disabled=!(PF.name&&PF.av);});
 }
