@@ -15,6 +15,9 @@ function merge(){
   try{if(window.QX&&QX.rows&&QX.rows.length){Q.push.apply(Q,QX.rows);Object.assign(CATS,QX.cats);}}catch(e){}
   try{if(window.__ddAuditFix)window.__ddAuditFix();}catch(e){}
   ready=true;window.__bankReady=true;note(false);
+  /* the home screen painted before the banks landed: refresh its question count */
+  try{var sp=document.querySelectorAll('.home-hero .sticker');for(var i=0;i<sp.length;i++){if(/سؤال/.test(sp[i].textContent))sp[i].textContent=Q.length+' سؤال • '+Object.keys(CATS).length+' فئة';}}catch(e){}
+
   var el=pending;pending=null;
   if(el){try{el.click();}catch(e){}}
 }
