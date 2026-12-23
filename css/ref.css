@@ -117,7 +117,7 @@
       gap: 20px;
       font-size: 12px;
       font-weight: 900;
-      animation: tickerScroll 18s linear infinite;
+      animation: tickerScroll 36s linear infinite;
     }
 
     @keyframes tickerScroll {
@@ -150,7 +150,7 @@
       gap: 18px;
       font-size: 10.5px;
       font-weight: 900;
-      animation: tickerScrollRev 14s linear infinite;
+      animation: tickerScrollRev 28s linear infinite;
     }
 
     @keyframes tickerScrollRev {
@@ -1746,8 +1746,8 @@ html.art.drb.nx .app-shell:not(#v3root) .bg-sparkles{transform:none!important}
 html.art.drb.nx .app-shell .screen.active:not(.nx-done){animation:screenIn .28s cubic-bezier(.22,1,.36,1) forwards!important}
 html.art.drb.nx .app-shell .brand-badge{animation:microGlitch 5.5s ease-in-out infinite}
 html.art.drb.nx .app-shell .bg-spark{animation:floatSpark 7s ease-in-out infinite}
-html.art.drb.nx .app-shell .ticker-track{animation:tickerScroll 18s linear infinite!important}
-html.art.drb.nx .app-shell .ticker-track-rev{animation:tickerScrollRev 14s linear infinite!important}
+html.art.drb.nx .app-shell .ticker-track{animation:tickerScroll 36s linear infinite!important}
+html.art.drb.nx .app-shell .ticker-track-rev{animation:tickerScrollRev 28s linear infinite!important}
 html.art.drb.nx .app-shell .screen.active .game-card,html.art.drb.nx .app-shell .screen.active .gc{animation:cardPopIn .42s cubic-bezier(.22,1,.36,1) forwards}
 html.art.drb.nx .app-shell .screen.active .gc:nth-child(1){animation-delay:.03s}
 html.art.drb.nx .app-shell .screen.active .gc:nth-child(2){animation-delay:.07s}
@@ -1969,8 +1969,8 @@ html[data-theme="blaze"] svg [stroke="#0B1405"],html[data-theme="cyber"] svg [st
 .ticker-track .tk,.ticker-track-rev .tk{display:inline-flex;align-items:center;gap:20px;padding-inline-end:20px;flex:0 0 auto}
 .ticker-track-rev .tk{gap:18px;padding-inline-end:18px}
 .ticker-track .tk b,.ticker-track-rev .tk b{font:inherit;font-weight:900}
-@keyframes tickerScroll{0%{transform:translateX(0)}100%{transform:translateX(25%)}}
-@keyframes tickerScrollRev{0%{transform:translateX(25%)}100%{transform:translateX(0)}}
+@keyframes tickerScroll{0%{transform:translateX(-25%)}100%{transform:translateX(0)}}
+@keyframes tickerScrollRev{0%{transform:translateX(0)}100%{transform:translateX(-25%)}}
 
 /* screen transitions: deeper slides in from the left in RTL, back reverses it, tabs cross-fade */
 @keyframes nxFwd{from{transform:translateX(-20px);opacity:.4}to{transform:translateX(0);opacity:1}}

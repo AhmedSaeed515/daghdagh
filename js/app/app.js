@@ -601,8 +601,8 @@ const V3GAMES = [
       }
     ];
 
-const V3_TOP=['مين هيصيح الأول؟','كله بالـ 4 أرقام','بلاش غش يا نجم','الجو نار في دغدغ'];
-const V3_BOT=['GG','كله تمام','مين الغدار؟','دغدغها'];
+const V3_TOP=['مين هيصيح الأول؟','كله بالـ 5 أرقام','بلاش غش يا نجم','الجو نار في دغدغ','مين هيعرفها؟','شد حيلك يا بطل','الوقت بيجري','كل نقطة بتحسب'];
+const V3_BOT=['GG','كله تمام','مين الغدار؟','دغدغها','يلا بينا','شغل مخك','مفيش وقت','حلو كده'];
 function v3track(cls,list){let o='';for(let r=0;r<4;r++)for(const p of list)o+='<span class="tk">'+p+'<b aria-hidden="true">•</b></span>';return '<div class="'+cls+'">'+o+'</div>';}
 function v3nav(active){
   if(active==='profile'||active==='login')active='me';
