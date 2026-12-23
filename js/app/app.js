@@ -30,7 +30,7 @@ function nxEnter(a){
   const sec=a.querySelector('.screens-wrap>section');if(!sec)return;
   sec.classList.add('nx-done');
   const box=sec.querySelector('.scin')||sec;
-  const fc=box.firstElementChild?box.firstElementChild.className:'';
+  const fc=(box.firstElementChild?box.firstElementChild.className:'').replace(/\ban(?:in|join)\b/g,'').replace(/\s+/g,' ').trim();
   const key=(sec.id||'')+'|'+sec.className+'|'+fc;
   const prev=NXLAST;NXLAST=key;
   if(!prev||prev===key)return;
