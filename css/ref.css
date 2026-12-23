@@ -70,7 +70,7 @@
         transparent 4px
       );
       pointer-events: none;
-      z-index: 5;
+      z-index: 60;
     }
 
     /* [NEW] Floating Background Pixel Sparkles */
@@ -93,7 +93,10 @@
       animation: floatSpark 7s ease-in-out infinite;
     }
 
-    
+    @keyframes floatSpark {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); opacity: 0.25; }
+      50% { transform: translateY(-20px) rotate(16deg) scale(1.25); opacity: 0.75; }
+    }
 
     /* Gen Z Y2K Scrolling Ticker Marquee */
     .ticker-wrap {
@@ -117,7 +120,10 @@
       animation: tickerScroll 18s linear infinite;
     }
 
-    
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50%); }
+    }
 
     /* [NEW] Reverse Counter-Marquee right above Bottom Nav */
     .ticker-bottom {
@@ -134,7 +140,7 @@
       padding: 4px 0;
       overflow: hidden;
       white-space: nowrap;
-      z-index: 44;
+      z-index: 40;
       pointer-events: none;
     }
 
@@ -147,7 +153,10 @@
       animation: tickerScrollRev 14s linear infinite;
     }
 
-    
+    @keyframes tickerScrollRev {
+      0% { transform: translateX(50%); }
+      100% { transform: translateX(0); }
+    }
 
     /* Top Bar */
     .top-bar {
@@ -175,7 +184,12 @@
       animation: microGlitch 5.5s infinite;
     }
 
-    
+    @keyframes microGlitch {
+      0%, 92%, 100% { transform: rotate(-1.5deg) translate(0, 0); text-shadow: none; }
+      93.5% { transform: rotate(-1.5deg) translate(-2px, 1px); text-shadow: 2px 0 var(--green), -2px 0 var(--mint); }
+      95.5% { transform: rotate(-1.5deg) translate(2px, -1px); text-shadow: -2px 0 var(--green), 2px 0 var(--mint); }
+      97% { transform: rotate(-1.5deg) translate(0, 0); text-shadow: none; }
+    }
 
     .top-actions {
       display: flex;
@@ -236,7 +250,10 @@
       animation: screenIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     /* Stickers & Reusable Arcade Components */
     .sticker {
@@ -276,7 +293,10 @@
       animation: stickerWiggle 3.1s ease-in-out infinite;
     }
     .orbit-sticker.delay { animation-delay: 1.4s; }
-    
+    @keyframes stickerWiggle {
+      0%, 100% { transform: rotate(-7deg) translateY(0); }
+      50% { transform: rotate(6deg) translateY(-5px); }
+    }
 
     /* [NEW] Shimmer Foil Sweep */
     .shimmer-fx {
@@ -297,7 +317,10 @@
       transform: translateX(-125%);
       animation: shimmerSweep 4.8s ease-in-out infinite;
     }
-    
+    @keyframes shimmerSweep {
+      0%, 62% { transform: translateX(-125%); }
+      100% { transform: translateX(125%); }
+    }
 
     .arcade-btn {
       width: 100%;
@@ -361,7 +384,8 @@
       box-shadow: 5px 5px 0 var(--olive);
       display: flex;
       align-items: center;
-      justify-content: space-between;;
+      justify-content: space-between;
+      gap: 10px;
       position: relative;
       overflow: hidden;
     }
@@ -391,7 +415,8 @@
     }
 
     .home-title {
-      margin: 0 0 10px;;
+      margin: 0 0 10px;
+      font-size: 32px;
       font-weight: 900;
       line-height: 1.1;
       color: var(--mint);
@@ -403,7 +428,9 @@
       color: var(--lime);
     }
 
-    .home-hero-art {;;
+    .home-hero-art {
+      width: 132px;
+      height: 118px;
       flex: none;
       position: relative;
       z-index: 2;
@@ -831,7 +858,11 @@
       animation: avatarBounce 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    
+    @keyframes avatarBounce {
+      0% { transform: scale(0.85); }
+      55% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
 
     /* ===========================
        SPLASH & LOBBY OVERLAYS
@@ -853,7 +884,10 @@
       animation: fadeInOverlay 0.22s ease forwards;
     }
 
-    
+    @keyframes fadeInOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
 
     .splash-card {
       flex: 1;
@@ -882,7 +916,9 @@
       animation: globeSpin 18s linear infinite;
     }
 
-    
+    @keyframes splashPop {
+      to { transform: scale(1); }
+    }
 
     .splash-art {
       width: 160px;
@@ -930,7 +966,10 @@
       animation: fillBar 1.05s ease-out forwards;
     }
 
-    
+    @keyframes fillBar {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
 
     .lobby-header {
       display: flex;
@@ -1100,7 +1139,6 @@
     }
 
     /* Toast */
-    /* .toast / .toast.show: محجوزة لمكوّن تنبيه موحّد — مفيش JS بيستخدمها حاليًا. سايبها زي ما هي بدل ما أشيلها. */
     .toast {
       position: fixed;
       top: 16px;
@@ -1125,66 +1163,140 @@
     }
 
     /* [NEW] Tap Pixel Burst & Micro-Shake */
-    .px-burst {;;;;;;;
+    .px-burst {
+      position: fixed;
+      width: 9px;
+      height: 9px;
+      border: 2px solid var(--ink);
+      pointer-events: none;
+      z-index: 150;
+      animation: pxBurstOut 0.52s ease-out forwards;
     }
-    
+    @keyframes pxBurstOut {
+      to { transform: translate(var(--tx), var(--ty)) rotate(180deg) scale(0.15); opacity: 0; }
+    }
 
-    .px-confetti {;;;;;;;;
+    .px-confetti {
+      position: fixed;
+      top: -14px;
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--ink);
+      pointer-events: none;
+      z-index: 140;
+      animation: pxFall var(--dur, 1.3s) cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
     }
-    
+    @keyframes pxFall {
+      to { transform: translate(var(--dx, 0px), 105vh) rotate(var(--rot, 360deg)); opacity: 0.15; }
+    }
 
     .micro-shake {
       animation: microShake 0.26s ease;
     }
-    
+    @keyframes microShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      55% { transform: translateX(4px); }
+      80% { transform: translateX(-2px); }
+    }
 
     /* ===========================
        SVG IDLE ANIMATIONS
        =========================== */
-    
+    @keyframes cardPopIn {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
     .anim-float { animation: floatSlow 2.6s ease-in-out infinite; }
-    
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(-2deg); }
+    }
 
     .anim-spark { transform-origin: 70px 44px; animation: sparkPulse 1.4s ease-in-out infinite; }
-    
+    @keyframes sparkPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.65; }
+    }
 
     .anim-bolt { transform-origin: center; animation: boltPulse 1.3s ease-in-out infinite; }
-    
+    @keyframes boltPulse {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.1) translateY(-3px); }
+    }
     .anim-tick-1 { animation: tickWave 1.2s ease-in-out infinite 0s; }
     .anim-tick-2 { animation: tickWave 1.2s ease-in-out infinite 0.2s; }
     .anim-tick-3 { animation: tickWave 1.2s ease-in-out infinite 0.4s; }
-    
+    @keyframes tickWave {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 1; }
+    }
 
     .anim-needle { transform-origin: 60px 68px; animation: needleSwing 2.6s ease-in-out infinite; }
-    
+    @keyframes needleSwing {
+      0%, 100% { transform: rotate(-42deg); }
+      45% { transform: rotate(36deg); }
+      70% { transform: rotate(8deg); }
+    }
 
     .anim-qmark { transform-origin: 60px 22px; animation: floatQ 2.2s ease-in-out infinite; }
-    
+    @keyframes floatQ {
+      0%, 100% { transform: translateY(0); opacity: 1; }
+      50% { transform: translateY(-7px); opacity: 0.7; }
+    }
     .anim-blink { animation: blinkEye 3.4s infinite; }
-    
+    @keyframes blinkEye {
+      0%, 44%, 48%, 100% { opacity: 1; }
+      46% { opacity: 0; }
+    }
 
     .anim-rank-a { animation: rankSwapA 3s ease-in-out infinite; }
     .anim-rank-b { animation: rankSwapB 3s ease-in-out infinite; }
-    
-    
+    @keyframes rankSwapA {
+      0%, 35%, 100% { transform: translateY(0); }
+      50%, 85% { transform: translateY(24px); }
+    }
+    @keyframes rankSwapB {
+      0%, 35%, 100% { transform: translateY(0); }
+      50%, 85% { transform: translateY(-24px); }
+    }
 
     .anim-die-1 { transform-origin: 40px 52px; animation: dieTilt1 3.2s ease-in-out infinite; }
     .anim-die-2 { transform-origin: 80px 40px; animation: dieTilt2 3.2s ease-in-out infinite; }
-    
-    
+    @keyframes dieTilt1 {
+      0%, 70%, 100% { transform: rotate(-8deg) translateY(0); }
+      82% { transform: rotate(12deg) translateY(-6px); }
+      92% { transform: rotate(-14deg) translateY(-2px); }
+    }
+    @keyframes dieTilt2 {
+      0%, 70%, 100% { transform: rotate(10deg) translateY(0); }
+      82% { transform: rotate(-15deg) translateY(-7px); }
+      92% { transform: rotate(16deg) translateY(-2px); }
+    }
 
     .anim-tile-1 { transform-origin: 25px 49px; animation: tilePop 1.8s ease-in-out infinite 0s; }
     .anim-tile-2 { transform-origin: 60px 41px; animation: tilePop 1.8s ease-in-out infinite 0.3s; }
     .anim-tile-3 { transform-origin: 95px 49px; animation: tilePop 1.8s ease-in-out infinite 0.6s; }
-    
+    @keyframes tilePop {
+      0%, 60%, 100% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(-8px) scale(1.06); }
+    }
 
     .anim-globe-ring { transform-origin: 60px 54px; animation: globeSpin 6s linear infinite; }
     .anim-globe-pulse { transform-origin: 60px 54px; animation: radarPulse 2.4s ease-out infinite; }
-    
-    
+    @keyframes globeSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes radarPulse {
+      0% { transform: scale(0.7); opacity: 0.9; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
 
-    
+    @keyframes keyPulse {
+      0%, 100% { transform: scale(1) rotate(-4deg); }
+      50% { transform: scale(1.08) rotate(4deg); }
+    }
 
     /* Motion Off & Reduced Motion */
     .motion-off *,
@@ -1216,8 +1328,8 @@
     }
   
 /* ---- narrow breakage fixes (not design changes) ---- */
-
-
+@keyframes tickerScroll{0%{transform:translateX(-50%)}100%{transform:translateX(0)}}
+@keyframes tickerScrollRev{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 .home-hero{gap:10px}
 .home-hero-art{width:112px;height:104px}
 .home-title{font-size:27px;letter-spacing:0}
@@ -1252,8 +1364,8 @@ html.art.drb.nx .lg{background:var(--ink)!important}
 .app-shell>.ticker-wrap .ticker-track,.app-shell>.ticker-bottom .ticker-track-rev{display:flex!important;width:max-content!important;margin:0!important}
 /* lime cards keep ink type (the ported type colours are for the dark cards) */
 .screen .lime-card .card-title,.screen .lime-card .card-desc{color:var(--ink)!important}
-html.art.drb.nx .app-shell:not(#v3root) .lime-card .sticker-sm{;}
-html.art.drb.nx .app-shell:not(#v3root) .lime-card .player-badge{;}
+html.art.drb.nx .app-shell:not(#v3root) .lime-card .sticker-sm{background:var(--ink)!important;color:var(--lime)!important}
+html.art.drb.nx .app-shell:not(#v3root) .lime-card .player-badge{color:var(--ink)!important;border-color:var(--ink)!important}
 /* clear the fixed nav and the counter-marquee under the scrolling content */
 .screens-wrap{padding-bottom:170px!important}
 /* shell geometry: the strips never shrink, the screens area is the scroller, nothing sits under the fixed strips */
@@ -1270,33 +1382,33 @@ html.art.drb.nx .app-shell:not(#v3root) .lime-card .player-badge{;}
 .app-shell>.ticker-bottom.nobar{bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
 /* ---- room, question and results screens in the base language ---- */
 
-html.art.drb.nx .app-shell:not(#v3root) .roomc{background:linear-gradient(155deg,var(--forest),#12210B)!important;border:3px solid var(--green)!important;;box-shadow:5px 5px 0 var(--olive)!important;;}
+html.art.drb.nx .app-shell:not(#v3root) .roomc{background:linear-gradient(155deg,var(--forest),#12210B)!important;border:3px solid var(--green)!important;border-radius:22px!important;box-shadow:5px 5px 0 var(--olive)!important;padding:14px!important;text-align:center!important}
 html.art.drb.nx .app-shell:not(#v3root) .roomc small{display:block!important;font-size:11px!important;font-weight:800!important;color:var(--lime)!important}
-html.art.drb.nx .app-shell:not(#v3root) .roomc .code{font-family:var(--font-mono)!important;;font-weight:900!important;color:var(--mint)!important;letter-spacing:.14em!important;background:none!important;border:0!important;padding:4px 0!important}
-html.art.drb.nx .app-shell:not(#v3root) .roomc .rb3{;;;margin-top:10px!important}
-html.art.drb.nx .app-shell:not(#v3root) .rbb{;;;;;;;;;;;}
-html.art.drb.nx .app-shell:not(#v3root) .panel{background:var(--forest)!important;border:3px solid var(--olive)!important;;box-shadow:4px 4px 0 #050A02!important;}
-html.art.drb.nx .app-shell:not(#v3root) .panel h3{;;font-weight:900!important;;}
+html.art.drb.nx .app-shell:not(#v3root) .roomc .code{font-family:var(--font-mono)!important;font-size:34px!important;font-weight:900!important;color:var(--mint)!important;letter-spacing:.14em!important;background:none!important;border:0!important;padding:4px 0!important}
+html.art.drb.nx .app-shell:not(#v3root) .roomc .rb3{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin-top:10px!important}
+html.art.drb.nx .app-shell:not(#v3root) .rbb{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;background:var(--forest)!important;border:2.5px solid var(--olive)!important;border-radius:12px!important;color:var(--mint)!important;font-weight:900!important;font-size:12px!important;padding:9px 6px!important;box-shadow:3px 3px 0 #050A02!important}
+html.art.drb.nx .app-shell:not(#v3root) .panel{background:var(--forest)!important;border:3px solid var(--olive)!important;border-radius:20px!important;box-shadow:4px 4px 0 #050A02!important;padding:14px!important}
+html.art.drb.nx .app-shell:not(#v3root) .panel h3{color:var(--mint)!important;font-size:12.5px!important;font-weight:900!important;margin:10px 0 6px!important;opacity:.9!important}
 html.art.drb.nx .app-shell:not(#v3root) .hrow{display:flex!important;justify-content:space-between!important;align-items:center!important}
-html.art.drb.nx .app-shell:not(#v3root) .plist{display:grid!important;;}
-html.art.drb.nx .app-shell:not(#v3root) .pl{;;;;text-align:center!important;;font-size:11px!important;font-weight:800!important;overflow:hidden!important}
-html.art.drb.nx .app-shell:not(#v3root) .mlabel{;;;;;font-size:13px!important}
+html.art.drb.nx .app-shell:not(#v3root) .plist{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+html.art.drb.nx .app-shell:not(#v3root) .pl{background:var(--ink)!important;border:2px solid var(--olive)!important;border-radius:12px!important;padding:6px 4px!important;text-align:center!important;color:var(--mint)!important;font-size:11px!important;font-weight:800!important;overflow:hidden!important}
+html.art.drb.nx .app-shell:not(#v3root) .mlabel{display:flex!important;justify-content:space-between!important;align-items:center!important;color:var(--mint)!important;font-weight:900!important;font-size:13px!important}
 html.art.drb.nx .app-shell:not(#v3root) .chips{display:flex!important;gap:7px!important;overflow-x:auto!important;padding-bottom:2px!important}
-html.art.drb.nx .app-shell:not(#v3root) .chip{flex:0 0 auto!important;;;border-radius:999px!important;;font-size:11.5px!important;font-weight:800!important;padding:6px 11px!important}
-html.art.drb.nx .app-shell:not(#v3root) .chip.on{;;}
-html.art.drb.nx .app-shell:not(#v3root) .srow{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;;;;;;;;font-weight:800!important}
-html.art.drb.nx .app-shell:not(#v3root) .seg{;;background:var(--ink)!important;border:2px solid var(--olive)!important;;}
-html.art.drb.nx .app-shell:not(#v3root) .seg button{flex:1!important;background:none!important;border:0!important;;color:var(--mint)!important;font-weight:900!important;;}
+html.art.drb.nx .app-shell:not(#v3root) .chip{flex:0 0 auto!important;background:var(--forest)!important;border:2px solid var(--olive)!important;border-radius:999px!important;color:var(--mint)!important;font-size:11.5px!important;font-weight:800!important;padding:6px 11px!important}
+html.art.drb.nx .app-shell:not(#v3root) .chip.on{background:var(--lime)!important;border-color:var(--ink)!important;color:var(--ink)!important}
+html.art.drb.nx .app-shell:not(#v3root) .srow{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;background:var(--ink)!important;border:2px solid var(--olive)!important;border-radius:12px!important;padding:9px 11px!important;margin:7px 0!important;color:var(--mint)!important;font-size:12.5px!important;font-weight:800!important}
+html.art.drb.nx .app-shell:not(#v3root) .seg{display:flex!important;gap:6px!important;background:var(--ink)!important;border:2px solid var(--olive)!important;border-radius:12px!important;padding:4px!important}
+html.art.drb.nx .app-shell:not(#v3root) .seg button{flex:1!important;background:none!important;border:0!important;border-radius:9px!important;color:var(--mint)!important;font-weight:900!important;font-size:11.5px!important;padding:8px 6px!important}
 html.art.drb.nx .app-shell:not(#v3root) .seg button.on{background:var(--lime)!important;color:var(--ink)!important}
 html.art.drb.nx .app-shell:not(#v3root) .stepper{display:inline-flex!important;align-items:center!important;gap:8px!important}
 html.art.drb.nx .app-shell:not(#v3root) .stepper button{width:26px!important;height:26px!important;border-radius:8px!important;background:var(--forest)!important;border:2px solid var(--olive)!important;color:var(--lime)!important;font-weight:900!important}
-html.art.drb.nx .app-shell:not(#v3root) .warn{;;border-radius:12px!important;;;;}
+html.art.drb.nx .app-shell:not(#v3root) .warn{background:var(--ink)!important;border:2px dashed var(--olive)!important;border-radius:12px!important;padding:9px 11px!important;color:var(--mint)!important;font-size:12px!important;margin:8px 0!important}
 html.art.drb.nx .app-shell:not(#v3root) .btn{background:var(--lime)!important;color:var(--ink)!important;border:3px solid var(--ink)!important;border-radius:14px!important;box-shadow:4px 4px 0 var(--olive)!important;font-weight:900!important;font-size:15px!important;padding:11px 14px!important}
 html.art.drb.nx .app-shell:not(#v3root) .btn.ghost{background:var(--forest)!important;color:var(--mint)!important;border-color:var(--olive)!important;box-shadow:3px 3px 0 #050A02!important}
 html.art.drb.nx .app-shell:not(#v3root) .btn.sm{font-size:12px!important;padding:6px 10px!important;min-height:0!important}
-html.art.drb.nx .app-shell:not(#v3root) .qbox{background:var(--forest)!important;border:3px solid var(--green)!important;border-radius:18px!important;box-shadow:4px 4px 0 var(--olive)!important;padding:14px!important;color:var(--mint)!important;font-weight:900!important;;text-align:center!important;line-height:1.35!important}
+html.art.drb.nx .app-shell:not(#v3root) .qbox{background:var(--forest)!important;border:3px solid var(--green)!important;border-radius:18px!important;box-shadow:4px 4px 0 var(--olive)!important;padding:14px!important;color:var(--mint)!important;font-weight:900!important;font-size:18px!important;text-align:center!important;line-height:1.35!important}
 html.art.drb.nx .app-shell:not(#v3root) .opts{display:flex!important;flex-direction:column!important;gap:9px!important;margin-top:10px!important}
-html.art.drb.nx .app-shell:not(#v3root) .opt{background:var(--forest)!important;border:3px solid var(--olive)!important;border-radius:14px!important;color:var(--mint)!important;font-weight:900!important;;padding:13px 14px!important;box-shadow:3px 3px 0 #050A02!important;text-align:right!important}
+html.art.drb.nx .app-shell:not(#v3root) .opt{background:var(--forest)!important;border:3px solid var(--olive)!important;border-radius:14px!important;color:var(--mint)!important;font-weight:900!important;font-size:14.5px!important;padding:13px 14px!important;box-shadow:3px 3px 0 #050A02!important;text-align:right!important}
 html.art.drb.nx .app-shell:not(#v3root) .opt.right{border-color:var(--lime)!important;background:#243B12!important;color:var(--lime)!important}
 html.art.drb.nx .app-shell:not(#v3root) .qmeta{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;color:var(--mint)!important;font-size:11.5px!important;font-weight:800!important;opacity:.9!important}
 html.art.drb.nx .app-shell:not(#v3root) .bar{height:10px!important;border-radius:999px!important;background:var(--ink)!important;border:2px solid var(--olive)!important;overflow:hidden!important}
@@ -1335,7 +1447,7 @@ html.art.drb.nx .app-shell:not(#v3root) .sticker-sm{font-size:clamp(9px,1vw,12px
 html.art.drb.nx .app-shell:not(#v3root) .roomc .code{font-size:clamp(26px,4.6vw,52px)!important}
 html.art.drb.nx .app-shell:not(#v3root) .qbox{font-size:clamp(16px,2.2vw,28px)!important}
 html.art.drb.nx .app-shell:not(#v3root) .opt{font-size:clamp(13px,1.6vw,20px)!important}
-html.art.drb.nx .app-shell:not(#v3root) .plist{}
+html.art.drb.nx .app-shell:not(#v3root) .plist{grid-template-columns:repeat(auto-fill,minmax(clamp(64px,9vw,110px),1fr))!important}
 @media (min-width:820px){
   html.art.drb.nx .app-shell:not(#v3root) .screens-wrap{max-width:1240px!important;width:100%!important;align-self:center!important;margin:0!important}
   html.art.drb.nx .app-shell:not(#v3root) .top-bar{max-width:1240px!important;width:100%!important;align-self:center!important;margin:0!important}
@@ -1382,26 +1494,26 @@ html.art.drb.nx .app-shell:not(#v3root) .player-badge{color:var(--mint)!importan
   html.art.drb.nx .app-shell:not(#v3root) .nav-item svg{width:17px!important;height:17px!important}
 }
 /* lobby contrast pass: every row reads on the dark card */
-html.art.drb.nx .app-shell:not(#v3root) .mlabel{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--mint)!important;display:flex!important;justify-content:space-between!important;align-items:center!important;;font-weight:900!important}
+html.art.drb.nx .app-shell:not(#v3root) .mlabel{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--mint)!important;display:flex!important;justify-content:space-between!important;align-items:center!important;padding:2px 2px 6px!important;font-weight:900!important}
 html.art.drb.nx .app-shell:not(#v3root) .mlabel b{color:var(--lime)!important;font-size:clamp(13px,1.5vw,17px)!important}
 html.art.drb.nx .app-shell:not(#v3root) .mlabel .link{color:var(--lime)!important;background:transparent!important;border:0!important;font-weight:900!important;font-size:12.5px!important}
 html.art.drb.nx .app-shell:not(#v3root) .srow{background:var(--ink)!important;border:2px solid var(--olive)!important;color:var(--mint)!important;box-shadow:none!important}
-html.art.drb.nx .app-shell:not(#v3root) .srow .lb{color:var(--mint)!important;font-weight:800!important;;display:flex!important;align-items:center!important;gap:6px!important}
-html.art.drb.nx .app-shell:not(#v3root) .srow b,html.art.drb.nx .app-shell:not(#v3root) .srow .rv{color:var(--lime)!important;font-weight:900!important;}
-html.art.drb.nx .app-shell:not(#v3root) .srow .stepper b{}
+html.art.drb.nx .app-shell:not(#v3root) .srow .lb{color:var(--mint)!important;font-weight:800!important;font-size:clamp(11.5px,1.3vw,14px)!important;display:flex!important;align-items:center!important;gap:6px!important}
+html.art.drb.nx .app-shell:not(#v3root) .srow b,html.art.drb.nx .app-shell:not(#v3root) .srow .rv{color:var(--lime)!important;font-weight:900!important;font-size:clamp(12px,1.4vw,15px)!important}
+html.art.drb.nx .app-shell:not(#v3root) .srow .stepper b{color:var(--mint)!important}
 html.art.drb.nx .app-shell:not(#v3root) .srow .btn,html.art.drb.nx .app-shell:not(#v3root) .srow .btn.ghost{background:var(--lime)!important;color:var(--ink)!important;border:2px solid var(--ink)!important;box-shadow:2px 2px 0 var(--olive)!important;font-size:12px!important;padding:6px 10px!important}
 html.art.drb.nx .app-shell:not(#v3root) .rng{background:transparent!important}
 html.art.drb.nx .app-shell:not(#v3root) .rngl span{color:var(--mint)!important;opacity:.6!important;font-size:10.5px!important}
 html.art.drb.nx .app-shell:not(#v3root) .panel h3{color:var(--mint)!important;opacity:.85!important}
 html.art.drb.nx .app-shell:not(#v3root) .hrow i{color:var(--lime)!important;font-style:normal!important;font-weight:900!important}
 html.art.drb.nx .app-shell:not(#v3root) .pl{background:var(--ink)!important;border:2px solid var(--olive)!important;color:var(--mint)!important}
-html.art.drb.nx .app-shell:not(#v3root) .pl b{display:block!important;color:var(--mint)!important;;;;;max-width:100%!important;margin-top:2px!important}
-html.art.drb.nx .app-shell:not(#v3root) .pl .avl,html.art.drb.nx .app-shell:not(#v3root) .pl .av{;;margin:0 auto!important}
+html.art.drb.nx .app-shell:not(#v3root) .pl b{display:block!important;color:var(--mint)!important;font-size:11px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;margin-top:2px!important}
+html.art.drb.nx .app-shell:not(#v3root) .pl .avl,html.art.drb.nx .app-shell:not(#v3root) .pl .av{width:34px!important;height:34px!important;margin:0 auto!important}
 html.art.drb.nx .app-shell:not(#v3root) .warn{background:var(--ink)!important;color:var(--mint)!important;border:2px dashed var(--olive)!important}
 html.art.drb.nx .app-shell:not(#v3root) .chip{color:var(--mint)!important;background:var(--forest)!important;border:2px solid var(--olive)!important}
 html.art.drb.nx .app-shell:not(#v3root) .chip.on{background:var(--lime)!important;color:var(--ink)!important;border-color:var(--ink)!important}
 /* profile: dark account card, a real avatar grid, two columns on a wide window */
-html.art.drb.nx .app-shell:not(#v3root) .lga-card{background:var(--forest)!important;border:3px solid var(--olive)!important;border-radius:16px!important;box-shadow:4px 4px 0 #050A02!important;;display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;color:var(--mint)!important;}
+html.art.drb.nx .app-shell:not(#v3root) .lga-card{background:var(--forest)!important;border:3px solid var(--olive)!important;border-radius:16px!important;box-shadow:4px 4px 0 #050A02!important;padding:12px 14px!important;display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;color:var(--mint)!important;margin-top:12px!important}
 html.art.drb.nx .app-shell:not(#v3root) .lga-card b{color:var(--lime)!important;font-size:14px!important;display:block!important}
 html.art.drb.nx .app-shell:not(#v3root) .lga-card small{color:rgba(234,254,214,.8)!important;display:block!important;font-size:11.5px!important;line-height:1.35!important}
 html.art.drb.nx .app-shell:not(#v3root) .pf-wrap{display:block!important}
@@ -1429,13 +1541,13 @@ html.art.drb.nx .app-shell:not(#v3root) .plist{grid-template-columns:repeat(auto
 html.art.drb.nx .app-shell:not(#v3root) .srow .stepper button{width:28px!important;height:28px!important;background:var(--forest)!important;border:2px solid var(--olive)!important;color:var(--lime)!important;border-radius:8px!important;font-size:16px!important;font-weight:900!important}
 html.art.drb.nx .app-shell:not(#v3root) .srow .stepper b{color:var(--mint)!important;min-width:22px!important;text-align:center!important;display:inline-block!important}
 /* room-code block: the code and one copy action, nothing else in the box */
-html.art.drb.nx .app-shell:not(#v3root) .roomc{;border-radius:24px!important;}
-html.art.drb.nx .app-shell:not(#v3root) .rc-label{;;;letter-spacing:.02em!important}
+html.art.drb.nx .app-shell:not(#v3root) .roomc{padding:clamp(16px,2.4vw,26px)!important;border-radius:24px!important;text-align:right!important}
+html.art.drb.nx .app-shell:not(#v3root) .rc-label{font-size:clamp(12px,1.5vw,15px)!important;font-weight:900!important;color:var(--lime)!important;letter-spacing:.02em!important}
 html.art.drb.nx .app-shell:not(#v3root) .rc-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;margin-top:8px!important}
-html.art.drb.nx .app-shell:not(#v3root) .rc-code{;;;;;}
+html.art.drb.nx .app-shell:not(#v3root) .rc-code{font-family:var(--font-mono),ui-monospace,monospace!important;font-size:clamp(34px,7.5vw,64px)!important;font-weight:900!important;letter-spacing:.16em!important;color:var(--mint)!important;line-height:1!important}
 html.art.drb.nx .app-shell:not(#v3root) .rc-copy{background:var(--lime)!important;color:var(--ink)!important;border:3px solid var(--ink)!important;border-radius:14px!important;box-shadow:3px 3px 0 var(--olive)!important;font-weight:900!important;font-size:clamp(12px,1.4vw,16px)!important;padding:clamp(10px,1.4vw,14px) clamp(12px,1.8vw,18px)!important;white-space:nowrap!important}
 html.art.drb.nx .app-shell:not(#v3root) .rb3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin-top:12px!important}
-html.art.drb.nx .app-shell:not(#v3root) .rbb{;;}
+html.art.drb.nx .app-shell:not(#v3root) .rbb{padding:12px 8px!important;font-size:clamp(11px,1.3vw,14px)!important;border-radius:14px!important}
 /* breathing room across the lobby */
 html.art.drb.nx .app-shell:not(#v3root) .panel{padding:clamp(16px,2.2vw,26px)!important;border-radius:24px!important}
 html.art.drb.nx .app-shell:not(#v3root) .panel h3{font-size:clamp(13px,1.5vw,16px)!important;margin:18px 0 9px!important}
@@ -1443,7 +1555,7 @@ html.art.drb.nx .app-shell:not(#v3root) .panel h3:first-child{margin-top:2px!imp
 html.art.drb.nx .app-shell:not(#v3root) .srow{padding:clamp(12px,1.6vw,16px) clamp(12px,1.6vw,16px)!important;margin:10px 0!important;font-size:clamp(13px,1.5vw,16px)!important;border-radius:14px!important;min-height:52px!important}
 html.art.drb.nx .app-shell:not(#v3root) .srow .lb{font-size:clamp(13px,1.5vw,16px)!important}
 html.art.drb.nx .app-shell:not(#v3root) .srow b,html.art.drb.nx .app-shell:not(#v3root) .srow .rv{font-size:clamp(14px,1.6vw,17px)!important}
-html.art.drb.nx .app-shell:not(#v3root) .seg{;;}
+html.art.drb.nx .app-shell:not(#v3root) .seg{padding:6px!important;border-radius:14px!important;gap:8px!important}
 html.art.drb.nx .app-shell:not(#v3root) .seg button{padding:12px 8px!important;font-size:clamp(12px,1.4vw,15px)!important;border-radius:10px!important}
 html.art.drb.nx .app-shell:not(#v3root) .plist{gap:12px!important}
 html.art.drb.nx .app-shell:not(#v3root) .pl{padding:10px 6px!important;border-radius:14px!important;min-height:76px!important}
@@ -1455,13 +1567,13 @@ html.art.drb.nx .app-shell:not(#v3root) .warn{padding:12px 14px!important;font-s
 html.art.drb.nx .app-shell:not(#v3root) .roomc{padding:clamp(18px,2.6vw,30px)!important;text-align:center!important}
 html.art.drb.nx .app-shell:not(#v3root) .rc-label{text-align:right!important;color:rgba(234,254,214,.6)!important;font-size:clamp(11px,1.3vw,14px)!important;font-weight:800!important;margin:0!important}
 html.art.drb.nx .app-shell:not(#v3root) .rc-code{display:block!important;text-align:center!important;font-family:var(--font-mono),ui-monospace,monospace!important;font-size:clamp(44px,9.5vw,88px)!important;font-weight:900!important;letter-spacing:.1em!important;line-height:1!important;color:var(--mint)!important;margin:clamp(10px,1.8vw,20px) 0 clamp(16px,2.4vw,26px)!important;cursor:pointer!important}
-html.art.drb.nx .app-shell:not(#v3root) .roomc .rb3{;;;}
+html.art.drb.nx .app-shell:not(#v3root) .roomc .rb3{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:clamp(8px,1.4vw,14px)!important;margin:0!important}
 html.art.drb.nx .app-shell:not(#v3root) .rbb{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:clamp(58px,7vw,74px)!important;padding:clamp(10px,1.5vw,16px) 6px!important;border-radius:16px!important;background:var(--mint)!important;color:var(--ink)!important;border:2.5px solid var(--ink)!important;box-shadow:3px 3px 0 var(--olive)!important;font-weight:900!important;font-size:clamp(11px,1.3vw,14px)!important}
 html.art.drb.nx .app-shell:not(#v3root) .rbb .ic{font-size:clamp(16px,2.1vw,22px)!important;line-height:1!important}
-html.art.drb.nx .app-shell:not(#v3root) .rbb b{;;}
+html.art.drb.nx .app-shell:not(#v3root) .rbb b{color:inherit!important;font-size:inherit!important;font-weight:900!important}
 html.art.drb.nx .app-shell:not(#v3root) .rbb.lime{background:var(--lime)!important}
 html.art.drb.nx .app-shell:not(#v3root) .roomc{display:block!important;width:100%!important}
-html.art.drb.nx .app-shell:not(#v3root) .roomc .rb3{}
+html.art.drb.nx .app-shell:not(#v3root) .roomc .rb3{width:100%!important}
 html.art.drb.nx .app-shell:not(#v3root) .roomc .rb3 .rbb{width:auto!important;min-width:0!important}
 html.art.drb.nx .app-shell:not(#v3root) .rbb b{display:block!important;font-size:clamp(11px,1.3vw,14px)!important;line-height:1.1!important;color:inherit!important;font-weight:900!important}
 html.art.drb.nx .app-shell:not(#v3root) .rbb .ic{display:block!important}
@@ -1502,7 +1614,7 @@ html.art.drb.nx .app-shell:not(#v3root) .art-result-page .pod .pbar{display:none
 html.art.drb.nx .app-shell:not(#v3root) .art-result-page .pod{padding-bottom:clamp(10px,1.4vw,16px)!important}
 html.art.drb.nx .app-shell:not(#v3root) .art-result-page .frest{background:transparent!important;border-radius:0!important;padding:0!important;max-height:none!important;overflow:visible!important;animation:none!important}
 html.art.drb.nx .app-shell:not(#v3root) .bg-sparkles{z-index:0!important;pointer-events:none!important}
-html.art.drb.nx .app-shell:not(#v3root)>.screens-wrap{position:relative!important;z-index:10!important}
+html.art.drb.nx .app-shell:not(#v3root)>.screens-wrap{position:relative!important;z-index:1!important}
 /* empty seats: dashed box with the remaining count, the file's own markup */
 html.art.drb.nx .app-shell:not(#v3root) .plist .empty{display:flex!important;align-items:center!important;justify-content:center!important;min-height:clamp(56px,8vw,84px)!important;background:transparent!important;border:2.5px dashed var(--olive)!important;border-radius:16px!important;color:var(--mint)!important;opacity:.75!important;font-size:clamp(12px,1.5vw,15px)!important;font-weight:800!important;padding:10px!important;margin-top:4px!important;box-shadow:none!important}
 html.art.drb.nx .app-shell:not(#v3root) .bg-sparkles{transform:none!important}
@@ -1511,13 +1623,19 @@ html.art.drb.nx .app-shell:not(#v3root) .bg-sparkles{transform:none!important}
       0%, 100% { transform: translateY(0) rotate(0deg) scale(1); opacity: 0.25; }
       50% { transform: translateY(-20px) rotate(16deg) scale(1.25); opacity: 0.75; }
     }
-
-
+@keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50%); }
+    }
+@keyframes tickerScrollRev {
+      0% { transform: translateX(50%); }
+      100% { transform: translateX(0); }
+    }
 @keyframes microGlitch {
-      0%, 92%, 100% { transform: rotate(-1.5deg) translate(0, 0); }
-      93.5% { transform: rotate(-1.5deg) translate(-2px, 1px) skewX(-2deg); }
-      95.5% { transform: rotate(-1.5deg) translate(2px, -1px) skewX(2deg); }
-      97% { transform: rotate(-1.5deg) translate(0, 0); }
+      0%, 92%, 100% { transform: rotate(-1.5deg) translate(0, 0); text-shadow: none; }
+      93.5% { transform: rotate(-1.5deg) translate(-2px, 1px); text-shadow: 2px 0 var(--green), -2px 0 var(--mint); }
+      95.5% { transform: rotate(-1.5deg) translate(2px, -1px); text-shadow: -2px 0 var(--green), 2px 0 var(--mint); }
+      97% { transform: rotate(-1.5deg) translate(0, 0); text-shadow: none; }
     }
 @keyframes screenIn {
       from { opacity: 0; transform: translateY(12px); }
@@ -1775,8 +1893,9 @@ html.art.drb.nx .app-shell:not(#v3root) .rkbd{
   padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important;
 }
 
-/* phase 3: the strips sit in the documented stack (wrap 30, bottom 44), below the nav, toasts and particles */
-html.art.drb.nx .app-shell:not(#v3root)>.ticker-bottom{z-index:44!important}
+/* celebration stays behind the marquees: nothing draws over the strips */
+html.art.drb.nx .app-shell:not(#v3root)>.ticker-wrap,
+html.art.drb.nx .app-shell:not(#v3root)>.ticker-bottom{z-index:200!important}
 
 /* atobis card: pixel bus idles, wheels turn, smoke puffs, brakes on tap */
 @keyframes abIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
@@ -1864,65 +1983,3 @@ html[data-theme="blaze"] svg [stroke="#0B1405"],html[data-theme="cyber"] svg [st
   .screens-wrap>section.nx-fwd,.screens-wrap>section.nx-back,.screens-wrap>section.nx-fade{animation:none!important}
 }
 html.motion-off .screens-wrap>section,.app-shell.motion-off .screens-wrap>section,.motion-off .screens-wrap>section{animation:none!important}
-
-/* اتوبيس كومبليت — was re-emitted as an inline <style> on every render inside abView(); parsed once now */
-.abcard{display:flex;flex-direction:column;gap:10px;padding:12px}
-.abtop{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:8px 12px;box-shadow:0 0 0 1.5px rgba(11,20,5,.12)}
-.ablt{font-size:12px;font-weight:800;color:var(--drb-mut)}
-.abbig{width:46px;height:46px;border-radius:14px;background:var(--drb-ink,#0B1405);color:var(--drb-accent,#A6F03B);display:grid;place-items:center;font-size:26px;font-weight:900;line-height:1}
-.abrd{margin-inline-start:auto;font-weight:900;font-size:12.5px;color:var(--drb-mut);font-variant-numeric:tabular-nums}
-.abrows{display:flex;flex-direction:column;gap:7px}
-.abrow{display:flex;align-items:center;gap:8px;background:#fff;border-radius:13px;padding:6px 10px;box-shadow:0 0 0 1.5px rgba(11,20,5,.12)}
-.ablab{width:58px;flex:0 0 auto;font-weight:900;font-size:13px;color:var(--drb-ink,#0B1405)}
-.abin{flex:1;border:0;background:transparent;font:inherit;font-weight:800;font-size:15px;color:var(--drb-ink,#0B1405);min-width:0}
-.abin:focus{outline:none}
-.abplant{align-self:flex-start;font-size:12px}
-.abb{margin-top:2px}
-.abscore{display:flex;flex-direction:column;gap:7px;overflow:auto;max-height:52vh}
-.abline{background:#fff;border-radius:13px;padding:7px 10px;box-shadow:0 0 0 1.5px rgba(11,20,5,.12)}
-.abh{font-weight:900;font-size:12px;color:var(--drb-mut);margin-bottom:3px}
-.abans{display:flex;align-items:center;gap:6px;font-weight:900;font-size:13.5px}
-.abans small{margin-inline-start:auto;font-size:11px;font-weight:800;color:var(--drb-mut)}
-.pts{border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:900}
-.p10{background:#A6F03B;color:#0B1405}.p5{background:#FFD23F;color:#0B1405}.p0{background:#E4EFD5;color:#5D6B4E}
-.dim{color:var(--drb-mut)}
-.abans.rej b{text-decoration:line-through;color:var(--drb-mut)}
-.pwait{background:#EDF3E3;color:#6B7A5C}
-.abwarn{width:16px;height:16px;border-radius:50%;background:#FFD23F;color:#0B1405;font-size:11px;font-weight:900;display:grid;place-items:center}
-.abmk{margin-inline-start:6px;display:flex;gap:4px}
-.abmkb{width:26px;height:26px;border-radius:9px;border:0;font-weight:900;font-size:12px;line-height:1;display:grid;place-items:center;background:#EDF3E3;color:#5D6B4E}
-.abmkb.ok.on{background:#A6F03B;color:#0B1405}
-.abmkb.no.on{background:#F3C9C0;color:#8C2B1B}
-.abhint{font-size:11.5px;font-weight:800;color:var(--drb-mut);text-align:center}
-.abtot{margin:0}
-
-/* فاز 2: لون مؤشر اللاعب الحالي من باليتة اللعبة */
-html.art.drb.nx .lg .art-round .sp.cur{border-color:#4A7C0E!important}
-
-/* ===== phase 3: the one z-index map for the whole app =====
-   0    #arcbg canvas (js/ui/arcade.js)
-   5    .app-shell::before scanlines (pointer-events:none)
-   10   .app-shell > .screens-wrap
-   25   .top-bar
-   30   .ticker-wrap
-   44   .app-shell > .ticker-bottom
-   45   .bottom-nav-wrap
-   50   #jreq join-request bar
-   60   #hpb host button
-   70   #ptr toast pill / #hpp players sheet
-   80   .overlay
-   90   .hntp rank-hint scrim
-   99   #updbn update bar / #invbn invite bar / .lga / .confetti
-   120  .toast
-   130  .turnflash
-   140  .px-confetti
-   150  .px-burst
-   99990 #dd-intro splash (left as shipped: Ahmed approved it, see phase 6)
-   99999 .ddc confirm dialog
-   Anything above 150 belongs to the splash and the confirm dialog only. */
-
-/* phase 4: reduced motion covers the particles, the bars, the confirm sheet and the toasts */
-@media (prefers-reduced-motion: reduce){
-  .px-burst,.px-confetti{animation:none!important;display:none!important}
-  #updbn,#invbn,#jreq,.ddc,.hntp,.toast{animation:none!important;transition:none!important}
-}

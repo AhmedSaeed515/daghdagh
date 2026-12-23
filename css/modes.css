@@ -101,8 +101,8 @@
 .lg .hrt.brk{animation:hshake .5s steps(6) 1}
 .lg .hrt.brk .hl{animation:hbl .9s steps(8) forwards}.lg .hrt.brk .hr{animation:hbr .9s steps(8) forwards}
 @keyframes hshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-2px)}40%{transform:translateX(2px)}60%{transform:translateX(-2px)}80%{transform:translateX(1px)}}
-
-
+@keyframes hbl{0%,30%{fill:#ff3b4e;transform:none}100%{fill:#3a2d3a;opacity:.7;transform:translate(-.5px,.3px) rotate(-14deg)}}
+@keyframes hbr{0%,30%{fill:#ff3b4e;transform:none}100%{fill:#3a2d3a;opacity:.7;transform:translate(.5px,.5px) rotate(14deg)}}
 .lg .rsg{display:flex;gap:6px;margin:6px 0 0;height:34px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;align-items:center}.lg .rsg::-webkit-scrollbar{display:none}
 .lg .rsgb{flex:0 0 auto;background:var(--card2);color:var(--y2);border:2px solid var(--y2);border-radius:99px;padding:4px 12px;font:inherit;font-size:14px;font-weight:800;box-shadow:2px 2px 0 var(--y2)}
 .lg .rsgb:active{transform:translate(2px,2px);box-shadow:none}

@@ -35,7 +35,7 @@ async function load(){
  FR=fs.map(f=>{const o=f.a===ME.id?f.b:f.a;return {id:f.id,status:f.status,mine:f.a===ME.id,other:ps[o]||null,oid:o};});
  INV=await api('/invites?select=*&to_id=eq.'+ME.id+'&order=created_at.desc&limit=5');
  INV=INV.filter(i=>Date.now()-new Date(i.created_at).getTime()<30*60000);}
-function av(a,c){try{if(window.avh)return window.avh(a,c||'avl');}catch(e){}return '<span class="av avl" style="display:inline-block;width:46px;height:46px"></span>';}
+function av(a,c){try{if(window.avh&&window.AVSVG)return window.avh(a,c||'avl');}catch(e){}return '<span class="av avl" style="display:inline-block;width:46px;height:46px"></span>';}
 function curRoom(){try{const m=window.__ONL.meta();return m&&m.code?m.code:''}catch(e){return ''}}
 function view(){
  const reqs=FR.filter(f=>f.status==='pending'&&!f.mine),out=FR.filter(f=>f.status==='pending'&&f.mine),fl=FR.filter(f=>f.status==='accepted');
