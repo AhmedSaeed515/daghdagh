@@ -1983,3 +1983,7 @@ html[data-theme="blaze"] svg [stroke="#0B1405"],html[data-theme="cyber"] svg [st
   .screens-wrap>section.nx-fwd,.screens-wrap>section.nx-back,.screens-wrap>section.nx-fade{animation:none!important}
 }
 html.motion-off .screens-wrap>section,.app-shell.motion-off .screens-wrap>section,.motion-off .screens-wrap>section{animation:none!important}
+
+/* the join button waits for all five characters */
+.join-card .arcade-btn.secondary:disabled{opacity:.45!important;border-style:dashed!important;cursor:not-allowed!important;box-shadow:none!important;filter:grayscale(.35)}
+.join-card .arcade-btn.secondary:disabled:hover,.join-card .arcade-btn.secondary:disabled:active{transform:none!important}

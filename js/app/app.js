@@ -47,7 +47,7 @@ function shell(inner,{back=true,nav=false,title='',scrollKey=''}={}){
   const snd=store.get('sound',true);
   const head=back
     ? '<button class="toggle-btn" data-act="back" aria-label="رجوع">→</button><div class="brand-badge">'+(title||'دغدغ')+'</div><div class="topbar-gap"></div>'
-    : '<div class="brand-badge">'+(title||'دغدغ')+'</div><div class="top-actions"><button class="toggle-btn active" data-act="arcade" type="button" aria-label="تشغيل أو إيقاف الحركة"><span>حركة</span></button><button class="toggle-btn'+(snd?' active':'')+'" data-act="sound" type="button" aria-label="تشغيل أو إيقاف الصوت"><span>صوت</span></button></div>';
+    : '<div class="brand-badge">'+(title||'دغدغ')+'</div><div class="top-actions"><button class="toggle-btn active" data-act="arcade" type="button" aria-label="تشغيل أو إيقاف الحركة"><span>حركة</span></button><button class="toggle-btn'+(snd?' active':'')+'" data-act="sound" type="button" aria-label="تشغيل أو إيقاف الصوت"><span>صوت</span></button><button class="toggle-btn active" data-act="themecycle" type="button" aria-label="غيّر لون اللعبة"><span>لون</span></button></div>';
   _a.innerHTML='<div class="bg-sparkles" aria-hidden="true"></div>'
     +'<div class="ticker-wrap" aria-hidden="true">'+v3track('ticker-track',V3_TOP)+'</div>'
     +'<header class="top-bar">'+head+'</header>'
@@ -370,7 +370,7 @@ document.addEventListener('click',e=>{
     case 'games':return games();
     case 'pickmode':return enterRoomNav(()=>ONL.createGame(t.dataset.v));
     case 'newroom':return enterRoomNav(()=>ONL.create());
-    case 'joincode':return enterRoomNav(()=>ONL.join());
+    case 'joincode':{const cv=document.getElementById('ocode');if(!cv||String(cv.value||'').trim().length!==5)return;return enterRoomNav(()=>ONL.join());}
     case 'gotsolo':return enterRoomNav(()=>ONL.create());
     case 'chalfr':{const oid=t.dataset.v;enterRoomNav(()=>ONL.create().then(()=>{try{window.FR&&FR.invite&&FR.invite(oid)}catch(e){}}).catch(()=>{}));return;}
     case 'friends':return FR.open();
@@ -389,6 +389,7 @@ document.addEventListener('click',e=>{
     case 'back2home':return home();
     case 'arcade':{const on=!store.get('arcade',true);store.set('arcade',on);if(window.ARC)ARC.set(on);return profileView();}
     case 'theme':return setTheme(t.dataset.v);
+    case 'themecycle':{const _i=DD_THEMES.indexOf(ddTheme());return setTheme(DD_THEMES[(_i+1)%DD_THEMES.length]);}
     case 'sound':store.set('sound',!store.get('sound',true));if(TAB==='me')return profileView();t.textContent=store.get('sound',true)?'🔊':'🔇';return;
     case 'padd':CFG.players.push('لاعب '+(CFG.players.length+1));return setup(CFG.mode);
     case 'pdel':CFG.players.pop();return setup(CFG.mode);
@@ -621,7 +622,7 @@ function refShell(inner,{screen='home'}={}){
    +'<div class="ticker-wrap" aria-hidden="true">'+v3track('ticker-track',V3_TOP)+'</div>'
    +'<header class="top-bar"><div class="brand-badge">دغدغ</div><div class="top-actions">'
    +'<button class="toggle-btn active" data-act="arcade" type="button" aria-label="تشغيل أو إيقاف الحركة"><span>حركة</span></button>'
-   +'<button class="toggle-btn'+(snd?' active':'')+'" data-act="sound" type="button" aria-label="تشغيل أو إيقاف الصوت"><span>صوت</span></button>'
+   +'<button class="toggle-btn'+(snd?' active':'')+'" data-act="sound" type="button" aria-label="تشغيل أو إيقاف الصوت"><span>صوت</span></button><button class="toggle-btn active" data-act="themecycle" type="button" aria-label="غيّر لون اللعبة"><span>لون</span></button>'
    +'</div></header>'
    +'<main class="screens-wrap"><section class="screen active" id="screen-'+screen+'">'+inner+'</section></main>'
    +'<div class="ticker-bottom" aria-hidden="true">'+v3track('ticker-track-rev',V3_BOT)+'</div>'
@@ -724,7 +725,7 @@ function home(){
       <input class="code-box" type="text" maxlength="1" data-code="4" aria-label="الخانة الخامسة" />
     </div>
     <input id="ocode" type="hidden" maxlength="5" />
-    <button class="arcade-btn secondary" data-act="joincode" type="button">ادخل الغرفة</button>
+    <button class="arcade-btn secondary" data-act="joincode" type="button" disabled>ادخل الغرفة</button>
   </div>
   <div id="frstrip"></div>
   <div class="home-pills">
@@ -771,7 +772,7 @@ function profileForm(first){
 }
 document.addEventListener('input',e=>{const b=e.target.closest&&e.target.closest('[data-code]');if(!b)return;
   const box=b.closest('.code-inputs');const v=[...box.querySelectorAll('[data-code]')].map(i=>i.value.toUpperCase()).join('');
-  const hid=document.getElementById('ocode');if(hid)hid.value=v;
+  const hid=document.getElementById('ocode');if(hid)hid.value=v;const jb=box.parentElement&&box.parentElement.querySelector('[data-act="joincode"]');if(jb)jb.disabled=(v.length!==5);
   if(b.value){const nx=b.nextElementSibling;if(nx&&nx.dataset&&nx.dataset.code!==undefined)nx.focus();}});
 /* app.js boots before this file loads, so paint the first screen again on the new base */
 
