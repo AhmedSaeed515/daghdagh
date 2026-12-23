@@ -261,7 +261,7 @@ html,body{background:#0b0b12}
 /* ===== Daghdagh pixel "Game Over" theme (paper, black outlines, one red accent) ===== */
 .lg{--bg:#efece3;--card:#faf8f2;--card2:#ffffff;--card3:#e4e0d3;--y:#ff4a36;--y2:#151515;--p:#151515;--g:#1fa34a;--b:#151515;--v:#151515;--ac:#ff4a36;--ac2:#151515;--ok:#1fa34a;--bad:#d6281a;--tx:#151515;--mut:#5c5a52;--line:#151515;--ink:#151515;
  background:#efece3 radial-gradient(#d8d3c4 2px,transparent 2.2px) 0 0/16px 16px!important;color:#151515}
-html,body{background:#efece3!important}
+html,body{background:#0B1405!important}
 .lg .top{margin-bottom:14px}
 .lg .icon{background:#fff;color:#151515;border:3px solid #151515;border-radius:0;box-shadow:3px 3px 0 #151515;width:44px;height:44px}
 .lg .logo b{color:#151515;font-weight:900;font-size:26px;letter-spacing:0}

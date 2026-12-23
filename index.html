@@ -43,8 +43,42 @@
 <script>try{document.documentElement.classList.add("drb","nx");var dl=document.createElement("link");dl.rel="stylesheet";dl.href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=Rubik:wght@400;500;600;700&display=swap";document.head.appendChild(dl);var dn=document.createElement("link");dn.rel="stylesheet";dn.href="css/next.css?v=130";document.head.appendChild(dn);var dr=document.createElement("link");dr.rel="stylesheet";dr.href="css/ref.css?v=60";document.head.appendChild(dr);}catch(e){}</script><script>try{var _t=localStorage.getItem('dd_theme');document.documentElement.setAttribute('data-theme',(_t==='blaze'||_t==='cyber'||_t==='lime')?_t:'lime');}catch(e){document.documentElement.setAttribute('data-theme','lime');}</script>
 <script>try{if(/[?&]theme=drb/.test(location.search)){document.documentElement.classList.add("drb");var dl=document.createElement("link");dl.rel="stylesheet";dl.href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=Rubik:wght@400;500;600;700&display=swap";document.head.appendChild(dl);}}catch(e){}</script>
 <script>try{if(JSON.parse(localStorage.getItem("lo3ba_arcade"))!==false)document.documentElement.classList.add("arc")}catch(e){document.documentElement.classList.add("arc")}</script><script>try{localStorage.removeItem("lo3ba_dark");document.documentElement.classList.remove("dk")}catch(e){}</script>
+<style>
+/* pre-paint: ink, whatever sheet or palette is loaded first (beats html,body and html.arc body) */
+html:root,html:root body{background:#0B1405!important}
+/* cold start intro: hidden until JS shows it, so a dead script can never cover the game */
+.dd-intro{display:none;position:fixed;inset:0;z-index:99999;background:#0B1405;overflow:hidden;pointer-events:none;contain:layout paint}
+.dd-intro.dd-live{display:block;pointer-events:auto;cursor:pointer}
+.dd-intro.dd-go{pointer-events:none;animation:ddLift .38s cubic-bezier(.6,0,.35,1) .02s forwards}
+.dd-stripe{position:absolute;left:-9%;right:-9%;top:50%;height:150px;margin-top:-75px;background:linear-gradient(90deg,rgba(166,240,59,0),#A6F03B 12%,#A6F03B 88%,rgba(166,240,59,0));transform:translateX(115%) skewX(-12deg);animation:ddStripe .5s cubic-bezier(.3,.9,.25,1) .02s forwards}
+.dd-word{position:absolute;inset:0;display:grid;place-items:center;font-family:Alexandria,Rubik,Cairo,system-ui,sans-serif;font-weight:900;font-size:64px;line-height:1;color:#0B1405;opacity:0;transform:scale(.8);animation:ddWord .44s cubic-bezier(.34,1.56,.64,1) .32s forwards}
+.dd-st{position:absolute;line-height:0;display:block;opacity:0;transform:scale(.35);animation:ddSt .34s cubic-bezier(.34,1.56,.64,1) forwards;filter:drop-shadow(0 3px 0 rgba(11,20,5,.35))}
+.dd-st.s1{top:37%;right:7%;animation-delay:.44s}
+.dd-st.s2{top:57%;left:8%;animation-delay:.50s}
+.dd-st.s3{top:31%;left:11%;animation-delay:.56s}
+.dd-st.s4{top:63%;right:12%;animation-delay:.62s;font-size:21px;font-weight:900;font-family:Alexandria,Rubik,Cairo,system-ui,sans-serif;color:#EAFED6}
+.dd-intro.dd-go .dd-st{animation:ddFly .3s cubic-bezier(.5,0,.75,0) forwards}
+@keyframes ddStripe{0%{transform:translateX(115%) skewX(-12deg)}62%{transform:translateX(2%) skewX(-12deg)}100%{transform:translateX(-4%) skewX(-12deg)}}
+@keyframes ddWord{0%{opacity:0;transform:scale(.78)}45%{opacity:1;transform:scale(1.16,.86)}72%{transform:scale(.95,1.07)}100%{opacity:1;transform:scale(1)}}
+@keyframes ddSt{0%{opacity:0;transform:scale(.35)}70%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+@keyframes ddFly{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.25) translateY(-46px)}}
+@keyframes ddLift{from{transform:translateY(0);opacity:1}to{transform:translateY(-101%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.dd-intro,.dd-intro.dd-live{display:none!important}}
+</style>
 </head>
 <body>
+<div id="dd-intro" class="dd-intro" aria-hidden="true"><span class="dd-stripe"></span><span class="dd-word">دغدغ</span><span class="dd-st s1"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M13.2 2 4.4 13.6h5.8l-.9 8.4 8.9-12.1h-5.9z" fill="#A6F03B"/></svg></span><span class="dd-st s2"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.2" fill="none" stroke="#A6F03B" stroke-width="2.4"/><circle cx="8.6" cy="8.6" r="1.75" fill="#A6F03B"/><circle cx="12" cy="12" r="1.75" fill="#A6F03B"/><circle cx="15.4" cy="15.4" r="1.75" fill="#A6F03B"/></svg></span><span class="dd-st s3"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 2.4l2.95 6 6.55.95-4.75 4.6 1.15 6.5L12 17.4l-5.9 3.05 1.15-6.5L2.5 9.35 9.05 8.4z" fill="#A6F03B"/></svg></span><span class="dd-st s4">يلا!</span></div>
+<script>(function(){var el=document.getElementById('dd-intro');if(!el)return;
+var hard=setTimeout(function(){try{el.remove()}catch(e){}},2400);
+try{if(sessionStorage.getItem('dd_intro')==='1'){clearTimeout(hard);el.remove();return}sessionStorage.setItem('dd_intro','1')}catch(e){}
+try{var done=false;
+function end(){if(done)return;done=true;clearTimeout(hard);try{el.remove()}catch(e){}}
+function go(){if(done)return;el.classList.add('dd-go');setTimeout(end,460)}
+el.classList.add('dd-live');
+el.addEventListener('click',end,{passive:true});
+el.addEventListener('touchstart',end,{passive:true});
+el.addEventListener('animationend',function(ev){if(ev.animationName==='ddLift')end()});
+setTimeout(go,1010)}catch(e){clearTimeout(hard);try{el.remove()}catch(_){}}})();</script>
 <noscript>
 <div dir="rtl" style="min-height:100vh;background:#0B1405;color:#EAFED6;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;padding:28px 20px;line-height:1.9">
   <h1 style="color:#A6F03B;font-size:24px;margin:0 0 10px">دغدغ | لعبة الأسئلة الجماعية</h1>
