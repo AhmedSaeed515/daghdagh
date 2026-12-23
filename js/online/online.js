@@ -1902,7 +1902,7 @@ document.addEventListener('click',e=>{
     case 'mflpanel':if(!S||S.ph!=='lobby'||!S.mode==='ld')return;mfLobbyPanel=mfLobbyPanel===v?'':v;qrOn=false;return view();
     case 'mft':H.cfg.dt=+v;return hostBroadcast();
     case 'chgame':{leave();if(X.games)return X.games();return X.home();}
-    case 'start':return hostStart();
+    case 'start':{if(window.__qxLoaded===false&&window.__mergeQX&&window.__qcount&&window.__qcount()<800){setTimeout(()=>{try{hostStart()}catch(e){}},1200);return;}return hostStart();}
     case 'again':{const h=H;h.rk=null;h.ld=null;h.mf=null;h.cl=null;h.kd=null;KD={secret:null};h.ph='lobby';h.r=0;h.items=[];h.ends=0;h.players.forEach(p=>{p.score=0;p.right=0});hpReset();return hostBroadcast();}
     case 'mode':H.cfg.mode=v;if(v==='ld'){if(H.cfg.maxP>LDMAX)H.cfg.maxP=LDMAX;if(!H.cfg.lt)H.cfg.lt=30;if(H.cfg.ld!==3&&H.cfg.ld!==5)H.cfg.ld=5;if(H.cfg.joker===undefined)H.cfg.joker=true;}return hostBroadcast();
     case 'crowd':H.cfg.crowd=v==='1';if(!H.cfg.crowd&&H.cfg.maxP>16)H.cfg.maxP=16;else if(H.cfg.crowd&&H.cfg.maxP<20)H.cfg.maxP=20;return hostBroadcast();

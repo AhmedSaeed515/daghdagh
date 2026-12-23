@@ -135,4 +135,8 @@ const Q=[
 ['gen',3,'كم عدد أضلاع الشكل السداسي؟','6','5','8','7'],
 ];
 // [question, [accepted answers], hint]
-Q.push(...Q2,...Q3);Object.assign(CATS,CATS2,CATS3);if(window.QX){Q.push(...QX.rows);Object.assign(CATS,QX.cats);}
+Q.push(...Q2,...Q3);Object.assign(CATS,CATS2,CATS3);
+/* the 50 question batches load after first paint; merge whatever has arrived, and
+   let the loader call this again with the rest. */
+window.__mergeQX=function(){if(!window.QX||!QX.rows)return;var n=window.__qxN||0;if(QX.rows.length>n){Q.push(...QX.rows.slice(n));window.__qxN=QX.rows.length;Object.assign(CATS,QX.cats);}};
+window.__mergeQX();
