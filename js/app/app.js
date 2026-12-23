@@ -121,6 +121,7 @@ function pfClick(t){
     return;}
   if(k==='save'&&pfValid()){store.set('myname',PF.name);store.set('myav',PF.av);PF=null;if(window.LGAuth)LGAuth.push();if(window.FR&&FR.sync)FR.sync();return home();}
 }
+const INST_OFF=(()=>{try{return (matchMedia&&matchMedia('(display-mode: standalone)').matches)||(matchMedia&&matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true||/;\s*wv\)/.test(navigator.userAgent||'')||!!window.Capacitor||!!window.AndroidBridge;}catch(e){return false}})();
 const SLOGAN='العب، اتحدّى، دغدغ';
 const artPixel=`<svg class="art-pixel" aria-hidden="true" viewBox="0 0 160 128" shape-rendering="crispEdges"><path fill="#080808" d="M38 25h82v8h15v12h12v19h9v18h-8v14h-17v-8h-20v-8H52v8H31v8H14V82H6V64h9V45h12V33h11z"/><path fill="#fff" d="M40 36h80v8h12v11h10v18h-15l-7-8H44l-8 8H20V55h10V44h10z"/><path fill="#c6371a" d="M45 49h9v8h8v9h-8v8h-9v-8h-8v-9h8zM110 50h8v8h-8zm11 11h8v8h-8z"/><path fill="#080808" d="M70 52h6v5h-6zm14 0h6v5h-6z"/><path fill="#080808" d="M15 12h7v7h-7zm114 3h7v7h-7zM67 104h8v8h-8zM37 113h7v7h-7zM147 32h7v7h-7z"/><path fill="#fff" d="M58 16h6v6h-6zM108 103h6v6h-6z"/></svg>`;
 const JR=(()=>{const m=/[?&#]r=([1-4][A-Za-z2-9]{4})(?![A-Za-z0-9])/.exec(location.search+location.hash);return m?m[1].toUpperCase():''})();
@@ -146,7 +147,7 @@ function home(){
   <div class="htp" id="htp-code"><div class="coderow"><span class="cic">${IC.hash}</span><input id="ocode" maxlength="5" placeholder="اكتب كود الغرفة" autocomplete="off" spellcheck="false"></div><button class="cta" data-act="joincode">ادخل الغرفة</button></div>
   <div id="frstrip"></div>
   <p class="slg hstat" style="text-align:center;color:var(--mut);font-size:13px">${Q.length} سؤال • ${nc} فئة • سباق إجابات ورتّب القايمة مع صحابك أونلاين</p>
-  <div class="foot"><button class="link" data-act="howto">إزاي ألعب؟</button> · <button class="link" data-act="install">ثبّتها كتطبيق</button></div>`,{back:false,nav:true});
+  <div class="foot"><button class="link" data-act="howto">إزاي ألعب؟</button>${INST_OFF?'':' · <button class="link" data-act="install">ثبّتها كتطبيق</button>'}</div>`,{back:false,nav:true});
   frStrip();
 }
 function frStrip(){
@@ -671,13 +672,28 @@ function games(){
     return '<button type="button" class="'+cls+'" data-act="pickmode" data-v="'+g.k+'"><div>'+top+'<h3 class="card-title">'+g.title+'</h3><p class="card-desc">'+g.desc+'</p></div><div class="card-art">'+g.svg(!g.lime)+'</div></button>';
   }).join('')}</div>`,{screen:'games'});
 }
-const SQUAD=[['wizard','الساحر','يلا بينا!'],['detective','المحقق','مين هناك؟'],['astro','رائد الفضاء','جاهزين؟'],['pirate','القرصان','بلاش غش!'],['chef','الشيف','أحلى سهرة']];
-let squadT=null;
+const SQUAD=[['king','الملك','يلا بينا!'],['detective','المحقق','مين هناك؟'],['astro','رائد الفضاء','جاهزين؟'],['pirate','القرصان','بلاش غش!'],['chef','الشيف','أحلى سهرة']];
+let squadT=null,squadRot=null,squadIdx=0;
+function squadBub(btn,txt,keep){
+  if(!keep)document.querySelectorAll('.squad-bub.on').forEach(b=>{b.classList.remove('on');b.textContent='';});
+  const bub=btn&&btn.querySelector('.squad-bub');if(!bub)return;
+  bub.textContent=txt||'';bub.classList.add('on');
+}
+function squadCycle(){
+  clearInterval(squadRot);
+  const step=()=>{
+    const avs=[...document.querySelectorAll('.squad-av')];
+    if(!avs.length){clearInterval(squadRot);return;}
+    const a=avs[squadIdx%avs.length],b=avs[(squadIdx+2)%avs.length];
+    squadBub(a,a.dataset.say);squadBub(b,b.dataset.say,1);
+    squadIdx+=1;
+  };
+  step();squadRot=setInterval(step,4000);
+}
 function squadSay(btn){
-  document.querySelectorAll('.squad-bub.on').forEach(b=>{b.classList.remove('on');b.textContent='';});
-  const bub=btn.querySelector('.squad-bub');if(!bub)return;
-  bub.textContent=btn.dataset.say||'';bub.classList.add('on');
-  clearTimeout(squadT);squadT=setTimeout(()=>{bub.classList.remove('on');},1500);
+  squadBub(btn,btn.dataset.say||'');
+  clearTimeout(squadT);squadT=setTimeout(()=>{document.querySelectorAll('.squad-bub.on').forEach(b=>b.classList.remove('on'));},1500);
+  clearInterval(squadRot);squadRot=setTimeout(squadCycle,2200);
 }
 function home(){
   clearTimer();G=null;if(typeof ONL!=='undefined'&&ONL)ONL.leave();
@@ -739,16 +755,19 @@ function home(){
   <div id="frstrip"></div>
   <div class="home-pills">
     <button class="pill-sticker" data-act="howto" type="button">إزاي ألعب؟</button>
-    <button class="pill-sticker" data-act="install" type="button">ثبّتها كتطبيق</button>
+    ${INST_OFF?'':'<button class="pill-sticker" data-act="install" type="button">ثبّتها كتطبيق</button>'}
     <a class="pill-sticker" href="/about">عن اللعبة</a>
   </div>
   <div class="squad"><div class="squad-stage">
     <span class="squad-pill">الشلّة جاهزة...</span>
     <span class="squad-stick squad-stick-l">100% EGY</span>
     <span class="squad-stick squad-stick-r">GG!</span>
+    <i class="squad-spark sq-s1"></i><i class="squad-spark sq-s2"></i><i class="squad-spark sq-s3"></i><i class="squad-spark sq-s4"></i>
+    <svg class="squad-bolt" viewBox="0 0 8 12" aria-hidden="true"><path d="M5 0 1 7h3l-1 5 4-7H4z"/></svg>
     <div class="squad-row">${SQUAD.map(([id,nm,say],i)=>`<button class="squad-av" type="button" data-squad="${i}" data-say="${say}" aria-label="${nm}">${avh(id,'squadav')}<span class="squad-bub" role="status"></span></button>`).join('')}</div>
+    <div class="squad-floor" aria-hidden="true"></div>
   </div></div>`,{screen:'home'});
-  frStrip();
+  frStrip();squadCycle();
 }
 function profileForm(first){
   clearTimer();if(typeof ONL!=='undefined'&&ONL)ONL.leave();
@@ -760,7 +779,7 @@ function profileForm(first){
   const extra=first?'':`<div class="theme-row"><div class="terminal-label">لونك في اللعبة</div><div class="theme-swatches">${DD_THEMES.map(k=>`<button class="theme-sw sw-${k}${_th===k?' on':''}" data-act="theme" data-v="${k}" type="button" aria-label="${k==='lime'?'أخضر':k==='blaze'?'برتقالي':'أزرق'}"></button>`).join('')}</div></div>
   <div class="mode-switch" style="margin-top:18px">
     <button class="mode-btn" data-act="friends" type="button">صحابي</button>
-    <button class="mode-btn" data-act="install" type="button">ثبّت التطبيق</button>
+    ${INST_OFF?'':'<button class="mode-btn" data-act="install" type="button">ثبّت التطبيق</button>'}
     <button class="mode-btn" data-act="howto" type="button">إزاي ألعب؟</button>
     <button class="mode-btn" data-act="arcade" type="button">الخلفية المتحركة</button>
     <button class="mode-btn" data-act="sound" type="button">الصوت</button>
