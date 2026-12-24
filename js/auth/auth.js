@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 var CFG={apiKey:"AIzaSyA7XJvp5sTyrhHlyorOZfdARPweNBo3KTE",authDomain:"daghdagh-falta.firebaseapp.com",projectId:"daghdagh-falta",storageBucket:"daghdagh-falta.firebasestorage.app",messagingSenderId:"959964818874",appId:"1:959964818874:web:9966fb4f2c70e172960183"};
-var V='10.12.2',BASE='https://www.gstatic.com/firebasejs/'+V+'/';
+var V='13.5.1',BASE='https://www.gstatic.com/firebasejs/'+V+'/';
 var A=null,user=null,loading=null,readyRes,ready=new Promise(function(r){readyRes=r;});
 var AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
