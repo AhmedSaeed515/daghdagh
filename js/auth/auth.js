@@ -3,6 +3,7 @@
 'use strict';
 var CFG={apiKey:"AIzaSyA7XJvp5sTyrhHlyorOZfdARPweNBo3KTE",authDomain:"daghdagh-falta.firebaseapp.com",projectId:"daghdagh-falta",storageBucket:"daghdagh-falta.firebasestorage.app",messagingSenderId:"959964818874",appId:"1:959964818874:web:9966fb4f2c70e172960183"};
 var V='13.5.1',BASE='https://www.gstatic.com/firebasejs/'+V+'/';
+var GCID='959964818874-nre19sh0qt222osmn69oci1j3j2s88ii.apps.googleusercontent.com';
 var A=null,user=null,loading=null,readyRes,ready=new Promise(function(r){readyRes=r;});
 var gErr='';
 var AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -46,7 +47,7 @@ function push(){
   if(nm===(user.displayName||'')&&('av:'+av)===(user.photoURL||''))return Promise.resolve();
   return user.updateProfile({displayName:nm||null,photoURL:av?('av:'+av):null}).catch(function(){});
 }
-var ERR={'auth/invalid-email':'الإيميل مش مظبوط','auth/missing-password':'اكتب الباسورد','auth/weak-password':'الباسورد ضعيف، خليه 6 حروف على الأقل','auth/email-already-in-use':'الإيميل ده عليه حساب، جرّب تسجيل الدخول','auth/invalid-credential':'الإيميل أو الباسورد غلط','auth/wrong-password':'الإيميل أو الباسورد غلط','auth/user-not-found':'مفيش حساب بالإيميل ده','auth/too-many-requests':'محاولات كتير، استنى شوية وجرّب','auth/network-request-failed':'مفيش نت، جرّب تاني','auth/popup-closed-by-user':'اتقفلت نافذة جوجل','auth/cancelled-popup-request':'','auth/user-disabled':'الحساب ده متوقف'};
+var ERR={'auth/invalid-email':'الإيميل مش مظبوط','auth/missing-password':'اكتب الباسورد','auth/weak-password':'الباسورد ضعيف، خليه 6 حروف على الأقل','auth/email-already-in-use':'الإيميل ده عليه حساب، جرّب تسجيل الدخول','auth/invalid-credential':'الإيميل أو الباسورد غلط','auth/wrong-password':'الإيميل أو الباسورد غلط','auth/user-not-found':'مفيش حساب بالإيميل ده','auth/too-many-requests':'محاولات كتير، استنى شوية وجرّب','auth/network-request-failed':'مفيش نت، جرّب تاني','auth/popup-closed-by-user':'اتقفلت نافذة جوجل','auth/cancelled-popup-request':'','auth/user-disabled':'الحساب ده متوقف','dd/google-none':'مفيش حساب جوجل على الموبايل، ضيفه من إعدادات الموبايل الأول','dd/google-fail':'دخول جوجل مكملش. جرّب تاني أو ادخل بالإيميل'};
 function msg(e){return (e&&ERR[e.code]!==undefined?ERR[e.code]:'حصلت مشكلة، جرّب تاني')||'';}
 function say(t,ok){var e=document.getElementById('lgaMsg');if(e){e.textContent=t;e.className='lga-msg'+(ok?' ok':'');}}
 function busy(b){var m=document.getElementById('lga');if(m)m.classList.toggle('busy',!!b);}
@@ -68,9 +69,24 @@ function open(mode){
 function vals(){var e=document.getElementById('lgaE'),p=document.getElementById('lgaP');return {e:e?e.value.trim():'',p:p?p.value:''};}
 function run(fn){busy(1);say('');load().then(function(){if(!A)throw {code:'auth/network-request-failed'};return fn();}).then(function(r){busy(0);if(r==='stay')return;done();},function(e){busy(0);say(msg(e));});}
 function done(){close();ready.then(function(){setTimeout(function(){location.reload();},300);});}
+function nat(){
+  return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.GoogleSignIn);
+}
+function googleNative(){
+  return window.Capacitor.Plugins.GoogleSignIn.signIn({serverClientId:GCID}).then(function(r){
+    if(!r||!r.idToken)throw {code:'dd/google-fail'};
+    return A.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(r.idToken));
+  },function(e){
+    var m=String((e&&(e.code||e.message))||'');
+    if(/cancel/i.test(m))throw {code:'auth/popup-closed-by-user'};
+    if(/no-credential/i.test(m))throw {code:'dd/google-none'};
+    throw {code:'dd/google-fail'};
+  });
+}
 function google(){
   var settled=false;
   run(function(){
+    if(nat())return googleNative();
     var p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
     var to=null;
     var slow=new Promise(function(res,rej){to=setTimeout(function(){if(!settled)rej({code:'dd/popup-slow'});},12000);});

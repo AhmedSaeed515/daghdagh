@@ -47,3 +47,28 @@ Output: `android/app/build/outputs/apk/debug/app-debug.apk`.
    the system browser or a native flow; for this app that means native Google Sign-In
    (Credential Manager) plus `signInWithCredential`, which is a plugin and a code change,
    not a packaging change.
+
+## Native Google sign-in
+
+Google's OAuth cannot run in a WebView, so the app uses Credential Manager instead:
+`native/GoogleSignInPlugin.java` opens the Credential Manager sheet, returns a Google ID
+token, and `js/auth/auth.js` hands that token to the Firebase JS SDK with
+`signInWithCredential`. Firebase state stays in the web layer, so everything else behaves
+as it does on the web.
+
+The native path is gated on `window.Capacitor.isNativePlatform()`; the web build keeps its
+popup and redirect path untouched.
+
+`server.hostname` is set to `daghdagh.pages.dev` on purpose: the WebView's origin then
+matches production, so the existing Firebase API key restriction and the project's
+authorized domains already cover the app's Firebase calls. With the default `localhost`
+hostname every Firebase call is answered with `403 Permission denied on the service.`
+
+Required in the console (values only, no code):
+
+- Firebase console → Project settings → General → Your apps → Add app → Android.
+  Package name `com.daghdagh.app`, then add the signing SHA-1 fingerprint. That creates
+the Android OAuth client Credential Manager needs.
+- The server client ID is the project's existing web client ID:
+  `959964818874-nre19sh0qt222osmn69oci1j3j2s88ii.apps.googleusercontent.com`
+  (already in `js/auth/auth.js` as `GCID`).
