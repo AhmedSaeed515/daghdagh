@@ -2013,6 +2013,32 @@ html.motion-off .screens-wrap>section,.app-shell.motion-off .screens-wrap>sectio
 @keyframes squadFloat{0%,100%{transform:translateY(0);opacity:.7}50%{transform:translateY(-5px);opacity:1}}
 @media (prefers-reduced-motion:reduce){.squad-spark,.squad-bolt,.squad-av .av{animation:none!important}}
 
+/* profile: keep the account card clear of the bottom ticker and the tab bar */
+html.art.drb.nx .app-shell:not(#v3root)>.screens-wrap{padding-bottom:calc(46px + env(safe-area-inset-bottom,0px))!important}
+
+/* login dialog in the app's own design language (lime / blaze / cyber) */
+.lga{background:rgba(5,10,2,.74)!important;padding:18px!important;align-items:center!important}
+.lga-box{background:var(--forest,#14220B)!important;color:var(--mint,#EAFED6)!important;border:3px solid var(--olive,#3D5F1A)!important;border-radius:18px!important;box-shadow:5px 5px 0 #050A02!important;padding:20px 16px 16px!important;gap:10px!important}
+.lga-box h3{color:var(--lime,#A6F03B)!important;font-size:17px!important;font-weight:900!important;margin:0 0 6px!important}
+.lga-box .btn{background:var(--lime,#A6F03B)!important;color:var(--ink,#0B1405)!important;border:3px solid var(--ink,#0B1405)!important;border-radius:12px!important;box-shadow:3px 3px 0 #050A02!important;font-weight:900!important;padding:11px 14px!important;font-size:14px!important}
+.lga-box .btn:active{transform:translate(2px,2px)!important;box-shadow:1px 1px 0 #050A02!important}
+.lga-box .btn.ghost{background:var(--forest,#14220B)!important;color:var(--lime,#A6F03B)!important;border-color:var(--olive,#3D5F1A)!important}
+.lga-box .btn.lga-g{background:var(--mint,#EAFED6)!important;color:var(--ink,#0B1405)!important;border-color:var(--ink,#0B1405)!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important}
+.lga-box .btn.lga-g:before{content:'';width:16px;height:16px;border-radius:50%;background:conic-gradient(#EA4335 0 25%,#FBBC05 25% 50%,#34A853 50% 75%,#4285F4 75% 100%);border:2px solid var(--ink,#0B1405);flex:0 0 auto}
+.lga-box input{background:var(--ink,#0B1405)!important;border:2px solid var(--olive,#3D5F1A)!important;border-radius:12px!important;color:var(--mint,#EAFED6)!important;padding:11px 12px!important;font:inherit!important}
+.lga-box input:focus{outline:none!important;border-color:var(--lime,#A6F03B)!important;box-shadow:0 0 0 3px rgba(166,240,59,.18)!important}
+.lga-box input::placeholder{color:rgba(234,254,214,.45)!important}
+.lga-or{color:rgba(234,254,214,.55)!important;font-size:12px!important;display:flex!important;align-items:center!important;gap:8px!important;margin:2px 0!important}
+.lga-or:before,.lga-or:after{content:'';height:2px;background:var(--olive,#3D5F1A);flex:1 1 auto;border-radius:2px}
+.lga-msg{color:#FF6B6B!important;font-weight:800!important;font-size:12.5px!important;min-height:16px!important}
+.lga-msg.ok{color:var(--lime,#A6F03B)!important}
+.lga-x{background:var(--ink,#0B1405)!important;color:var(--mint,#EAFED6)!important;border:2px solid var(--olive,#3D5F1A)!important;border-radius:10px!important;width:30px!important;height:30px!important;font-size:17px!important;line-height:1!important;display:grid!important;place-items:center!important;top:10px!important;left:10px!important}
+.lga-l .link{background:none!important;border:0!important;color:var(--lime,#A6F03B)!important;font:inherit!important;font-size:12px!important;font-weight:800!important;text-decoration:underline!important;cursor:pointer!important;padding:4px 0!important}
+.lga.busy .lga-box{opacity:.75!important}
+.lga.busy .lga-box:after{content:'';position:absolute;inset:0;border-radius:18px;border:3px dashed var(--lime,#A6F03B);animation:ddLgaSpin 1.1s linear infinite}
+@keyframes ddLgaSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.lga.busy .lga-box:after{animation:none!important}}
+
 /* the top ticker clears the phone status bar */
 .app-shell>.ticker-wrap{padding-top:max(7px,env(safe-area-inset-top))!important}
 
