@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.18] - 2026-12-24
+
+### Security
+- Rooms run only on the authenticated Supabase backend. The public-relay fallback (a room on a plain `ntfy` topic named after its code) is gone: anyone who knew or guessed a code could read the whole room state there, including the imposter's word, and could post into it. If a room cannot be created the player now gets the «الغرفة مش راضية تفتح» card instead of a room on a public topic. Codes that are not the current `4`-prefixed kind are refused with a plain message.
+- Player text is escaped with the single quote as well (`Util.esc`), so a name or an answer can no longer break out of an attribute written with `'` in a future edit.
+- Security headers for Cloudflare Pages in `_headers`: HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` (popups allowed, so Firebase sign-in keeps working) and a CSP that pins `frame-ancestors`, `object-src`, `base-uri` and `form-action`. The service worker is served `no-cache`. GitHub Pages ignores the file; the two CSP `<meta>` tags stay for that copy, and `about.html` now carries the same one as the home page.
+- `.gitignore` now refuses `.env` files, certificates and key stores, so a local secret cannot be committed by accident.
+- Removed the `__FRDBG` hook that let any script on the page paint a fake friends list.
+
+### Removed
+- `preview-arcade.html` and `css/arcade-preview.css`: an old design preview nothing linked to.
+
 ## [3.3.17] - 2026-12-18
 
 ### Changed

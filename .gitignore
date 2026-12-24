@@ -4,3 +4,16 @@ node_modules/
 *.log
 .vscode/
 .idea/
+
+# Secrets: this project keeps none in the repo. Firebase's web config and the Supabase
+# publishable key are public by design and live in js/auth/auth.js and js/online/friends.js;
+# anything with real power (service_role key, TMDB token, signing keys) never goes here.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+secrets.json

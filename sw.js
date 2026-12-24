@@ -2,7 +2,7 @@
 // Navigation is network-first (the shell is always re-fetched and cached), static
 // assets are cache-first but every one of them is requested with a ?v= that changes
 // when the file changes, so a new version is a new URL and the old one is dropped.
-const CACHE = 'dd-cache-v3';
+const CACHE = 'dd-cache-v4';
 const OFFLINE = './offline';
 const CORE_ASSETS = ['/', '/index.html', './offline', '/manifest.json'];
 const ASSET_RE = /\.(css|js|png|jpg|jpeg|svg|webp|woff|woff2|json)$/i;

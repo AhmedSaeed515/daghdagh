@@ -1,7 +1,7 @@
 const dpO=d=>`<span class="dp d${d}">${['','سهل','متوسط','صعب'][d]||''} <i>+${(window.PTS||{})[d]||10}</i></span>`;
 // @ts-nocheck
-// Online rooms: each player on their own phone. The room owner's phone runs the game
-// and relays messages through a public ntfy topic (plain HTTPS, works inside the hosted viewer).
+// Online rooms: each player on their own phone. The room owner's phone runs the game and
+// relays messages through authenticated Supabase room functions; there is no public relay.
 const MODE_TILES={
  classic:{name:'سباق إجابات',tag:'4 اختيارات و20 ثانية',svg:'<svg viewBox="0 0 32 32" class="pvQuiz" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h20a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H14l-6 4v-4H6a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3z"/><path d="M10 13h9M10 17h5"/></svg>'},
  rk:{name:'رتّب القايمة',tag:'رتّب 10 عناصر بالدور',svg:'<svg viewBox="0 0 32 32" class="pvRank" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M8 9h16M11 16h10M14 23h4"/></svg>'},
@@ -32,64 +32,24 @@ function shell(inner,o){
   a.__oh=inner;a.__on=a.firstElementChild;a.__osk=scrollKey;
   if(keep){const n=document.getElementById(keep.id);if(n&&n.tagName===ae.tagName&&!n.value){n.value=keep.v;try{n.focus();n.setSelectionRange(keep.s,keep.e)}catch(e){}}}
 }
-const SERVERS=['ntfy.envs.net','ntfy.adminforge.de','ntfy.sh'];
 const ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const rid=n=>Array.from({length:n},()=>ALPH[Math.floor(Math.random()*ALPH.length)]).join('');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ME={id:(()=>{try{let v=localStorage.getItem('lo3ba_pid');if(!/^[A-Z2-9]{8}$/.test(v||'')){v=rid(8);localStorage.setItem('lo3ba_pid',v);}return v;}catch(e){return rid(8);}})(),name:'',av:'',g:''};
 const LIM={q:20,wr:45,vt:30,rv:7};
 let hpOpen=false;let NET=null,S=null,H=null,room=null,off=0,uiTimer=null,hostTimer=null,mine={},msg='',lobbyCfg={mode:'classic',rcs:[],cats:(JSON.parse(localStorage.getItem('lo3ba_cats')||'[]')||[]).filter(k=>CATS[k]).slice(0,6),diff:0,n:10,maxP:8,lt:30,dt:60,appr:false,abPlant:false};
-let wdT=null;let IW=null;let joinTries=0,joinT=null,lastSt=0,qrOn=false;
+let IW=null;let joinTries=0,joinT=null,lastSt=0,qrOn=false;
 
 // ---------- transport ----------
-function openNet(srv,topic,onmsg){
-  const base='https://'+srv+'/'+topic;
-  let stop=false,last='all',ctrl=null,fails=0,poll=false;const seen=new Set();
-  function line(l){if(!l.trim())return;let j;try{j=JSON.parse(l)}catch(e){return}if(j.id)last=j.id;if(j.event!=='message'||seen.has(j.id))return;seen.add(j.id);let m;try{m=JSON.parse(j.message)}catch(e){return}try{onmsg(m)}catch(e){console.error(e)}}
-  async function loop(){
-    while(!stop){
-      const t0=Date.now();
-      try{
-        if(poll){const r=await fetch(base+'/json?poll=1&since='+last);const tx=await r.text();tx.split('\n').forEach(line);await sleep(1800);continue;}
-        ctrl=new AbortController();
-        const r=await fetch(base+'/json?since='+last,{signal:ctrl.signal});
-        if(!r.ok||!r.body)throw new Error('no stream');
-        const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
-        while(!stop){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){line(buf.slice(0,i));buf=buf.slice(i+1);}}
-      }catch(e){}
-      if(stop)return;
-      fails=(Date.now()-t0<3000)?fails+1:0;
-      if(fails>=4)poll=true;
-      await sleep(fails?1200:150);
-    }
-  }
-  loop();
-  return {
-    async send(m){for(let a=0;a<4;a++){try{const r=await fetch(base,{method:'POST',body:JSON.stringify(m)});if(r.ok)return true;if(r.status===429)await sleep(2000);}catch(e){}await sleep(600);}return false;},
-    close(){stop=true;try{ctrl&&ctrl.abort()}catch(e){}}
-  };
-}
-// Relay health: a relay that answers 429/403/5xx or times out is put on hold for a minute, so a short
-// throttle on one server is not turned into a long one by probing it again and again.
-const SRV_HOLD=60*1000;
-const SRV_FAIL={};
-const srvHeld=s=>!!(SRV_FAIL[s]&&Date.now()<SRV_FAIL[s]);
-async function probe(srv){
-  if(srvHeld(srv))return false;
-  try{const c=new AbortController();const t=setTimeout(()=>c.abort(),4500);
-    const r=await fetch('https://'+srv+'/lgz-probe-'+rid(6),{method:'POST',body:'{"t":"ping"}',signal:c.signal});
-    clearTimeout(t);
-    if(r.ok){delete SRV_FAIL[srv];return true;}
-    if(r.status===429||r.status===403||r.status>=500)SRV_FAIL[srv]=Date.now()+SRV_HOLD;
-    return false;
-  }catch(e){SRV_FAIL[srv]=Date.now()+SRV_HOLD;return false}
-}
+// Rooms run only on the authenticated Supabase backend. There is deliberately no public-relay
+// fallback: a room on a public topic can be read and written by anyone who knows or guesses the
+// room code, which would leak the imposter's word and let a stranger inject messages.
 // The player never sits on a dead button: say plainly that the room could not open and offer a retry.
-function relayDown(allHeld){
+function relayDown(){
   ddStyle();
   const old=document.getElementById('ddrelay');if(old)old.remove();
   const d=document.createElement('div');d.className='ddc';d.id='ddrelay';d.setAttribute('role','alertdialog');
-  d.innerHTML='<div><h3>الغرفة مش راضية تفتح</h3><p>'+(allHeld?'خدمة الاتصال مشغولة دلوقتي. استنى دقيقة وجرّب تاني، والغرفة هتفتح عادي.':'مقدرتش أوصل لخدمة الاتصال. اتأكد من النت وجرّب تاني بعد دقيقة.')+'</p><button type="button" class="y">جرّب تاني</button><button type="button" class="n">رجوع</button></div>';
+  d.innerHTML='<div><h3>الغرفة مش راضية تفتح</h3><p>مقدرتش أوصل لخدمة الاتصال. اتأكد من النت وجرّب تاني بعد دقيقة.</p><button type="button" class="y">جرّب تاني</button><button type="button" class="n">رجوع</button></div>';
   d.querySelector('.n').onclick=()=>{d.remove();if(X.games)X.games();};
   d.querySelector('.y').onclick=()=>{d.remove();create();};
   document.body.appendChild(d);
@@ -179,13 +139,12 @@ function openSB(code){
   loop();return api;
 }
 function sbClosed(why){if(!room)return;if(why==='gone'&&!S&&!room.host){leave();msg='مفيش غرفة بالكود ده. اتأكد من الكود.';return lobbyView();}hostClosed(why);}
-function connect(code){if(code[0]==='4'){room.sb=true;return openSB(code);}const i=+code[0]-1;const srv=SERVERS[i];return openNet(srv,'lgz-'+code,onNet);}
+function connect(code){room.sb=true;return openSB(code);}
 
 // ---------- entry ----------
 function open(){leave(true);msg='';lobbyView();}
 function leave(quiet){
   if(room&&room.sb&&NET&&!room.tv){try{sbRpc('leave_room',{c:room.code})}catch(e){}}
-  clearInterval(wdT);wdT=null;
   if(NET){NET.close();NET=null}
   clearInterval(uiTimer);clearInterval(hostTimer);clearTimeout(joinT);uiTimer=hostTimer=joinT=null;
   S=null;H=null;room=null;mine={};mfLobbySeen=null;mfLobbyPanel='';qrOn=false;document.getElementById('mfl-dialog')?.remove();['hpb','hpp'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});
@@ -205,13 +164,10 @@ function warn(t){msg=t;const e=document.getElementById('omsg');if(e)e.textConten
 async function create(){
   if(!readName())return warn('اكتب اسمك الأول');if(window.lgzBad&&window.lgzBad(ME.name))return warn('الاسم ده مش مناسب، غيّره.');
   warn('بجهّز الغرفة...');
-  let code=null,sb=false;
-  if(window.SBX&&!window.__NOSB){for(let a=0;a<3&&!code;a++){const c='4'+rid(4);try{const r=await sbRpc('create_room',{c,p:ME.id});if(r==='ok'){code=c;sb=true;}}catch(e){break}}}
-  if(!code){let idx=-1,held=0;
-  for(let i=0;i<SERVERS.length;i++){const srv=SERVERS[i];if(srvHeld(srv)){held++;continue}if(await probe(srv)){idx=i;break}}
-  if(idx<0)return relayDown(held>=SERVERS.length);
-  code=(idx+1)+rid(4);}
-  room={code,host:true,sb:sb};
+  let code=null;
+  for(let a=0;a<3&&!code;a++){const c='4'+rid(4);try{const r=await sbRpc('create_room',{c,p:ME.id});if(r==='ok')code=c;}catch(e){}}
+  if(!code)return relayDown();
+  room={code,host:true,sb:true};
   H={players:[{id:ME.id,name:ME.name,av:ME.av,score:0,right:0}],pending:[],cfg:{...lobbyCfg,cats:lobbyCfg.cats.slice()},r:0,ph:'lobby',seq:0,items:[],ans:{},fakes:{},votes:{},opts:[],owners:[],right:-1,ends:0};
   NET=connect(code);
   hostTimer=setInterval(hostTick,300);
@@ -248,7 +204,8 @@ function codeCands(raw){
 function joinCode(code){
   if(!readName())return warn('اكتب اسمك الأول');if(window.lgzBad&&window.lgzBad(ME.name))return warn('الاسم ده مش مناسب، غيّره.');
   const cands=codeCands(code);
-  if(!cands.length)return warn('الكود لازم يكون 5 حروف وأرقام زي 1K7QZ');
+  if(!cands.length)return warn('الكود لازم يكون 5 حروف وأرقام زي 4K7QZ');
+  if(cands[0][0]!=='4')return warn('الكود ده قديم ومش شغال. خلي صاحب الغرفة يعمل غرفة جديدة ويديك الكود.');
   code=cands[0];
   leave(true);room={code,cands,candI:0,host:false,t0:Date.now()};NET=connect(code);joinTries=0;lastSt=0;
   shell(`<div class="panel center"><div class="big-emoji">⏳</div><h2>بدخّلك الغرفة ${esc(code)}...</h2><p>لو اتأخر، يمكن صاحب الغرفة بيراجع طلبات الانضمام، أو اتأكد من الكود وإنه فاتح اللعبة.</p><button class="btn ghost" data-o="leave">رجوع</button></div>`);
@@ -262,7 +219,6 @@ function sendJoin(){
     const h=document.querySelector('.panel.center h2');if(h)h.textContent='بدخّلك الغرفة '+room.code+'...';
     NET.send({t:'join',id:ME.id,name:ME.name,av:ME.av});joinT=setTimeout(sendJoin,4000);return;
   }
-  if(joinTries===6&&room&&room.code){const si=+String(room.code)[0]-1;if(si>=0&&si<SERVERS.length&&srvHeld(SERVERS[si])){leave();msg='خدمة الاتصال مشغولة دلوقتي، فمقدرتش أدخلك الغرفة. استنى دقيقة وجرّب تاني.';return lobbyView();}}
   if(joinTries++>=40){leave();msg='الغرفة مردتش. اتأكد من الكود وإن صاحبها لسه فاتح اللعبة.';return lobbyView();}
   NET.send({t:'join',id:ME.id,name:ME.name,av:ME.av});
   joinT=setTimeout(sendJoin,4000);
@@ -321,7 +277,6 @@ function onNet(m){
 }
 function applyState(s,now,seq){
   if(room&&!room.sb&&!room.hid&&s.pl&&s.pl[0])room.hid=s.pl[0].i;
-  if(!wdT&&room&&!room.sb)wdT=setInterval(()=>{if(room&&!room.host&&!room.sb&&lastSt&&Date.now()-lastSt>28000)hostClosed();},3000);
   const prev=S;S=s;S.seq=seq;off=now-Date.now();lastSt=Date.now();clearTimeout(joinT);
   if(!prev||prev.r!==s.r||(prev.q&&s.q&&prev.q.t!==s.q.t))mine={};else if(prev.ph!==s.ph)mine={fk:mine.fk};
   if(!s.rk||!s.rk.v)mine.vv=0;
@@ -524,7 +479,7 @@ function hostPresence(h,now){
 }
 function hostTick(){
   const h=H;if(!h)return;const now=Date.now();
-  if(now-lastSt>(room&&room.sb?4000:10000))hostBroadcast();
+  if(now-lastSt>4000)hostBroadcast();
   if(room&&room.sb&&h.pr)hostPresence(h,now);
   if(h.ph==='q'&&now>=h.ends+800)hostReveal();
   else if(h.ph==='wr'&&now>=h.ends+800){if(Object.keys(h.fakes).length)hostVoteStart();else{h.ph='vt';h.fakes={};hostVoteStart();}}
