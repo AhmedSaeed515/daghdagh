@@ -4,6 +4,7 @@
 var CFG={apiKey:"AIzaSyA7XJvp5sTyrhHlyorOZfdARPweNBo3KTE",authDomain:"daghdagh-falta.firebaseapp.com",projectId:"daghdagh-falta",storageBucket:"daghdagh-falta.firebasestorage.app",messagingSenderId:"959964818874",appId:"1:959964818874:web:9966fb4f2c70e172960183"};
 var V='10.12.2',BASE='https://www.gstatic.com/firebasejs/'+V+'/';
 var A=null,user=null,loading=null,readyRes,ready=new Promise(function(r){readyRes=r;});
+var gErr='';
 var AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
 function jget(k){try{return JSON.parse(ls('lo3ba_'+k)||'""')||'';}catch(e){return '';}}
@@ -16,7 +17,16 @@ function load(){
   loading=loadScript(BASE+'firebase-app-compat.js').then(function(){return loadScript(BASE+'firebase-auth-compat.js');}).then(function(){
     firebase.initializeApp(CFG);A=firebase.auth();A.languageCode='ar';
     A.onAuthStateChanged(function(u){user=u;if(u){adopt(u);}readyRes(u);});
-    return A.getRedirectResult().catch(function(){});
+    return A.getRedirectResult().catch(function(){}).then(function(){
+      if(ls('lo3ba_gwait')){
+        ls('lo3ba_gwait',null);
+        setTimeout(function(){
+          if(A&&A.currentUser)return;
+          gErr='دخول جوجل مكملش. جرّب تاني أو ادخل بالإيميل.';
+          var m=document.getElementById('lgaMsg');if(m){m.textContent=gErr;m.className='lga-msg';}
+        },1200);
+      }
+    });
   }).catch(function(){loading=null;readyRes(null);});
   return loading;
 }
@@ -52,14 +62,34 @@ function open(mode){
   +'<button class="btn" data-lga="'+(mode==='up'?'signup':'signin')+'">'+(mode==='up'?'اعمل الحساب':'دخول')+'</button>'
   +'<div class="lga-l"><button class="link" data-lga="'+(mode==='up'?'tin':'tup')+'">'+(mode==='up'?'عندي حساب':'مفيش حساب؟ اعمل واحد')+'</button>'+(mode==='up'?'':'<button class="link" data-lga="reset">نسيت الباسورد</button>')+'</div></div>';
   document.body.appendChild(m);
+  if(gErr){say(gErr);gErr='';}
   load();
 }
 function vals(){var e=document.getElementById('lgaE'),p=document.getElementById('lgaP');return {e:e?e.value.trim():'',p:p?p.value:''};}
 function run(fn){busy(1);say('');load().then(function(){if(!A)throw {code:'auth/network-request-failed'};return fn();}).then(function(r){busy(0);if(r==='stay')return;done();},function(e){busy(0);say(msg(e));});}
 function done(){close();ready.then(function(){setTimeout(function(){location.reload();},300);});}
 function google(){
-  run(function(){var p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
-    return A.signInWithPopup(p).catch(function(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){return A.signInWithRedirect(p).then(function(){return 'stay';});}throw e;});});
+  var settled=false;
+  run(function(){
+    var p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+    var to=null;
+    var slow=new Promise(function(res,rej){to=setTimeout(function(){if(!settled)rej({code:'dd/popup-slow'});},12000);});
+    var popup=A.signInWithPopup(p).then(function(r){settled=true;clearTimeout(to);return r;});
+    return Promise.race([popup,slow]).catch(function(e){
+      clearTimeout(to);
+      if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'||e.code==='dd/popup-slow')){
+        if(e.code==='dd/popup-slow')say('جوجل مفتحش زي ما لازم. بنجرب طريقة تانية...',1);
+        ls('lo3ba_gwait','1');
+        return A.signInWithRedirect(p).then(function(){return 'stay';}).catch(function(){
+          ls('lo3ba_gwait',null);
+          gErr='دخول جوجل مكملش. جرّب تاني أو ادخل بالإيميل.';
+          say(gErr);
+          return 'stay';
+        });
+      }
+      throw e;
+    });
+  });
 }
 document.addEventListener('click',function(ev){
   var t=ev.target.closest&&ev.target.closest('[data-lga]');if(!t)return;
