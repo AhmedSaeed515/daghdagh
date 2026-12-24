@@ -1,0 +1,7 @@
+{
+  "appId": "com.daghdagh.app",
+  "appName": "دغدغ",
+  "webDir": "www",
+  "server": { "androidScheme": "https", "hostname": "localhost" },
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": true }
+}
