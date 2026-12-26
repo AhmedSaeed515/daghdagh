@@ -1988,30 +1988,33 @@ html.motion-off .screens-wrap>section,.app-shell.motion-off .screens-wrap>sectio
 .join-card .arcade-btn.secondary:disabled{opacity:.45!important;border-style:dashed!important;cursor:not-allowed!important;box-shadow:none!important;filter:grayscale(.35)}
 .join-card .arcade-btn.secondary:disabled:hover,.join-card .arcade-btn.secondary:disabled:active{transform:none!important}
 
-/* squad stage on the home screen */
-.squad{margin:14px 0 0}
-.squad-stage{position:relative;background:var(--ink);border:2.5px dashed var(--olive);border-radius:18px;padding:44px 6px 28px}
-.squad-pill{position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--lime);border:3px solid var(--lime);border-radius:999px;padding:4px 16px;font-size:13px;font-weight:900;letter-spacing:.3px;white-space:nowrap;box-shadow:3px 3px 0 var(--olive);z-index:3}
-.squad-stick{position:absolute;font-size:10px;font-weight:900;padding:4px 9px;border-radius:7px;background:var(--olive);color:var(--mint);border:2px solid var(--ink);direction:ltr;unicode-bidi:isolate;z-index:3}
-.squad-stick-l{left:6px;top:-9px;transform:rotate(-10deg)}
-.squad-stick-r{right:6px;top:-9px;transform:rotate(9deg)}
-.squad-row{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:2px}
-.squad-av{position:relative;background:none;border:0;box-shadow:none;padding:0;width:74px;height:80px;display:grid;place-items:end center;cursor:pointer}
-.squad-av .av{width:72px;height:72px;background:none;border:0;box-shadow:none;padding:0;filter:drop-shadow(0 7px 5px rgba(0,0,0,.55))}
-.squad-av .avimg{width:100%;height:100%;object-fit:contain;display:block;background:none;border:0;box-shadow:none}
-.squad-bub{position:absolute;bottom:calc(100% - 4px);left:50%;transform:translateX(-50%) translateY(4px);opacity:0;pointer-events:none;background:var(--mint);color:var(--ink);font-size:10px;font-weight:900;padding:3px 7px;border-radius:8px;border:2px solid var(--ink);white-space:nowrap;transition:opacity .14s ease,transform .14s ease;z-index:4}
-.squad-bub.on{opacity:1;transform:translateX(-50%) translateY(0)}
-.squad-floor{position:absolute;left:0;right:0;bottom:0;height:24px;z-index:0;border-radius:0 0 16px 16px;background:repeating-linear-gradient(90deg,var(--green) 0 12px,var(--lime) 12px 24px);border-top:3px solid var(--mint);opacity:.9}
-.squad-floor:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(0,0,0,.45))}
-.squad-spark{position:absolute;width:10px;height:10px;background:var(--lime);z-index:1;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(1px 1px 0 rgba(0,0,0,.75));animation:squadTw 2.8s ease-in-out infinite}
-.sq-s1{left:12px;top:52px;animation-delay:.2s}
-.sq-s2{right:30px;top:62px;width:8px;height:8px;animation-delay:.9s}
-.sq-s3{left:50%;top:26px;width:7px;height:7px;animation-delay:1.5s}
-.sq-s4{left:24px;top:24px;width:8px;height:8px;animation-delay:2.1s}
-.squad-bolt{position:absolute;right:10px;top:26px;width:13px;height:20px;fill:#FFD34D;z-index:1;filter:drop-shadow(1px 1px 0 rgba(0,0,0,.75));animation:squadFloat 3.2s ease-in-out infinite}
-@keyframes squadTw{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
-@keyframes squadFloat{0%,100%{transform:translateY(0);opacity:.7}50%{transform:translateY(-5px);opacity:1}}
-@media (prefers-reduced-motion:reduce){.squad-spark,.squad-bolt,.squad-av .av{animation:none!important}}
+/* squad stage on the home screen (ported from Ahmed's squad-stage reference) */
+.dd-squad-wrap{padding:51px 0 6px;width:100%;max-width:440px;margin:0 auto}
+.dd-squad-stage{position:relative;padding:26px 10px 0;background:radial-gradient(circle at 50% 35%,var(--olive) 0%,var(--forest) 75%);border:2.5px dashed var(--olive);border-radius:20px;overflow:visible;box-shadow:0 6px 0 var(--ink)}
+.dd-squad-pill{position:absolute;top:-43.5px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--lime);border:3px solid var(--lime);border-radius:8px;padding:3px 18px;font-size:15px;font-weight:900;white-space:nowrap;box-shadow:0 4px 0 var(--ink),inset 0 0 0 2px var(--olive);z-index:6}
+.dd-stage-sticker{position:absolute;top:-10px;background:var(--lime);color:var(--ink);border:2.5px solid var(--ink);border-radius:7px;padding:2px 9px;font-size:11px;font-weight:900;letter-spacing:.3px;box-shadow:2px 3px 0 var(--ink);z-index:7;direction:ltr;unicode-bidi:isolate;animation:ddStickerFloat 2.8s ease-in-out infinite;will-change:transform}
+.dd-stage-sticker.left{left:-6px;transform:rotate(-9deg);animation-delay:0s}
+.dd-stage-sticker.right{right:-6px;transform:rotate(8deg);animation-delay:.7s}
+@keyframes ddStickerFloat{0%,100%{translate:0 0}50%{translate:0 -4px}}
+.dd-deco{position:absolute;pointer-events:none;z-index:2;animation:ddSparkle 1.8s ease-in-out infinite;will-change:transform,opacity}
+.dd-deco.s1{left:10px;top:38px;width:22px;height:22px;color:var(--lime)}
+.dd-deco.s2{right:12px;top:36px;width:22px;height:22px;color:var(--lime);animation-delay:.5s}
+.dd-deco.s3{left:26%;top:20px;width:14px;height:14px;color:var(--mint);animation-delay:.9s}
+.dd-deco.s4{right:24%;top:24px;width:14px;height:14px;color:var(--mint);animation-delay:1.3s}
+@keyframes ddSparkle{0%,100%{opacity:.45;transform:scale(.88)}50%{opacity:1;transform:scale(1.15)}}
+.dd-squad-row{position:relative;z-index:4;display:flex;justify-content:space-between;align-items:flex-end;padding:26px 8px 0;margin-bottom:-10px}
+.dd-av-slot{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dd-av{width:66px;height:66px;object-fit:contain;display:block;filter:drop-shadow(0 4px 0 var(--ink));image-rendering:pixelated;transform-origin:50% 90%;will-change:transform}
+.dd-av-shadow{width:40px;height:7px;background:rgba(0,0,0,.45);border-radius:50%;margin-top:-4px;z-index:-1}
+.dd-bubble{position:absolute;bottom:72px;left:50%;transform:translateX(-50%) translateY(6px) scale(.85);background:var(--mint);color:var(--ink);border:2.5px solid var(--ink);border-radius:10px;padding:3px 9px;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:2px 3px 0 var(--ink);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .22s cubic-bezier(.22,.9,.24,1);z-index:8}
+.dd-bubble:after{content:'';position:absolute;bottom:-6px;left:50%;transform:translateX(-50%) rotate(45deg);width:8px;height:8px;background:var(--mint);border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink)}
+.dd-av-slot.talk .dd-bubble{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+.dd-stage-floor{position:relative;z-index:3;height:26px;margin:0 -10px;border-top:3px solid var(--ink);border-radius:0 0 17px 17px;background:linear-gradient(to bottom,var(--olive) 0 4px,transparent 4px),repeating-linear-gradient(90deg,var(--green) 0 22px,var(--olive) 22px 44px);box-shadow:inset 0 3px 0 var(--olive)}
+.dd-av-slot.hop .dd-av{animation:ddHop .35s cubic-bezier(.22,.9,.24,1) 1!important}
+@keyframes ddHop{0%{transform:translateY(0) scale(1)}45%{transform:translateY(-14px) scale(1.1)}100%{transform:translateY(0) scale(1)}}
+@media (max-width:360px){.dd-av{width:56px;height:56px}.dd-bubble{bottom:62px;font-size:10px}}
+html.no-motion .dd-squad-stage *,html.no-motion .dd-squad-stage *:after,html.no-motion .dd-squad-stage .dd-av-slot.hop .dd-av,html.motion-off .dd-squad-stage *,html.motion-off .dd-squad-stage *:after,html.motion-off .dd-squad-stage .dd-av-slot.hop .dd-av{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.dd-squad-stage *,.dd-squad-stage *:after,.dd-squad-stage .dd-av-slot.hop .dd-av{animation:none!important;transition:none!important}}
 
 /* profile: keep the account card clear of the bottom ticker and the tab bar */
 html.art.drb.nx .app-shell:not(#v3root)>.screens-wrap{padding-bottom:calc(46px + env(safe-area-inset-bottom,0px))!important}

@@ -675,29 +675,34 @@ function games(){
     return '<button type="button" class="'+cls+'" data-act="pickmode" data-v="'+g.k+'"><div>'+top+'<h3 class="card-title">'+g.title+'</h3><p class="card-desc">'+g.desc+'</p></div><div class="card-art">'+g.svg(!g.lime)+'</div></button>';
   }).join('')}</div>`,{screen:'games'});
 }
-const SQUAD=[['king','الملك','يلا بينا!'],['detective','المحقق','مين هناك؟'],['astro','رائد الفضاء','جاهزين؟'],['pirate','القرصان','بلاش غش!'],['chef','الشيف','أحلى سهرة']];
-let squadT=null,squadRot=null,squadIdx=0;
-function squadBub(btn,txt,keep){
-  if(!keep)document.querySelectorAll('.squad-bub.on').forEach(b=>{b.classList.remove('on');b.textContent='';});
-  const bub=btn&&btn.querySelector('.squad-bub');if(!bub)return;
-  bub.textContent=txt||'';bub.classList.add('on');
+const SQUAD=[['king','الملك','يلا بينا!'],['detective','المحقق','مين هيصيح؟'],['astro','رائد الفضاء','جاهزين؟'],['pirate','القرصان','مين هناك؟'],['chef','الشيف','بلاش غش!']];
+let squadRot=null,squadIdx=0;
+const SQUAD_PAIRS=[[0,3],[1,4],[2,0],[3,1]];
+function squadShow(i,j){
+  document.querySelectorAll('#ddSquadRow .dd-av-slot').forEach((sl,idx)=>sl.classList.toggle('talk',idx===i||idx===j));
+}
+function squadTick(){
+  squadIdx=(squadIdx+1)%SQUAD_PAIRS.length;
+  const q=SQUAD_PAIRS[squadIdx];
+  squadShow(q[0],q[1]);
 }
 function squadCycle(){
   clearInterval(squadRot);
-  const step=()=>{
-    const avs=[...document.querySelectorAll('.squad-av')];
-    if(!avs.length){clearInterval(squadRot);return;}
-    const a=avs[squadIdx%avs.length],b=avs[(squadIdx+2)%avs.length];
-    squadBub(a,a.dataset.say);squadBub(b,b.dataset.say,1);
-    squadIdx+=1;
-  };
-  step();squadRot=setInterval(step,4000);
+  const slots=document.querySelectorAll('#ddSquadRow .dd-av-slot');
+  if(!slots.length)return;
+  const pair=SQUAD_PAIRS[squadIdx%SQUAD_PAIRS.length];
+  squadShow(pair[0],pair[1]);
+  squadRot=setInterval(squadTick,3200);
 }
 function squadSay(btn){
-  squadBub(btn,btn.dataset.say||'');
-  clearTimeout(squadT);squadT=setTimeout(()=>{document.querySelectorAll('.squad-bub.on').forEach(b=>b.classList.remove('on'));},1500);
-  clearInterval(squadRot);squadRot=setTimeout(squadCycle,2200);
+  clearInterval(squadRot);
+  const slots=[...document.querySelectorAll('#ddSquadRow .dd-av-slot')];
+  slots.forEach(sl=>sl.classList.remove('talk','hop'));
+  btn.classList.add('talk','hop');
+  setTimeout(()=>btn.classList.remove('hop'),360);
+  squadRot=setInterval(squadTick,3200);
 }
+
 function home(){
   clearTimer();G=null;if(typeof ONL!=='undefined'&&ONL)ONL.leave();
   TAB='home';
@@ -761,15 +766,17 @@ function home(){
     ${INST_OFF?'':'<button class="pill-sticker" data-act="install" type="button">ثبّتها كتطبيق</button>'}
     <a class="pill-sticker" href="/about">عن اللعبة</a>
   </div>
-  <div class="squad"><div class="squad-stage">
-    <span class="squad-pill">الشلّة جاهزة...</span>
-    <span class="squad-stick squad-stick-l">100% EGY</span>
-    <span class="squad-stick squad-stick-r">GG!</span>
-    <i class="squad-spark sq-s1"></i><i class="squad-spark sq-s2"></i><i class="squad-spark sq-s3"></i><i class="squad-spark sq-s4"></i>
-    <svg class="squad-bolt" viewBox="0 0 8 12" aria-hidden="true"><path d="M5 0 1 7h3l-1 5 4-7H4z"/></svg>
-    <div class="squad-row">${SQUAD.map(([id,nm,say],i)=>`<button class="squad-av" type="button" data-squad="${i}" data-say="${say}" aria-label="${nm}">${avh(id,'squadav')}<span class="squad-bub" role="status"></span></button>`).join('')}</div>
-    <div class="squad-floor" aria-hidden="true"></div>
-  </div></div>`,{screen:'home'});
+  <div class="dd-squad-wrap"><section class="dd-squad-stage" aria-label="الشلّة جاهزة">
+    <div class="dd-squad-pill">الشلّة جاهزة...</div>
+    <span class="dd-stage-sticker left">100% EGY</span>
+    <span class="dd-stage-sticker right">GG!</span>
+    <svg class="dd-deco s1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg>
+    <svg class="dd-deco s2" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+    <svg class="dd-deco s3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2 7h7l-5.5 4 2 7L12 16l-5.5 4 2-7L3 9h7z"/></svg>
+    <svg class="dd-deco s4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2 7h7l-5.5 4 2 7L12 16l-5.5 4 2-7L3 9h7z"/></svg>
+    <div class="dd-squad-row" id="ddSquadRow">${SQUAD.map(([id,nm,say],i)=>`<button class="dd-av-slot${i===0||i===3?' talk':''}" type="button" data-squad="${i}" data-say="${say}" aria-label="${nm}"><span class="dd-bubble" role="status">${say}</span><img class="avimg dd-av av-anim av-${id}" alt="${nm}" width="66" height="66" decoding="async" src="${avSrc(id)}"><span class="dd-av-shadow"></span></button>`).join('')}</div>
+    <div class="dd-stage-floor" aria-hidden="true"></div>
+  </section></div>`,{screen:'home'});
   frStrip();squadCycle();
 }
 function profileForm(first){
