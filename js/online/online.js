@@ -30,7 +30,7 @@ function shell(inner,o){
   if(same&&sc0){const n=document.getElementById('scr');if(n){['free','fit'].forEach(c=>{if(sc0.split(' ').indexOf(c)>=0)n.classList.add(c);});if(sz0&&n.firstElementChild)n.firstElementChild.style.zoom=sz0;if(st0)n.scrollTop=st0;}}
   if(st0){const fix=()=>{const n=document.getElementById('scr');if(n&&Math.abs(n.scrollTop-st0)>0&&a.__oh===inner)n.scrollTop=st0;};fix();requestAnimationFrame(()=>{fix();requestAnimationFrame(fix);});setTimeout(fix,120);}
   a.__oh=inner;a.__on=a.firstElementChild;a.__osk=scrollKey;
-  if(keep){const n=document.getElementById(keep.id);if(n&&n.tagName===ae.tagName&&!n.value){n.value=keep.v;try{n.focus();n.setSelectionRange(keep.s,keep.e)}catch(e){}}}
+  if(keep){const n=document.getElementById(keep.id);if(n&&n.tagName===ae.tagName){if(!n.value)n.value=keep.v;if(n.value===keep.v){try{n.focus();n.setSelectionRange(keep.s,keep.e)}catch(e){}}}}
 }
 const ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const rid=n=>Array.from({length:n},()=>ALPH[Math.floor(Math.random()*ALPH.length)]).join('');
@@ -718,10 +718,42 @@ function abMark(key,norm,val){
   if(k.mark[key][norm]===v)delete k.mark[key][norm];else k.mark[key][norm]=v;
   k.res=abGroups();k.pts=abScore().pts;abApply();hostBroadcast();
 }
+function abCountText(k){
+  const n=k.sent|0;
+  return n?' · '+mfLobbyNum(n)+'/'+mfLobbyNum((S&&S.pl?S.pl.length:0))+' كتبوا':'';
+}
+let abTk=null;
+function abClockOnce(el){
+  const k=S&&S.ab;
+  if(!k){if(abTk){clearInterval(abTk);abTk=null;}return;}
+  const left=Math.max(0,Math.round(((k.cap||0)-(Date.now()+off))/1000));
+  const txt=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  if(el.textContent!==txt)el.textContent=txt;
+}
+function abClock(el){
+  abClockOnce(el);
+  if(abTk)clearInterval(abTk);
+  abTk=setInterval(()=>{
+    const e=document.getElementById('abt');
+    if(!e){clearInterval(abTk);abTk=null;return;}
+    abClockOnce(e);
+  },500);
+}
 function abView(host,tv){
   const k=S.ab||{rd:0,st:'play',l:'',res:null},my=myIndex();
   if(ABME.rd!==(k.rd|0))ABME={rd:k.rd|0,v:{}};
   const plant=!!((S.cfg||{}).abPlant);
+  // The play card stays in the DOM while it is on screen: the heartbeat re-renders every few
+  // seconds and swapping the inputs under a finger closes the phone keyboard mid-word. Only the
+  // clock and the "n/m كتبوا" count change during play, so they are patched in place.
+  const sig=[k.st,k.rd|0,k.l,plant?1:0,host?1:0,S.pl.length].join('|');
+  const clk=document.getElementById('abt');
+  if(k.st==='play'&&clk&&clk.dataset.sig===sig&&document.getElementById('ab_name')){
+    abClock(clk);
+    const c=document.getElementById('abs');
+    if(c){const txt=abCountText(k);if(c.textContent!==txt)c.textContent=txt;}
+    return;
+  }
   const cats=AB_CATS.filter(c=>c[0]!=='plant'||plant);
   const pc=i=>RKC[i%RKC.length];
   const pills=S.pl.map((p,i)=>`<div class="ldp ${k.st==='play'&&k.by<0?'':''}" style="--tc:${pc(i)}"><span>${esc(p.n)}</span><b>${(p.s|0)}</b></div>`).join('');
@@ -731,7 +763,7 @@ function abView(host,tv){
   if(k.st==='play'){
     const rows=cats.map(([key,lab])=>`<div class="abrow"><span class="ablab">${lab}</span><input class="mdin abin" id="ab_${key}" data-abk="${key}" autocomplete="off" value="${esc((ABME.v||{})[key]||'')}" placeholder="اكتب هنا"></div>`).join('');
     body=`<div class="ldcard abcard">
-      <div class="abtop"><span class="ablt">الحرف</span><span class="abbig">${esc(k.l)}</span><span class="abrd">الجولة ${mfLobbyNum((k.rd|0)+1)} من ${mfLobbyNum(AB_ROUNDS)} · ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}${(k.sent|0)?' · '+mfLobbyNum(k.sent|0)+'/'+mfLobbyNum(S.pl.length)+' كتبوا':''}</span></div>
+      <div class="abtop"><span class="ablt">الحرف</span><span class="abbig">${esc(k.l)}</span><span class="abrd">الجولة ${mfLobbyNum((k.rd|0)+1)} من ${mfLobbyNum(AB_ROUNDS)} · <b id="abt" data-sig="${sig}">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b><span id="abs">${abCountText(k)}</span></span></div>
       <div class="abrows">${rows}</div>
       ${host?`<button class="link abplant" data-o="abp">${plant?'نبات: شغال':'نبات: مقفول'}</button>`:''}
       <button class="btn big abb" data-o="abgo">اتوبيس!</button>
@@ -799,6 +831,7 @@ function abView(host,tv){
   </style><div class="art-board tight">${head}${body}</div>`);
   if(k.st==='play'){
     document.querySelectorAll('.abin').forEach(el=>{el.addEventListener('input',()=>abSend(el))});
+    const clkEl=document.getElementById('abt');if(clkEl)abClock(clkEl);
     const ae=document.activeElement;
     if(ae&&ae.id&&ae.id.indexOf('ab_')===0){try{const el=document.getElementById(ae.id);if(el){el.focus();const n=el.value.length;el.setSelectionRange(n,n)}}catch(e){}}
   }
