@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.19] - 2026-12-28
+
+### Fixed
+- اتوبيس كومبليت: what a player types no longer reaches the other phones. The shared room state carried one `me` field holding the host's own answers, and every phone read it as its own, so the host's typing appeared on the opponent's screen mid-round (and the opponent's boxes were overwritten with it). Each phone now keeps its own answers locally, sends them to the host privately, and the room only sees them when the round stops for grading.
+
+### Added
+- اتوبيس كومبليت: a host control «وقّف واعرض الإجابات» stops the round without waiting for a player to press «اتوبيس!», so the host can grade the answers himself. The round header also shows how many players have written so far, without revealing what they wrote.
+
 ## [3.3.18] - 2026-12-24
 
 ### Security
