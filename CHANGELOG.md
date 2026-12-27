@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.20] - 2026-12-28
+
+### Fixed
+- اتوبيس كومبليت: the phone keyboard no longer closes by itself while typing. The room heartbeat re-rendered the whole round every few seconds, which replaced the answer boxes under the player's finger; a box that already had text was not given focus back, so the keyboard dropped mid-word. The play card now stays in the DOM and only its clock and the «n/m كتبوا» count are updated in place, and any other re-render keeps focus on the field the player was in.
+
 ## [3.3.19] - 2026-12-28
 
 ### Fixed
