@@ -257,7 +257,7 @@ function onNet(m){
     if(m.t==='miag'){if(H&&H.ph==='mia')miaGuess(m.id,m.v);return;}
     if(m.t==='kdg'){if(KD.secret)kdHandleGuess(m.id,m.c);return;}
     if(m.t==='aba'){abAns(m.id,m.k,m.v);return;}
-    if(m.t==='abx'){const _ai=H&&H.players?H.players.findIndex(x=>x.id===m.id):-1;if(_ai>=0)abStop(_ai);return;}
+    if(m.t==='abx'){const _ai=H&&H.players?H.players.findIndex(x=>x.id===m.id):-1;if(_ai>=0){const _a=m.ans||{};Object.keys(_a).forEach(k=>abAns(m.id,k,_a[k]));abStop(_ai);}return;}
     if(m.t==='kdw'){if(H&&H.ph==='kd')kdHintVoteStart(m.id);return;}
     if(m.t==='kdv'){if(H&&H.ph==='kd')kdHintVote(m.id,m.k);return;}
     if(m.t==='kdauto'&&m.to===ME.id){kdAutoPick();return;}
@@ -308,8 +308,10 @@ function pubState(extra){
       rev:(k.step==='res'&&k.rev)?k.rev:null};
     return Object.assign(s,extra||{});}
   if(h.cfg.mode==='ab'&&h.ab){const k=h.ab;
+    // Nobody's answers travel in the shared state. Each phone keeps its own in ABME and sends
+    // them to the host; the room only sees them when the round is stopped and the host grades.
     s.ab={rd:k.rd|0,st:k.step,l:k.letter,by:k.by|0,cap:k.cap||0,
-      me:(k.ans[ME.id]||{}),
+      sent:h.players.filter(p=>k.ans[p.id]&&Object.keys(k.ans[p.id]).some(x=>(k.ans[p.id][x]||'').trim())).length,
       res:(k.step==='res'&&k.res)?{groups:k.res.groups,pts:k.res.pts}:null,
       mk:(k.step==='res'&&k.mark)?k.mark:null};
     return Object.assign(s,extra||{});}
@@ -717,7 +719,8 @@ function abMark(key,norm,val){
   k.res=abGroups();k.pts=abScore().pts;abApply();hostBroadcast();
 }
 function abView(host,tv){
-  const k=S.ab||{rd:0,st:'play',l:'',me:{},res:null},my=myIndex();
+  const k=S.ab||{rd:0,st:'play',l:'',res:null},my=myIndex();
+  if(ABME.rd!==(k.rd|0))ABME={rd:k.rd|0,v:{}};
   const plant=!!((S.cfg||{}).abPlant);
   const cats=AB_CATS.filter(c=>c[0]!=='plant'||plant);
   const pc=i=>RKC[i%RKC.length];
@@ -726,12 +729,13 @@ function abView(host,tv){
   const head=`<div class="ldpills">${pills}</div>`;
   let body='';
   if(k.st==='play'){
-    const rows=cats.map(([key,lab])=>`<div class="abrow"><span class="ablab">${lab}</span><input class="mdin abin" id="ab_${key}" data-abk="${key}" autocomplete="off" value="${esc((k.me||{})[key]||'')}" placeholder="اكتب هنا"></div>`).join('');
+    const rows=cats.map(([key,lab])=>`<div class="abrow"><span class="ablab">${lab}</span><input class="mdin abin" id="ab_${key}" data-abk="${key}" autocomplete="off" value="${esc((ABME.v||{})[key]||'')}" placeholder="اكتب هنا"></div>`).join('');
     body=`<div class="ldcard abcard">
-      <div class="abtop"><span class="ablt">الحرف</span><span class="abbig">${esc(k.l)}</span><span class="abrd">الجولة ${mfLobbyNum((k.rd|0)+1)} من ${mfLobbyNum(AB_ROUNDS)} · ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</span></div>
+      <div class="abtop"><span class="ablt">الحرف</span><span class="abbig">${esc(k.l)}</span><span class="abrd">الجولة ${mfLobbyNum((k.rd|0)+1)} من ${mfLobbyNum(AB_ROUNDS)} · ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}${(k.sent|0)?' · '+mfLobbyNum(k.sent|0)+'/'+mfLobbyNum(S.pl.length)+' كتبوا':''}</span></div>
       <div class="abrows">${rows}</div>
       ${host?`<button class="link abplant" data-o="abp">${plant?'نبات: شغال':'نبات: مقفول'}</button>`:''}
       <button class="btn big abb" data-o="abgo">اتوبيس!</button>
+      ${host?`<button class="btn ghost abb abhold" data-o="abstop">وقّف واعرض الإجابات</button>`:''}
     </div>`;
   }else if(k.st==='res'){
     const res=k.res||{groups:{}};
@@ -791,6 +795,7 @@ function abView(host,tv){
     .abmkb.no.on{background:#F3C9C0;color:#8C2B1B}
     .abhint{font-size:11.5px;font-weight:800;color:var(--drb-mut);text-align:center}
     .abtot{margin:0}
+    html.art .lg .abcard .btn.ghost.abhold{background:#1A2B11!important;color:#EAFED6!important;opacity:1!important;font-weight:900;font-size:14px}
   </style><div class="art-board tight">${head}${body}</div>`);
   if(k.st==='play'){
     document.querySelectorAll('.abin').forEach(el=>{el.addEventListener('input',()=>abSend(el))});
@@ -799,14 +804,28 @@ function abView(host,tv){
   }
 }
 const abT={};
+let ABME={rd:-1,v:{}};
 function abSend(el){
   if(!el||!el.dataset)return;
+  if(!S||S.mode!=='ab'||!S.ab||S.ab.st!=='play')return;
   const key=el.dataset.abk,v=el.value;
+  if(ABME.rd!==(S.ab.rd|0))ABME={rd:S.ab.rd|0,v:{}};
+  ABME.v[key]=v;
   clearTimeout(abT[key]);
   abT[key]=setTimeout(()=>{
+    delete abT[key];
     if(room&&room.host)abAns(ME.id,key,v);
     else NET.send({t:'aba',id:ME.id,k:key,v});
   },400);
+}
+// Stop the round from my own screen: flush anything still waiting on the debounce, then stop.
+function abStopMine(){
+  if(!S||S.ph!=='ab'||!S.ab||S.ab.st!=='play')return;
+  Object.keys(abT).forEach(k=>clearTimeout(abT[k]));
+  Object.keys(abT).forEach(k=>delete abT[k]);
+  const ans=Object.assign({},ABME.v||{});
+  if(room&&room.host){Object.keys(ans).forEach(k=>abAns(ME.id,k,ans[k]));abStop(myIndex());}
+  else NET.send({t:'abx',id:ME.id,ans});
 }
 // ---------- imposter mode ----------
 function impSendWords(){const h=H;if(!h.iw)return;h.players.forEach(p=>{const w=p.id===h.iw.imp?null:h.iw.word;if(p.id===ME.id)IW={r:h.r,th:h.iw.theme,w};else NET.send({t:'iw',to:p.id,r:h.r,th:h.iw.theme,w});});}
@@ -1846,7 +1865,8 @@ document.addEventListener('click',e=>{
     case 'cln':if(H&&H.ph==='cl'){clBegin('letter');}return;
     case 'kdpicksend':{const el=document.getElementById('kdpick');return kdPickLocal(el?el.value:'');}
     case 'kdgo':{const el=document.getElementById('kdq');return kdSendGuess(el?el.value:'');}
-    case 'abgo':{if(!S||S.ph!=='ab'||!S.ab||S.ab.st!=='play')return;if(room.host)abStop(myIndex());else NET.send({t:'abx',id:ME.id});return;}
+    case 'abgo':{abStopMine();return;}
+    case 'abstop':{if(!room.host||!H||H.ph!=='ab')return;abStop(myIndex());return;}
     case 'abnext':{if(!room.host||!H||H.ph!=='ab')return;abRound();return;}
     case 'abmk':{if(!room.host)return;abMark(t.dataset.k,t.dataset.v,+(t.dataset.y||0));return;}
     case 'abp':{if(!room.host||!H)return;H.cfg.abPlant=!H.cfg.abPlant;hostBroadcast();return;}
