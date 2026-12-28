@@ -2300,3 +2300,292 @@ html[data-theme="light"] .dd-fixed span{background:#FFFFFF;color:#0B1405;border:
   .card-art::before,.dd-vs{animation:none!important}
 }
 html.motion-off .card-art::before,html.motion-off .dd-vs{animation:none!important}
+
+/* ==========================================================================
+   9. Design-match pass 2 — lobby/in-game structure = reference.html
+   AHMED: designed lobby + in-game screens are the target; live must match
+   structurally, not just be recolored. Markup now mirrors the reference
+   (hero / code card / players / crew / settings / start / secondary;
+   game-head / score-row / timer). This section styles that structure and
+   fixes: in-place light switch (bubble/nav), lobby tile clipping, picker
+   radar, light contrast.
+   ========================================================================== */
+
+/* ---- 9.1 In-place light switch: bubble + tail + nav, all themes ---- */
+html.art.drb.nx .lg .app-shell:not(#v3root) .dd-bubble{
+  background:#FFFFFF!important;color:#0B1405!important;border:2px solid #0B1405!important;
+}
+html.art.drb.nx .lg .app-shell:not(#v3root) .dd-bubble:after{
+  background:#FFFFFF!important;border-right:2px solid #0B1405!important;border-bottom:2px solid #0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .lg .app-shell:not(#v3root) .bottom-nav{
+  background:#FFFFFF!important;border:2px solid #0B1405!important;box-shadow:4px 4px 0 #0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .lg .app-shell:not(#v3root) .nav-item{color:rgba(11,20,5,.62)!important;opacity:1!important}
+html[data-theme="light"].art.drb.nx .lg .app-shell:not(#v3root) .nav-item.active{color:#0B1405!important}
+
+/* ---- 9.2 Lobby player tile: no fixed-height clipping, dot clear of avatar ---- */
+html.art.drb.nx .lg .app-shell:not(#v3root) .scin:has(>.roomc)>.panel.center>.plist,
+html.art.drb.nx .lg .app-shell:not(#v3root) .dd-players-sec .plist{grid-auto-rows:auto!important}
+html.art.drb.nx .lg .app-shell:not(#v3root) .plist>.pl{
+  height:auto!important;min-height:88px!important;justify-content:flex-start!important;
+  padding:10px 4px 9px!important;overflow:hidden!important;position:relative;
+}
+html.art.drb.nx .lg .app-shell:not(#v3root) .plist>.pl>b{
+  line-height:1.35!important;margin-top:4px!important;padding-bottom:2px!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;
+}
+html.art.drb.nx .lg .app-shell:not(#v3root) .plist>.pl>.kx{
+  top:6px!important;inset-inline-start:6px!important;z-index:2;
+  background:var(--dd-card2)!important;color:var(--dd-text)!important;
+  border:1.5px solid var(--dd-line)!important;
+}
+
+/* ---- 9.3 Picker radar: framed art box, two centred rings (reference) ---- */
+@keyframes dd-radar-spin{to{transform:rotate(360deg)}}
+@keyframes dd-pick-radar{to{transform:rotate(360deg)}}
+@keyframes dd-emblem-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-1.2deg)}}
+html.art.drb.nx .app-shell:not(#v3root) .game-card{min-height:178px!important;padding:12px 13px 13px!important}
+html.art.drb.nx .app-shell:not(#v3root) .card-art{
+  position:relative;margin-top:auto;height:88px;min-height:88px!important;
+  border:var(--dd-bw) solid var(--dd-line);border-radius:16px;overflow:hidden;padding:5px;
+  display:grid;place-items:center;
+  background:radial-gradient(90% 90% at 50% 35%,var(--dd-line),transparent 75%),var(--dd-card2);
+}
+html.art.drb.nx .app-shell:not(#v3root) .game-card.lime-card .card-art{
+  background:rgba(255,255,255,.34);border-color:rgba(11,20,5,.25);
+}
+html.art.drb.nx .app-shell:not(#v3root) .card-art::before,
+html.art.drb.nx .app-shell:not(#v3root) .card-art::after{
+  content:"";position:absolute;inset:0;margin:auto;border-radius:50%;pointer-events:none;
+  border:2px dashed var(--dd-accent);opacity:.55;transform:none;
+}
+html.art.drb.nx .app-shell:not(#v3root) .card-art::before{width:112px;height:112px;animation:dd-pick-radar 28s linear infinite}
+html.art.drb.nx .app-shell:not(#v3root) .card-art::after{width:76px;height:76px;opacity:.34;animation:dd-pick-radar 19s linear infinite reverse}
+html.art.drb.nx .app-shell:not(#v3root) .game-card.lime-card .card-art::before{border-color:rgba(11,20,5,.55);opacity:1}
+html.art.drb.nx .app-shell:not(#v3root) .game-card.lime-card .card-art::after{border-color:rgba(11,20,5,.4);opacity:1}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .card-art::before{border-color:rgba(74,124,14,.75);opacity:1}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .card-art::after{border-color:rgba(74,124,14,.5);opacity:1}
+html.art.drb.nx .app-shell:not(#v3root) .card-art .dd-emblem,
+html.art.drb.nx .app-shell:not(#v3root) .card-art svg{
+  position:relative;z-index:1;width:auto!important;height:78px!important;max-width:100%;
+  animation:dd-emblem-float 3.6s ease-in-out infinite;
+}
+html.art.drb.nx .app-shell:not(#v3root) .card-desc{min-height:19px}
+@media (max-width:430px){
+  html.art.drb.nx .app-shell:not(#v3root) .card-art{height:82px;min-height:82px!important}
+  html.art.drb.nx .app-shell:not(#v3root) .card-art .dd-emblem,
+  html.art.drb.nx .app-shell:not(#v3root) .card-art svg{height:72px!important}
+}
+@media (min-width:701px){
+  html.art.drb.nx .app-shell:not(#v3root) .card-art{height:76px;min-height:76px!important}
+  html.art.drb.nx .app-shell:not(#v3root) .card-art .dd-emblem,
+  html.art.drb.nx .app-shell:not(#v3root) .card-art svg{height:66px!important}
+}
+
+/* ---- 9.4 Light contrast: links, counter pill, disabled start, hero chip ---- */
+html[data-theme="light"].art.drb.nx .lg .app-shell:not(#v3root) .mlabel .link,
+html[data-theme="light"].art.drb.nx .lg .app-shell:not(#v3root) .btn.link,
+html[data-theme="light"].art.drb.nx .lg .app-shell:not(#v3root) .guest-link{
+  color:#3D5F1A!important;background:#EAF7CE!important;border:1.8px solid #0B1405!important;
+  border-radius:999px!important;padding:3px 12px!important;box-shadow:2px 2px 0 #0B1405!important;font-weight:900!important;
+}
+html[data-theme="light"].art.drb.nx .lg .app-shell:not(#v3root) .mlabel b{color:#0B1405!important}
+html.art.drb.nx .lg .app-shell:not(#v3root) .hrow i{
+  background:var(--dd-card2)!important;border:1.8px solid var(--dd-line)!important;
+  border-radius:999px!important;padding:1px 11px 3px!important;font-style:normal!important;
+}
+html[data-theme="light"].art.drb.nx .lg .app-shell:not(#v3root) .hrow i{
+  color:#0B1405!important;background:#EAF7CE!important;border:1.8px solid #0B1405!important;
+}
+html.art.drb.nx .lg .app-shell:not(#v3root) .btn.big:disabled,
+html.art.drb.nx .lg .app-shell:not(#v3root) .mfl-start:disabled{
+  opacity:1!important;background:var(--dd-card2)!important;color:var(--dd-muted)!important;
+  box-shadow:var(--dd-hard)!important;
+}
+html[data-theme="light"].art.drb.nx .lg .app-shell:not(#v3root) .btn.big:disabled,
+html[data-theme="light"].art.drb.nx .lg .app-shell:not(#v3root) .mfl-start:disabled{
+  background:#EFF8DC!important;color:#46663A!important;border:2px solid rgba(11,20,5,.55)!important;
+  box-shadow:3px 3px 0 rgba(11,20,5,.35)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .btn.big:disabled::after{animation:none!important;opacity:0!important}
+.dd-hero.filled .dd-chip{color:var(--dd-accent)!important}
+html[data-theme="light"] .dd-hero:not(.filled) .dd-chip{
+  background:#C7F45B!important;color:#0B1405!important;border:1.8px solid #1F3D0D!important;
+  border-radius:8px!important;box-shadow:2px 2px 0 rgba(27,54,12,.9)!important;
+}
+.dd-hero.filled .dd-range{color:#0B1405!important;border-color:rgba(11,20,5,.55)!important}
+html[data-theme="light"] .dd-hero:not(.filled) .dd-range{color:rgba(11,20,5,.78)!important}
+
+/* ---- 9.5 Hero structure = reference (sticker, hero-main, framed art) ---- */
+.dd-hero{position:relative;overflow:visible}
+.dd-hero-sticker{
+  position:absolute;top:-11px;inset-inline-start:14px;z-index:3;
+  background:var(--dd-gold);color:#0B1405;border:2px solid #0B1405;border-radius:8px;
+  padding:2px 10px;font-weight:900;font-size:12px;transform:rotate(-3deg);
+  box-shadow:2px 2px 0 rgba(0,0,0,.45);animation:dd-wiggle 2.6s ease-in-out infinite;
+}
+.dd-hero-main{display:flex;align-items:center;gap:12px}
+.dd-hero-txt{flex:1;min-width:0}
+.dd-hero-art{
+  position:relative;flex:none;width:118px;height:104px;border-radius:16px;overflow:hidden;
+  border:var(--dd-bw) solid var(--dd-line);display:grid;place-items:center;
+  background:radial-gradient(90% 90% at 50% 35%,var(--dd-line),transparent 75%),var(--dd-card2);
+}
+.dd-hero.filled .dd-hero-art{background:rgba(255,255,255,.34);border-color:rgba(11,20,5,.25)}
+.dd-hero-art .dd-emblem{position:relative;z-index:1;width:auto;height:88px;max-width:100%}
+.dd-hero-art .dd-radar{position:absolute;inset:0;margin:auto;width:112px;height:112px}
+.dd-hero-nocap{
+  position:absolute;bottom:7px;inset-inline-start:7px;z-index:2;
+  background:#0B1405;color:var(--dd-accent);border-radius:6px;padding:1px 7px;
+  font-size:10px;font-weight:900;letter-spacing:.5px;
+}
+.dd-hero{padding-inline-end:16px!important}
+
+/* ---- 9.6 Lobby sections = reference order ---- */
+.dd-sec{margin:0 0 14px}
+.dd-code-card .roomc{margin:0!important}
+.dd-players-sec,.dd-settings-sec,.dd-waiting{
+  background:linear-gradient(165deg,var(--dd-card2),var(--dd-card));
+  border:var(--dd-bw) solid var(--dd-line);border-radius:20px;
+  box-shadow:var(--dd-glow);padding:14px;color:var(--dd-text);
+}
+html[data-theme="light"] .dd-players-sec,
+html[data-theme="light"] .dd-settings-sec,
+html[data-theme="light"] .dd-waiting{
+  background:#FFFFFF;border:2px solid #0B1405;box-shadow:4px 4px 0 #0B1405;color:#0B1405;
+}
+.dd-waiting{text-align:center}
+.dd-wait-dots{display:flex;gap:7px;justify-content:center;margin:6px 0 10px}
+.dd-wait-dots span{width:10px;height:10px;border-radius:50%;background:var(--dd-accent);border:2px solid var(--dd-ink);animation:dd-pulse 1.2s ease-in-out infinite}
+.dd-wait-dots span:nth-child(2){animation-delay:.2s}
+.dd-wait-dots span:nth-child(3){animation-delay:.4s}
+@keyframes dd-pulse{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.35);opacity:1}}
+.dd-secondary{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dd-secondary .btn{width:100%}
+.dd-start-sec .btn.big{width:100%}
+.dd-crew{margin:0 0 14px;text-align:center}
+.dd-crew-row{display:flex;justify-content:center;align-items:flex-end;gap:6px;padding-top:26px}
+.dd-crew-slot{position:relative;display:inline-block}
+.dd-crew-av{display:block;animation:dd-emblem-float 3.6s ease-in-out infinite}
+.dd-crew-slot:nth-child(2) .dd-crew-av{animation-delay:.5s}
+.dd-crew-slot:nth-child(3) .dd-crew-av{animation-delay:1s}
+.dd-crew-slot:nth-child(4) .dd-crew-av{animation-delay:1.5s}
+.dd-crew-slot:nth-child(5) .dd-crew-av{animation-delay:2s}
+.dd-crew-slot .dd-bubble{opacity:0}
+.dd-crew-slot.talk .dd-bubble{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+.dd-crew-floor{
+  height:14px;margin:2px 12px 0;border-radius:6px;
+  background:repeating-conic-gradient(var(--dd-card2) 0% 25%,var(--dd-card) 0% 50%) 0 0/22px 22px;
+  border:var(--dd-bw) solid var(--dd-line);
+}
+
+/* ---- 9.7 In-game shared components: game-head / score-row / timer ---- */
+.dd-game-head{
+  position:relative;display:flex;align-items:center;gap:12px;margin:0 0 12px;
+  background:linear-gradient(165deg,var(--dd-card2),var(--dd-card));
+  border:var(--dd-bw) solid var(--dd-line);border-radius:20px;
+  box-shadow:var(--dd-glow);padding:12px 14px;color:var(--dd-text);
+}
+.dd-game-head.filled{background:linear-gradient(160deg,var(--dd-accent),var(--dd-accent2));color:var(--dd-on-accent);border-color:var(--dd-ink)}
+html[data-theme="light"] .dd-game-head:not(.filled){background:#FFFFFF;border:2px solid #0B1405;box-shadow:4px 4px 0 #0B1405;color:#0B1405}
+.dd-gh-art{
+  position:relative;flex:none;width:76px;height:76px;border-radius:16px;overflow:hidden;
+  border:var(--dd-bw) solid var(--dd-line);display:grid;place-items:center;
+  background:radial-gradient(90% 90% at 50% 35%,var(--dd-line),transparent 75%),var(--dd-card2);
+}
+.dd-game-head.filled .dd-gh-art{background:rgba(255,255,255,.34);border-color:rgba(11,20,5,.25)}
+.dd-gh-art .dd-emblem{position:relative;z-index:1;width:auto;height:64px;max-width:100%}
+.dd-gh-art .dd-radar{position:absolute;inset:0;margin:auto;width:84px;height:84px}
+.dd-gh-txt{flex:1;min-width:0}
+.dd-gh-txt h1{margin:0;font-size:22px;font-weight:900;line-height:1.15}
+.dd-gh-sub{font-size:12.5px;font-weight:700;color:var(--dd-muted)}
+.dd-game-head.filled .dd-gh-sub{color:rgba(11,20,5,.72)}
+.dd-gh-round{
+  flex:none;text-align:center;font-size:11px;font-weight:900;color:var(--dd-muted);
+  background:var(--dd-card2);border:var(--dd-bw) solid var(--dd-line);border-radius:14px;padding:6px 12px;
+}
+.dd-gh-round b{display:block;font-family:var(--dd-mono);font-size:16px;color:var(--dd-accent)}
+.dd-game-head.filled .dd-gh-round{background:rgba(255,255,255,.34);border-color:rgba(11,20,5,.25);color:rgba(11,20,5,.72)}
+.dd-game-head.filled .dd-gh-round b{color:#0B1405}
+html[data-theme="light"] .dd-gh-round{background:#EAF7CE;border:1.8px solid #0B1405;color:rgba(11,20,5,.7)}
+html[data-theme="light"] .dd-gh-round b{color:#0B1405}
+/* score-row: existing pill rows restyled as reference score pills */
+html.art.drb.nx .lg .app-shell:not(#v3root) .ldpills,
+html.art.drb.nx .lg .app-shell:not(#v3root) .rsb,
+html.art.drb.nx .lg .app-shell:not(#v3root) .sb{
+  display:flex!important;flex-wrap:wrap;gap:8px;align-items:stretch;margin:0 0 12px;
+}
+html.art.drb.nx .lg .app-shell:not(#v3root) .ldp,
+html.art.drb.nx .lg .app-shell:not(#v3root) .rp,
+html.art.drb.nx .lg .app-shell:not(#v3root) .sp{
+  flex:1 1 70px;display:flex;align-items:center;justify-content:center;gap:7px;
+  border-radius:999px!important;padding:7px 12px!important;font-weight:900!important;
+}
+html.art.drb.nx .lg .app-shell:not(#v3root) .ldp.on,
+html.art.drb.nx .lg .app-shell:not(#v3root) .rp.on{
+  background:linear-gradient(155deg,var(--dd-accent),var(--dd-accent2))!important;color:var(--dd-on-accent)!important;
+}
+/* timer-wrap */
+html.art.drb.nx .lg .app-shell:not(#v3root) .bar.dd-timer,
+html.art.drb.nx .lg .app-shell:not(#v3root) .art-board .bar{
+  height:12px!important;border-radius:999px!important;overflow:hidden;
+  background:var(--dd-deep)!important;border:var(--dd-bw) solid var(--dd-line)!important;margin:0 0 12px!important;
+}
+html.art.drb.nx .lg .app-shell:not(#v3root) .bar>i{
+  background:linear-gradient(90deg,var(--dd-accent2),var(--dd-accent))!important;border-radius:999px;
+}
+.dd-timer-num{text-align:center;font-family:var(--dd-mono);font-weight:900;font-size:20px;color:var(--dd-accent);margin:0 0 10px}
+html[data-theme="light"] .dd-timer-num{color:#4A7C0E}
+
+/* ---- 9.8 Per-game: classic answers 2-col + letter chips, cl tiles, kd helpers ---- */
+html.art.drb.nx .lg .app-shell:not(#v3root) .opts{
+  display:grid!important;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch;
+}
+html.art.drb.nx .lg .app-shell:not(#v3root) .opts .opt{
+  display:flex;align-items:center;gap:9px;text-align:right;min-height:58px;height:100%;
+}
+.dd-ltr{
+  flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:9px;
+  background:var(--dd-accent);color:var(--dd-on-accent);border:2px solid var(--dd-ink);
+  font-weight:900;font-size:14px;
+}
+@media (max-width:340px){
+  html.art.drb.nx .lg .app-shell:not(#v3root) .opts{grid-template-columns:1fr}
+}
+.dd-letter-chain{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center}
+.dd-letter-tile{
+  width:46px;height:54px;display:grid;place-items:center;border-radius:13px;
+  background:linear-gradient(180deg,#1C360B,#0E2006);color:var(--dd-accent);
+  border:2px solid var(--dd-accent);box-shadow:0 0 0 3px var(--dd-line);
+  font-size:26px;font-weight:900;
+}
+.dd-letter-tile.empty{background:transparent;color:var(--dd-muted);border:2px dashed var(--dd-line);box-shadow:none}
+.dd-helpers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.dd-helper{
+  text-align:center;border-radius:14px;padding:9px 4px;
+  background:var(--dd-card2);border:var(--dd-bw) solid var(--dd-line);color:var(--dd-text);
+}
+.dd-helper b{display:block;font-size:12.5px;font-weight:900}
+.dd-helper small{font-size:10.5px;font-weight:800;color:var(--dd-muted)}
+.dd-helper.used{background:linear-gradient(155deg,var(--dd-accent),var(--dd-accent2));color:var(--dd-on-accent);border-color:var(--dd-ink)}
+.dd-helper.used small{color:rgba(11,20,5,.72)}
+.dd-helper.next{border-color:var(--dd-accent);box-shadow:var(--dd-glow)}
+.dd-helper.locked{opacity:.55}
+html[data-theme="light"] .dd-helper{background:#FFFFFF;border:2px solid #0B1405;color:#0B1405;box-shadow:3px 3px 0 #0B1405}
+html[data-theme="light"] .dd-helper small{color:rgba(11,20,5,.62)}
+html[data-theme="light"] .dd-helper.used{background:linear-gradient(155deg,#A6F03B,#8FD728)}
+
+/* ---- 9.9 Shell in room: toggles + nav spacing ---- */
+html.art.drb.nx .lg .app-shell:not(#v3root) .top-bar .top-actions{display:flex;gap:6px;margin-inline-start:auto}
+html.art.drb.nx .lg .app-shell:not(#v3root) .screens-wrap{padding-bottom:8px}
+@media (prefers-reduced-motion:reduce){
+  .card-art::before,.card-art::after,.card-art .dd-emblem,.card-art svg,
+  .dd-hero-sticker,.dd-crew-av,.dd-wait-dots span{animation:none!important}
+}
+html.motion-off .card-art::before,html.motion-off .card-art::after,
+html.motion-off .card-art .dd-emblem,html.motion-off .dd-hero-sticker,
+html.motion-off .dd-crew-av,html.motion-off .dd-wait-dots span{animation:none!important}
+.app-shell.motion-off .card-art::before,.app-shell.motion-off .card-art::after,
+.app-shell.motion-off .card-art .dd-emblem,.app-shell.motion-off .dd-hero-sticker,
+.app-shell.motion-off .dd-crew-av,.app-shell.motion-off .dd-wait-dots span{animation:none!important}
