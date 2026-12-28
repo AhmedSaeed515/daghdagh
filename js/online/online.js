@@ -1965,6 +1965,26 @@ function startUi(){
 }
 
 
+// capture the back arrow before the app's own handler: inside a room it must return to the room
+document.addEventListener('click',e=>{
+  const b=e.target&&e.target.closest&&e.target.closest('[data-act="back"],[data-o="back"]');
+  if(!b)return;
+  if(!room||!S||!roomCatsOpen)return;
+  e.preventDefault();e.stopPropagation();
+  roomCatsOpen=false;
+  try{if(window.__navPopSilent)window.__navPopSilent();}catch(_){}
+  view();startUi();
+},true);
+
+// the back arrow while a room view is open must land back in the room, never on the home screen
+window.__roomBack=function(){
+  if(!room||!S||!roomCatsOpen)return false;
+  try{if(window.__navPopSilent)window.__navPopSilent();}catch(e){}
+  roomCatsOpen=false;
+  view();startUi();
+  return true;
+};
+
 // ---------- events ----------
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t||!t.dataset.o)return;
