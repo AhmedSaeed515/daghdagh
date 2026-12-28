@@ -1468,6 +1468,7 @@ function kdDist(a,b){
 }
 function kdNear(km){ return km<=1200?'قريب جدا':km<=3200?'قريب':km<=6000?'بعيد':'بعيد خالص'; }
 function kdFarTxt(km){ const r=Math.round((km|0)/100)*100; return String(r).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+function kdBandCls(b){return b==='قريب جدا'?'b1':b==='قريب'?'b2':b==='بعيد'?'b3':b==='بعيد خالص'?'b4':'';}
 function kdBandHtml(band,km){ if(!band)return ''; const far=(band==='بعيد'||band==='بعيد خالص'); return esc(band)+(far&&km?` — ${kdFarTxt(km)} كم`:''); }
 function kdList(){ const g=kdGeo(); return Object.keys(g).map(k=>g[k]); }
 function kdHintText(secret,which){
@@ -1612,7 +1613,7 @@ function kdView(host,tv){
   const head=`<div class="ldpills">${pills}</div>`;
   const bar=k.st==='res'?'':'<div class="bar"><i id="obar"></i></div>';
   const hintsHtml=(k.hs&&k.hs.length)?`<div class="kdhints">${k.hs.map(x=>`<div class="kdh"><b>${esc(x.w)}</b> ${esc(x.t)}</div>`).join('')}</div>`:'';
-  const guesses=(k.gs||[]).slice(-4).map(g=>`<div class="kdg ${g.r?'good':''}"><span class="cflw">${cflag(g.n)}${esc(g.n)}</span><b>${g.r?'صح':kdBandHtml(g.b,g.km)}</b></div>`).join('');
+  const guesses=(k.gs||[]).slice(-4).map(g=>`<div class="kdg ${g.r?'good':''} ${kdBandCls(g.b)}"><span class="cflw">${cflag(g.n)}${esc(g.n)}</span><b>${g.r?'صح':kdBandHtml(g.b,g.km)}</b></div>`).join('');
   if(tv){
     const body=`<div class="qbox big">${esc(k.last?k.last.n:'')}${k.last&&!k.last.r&&k.last.b?` — ${kdBandHtml(k.last.b,k.last.km)}`:''}</div>`;
     return shell(`${bar}${head}${body}`);
