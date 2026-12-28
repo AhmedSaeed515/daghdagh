@@ -36,3 +36,56 @@ html.art.drb.nx .lg section.qrs{align-self:stretch!important;margin-top:0!import
 html.art.drb.nx .lg section.qrs{justify-content:flex-start!important;align-content:flex-start!important}
 /* the number placeholder was a fixed grey-lavender: tint it from the theme instead */
 html.art.drb.nx .lg section.qrs .qin input#qrg::placeholder{color:var(--ink)!important;opacity:.42}
+
+/* قرّب, rebuilt from his mockup: players row, round bar with the timer, the question card with its
+   category chip and unit line, the big number field, then the current guess, the answered count and the
+   «الأقرب بياخد ١٠ نقط» card. Palette comes from the theme variables, so lime / blaze / cyber all work. */
+html.art.drb.nx .lg section.qrs{gap:9px!important;padding:12px!important}
+html.art.drb.nx .lg section.qrs .sb{flex-wrap:wrap!important;row-gap:5px!important;margin:0!important;gap:6px!important}
+html.art.drb.nx .lg section.qrs .sb .sp{flex:1 1 calc(50% - 3px)!important;min-width:0!important;background:var(--forest)!important;color:var(--mint)!important;border:2.5px solid var(--ink)!important;border-radius:14px!important;box-shadow:0 3px 0 var(--ink)!important;padding:5px 8px!important;font-size:12.5px!important;font-weight:900!important;display:flex!important;align-items:center!important;gap:5px!important}
+html.art.drb.nx .lg section.qrs .sb .sp.cur{background:var(--lime)!important;color:var(--ink)!important}
+html.art.drb.nx .lg section.qrs .sb .sp b{font-size:10.5px!important;padding:1px 5px!important;background:var(--ink)!important;color:var(--lime)!important;border-radius:8px!important;padding:1px 7px!important;font-size:12px!important}
+html.art.drb.nx .lg section.qrs .sb .sp.cur b{background:var(--forest)!important;color:var(--mint)!important}
+
+html.art.drb.nx .lg section.qrs .qrhead{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;background:var(--forest)!important;border:2.5px solid var(--ink)!important;border-radius:12px!important;padding:6px 10px!important;box-shadow:0 3px 0 var(--ink)!important}
+html.art.drb.nx .lg section.qrs .qrhead .qrrd{font-family:var(--drb-display);font-size:13.5px!important;font-weight:900!important;color:var(--mint)!important}
+html.art.drb.nx .lg section.qrs .qrhead i#qrt,html.art.drb.nx .lg section.qrs .qrhead .qrfin{background:var(--lime)!important;color:var(--ink)!important;border-radius:999px!important;padding:2px 10px!important;font-size:12.5px!important;font-weight:900!important;font-style:normal!important}
+html.art.drb.nx .lg section.qrs .qrbar{height:9px;border-radius:999px;background:var(--forest)!important;border:2px solid var(--ink)!important;overflow:hidden;margin:0}
+html.art.drb.nx .lg section.qrs .qrbar b{display:block;height:100%;background:var(--lime)!important;border-radius:999px}
+
+html.art.drb.nx .lg section.qrs .qcard{background:var(--mint)!important;border:2.5px solid var(--ink)!important;border-radius:18px!important;box-shadow:0 4px 0 var(--ink)!important;padding:10px 12px!important;display:flex!important;flex-direction:column!important;gap:8px!important;align-items:center!important}
+html.art.drb.nx .lg section.qrs .qcard .qcat{align-self:center;background:var(--forest)!important;color:var(--mint)!important;border:2px solid var(--ink)!important;border-radius:999px!important;padding:3px 12px!important;font-size:12px!important;font-weight:900!important}
+html.art.drb.nx .lg section.qrs .qcard .qq{background:none!important;border:0!important;box-shadow:none!important;padding:2px 0!important;font-size:20px!important;line-height:1.45!important;color:var(--ink)!important;text-align:center}
+html.art.drb.nx .lg section.qrs .qcard .qunit{background:var(--forest)!important;color:var(--mint)!important;border:2px solid var(--ink)!important;border-radius:10px!important;padding:4px 12px!important;font-size:12.5px!important;font-weight:900!important;opacity:1!important}
+
+html.art.drb.nx .lg section.qrs .qin{gap:8px!important}
+html.art.drb.nx .lg section.qrs .qin input#qrg{height:58px!important;border-radius:16px!important;font-size:28px!important}
+html.art.drb.nx .lg section.qrs .qin .btn{height:58px!important;border-radius:16px!important;background:var(--lime)!important;color:var(--ink)!important;font-size:17px!important;box-shadow:0 4px 0 var(--ink)!important;border:2.5px solid var(--ink)!important}
+
+html.art.drb.nx .lg section.qrs .qmine{background:var(--forest)!important;color:var(--mint)!important;border:2px dashed var(--lime)!important;border-radius:12px!important;padding:6px 10px!important;text-align:center!important;font-size:12.5px!important;font-weight:800!important}
+html.art.drb.nx .lg section.qrs .qmine b{color:var(--lime)!important;font-size:15px!important}
+html.art.drb.nx .lg section.qrs .qwho{text-align:center;font-size:12.5px;font-weight:900;color:var(--mint)!important;opacity:.9}
+html.art.drb.nx .lg section.qrs .qhint{display:flex!important;flex-direction:column!important;gap:6px!important;background:var(--forest)!important;border:2.5px solid var(--ink)!important;border-radius:14px!important;padding:8px 12px!important;box-shadow:0 3px 0 var(--ink)!important}
+html.art.drb.nx .lg section.qrs .qhint b{color:var(--lime)!important;font-size:13px!important;font-weight:900!important;text-align:center}
+html.art.drb.nx .lg section.qrs .qhint .qhintbar{display:block;height:8px;border-radius:999px;background:var(--ink)!important;border:1.5px solid var(--olive)!important;overflow:hidden}
+html.art.drb.nx .lg section.qrs .qhint .qhintbar i{display:block;width:38%;height:100%;background:var(--lime)!important;border-radius:999px}
+
+/* قرّب fills the phone: the board is the screen, not a card floating at the top */
+html.art.drb.nx .lg .screens-wrap>.screen.active:has(>.scr>.scin>section.qrs){display:flex;flex-direction:column;height:100%}
+html.art.drb.nx .lg .screens-wrap>.screen.active:has(>.scr>.scin>section.qrs)>.scr{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+html.art.drb.nx .lg .screens-wrap>.screen.active:has(>.scr>.scin>section.qrs)>.scr>.scin{flex:1 1 auto;min-height:0;padding-bottom:0!important;display:flex;flex-direction:column}
+html.art.drb.nx .lg section.qrs{flex:1 1 auto;justify-content:flex-start!important}
+html.art.drb.nx .lg section.qrs .qhint{margin-top:auto!important}
+html.art.drb.nx .lg section.qrs .qcard{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;justify-content:center!important;min-height:0!important}
+html.art.drb.nx .lg section.qrs .sb{flex-wrap:wrap!important;row-gap:5px!important;display:flex!important;flex-wrap:nowrap!important;gap:5px!important;justify-content:center!important}
+html.art.drb.nx .lg section.qrs .sb{flex-wrap:wrap!important;row-gap:5px!important}
+html.art.drb.nx .lg section.qrs .sb .sp{flex:1 1 calc(50% - 3px)!important;min-width:0!important;font-size:11.5px!important;padding:4px 7px!important;gap:4px!important;justify-content:flex-start!important}
+html.art.drb.nx .lg section.qrs .sb .sp b{margin-inline-end:auto!important}
+html.art.drb.nx .lg section.qrs .sb .sp .av{width:16px!important;height:16px!important;flex:0 0 16px}
+html.art.drb.nx .lg section.qrs .sb .sp .who{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;max-width:none!important;font-size:11px!important}
+html.art.drb.nx .lg section.qrs .qmid{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:9px!important;min-height:0!important;padding-top:4px!important}
+html.art.drb.nx .lg section.qrs .qcard{flex:0 0 auto!important;justify-content:center!important}
+html.art.drb.nx .lg section.qrs .qcat{display:inline-flex!important;align-items:center!important;gap:5px!important}
+html.art.drb.nx .lg section.qrs .qwho{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important}
+html.art.drb.nx .lg section.qrs .qhint b{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important}
+html.art.drb.nx .lg section.qrs .qin .btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important}

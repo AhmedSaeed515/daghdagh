@@ -684,25 +684,59 @@ function rkFit(){
 }
 function rkView(host,tv){
   const k=S.rk,my=myIndex(),meT=!tv&&k.tu===my,over=!!k.ov,n=k.n,nf=k.x.filter(Boolean).length;
-  const pc=i=>RKC[i%RKC.length];
-  const cards=S.pl.map((p,i)=>`<div class="rp ${i===k.tu&&!over?'on':''}" style="--tc:${pc(i)}"><span>${esc(p.n)}</span><b>${p.s}</b></div>`).join('');
-  const cnt=S.pl.length;const cls=cnt>4?'many':'n'+cnt;
-  const slots=k.f.map((f,i)=>{const ow=k.o&&k.o[i]>=0?k.o[i]:-1;const nm=f||'؟';const on=ow>=0&&S.pl[ow];
-    return `<div class="rs ${k.x[i]?'f ow':''} ${over&&!k.x[i]?'miss':''} ${nm.length>9?'ln':''}" style="--tc:${on?pc(ow):'#1fa34a'}"><em>${i+1}</em><span class="${nm.length>12?'l3':nm.length>9?'l2':nm.length>6?'l1':''}">${esc(nm)}</span><b class="rsw">${on?esc(S.pl[ow].n):''}</b></div>`}).join('');
-  const links=`<div class="rlk">${k.hb&&!over?'<button class="link" data-o="rh">تلميح</button>':''}<button class="link" data-o="rvq">غيّر السؤال</button>${meT?'<button class="link" data-o="rsk">تخطي</button>':''}</div>`;
+  const cards=S.pl.map((p,i)=>`<div class="mc mpl ${i===k.tu&&!over?'mme mac':''}">${avh(p.a||'')}<span>${esc(p.n)}<b>${(p.s|0)}</b></span></div>`).join('');
+  const rowStyle='min-height:36px;font-size:12px;flex-direction:row!important;align-items:center;justify-content:space-between;padding:2px 6px;gap:5px';
+  const slots=k.f.map((f,i)=>{
+    const ow=k.o&&k.o[i]>=0?k.o[i]:-1;const nm=f||'؟';const on=ow>=0&&S.pl[ow];
+    const cls=on?(ow===my?'mg':'my'):'md';
+    if(!on)return `<div class="mc md" style="${rowStyle}"><span>${mfLobbyNum(i+1)}.</span><span style="flex:1;text-align:start">؟</span></div>`;
+    return `<div class="mc ${cls}" style="${rowStyle}"><span>${mfLobbyNum(i+1)}.</span><span style="flex:1;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline-end:34px">${esc(nm)}</span><span class="ms" style="left:3px;top:50%;translate:0 -50%">+${mfLobbyNum(i+1)}</span></div>`;
+  }).join('');
+  const b3=`<div class="mrow" style="gap:6px">${k.hb&&!over?`<button data-o="rh" style="min-height:34px;font-size:12.5px;padding:2px 4px">💡 تلميح</button>`:''}<button data-o="rvq" style="min-height:34px;font-size:12.5px;padding:2px 4px">🔄 غيّر</button>${meT?`<button data-o="rsk" style="min-height:34px;font-size:12.5px;padding:2px 4px">⏭ تخطي</button>`:''}</div>`;
   let foot='';
-  if(over)foot=`<div class="res good">خلصت القايمة</div>${host?'<button class="btn big" data-o="rkfin">شوف النتيجة</button>':'<p class="warn">مستني صاحب الغرفة...</p>'}`;
-  else if(k.v)foot=`<div class="rvcard"><b>${esc(k.v.by)} عايز يغيّر السؤال</b><span>${k.v.y} من ${cnt} موافقين، ولازم أكتر من النص</span>${mine.vv?'<span>صوتك اتسجل، مستنيين الباقي</span>':'<div class="rvb"><button class="btn" data-o="rvy" data-v="1">موافق ✓</button><button class="btn ghost" data-o="rvy" data-v="0">لا ✗</button></div>'}</div>`;
-  else if(meT)foot=`${k.h?`<div class="rhint">${esc(k.h)}</div>`:''}<div class="rmsg"${k.mo>=0?` style="background:${pc(k.mo)};color:#fff"`:''}>${esc(k.m||'دورك!')}</div><div class="rin"><input class="mdin" id="orans" autocomplete="off" placeholder="اكتب اسم عنصر"><button class="btn" data-o="rans">تمام</button></div><div class="rsg" id="orsg"></div>${links}`;
-  else foot=`${k.h?`<div class="rhint">${esc(k.h)}</div>`:''}<div class="rmsg"${k.mo>=0?` style="background:${pc(k.mo)};color:#fff"`:''}>${esc(k.m||'')}</div><div class="res wait">دور ${esc(S.pl[k.tu].n)}...</div>${links}`;
-  shell(`<div class="art-board tight rkbd">${over?'':'<div class="bar"><i id="obar"></i></div>'}<div class="rsb ${cls}">${cards}</div><div class="rhd"><div class="rt">${esc(rkT(k.t))}</div><div class="rc"><span class="rbar"><i style="width:${Math.round(100*nf/n)}%"></i></span><b>${nf}/${n}</b></div></div><div class="rgrid ${n>12?'dense':n>8?'mid':''}">${slots}</div>${foot}${hintPop(k)}</div>`);
+  if(over)foot=`<div class="mc md" style="font-size:13px">خلصت القايمة</div>${host?'<button class="mac" data-o="rkfin" style="min-height:44px">شوف النتيجة</button>':'<div class="mc md" style="font-size:12px">مستني صاحب الغرفة…</div>'}`;
+  else if(k.v)foot=`<div style="font-size:12.5px;font-weight:800">${esc(k.v.by)} عايز يغيّر السؤال</div><div style="font-size:11px;opacity:.8">${mfLobbyNum(k.v.y)} من ${mfLobbyNum(S.pl.length)} موافقين، ولازم أكتر من النص</div>${mine.vv?'<div style="font-size:11.5px">صوتك اتسجل، مستنيين الباقي</div>':'<div class="mrow" style="gap:6px"><button class="mac" data-o="rvy" data-v="1" style="min-height:36px;font-size:13px">موافق ✓</button><button data-o="rvy" data-v="0" style="min-height:36px;font-size:13px">لا ✗</button></div>'}`;
+  else if(meT)foot=`${k.h?`<div style="font-size:11.5px;background:var(--ac);border:2px solid var(--ink);border-radius:9px;padding:2px 6px">${esc(k.h)}</div>`:''}<div style="font-size:12px;font-weight:800${k.mo>=0?';background:var(--ac);border-radius:9px;padding:2px 6px':''}">${esc(k.m||'دورك!')}</div><div class="mrow" style="gap:6px"><input id="orans" autocomplete="off" placeholder="اكتب اسم لاعب…" style="height:40px;font-size:14px"><button class="mac" data-o="rans" style="flex:0 0 74px;min-height:40px;font-size:14px">تمام</button></div>${b3}`;
+  else foot=`${k.h?`<div style="font-size:11.5px;background:var(--ac);border:2px solid var(--ink);border-radius:9px;padding:2px 6px">${esc(k.h)}</div>`:''}<div style="font-size:12px;font-weight:800${k.mo>=0?';background:var(--ac);border-radius:9px;padding:2px 6px':''}">${esc(k.m||'')}</div><div class="mc md" style="font-size:12px">دور ${esc((S.pl[k.tu]||{}).n||'')}…</div>${b3}`;
+  const pct=Math.round(100*(n?nf/n:0));
+  const sec=Math.max(0,Math.ceil((((S&&S.ends)||0)-(Date.now()+off))/1000));
+  shell(`<div class="mk" id="ddmk">
+    <div class="mrow">${cards}</div>
+    <div class="mc mac" style="font-size:12.5px;white-space:nowrap;flex-direction:row!important;align-items:center;justify-content:center;gap:4px">الجولة ${mfLobbyNum(k.r||1)} · ${over?'خلصت القايمة':'دور '+esc((S.pl[k.tu]||{}).n||'')}${over?'':' · ⏱ <b id="rkt" style="font-variant-numeric:tabular-nums">'+sec+'</b> ث'}</div>
+    <div class="mc" style="padding:9px 10px;text-align:start!important;gap:2px">
+      <div style="font-size:15px;line-height:1.3">${esc(rkT(k.t))}</div>
+      <div style="font-size:10.5px;opacity:.8">المكتشف ${mfLobbyNum(nf)} من ${mfLobbyNum(n)}</div>
+      <div style="height:12px;border:2px solid var(--ink);border-radius:9px;background:linear-gradient(to left,var(--ac) ${pct}%,color-mix(in srgb,var(--ink) 40%,transparent) ${pct}%);margin-top:5px"></div>
+    </div>
+    <div class="mg2">${slots}</div>
+    <div class="mc" style="padding:7px 6px;gap:6px">${foot}<span class="ms" style="position:static;display:inline-block;align-self:center;margin-top:0">الأبعد بياخد أكتر!</span></div>
+    ${hintPop(k)}
+  </div>`);
   if(k.hu&&k.hu>Date.now()+off){clearTimeout(rkHT);rkHT=setTimeout(()=>{try{view()}catch(e){}},k.hu-(Date.now()+off)+80);}
   if(!over&&typeof turnWatch==='function')turnWatch(k.tu);
-  rkFit();
-  const on=document.querySelector('.rsb .rp.on');if(on&&cnt>4&&on.scrollIntoView)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
+  rkTick();
+}
+let rkT2=null;
+function rkTick(){
+  if(rkT2)clearInterval(rkT2);
+  const draw=()=>{const e=document.getElementById('rkt');if(!e){clearInterval(rkT2);rkT2=null;return;}e.textContent=Math.max(0,Math.ceil((((S&&S.ends)||0)-(Date.now()+off))/1000));};
+  draw();rkT2=setInterval(draw,500);
 }
 // ---------- اتوبيس كومبليت ----------
-const AB_CATS=[['boy','اسم ولد'],['girl','اسم بنت'],['thing','جماد'],['plant','نبات'],['food','أكلة'],['animal','حيوان'],['place','دولة'],['job','وظيفة']];
+const AB_CATS=[['boy','ولد 👦'],['girl','بنت 👧'],['thing','جماد 📦'],['plant','نبات 🌿'],['food','أكلة 🍛'],['animal','حيوان 🦁'],['place','دولة 🗺️'],['job','وظيفة 🛠️']];
+const AB_IC={
+ boy:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/></svg>',
+ girl:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M8.6 5.4C9 3.4 10.3 2.2 12 2.2s3 1.2 3.4 3.2"/><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/></svg>',
+ thing:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>',
+ plant:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 11C12 6.5 8.5 4 4 4c0 4.5 3 7 8 7z"/><path d="M12 13c0-3.6 2.7-6 6.5-6 0 3.6-2.6 6-6.5 6z"/></svg>',
+ food:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/></svg>',
+ animal:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="7" cy="9" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="17" cy="9" r="2"/><path d="M12 12c-3 0-5 2.2-5 4.4C7 18.4 8.6 19 12 19s5-.6 5-2.6C17 14.2 15 12 12 12z"/></svg>',
+ place:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.4 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.4-3.6-8.5S9.6 5.9 12 3.5z"/></svg>',
+ job:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0 5.2 5.2L21 21l-3 .5L6.5 10a4 4 0 0 1 5.2-5.2z"/><path d="M4 20l3.5-3.5"/></svg>',
+ vs:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M13 2 4.5 13.5H10L9 22l8.5-11.5H12z"/></svg>',
+ bus:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="12.5" rx="2.5"/><path d="M3.5 10.5h17M7.5 16.5v2.5M16.5 16.5v2.5"/><circle cx="7.5" cy="13.6" r="1"/><circle cx="16.5" cy="13.6" r="1"/></svg>',
+ clock:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'};
+const AB_H={boy:'اسم ولد',girl:'اسم بنت',thing:'اسم جماد',plant:'اسم نبات',food:'اسم أكلة',animal:'اسم حيوان',place:'اسم دولة',job:'اسم وظيفة'};
 const AB_LET=[...'ابتثجحخدذرزسشصعغفقكلمنهوي'].filter(c=>'ءذضظث'.indexOf(c)<0);
 const AB_ROUNDS=5,AB_CAP=90000;
 function abN(t){
@@ -829,13 +863,14 @@ function abView(host,tv){
   const head=`<div class="ldpills">${pills}</div>`;
   let body='';
   if(k.st==='play'){
-    const rows=cats.map(([key,lab])=>`<div class="abrow"><span class="ablab">${lab}</span><input class="mdin abin" id="ab_${key}" data-abk="${key}" autocomplete="off" value="${esc((ABME.v||{})[key]||'')}" placeholder="اكتب هنا"></div>`).join('');
-    body=`<div class="ldcard abcard">
-      <div class="abtop"><span class="ablt">الحرف</span><span class="abbig">${esc(k.l)}</span><span class="abrd">الجولة ${mfLobbyNum((k.rd|0)+1)} من ${mfLobbyNum(AB_ROUNDS)} · <b id="abt" data-sig="${sig}">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b><span id="abs">${abCountText(k)}</span></span></div>
-      <div class="abrows">${rows}</div>
-      <button class="btn big abb" data-o="abgo">اتوبيس!</button>
-      ${host?`<button class="btn ghost abb abhold" data-o="abstop">وقّف واعرض الإجابات</button>`:''}
-    </div>`;
+    const stick=[['ms','GG!'],null,['ms','100% EGY'],['ms mg','قريّب!'],null,['ms mg','يلا!'],null,null];
+    const rows=cats.map(([key,lab],i)=>`<label class="mc">${lab}<input id="ab_${key}" data-abk="${key}" autocomplete="off" value="${esc((ABME.v||{})[key]||'')}" placeholder="اكتب هنا…" style="margin-top:4px;height:26px;font-size:13px">${stick[i]?`<span class="${stick[i][0]}" style="top:-11px;left:-6px">${stick[i][1]}</span>`:'<span class="msp" style="top:-10px;left:-4px">✦</span>'}</label>`).join('');
+    const two=S.pl.slice(0,2).map((p,i)=>`<div class="mc mpl ${i===0?'mac':'md'}">${avh(p.a||'')}<span>${esc(p.n)}<b>${(p.s|0)}</b></span></div>`).join('<div style="flex:0 0 50px;font-size:15px;rotate:-10deg;position:relative;z-index:9;text-align:center;line-height:1;white-space:nowrap;align-self:center">⚡VS</div>');
+    body=`<div class="mrow"><div class="mc mrow" style="align-items:center">${two}</div><div class="mc md" style="flex:0 0 74px;color:var(--lime);border-color:var(--lime);box-shadow:0 0 22px var(--lime);font-size:10px;line-height:1;gap:0;padding:3px 2px;justify-content:space-evenly">الحرف<div style="font-size:30px;line-height:1;text-shadow:0 0 14px var(--lime)">${esc(k.l)}</div><span class="msp" style="left:-9px;bottom:4px">✦</span><span class="msp" style="right:-7px;bottom:2px">✦</span></div></div>
+      <div class="mc" style="margin-inline:44px;border-radius:40px;font-size:12.5px;white-space:nowrap;flex-direction:row!important;align-items:center;justify-content:center;gap:4px">الجولة ${mfLobbyNum((k.rd|0)+1)} من ${mfLobbyNum(AB_ROUNDS)} • ⏱ <b id="abt" data-sig="${sig}" style="font-variant-numeric:tabular-nums">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b><span id="abs" style="font-size:12px;opacity:.75"> ${abCountText(k)}</span></div>
+      <div class="mg2">${rows}</div>
+      <button class="my" data-o="abgo" style="height:56px;font-size:20px;border-style:dashed">📯 أتوبيس كومبليت! 🚌</button>
+      ${host?`<button class="md" data-o="abstop" style="min-height:42px;font-size:14px">⏱ وقّف واعرض الإجابات</button>`:''}`;
   }else if(k.st==='res'){
     const res=k.res||{groups:{}};
     const mk=k.mk||{};
@@ -865,41 +900,7 @@ function abView(host,tv){
       <div class="abscore">${lines}</div><div class="ldpills abtot">${tot}</div>
       ${host?`<button class="btn big abb" data-o="abnext">${(k.rd|0)+1>=AB_ROUNDS?'النتيجة':'الجولة الجاية'}</button>`:'<div class="res wait">مستنيين صاحب الغرفة يعلّم الإجابات...</div>'}</div>`;
   }
-  shell(`<style>
-    .abcard{display:flex;flex-direction:column;gap:8px;padding:10px}
-    .abtop{display:flex;align-items:center;gap:9px;background:#fff;border-radius:14px;padding:6px 10px;box-shadow:0 0 0 1.5px rgba(11,20,5,.12)}
-    .ablt{font-size:12px;font-weight:800;color:var(--drb-mut)}
-    .abbig{width:46px;height:46px;border-radius:14px;background:var(--drb-ink,#0B1405);color:var(--drb-accent,#A6F03B);display:grid;place-items:center;font-size:26px;font-weight:900;line-height:1}
-    .abrd{margin-inline-start:auto;font-weight:900;font-size:12.5px;color:var(--drb-mut);font-variant-numeric:tabular-nums}
-    .abrows{display:flex;flex-direction:column;gap:5px}
-    .abrow{display:flex;align-items:center;gap:7px;background:#fff;border-radius:11px;padding:3px 9px;box-shadow:0 0 0 1.5px rgba(11,20,5,.12)}
-    .ablab{width:62px;flex:0 0 auto;font-weight:900;font-size:12px;line-height:1.15;color:var(--drb-ink,#0B1405)}
-    .lg .abcard .abin{padding:6px 8px;font-size:14.5px;border-width:1.5px;border-radius:10px}
-    html.art .lg .abcard .btn.abb{min-height:42px!important;height:42px;font-size:15px;margin-top:0;display:flex;align-items:center;justify-content:center;line-height:1.15;padding:0 10px}
-    html.art .lg .abcard .btn.abb.abhold{min-height:34px!important;height:34px;font-size:12.5px;padding:0 10px}
-    .abin{flex:1;border:0;background:transparent;font:inherit;font-weight:800;font-size:15px;color:var(--drb-ink,#0B1405);min-width:0}
-    .abin:focus{outline:none}
-    .abplant{align-self:flex-start;font-size:12px}
-    .abb{margin-top:2px}
-    .abscore{display:flex;flex-direction:column;gap:7px;overflow:auto;max-height:38vh}
-    .abline{background:#fff;border-radius:13px;padding:7px 10px;box-shadow:0 0 0 1.5px rgba(11,20,5,.12)}
-    .abh{font-weight:900;font-size:12px;color:var(--drb-mut);margin-bottom:3px}
-    .abans{display:flex;align-items:center;gap:6px;font-weight:900;font-size:13.5px}
-    .abans small{margin-inline-start:auto;font-size:11px;font-weight:800;color:var(--drb-mut)}
-    .pts{border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:900}
-    .p10{background:#A6F03B;color:#0B1405}.p5{background:#FFD23F;color:#0B1405}.p0{background:#E4EFD5;color:#5D6B4E}
-    .dim{color:var(--drb-mut)}
-    .abans.rej b{text-decoration:line-through;color:var(--drb-mut)}
-    .pwait{background:#EDF3E3;color:#6B7A5C}
-    .abwarn{width:16px;height:16px;border-radius:50%;background:#FFD23F;color:#0B1405;font-size:11px;font-weight:900;display:grid;place-items:center}
-    .abmk{margin-inline-start:6px;display:flex;gap:4px}
-    .abmkb{width:26px;height:26px;border-radius:9px;border:0;font-weight:900;font-size:12px;line-height:1;display:grid;place-items:center;background:#EDF3E3;color:#5D6B4E}
-    .abmkb.ok.on{background:#A6F03B;color:#0B1405}
-    .abmkb.no.on{background:#F3C9C0;color:#8C2B1B}
-    .abhint{font-size:11.5px;font-weight:800;color:var(--drb-mut);text-align:center}
-    .abtot{margin:0}
-    html.art .lg .abcard .btn.ghost.abhold{background:#1A2B11!important;color:#EAFED6!important;opacity:1!important;font-weight:900;font-size:14px}
-  </style><div class="art-board tight">${head}${body}</div>`);
+  shell(`<div class="mk" id="ddmk">${body}</div>`);
   if(k.st==='play'){
     document.querySelectorAll('.abin').forEach(el=>{el.addEventListener('input',()=>abSend(el))});
     const clkEl=document.getElementById('abt');if(clkEl)abClock(clkEl);
@@ -1373,33 +1374,51 @@ function qrSend(v){
   if(room.host)qrGuess(ME.id,x);else NET.send({t:'qrg',id:ME.id,v:x});
   mine.qg={rd:S.qr.rd,v:x};view();
 }
+
+const QR_IC={'cat':'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-6M22 19H2"/></svg>','send':'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>','who':'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M15 20c0-2.4 1.4-4 3.6-4"/></svg>','cup':'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M9 20h6M12 14v6"/></svg>'};
 function qrView(host){
   const k=S.qr||{st:'guess',rd:0,n:5,q:null,gs:[]};
   const my=myIndex();
   const answered=k.st==='guess'&&!!mine.qg&&mine.qg.rd===k.rd;
-  const hd=`<div class="qhd"><b>قرّب</b><span>${k.rd+1}/${k.n}</span>${k.st==='guess'&&S.ends?'<i id="qrt">—</i>':''}</div>`;
-  const qq=`<div class="qq">${esc(k.q?k.q.t:'')}</div>`;
+  const nAns=(k.ans||[]).filter(Boolean).length;
+  const pct=Math.round(100*Math.min(1,(k.rd+(k.st==='res'?1:0))/(k.n||1)));
+  const top=`${sbHtml()}
+    <div class="qrhead"><span class="qrrd">السؤال ${mfLobbyNum(k.rd+1)} من ${mfLobbyNum(k.n)}</span>${k.st==='guess'&&S.ends?'<i id="qrt">—</i>':'<i class="qrfin">خلصت</i>'}</div>
+    <div class="qrbar"><b style="width:${pct}%"></b></div>`;
+  const card=(extra)=>`<div class="qcard"><div class="qcat">${QR_IC.cat} معلومات وأرقام</div>${extra}</div>`;
+  const pls=S.pl.map((p,i)=>`<div class="mc mpl ${p.i===ME.id?'mme mac':''}">${avh(p.a||'')}<span>${esc(p.n)}<b>${(p.s|0)}</b></span></div>`).join('');
   if(k.st==='res'){
-    const rows=(k.gs||[]).slice().sort((a,b)=>b.pt-a.pt);
-    const list=rows.map(r=>{const p=S.pl.find(x=>x.i===r.i)||{};const isMe=r.i===ME.id;return `<div class="qrow${isMe?' cur':''}"><span class="who">${avh(p.a||'')}${esc(p.n||(isMe?'انت':''))}</span><b>${r.g===null?'—':mfLobbyNum(r.g)}</b><i class="pt">+${r.pt}</i></div>`}).join('');
-    shell(`<section class="qrs">${hd}${qq}
-      <div class="qans"><small>الإجابة</small><b>${mfLobbyNum(k.a!=null?k.a:((k.last&&k.last.a)||0))}</b><span>${esc(k.q?k.q.u:'')}</span></div>
-      <div class="qlist">${list||'<div class="qrow"><span class="who">محدش خمّن</span></div>'}</div>
-      ${host?'<button class="btn big" data-o="qrn">السؤال الجاي</button>':`<div class="qwait">مستني صاحب الغرفة...</div>`}</section>`);
+    const rows=(k.gs||[]).slice().sort((a,b)=>(b.pt||0)-(a.pt||0));
+    const best=rows.length?(rows[0].pt||0):0;
+    const list=rows.map(r=>{const p=S.pl.find(x=>x.i===r.i)||{};const isMe=r.i===ME.id;
+      return `<div class="mrw${best>0&&r.pt===best?' best':''}">${avh(p.a||'')}<span class="nm">${esc(p.n||(isMe?'انت':''))}</span><span class="gs">${r.g===null?'—':esc(String(r.g))}</span><span class="pt">+${mfLobbyNum(r.pt||0)}</span></div>`}).join('');
+    shell(`<div class="mk" id="ddmk">
+      <div class="mrow">${pls}</div>
+      <div class="mc mac" style="font-size:15px;white-space:nowrap">✅ الإجابة الصح: <b>${mfLobbyNum(k.a!=null?k.a:((k.last&&k.last.a)||0))}</b> ${esc(k.q?k.q.u:'')}</div>
+      <div class="mc" style="padding:26px 10px 14px;font-size:17px;line-height:1.4">${esc(k.q?k.q.t:'')}<span class="ms" style="top:-11px;right:28%">📊 معلومات وأرقام</span></div>
+      <div class="mc" style="padding:6px 4px">${list||'<div class="mrw"><span class="nm">محدش خمّن</span></div>'}</div>
+      ${host?'<button class="mac" data-o="qrn" style="min-height:50px;font-size:17px">السؤال الجاي ➜</button>':'<div class="mc md">مستني صاحب الغرفة…</div>'}
+    </div>`);
     return;
   }
-  shell(`<section class="qrs">${hd}${qq}
-    <div class="qunit">اكتب رقم بـ${esc(k.q?k.q.u:'')}</div>
-    ${answered?`<div class="qdone">تخمينك <b>${esc(mine.qg.v)}</b><span>مستني الباقي...</span></div>`
-    :`<div class="qin"><input id="qrg" inputmode="decimal" autocomplete="off" placeholder="0"><button class="btn" data-o="qrs">ابعت</button></div>`}
-  </section>`);
+  const sec=Math.max(0,Math.ceil((((S&&S.ends)||0)-(Date.now()+off))/1000));
+  shell(`<div class="mk" id="ddmk">
+    <div class="mrow">${pls}</div>
+    <div class="mrow"><div class="mc mac" style="flex:0 0 104px;white-space:nowrap;font-size:15px">⏱ <b id="qrt">${sec}</b> ث</div><div class="mc">السؤال ${mfLobbyNum(k.rd+1)} من ${mfLobbyNum(k.n)}</div></div>
+    <div class="mc" style="padding:14px 10px"><span class="ms" style="top:-11px;right:28%">📊 معلومات وأرقام</span><div style="font-size:22px;line-height:1.45">${esc(k.q?k.q.t:'')}</div><div class="mc" style="margin-top:8px;font-size:12.5px">📏 اكتب رقم بـ«${esc(k.q?k.q.u:'')}»</div><span class="msp" style="top:-12px;left:6px">✦</span></div>
+    ${answered?`<div class="mc md">⏳ تخمينك اتسجل — مستني الباقي…</div>`
+      :`<div class="mc mrow"><input id="qrg" inputmode="numeric" aria-label="تخمينك" style="font-size:24px;height:50px"><button class="mac" data-o="qrs" style="flex:0 0 112px">ابعت! 🎯</button></div>`}
+    <div class="mc md">⏳ ${mfLobbyNum(nAns)} من ${mfLobbyNum(S.pl.length)} لاعبين جاوبوا…</div>
+    <div class="mc" style="margin-inline:34px;font-size:12px">🏆 الأقرب بياخد ١٠ نقط!<span class="ms" style="left:-26px;bottom:-17px">قريّب!</span><span class="msp" style="top:-14px;left:-6px">✦</span></div>
+    <div style="height:46px"><span class="ms mac" style="right:4px;top:6px">100% EGY</span><span class="ms mr" style="left:8px;top:16px">مولّع 🔥</span></div>
+  </div>`);
   qrTick();
 }
 let qrT=null;
 function qrTick(){
   if(qrT)clearInterval(qrT);
   const el=()=>document.getElementById('qrt');
-  const draw=()=>{const e=el();if(!e){clearInterval(qrT);qrT=null;return;}const s=Math.max(0,Math.ceil((((S&&S.ends)||0)-(Date.now()+off))/1000));e.textContent=s+' ث';};
+  const draw=()=>{const e=el();if(!e){clearInterval(qrT);qrT=null;return;}const s=Math.max(0,Math.ceil((((S&&S.ends)||0)-(Date.now()+off))/1000));e.textContent=s;};
   draw();qrT=setInterval(draw,500);
 }
 
