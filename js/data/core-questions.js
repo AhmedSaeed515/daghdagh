@@ -172,5 +172,5 @@ const Q=[
 Q.push(...Q2,...Q3);Object.assign(CATS,CATS2,CATS3);
 /* the 50 question batches load after first paint; merge whatever has arrived, and
    let the loader call this again with the rest. */
-window.__mergeQX=function(){if(!window.QX||!QX.rows)return;var n=window.__qxN||0;if(QX.rows.length>n){Q.push(...QX.rows.slice(n));window.__qxN=QX.rows.length;Object.assign(CATS,QX.cats);}};
+window.__mergeQX=function(){if(!window.QX||!QX.rows)return;var n=window.__qxN||0;if(QX.rows.length>n){Q.push(...QX.rows.slice(n));window.__qxN=QX.rows.length;Object.assign(CATS,QX.cats);if(window.__auditFix)window.__auditFix();}};
 window.__mergeQX();

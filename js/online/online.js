@@ -601,10 +601,10 @@ function hostReveal(){
   h.sk=h.players.map(p=>!!(h.ans[p.id]&&h.ans[p.id].skip));h.rscore=null;h.ph='rv';h.lim=LIM.rv+(h.cfg.mode==='bluff'?3:0);h.ends=Date.now()+h.lim*1000;hostBroadcast();
 }
 function hostPresence(h,now){
-  const pr=h.pr;const ok=p=>p.bot||p.id===ME.id||pr.indexOf(p.id)>=0||(p.seen&&now-p.seen<45000);
-  if(h.ph==='lobby'){h.lowSince=0;const n=h.players.length;if(now-(h.prT||0)>3000){h.prT=now;const keep=h.players.filter(ok);if(keep.length<n&&(h.gone=(h.gone||0)+1)>=15){h.gone=0;h.players=keep;hostBroadcast();}else if(keep.length===n)h.gone=0;}return;}
+  const pr=h.pr;const ok=p=>p.bot||p.id===ME.id||pr.indexOf(p.id)>=0||(p.seen&&now-p.seen<90000);
+  if(h.ph==='lobby'){h.lowSince=0;const n=h.players.length;if(now-(h.prT||0)>3000){h.prT=now;const keep=h.players.filter(ok);if(keep.length<n&&(h.gone=(h.gone||0)+1)>=40){h.gone=0;h.players=keep;hostBroadcast();}else if(keep.length===n)h.gone=0;}return;}
   const cnt=h.players.filter(ok).length;
-  if(cnt<2){if(!h.lowSince)h.lowSince=now;else if(now-h.lowSince>20000){H.lowSince=0;NET.send({t:'close',why:'few'});hostClosed('few');}}else h.lowSince=0;
+  if(cnt<2){if(!h.lowSince)h.lowSince=now;else if(now-h.lowSince>60000){H.lowSince=0;NET.send({t:'close',why:'few'});hostClosed('few');}}else h.lowSince=0;
 }
 function hostTick(){
   const h=H;if(!h)return;const now=Date.now();
@@ -2168,7 +2168,7 @@ document.addEventListener('click',e=>{
     case 'mft':H.cfg.dt=+v;return hostBroadcast();
     case 'chgame':{if(!room||!room.host||!H)return;return modePicker();}
     case 'givelist':{if(!room||!room.host||!H)return;return givePicker();}
-    case 'start':{if(window.__qxLoaded===false&&window.__mergeQX&&window.__qcount&&window.__qcount()<800){setTimeout(()=>{try{hostStart()}catch(e){}},1200);return;}return hostStart();}
+    case 'start':{const needBanks=H&&H.cfg.mode==='classic'&&window.__qxLoaded===false;const needRank=H&&H.cfg.mode==='rk'&&window.__lazyHeavy===false;if(needBanks||needRank){warn('بجهّز الأسئلة... ثانية واحدة','info');let tries=0;const iv=setInterval(()=>{if(++tries>40||(window.__qxLoaded!==false&&window.__lazyHeavy!==false)){clearInterval(iv);try{hostStart()}catch(e){}}},250);return;}return hostStart();}
     case 'again':{const h=H;if(!h||h.ph!=='fin')return;h.rk=null;h.ld=null;h.mf=null;h.cl=null;h.kd=null;KD={secret:null};h.ph='lobby';h.r=0;h.items=[];h.ends=0;h.players.forEach(p=>{p.score=0;p.right=0});hpReset();return hostBroadcast();}
     case 'mode':H.cfg.mode=v;H.cfg.maxP=(v==='classic'||v==='ab')?Math.max(H.cfg.maxP,16):Math.min(H.cfg.maxP,8);if(v==='ld'){if(H.cfg.maxP>LDMAX)H.cfg.maxP=LDMAX;if(!H.cfg.lt)H.cfg.lt=30;if(H.cfg.ld!==3&&H.cfg.ld!==5)H.cfg.ld=5;if(H.cfg.joker===undefined)H.cfg.joker=true;}return hostBroadcast();
     case 'crowd':H.cfg.crowd=v==='1';if(!H.cfg.crowd&&H.cfg.maxP>16)H.cfg.maxP=16;else if(H.cfg.crowd&&H.cfg.maxP<20)H.cfg.maxP=20;return hostBroadcast();
