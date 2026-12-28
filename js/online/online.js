@@ -1972,15 +1972,15 @@ document.addEventListener('click',e=>{
   if(!room||!S||!roomCatsOpen)return;
   e.preventDefault();e.stopPropagation();
   roomCatsOpen=false;
-  try{if(window.__navPopSilent)window.__navPopSilent();}catch(_){}
+  try{if(window.__catsClose)window.__catsClose();}catch(_){}
   view();startUi();
 },true);
 
 // the back arrow while a room view is open must land back in the room, never on the home screen
 window.__roomBack=function(){
   if(!room||!S||!roomCatsOpen)return false;
-  try{if(window.__navPopSilent)window.__navPopSilent();}catch(e){}
   roomCatsOpen=false;
+  try{if(window.__catsClose)window.__catsClose();}catch(_){}
   view();startUi();
   return true;
 };
