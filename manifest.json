@@ -17,5 +17,13 @@
     { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "assets/screenshot-home.png", "sizes": "1236x2745", "type": "image/png", "form_factor": "narrow", "label": "الشاشة الرئيسية: اعمل غرفة أو ادخل بكود صحابك" }
+  ],
+  "shortcuts": [
+    { "name": "اعمل غرفة جديدة", "short_name": "غرفة جديدة", "description": "افتح غرفة على طول وابعت الكود لصحابك", "url": "/?new=1", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "كذّاب الزهر", "short_name": "كذّاب الزهر", "description": "غرفة جديدة على كذّاب الزهر", "url": "/?game=ld", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "أتوبيس كومبليت", "short_name": "أتوبيس", "description": "غرفة جديدة على أتوبيس كومبليت", "url": "/?game=ab", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }

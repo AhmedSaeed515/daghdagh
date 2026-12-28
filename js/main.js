@@ -1,5 +1,31 @@
 // Entry point.
 boot();
+
+// Deep links, behind the normal boot: ?new=1 opens straight into a new room, and
+// ?game=<key> opens a new room already set to that game (keys are the ones in
+// MODE_TILES). A normal visit, an unknown game, or a device with no profile yet
+// leaves the home screen exactly as it is - nothing here runs for them.
+(function(){
+  try{
+    var q=new URLSearchParams(location.search);
+    var game=(q.get('game')||'').toLowerCase();
+    var fresh=q.get('new')==='1'||q.get('new')==='true';
+    if(!game&&!fresh)return;
+    var tiles=window.MODE_TILES||{};
+    if(game&&!Object.prototype.hasOwnProperty.call(tiles,game))game='';
+    if(!game&&!fresh)return;
+    if(!localStorage.getItem('lo3ba_myname'))return;
+    setTimeout(function(){
+      try{
+        var onl=window.__ONL;
+        if(!onl||!onl.open)return;
+        onl.open();
+        if(game&&onl.createGame)onl.createGame(game);else onl.create();
+        try{history.replaceState(null,'',location.pathname);}catch(e){}
+      }catch(e){}
+    },80);
+  }catch(e){}
+})();
 if("serviceWorker" in navigator){
   const born=Date.now();let pending=false,reloaded=false;
   // Auto-reload only at breaks: home/tabs, or a standalone reveal/final screen. In an online room (a reload would leave it)

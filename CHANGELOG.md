@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.28] - 2026-12-28
+
+### Added
+- Two deep links, so the install shortcuts have somewhere to land: `/?new=1` opens straight into a new room, and `/?game=<key>` opens a new room already set to that game (`ld` كذّاب الزهر, `ab` أتوبيس كومبليت, and the rest of the keys in `MODE_TILES`). Both sit behind the normal boot: a plain visit, an unknown game key, or a device with no profile saved yet leaves the home screen exactly as it is, and the query is dropped from the URL once the room starts so a refresh does not open a second one.
+- `manifest.json` now carries install shortcuts (غرفة جديدة, كذّاب الزهر, أتوبيس كومبليت) and a phone screenshot taken from the build itself, in the lime theme, at 1236x2745.
+
 ## [3.3.24] - 2026-12-28
 
 ### Added
