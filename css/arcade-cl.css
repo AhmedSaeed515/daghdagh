@@ -22,7 +22,7 @@ html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .clgrid{display:grid!importan
 html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .clk{height:42px;padding:0!important;border-radius:10px!important;background:var(--mint)!important;color:var(--ink)!important;border:2px solid var(--ink)!important;box-shadow:0 3px 0 var(--ink)!important;font-family:var(--drb-display);font-size:17px!important;font-weight:900;line-height:1;display:grid;place-items:center}
 html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .clk:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)!important}
 html.art.drb.nx .lg .art-board.clbd .ldcard.clcard button.btn.ch{width:100%;min-height:50px;height:auto!important;background:var(--drb-coral,#EF4444)!important;color:#fff!important;border:2.5px solid var(--ink)!important;border-radius:14px!important;font-family:var(--drb-display);font-weight:900;font-size:16px;box-shadow:0 4px 0 var(--ink)!important;padding:0 18px!important}
-html.art.drb.nx .lg .art-board.clbd .ldcard.clcard button.btn.ch:disabled{background:var(--drb-coral,#EF4444)!important;color:#fff!important;opacity:.55!important;border-color:var(--ink)!important;box-shadow:0 4px 0 var(--ink)!important}
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard button.btn.ch:disabled{background:var(--drb-coral,#EF4444)!important;color:#fff!important;opacity:1!important;border-color:var(--ink)!important;box-shadow:0 4px 0 var(--ink)!important;text-shadow:0 1px 0 rgba(0,0,0,.25)}
 
 /* capital turn */
 html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .clword .cflw{display:flex;align-items:center;justify-content:center;gap:8px;font-size:24px;letter-spacing:0;color:var(--lime)!important}
@@ -39,7 +39,7 @@ html.art.drb.nx .lg .art-board.clbd .ldcard.clcard button.btn.big{background:var
 /* the «مش دولة» button: ref.css sets html.art.drb.nx .app-shell:not(#v3root) .btn with !important,
    so this matches that shape (the :not(#v3root) id) and adds the board path to win on specificity */
 html.art.drb.nx .app-shell:not(#v3root) .art-board.clbd .ldcard.clcard button.btn.ch{background:#EF4444!important;color:#fff!important;border:2.5px solid var(--ink)!important;border-radius:14px!important;box-shadow:0 4px 0 var(--ink)!important;font-family:var(--drb-display);font-weight:900;font-size:16px;min-height:50px;padding:0 18px!important;opacity:1!important}
-html.art.drb.nx .app-shell:not(#v3root) .art-board.clbd .ldcard.clcard button.btn.ch:disabled{background:#EF4444!important;color:#fff!important;opacity:.55!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.clbd .ldcard.clcard button.btn.ch:disabled{background:#EF4444!important;color:#fff!important;opacity:1!important;box-shadow:0 4px 0 var(--ink)!important;text-shadow:0 1px 0 rgba(0,0,0,.25)}
 
 /* player pills on this screen follow the theme (art-shell's palette is fixed, which left them green in blaze/cyber) */
 html.art.drb.nx .app-shell:not(#v3root) .art-board.clbd .ldp{display:flex!important;align-items:center!important;gap:6px!important;background:var(--forest)!important;color:var(--mint)!important;border:2px solid var(--ink)!important;border-radius:999px!important;padding:5px 12px!important;font-size:12px!important;font-weight:900!important;box-shadow:0 3px 0 var(--ink)!important;min-width:0}
