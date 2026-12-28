@@ -40,7 +40,7 @@
 <link rel="stylesheet" href="css/modes.css?v=133"><link rel="stylesheet" href="css/arcade.css?v=13"><link rel="stylesheet" href="css/anim.css?v=15">
 <link rel="stylesheet" href="css/art-shell.css?v=67">
 <link rel="stylesheet" href="css/drb.css?v=20">
-<script>try{document.documentElement.classList.add("drb","nx");var dl=document.createElement("link");dl.rel="stylesheet";dl.href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=Rubik:wght@400;500;600;700&display=swap";document.head.appendChild(dl);var dn=document.createElement("link");dn.rel="stylesheet";dn.href="css/next.css?v=130";document.head.appendChild(dn);var dr=document.createElement("link");dr.rel="stylesheet";dr.href="css/ref.css?v=64";document.head.appendChild(dr);}catch(e){}</script><script>try{var _t=localStorage.getItem('dd_theme');document.documentElement.setAttribute('data-theme',(_t==='blaze'||_t==='cyber'||_t==='lime')?_t:'lime');}catch(e){document.documentElement.setAttribute('data-theme','lime');}</script>
+<script>try{document.documentElement.classList.add("drb","nx");var dl=document.createElement("link");dl.rel="stylesheet";dl.href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=Rubik:wght@400;500;600;700&display=swap";document.head.appendChild(dl);var dn=document.createElement("link");dn.rel="stylesheet";dn.href="css/next.css?v=132";document.head.appendChild(dn);var dr=document.createElement("link");dr.rel="stylesheet";dr.href="css/ref.css?v=64";document.head.appendChild(dr);}catch(e){}</script><script>try{var _t=localStorage.getItem('dd_theme');document.documentElement.setAttribute('data-theme',(_t==='blaze'||_t==='cyber'||_t==='lime')?_t:'lime');}catch(e){document.documentElement.setAttribute('data-theme','lime');}</script>
 <script>try{if(/[?&]theme=drb/.test(location.search)){document.documentElement.classList.add("drb");var dl=document.createElement("link");dl.rel="stylesheet";dl.href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=Rubik:wght@400;500;600;700&display=swap";document.head.appendChild(dl);}}catch(e){}</script>
 <script>try{if(JSON.parse(localStorage.getItem("lo3ba_arcade"))!==false)document.documentElement.classList.add("arc")}catch(e){document.documentElement.classList.add("arc")}</script><script>try{localStorage.removeItem("lo3ba_dark");document.documentElement.classList.remove("dk")}catch(e){}</script>
 <style>
@@ -54,30 +54,30 @@ html:root,html:root body{background:#0B1405!important}
 .dd-intro .dd-wipe-stripe{position:absolute;inset:-25%;background:var(--lime);transform:skewX(-18deg) translateX(125%);animation:ddWipeIn .48s cubic-bezier(.22,.9,.24,1) forwards;will-change:transform}
 .dd-intro .dd-st-stage{position:relative;z-index:2;width:280px;height:220px;display:grid;place-items:center}
 .dd-intro .dd-st{position:absolute;font-weight:900;border:3px solid var(--ink);border-radius:14px;padding:6px 14px;box-shadow:4px 4px 0 var(--ink);opacity:0;transform:scale(0) rotate(-14deg);will-change:transform,opacity;line-height:normal}
-.dd-intro .st-1{background:var(--mint);color:var(--ink);top:8px;right:12px;font-size:20px;animation:ddStPop .32s .32s cubic-bezier(.22,.9,.24,1) forwards}
-.dd-intro .st-2{background:var(--lime-light);color:var(--ink);bottom:10px;left:8px;font-size:22px;animation:ddStPop .32s .40s cubic-bezier(.22,.9,.24,1) forwards}
-.dd-intro .st-3{background:var(--lime);color:var(--ink);top:14px;left:18px;font-size:22px;animation:ddStPop .32s .48s cubic-bezier(.22,.9,.24,1) forwards}
-.dd-intro .st-4{background:var(--mint);color:var(--ink);bottom:12px;right:18px;font-size:18px;animation:ddStPop .32s .56s cubic-bezier(.22,.9,.24,1) forwards}
-.dd-intro .dd-wipe-logo{position:relative;z-index:3;font-size:clamp(54px,15vw,76px);font-weight:900;color:var(--ink);background:var(--mint);padding:8px 28px;border:4px solid var(--ink);border-radius:22px;box-shadow:7px 7px 0 var(--ink);opacity:0;transform:scale(.65) rotate(-6deg);animation:ddLogoPop .4s .36s cubic-bezier(.22,.9,.24,1) forwards;will-change:transform,opacity;line-height:1.1}
+.dd-intro .st-1{background:var(--mint);color:var(--ink);top:8px;right:12px;font-size:20px;animation:ddStPop .26s .06s cubic-bezier(.22,.9,.24,1) forwards}
+.dd-intro .st-2{background:var(--lime-light);color:var(--ink);bottom:10px;left:8px;font-size:22px;animation:ddStPop .26s .12s cubic-bezier(.22,.9,.24,1) forwards}
+.dd-intro .st-3{background:var(--lime);color:var(--ink);top:14px;left:18px;font-size:22px;animation:ddStPop .26s .18s cubic-bezier(.22,.9,.24,1) forwards}
+.dd-intro .st-4{background:var(--mint);color:var(--ink);bottom:12px;right:18px;font-size:18px;animation:ddStPop .26s .24s cubic-bezier(.22,.9,.24,1) forwards}
+.dd-intro .dd-wipe-logo{position:relative;z-index:3;font-size:clamp(54px,15vw,76px);font-weight:900;color:var(--ink);background:var(--mint);padding:8px 28px;border:4px solid var(--ink);border-radius:22px;box-shadow:7px 7px 0 var(--ink);opacity:0;transform:scale(.65) rotate(-6deg);animation:ddLogoPop .3s .1s cubic-bezier(.22,.9,.24,1) forwards;will-change:transform,opacity;line-height:1.1}
 @keyframes ddWipeIn{to{transform:skewX(-18deg) translateX(0%)}}
 @keyframes ddStPop{60%{opacity:1;transform:scale(1.2) rotate(8deg)}100%{opacity:1;transform:scale(1) rotate(-5deg)}}
 @keyframes ddLogoPop{55%{opacity:1;transform:scale(1.14) rotate(3deg)}100%{opacity:1;transform:scale(1) rotate(-2deg)}}
 .dd-intro.is-done .dd-st,.dd-intro.is-done .dd-wipe-logo{transform:scale(1.25);opacity:0;transition:transform .25s ease,opacity .25s ease}
-.dd-intro.is-done{transform:translateY(-100%);transition:transform .42s cubic-bezier(.7,0,.3,1) .08s;pointer-events:none}
+.dd-intro.is-done{transform:translateY(-100%);transition:transform .3s cubic-bezier(.7,0,.3,1) .04s;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.dd-intro{display:none!important}}
 </style>
 </head>
 <body>
 <div id="dd-intro" class="dd-intro hidden" aria-hidden="true"><div class="dd-wipe-stripe"></div><div class="dd-st-stage"><span class="dd-st st-1">⚡</span><span class="dd-st st-2">🎲</span><span class="dd-st st-3">★</span><span class="dd-st st-4">يلا!</span><div class="dd-wipe-logo">دغدغ</div></div></div>
 <script>(function(){var el=document.getElementById('dd-intro');if(!el)return;
-var hard=setTimeout(function(){try{el.remove()}catch(e){}},2600);
+var hard=setTimeout(function(){try{el.remove()}catch(e){}},1500);
 try{if(sessionStorage.getItem('dd_intro')==='1'){clearTimeout(hard);el.remove();return}sessionStorage.setItem('dd_intro','1')}catch(e){}
 try{var closed=false,t=null;
-function close(){if(closed)return;closed=true;clearTimeout(t);el.classList.add('is-done');setTimeout(function(){try{el.remove()}catch(e){}},550)}
+function close(){if(closed)return;closed=true;clearTimeout(t);el.classList.add('is-done');setTimeout(function(){try{el.remove()}catch(e){}},380)}
 el.classList.remove('hidden');
 el.addEventListener('click',close,{passive:true});
 el.addEventListener('touchstart',close,{passive:true});
-t=setTimeout(close,1500)}catch(e){clearTimeout(hard);try{el.remove()}catch(_){}}})();</script>
+t=setTimeout(close,700)}catch(e){clearTimeout(hard);try{el.remove()}catch(_){}}})();</script>
 <noscript>
 <div dir="rtl" style="min-height:100vh;background:#0B1405;color:#EAFED6;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;padding:28px 20px;line-height:1.9">
   <h1 style="color:#A6F03B;font-size:24px;margin:0 0 10px">دغدغ | لعبة الأسئلة الجماعية</h1>
