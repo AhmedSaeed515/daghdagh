@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.32] - 2026-12-29
+
+### Removed
+- The old single-phone bluff mode is gone from `js/app/app.js`: `bluffRound`, `bluffPass`, `bluffWrite`, `bluffSend`, `bluffVotePass`, `bluffVote`, `bluffPick`, `bluffReveal`, the `bwrite` / `bsend` / `bvote` / `bnext` actions, the `data-bv` vote buttons and the Enter handler on the `#fake` input. It was unreachable: its only entry points were buttons that only the bluff screens themselves rendered, and nothing outside those functions called them. `scoreboard()` and `finish()` lost their `G.mode === 'bluff'` branches, and the auto-reload selector in `js/main.js` no longer looks for a `bnext` button.
+
 ## [3.3.31] - 2026-12-29
 
 ### Fixed

@@ -40,7 +40,7 @@ if("serviceWorker" in navigator){
   const inRoom=()=>{try{return !!(window.__ONL&&__ONL.meta&&__ONL.meta().code);}catch(e){return false;}};
   const typing=()=>{const a=document.activeElement;return !!(a&&/INPUT|TEXTAREA/.test(a.tagName)&&a.value);};
   const safe=()=>{if(inRoom()||typing())return false;
-    return !!document.querySelector('.tabs,[data-act="nextq"],[data-act="again"],[data-act="bnext"]');};
+    return !!document.querySelector('.tabs,[data-act="nextq"],[data-act="again"]');};
   const banner=()=>{if(document.getElementById('updbn'))return;const d=document.createElement('button');d.id='updbn';
     d.textContent='تحديث جديد، دوس للتحديث';
     d.style.cssText='position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:99;background:#ffd23f;color:#151515;border:3px solid #151515;border-radius:12px;padding:4px 10px;font:800 12px inherit;font-family:inherit;white-space:nowrap;box-shadow:2px 2px 0 #151515;max-width:92vw';

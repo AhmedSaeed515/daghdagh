@@ -130,7 +130,7 @@ const dpill=d=>`<span class="dp d${d}">${['','سهل','متوسط','صعب'][d]|
     return close;
   };
 })();
-// Game shell: views, classic and bluff modes, navigation, events.
+// Game shell: views, the classic single-phone screens, navigation, events.
 let booted=false;
 function boot(){
 if(booted){home();return;}
@@ -362,7 +362,7 @@ function catsView(){
 // ---------- profile ----------
 function profileView(){PF=null;profileForm(false);}
 function startGame(){return openOnline();}
-function scoreboard(){return `<div class="sb">${G.players.map((p,i)=>`<div class="sp ${i===G.turn&&G.mode!=='bluff'?'cur':''}"><span class="who">${avh(store.get('myav',''))}${esc(p.name)}</span><b>${p.score}</b></div>`).join('')}</div>`;}
+function scoreboard(){return `<div class="sb">${G.players.map((p,i)=>`<div class="sp ${i===G.turn?'cur':''}"><span class="who">${avh(store.get('myav',''))}${esc(p.name)}</span><b>${p.score}</b></div>`).join('')}</div>`;}
 function next(){
   if(G.i>=G.n)return finish();
   G.turn=G.i%G.players.length;
@@ -411,59 +411,11 @@ function useLife(l){
   renderClassic();
 }
 
-// ---- bluff ----
-function bluffRound(){
-  if(G.i>=G.n)return finish();
-  const it=G.items[G.i];it.fakes=[];it.votes=[];it.who=0;
-  bluffPass();
-}
-function bluffPass(){
-  const it=G.items[G.i],p=G.players[it.who];
-  shell(`<div class="panel center"><div class="dd-big-icon"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h2>${esc(p.name)}</h2><p>جولة ${G.i+1}/${G.n}. ادّي الموبايل لـ ${esc(p.name)} من غير ما حد يبص.</p><button class="btn big" data-act="bwrite">جاهز</button></div>${scoreboard()}`);
-}
-function bluffWrite(msg){
-  const it=G.items[G.i],p=G.players[it.who];
-  shell(`${scoreboard()}<div class="qmeta"><span>${window.catHtml(it.cat)}</span><span>جولة ${G.i+1}/${G.n}</span></div>${qbox(it.text)}<p class="center">اكتب إجابة مزيفة تخلّي غيرك يصدّقها، يا ${esc(p.name)}</p>
-  <div class="ans"><input id="fake" maxlength="40" placeholder="إجابتك المزيفة" autocomplete="off" aria-label="إجابة مزيفة"><button class="btn" data-act="bsend">تمام</button></div><div id="msg" class="warn" role="alert">${msg||''}</div>`);
-  $('#fake').focus();
-}
-function bluffSend(){
-  const it=G.items[G.i],el=$('#fake'),v=el.value.trim();
-  if(!v){if(window.ddFieldError)return ddFieldError(el,'اكتب إجابة مزيفة الأول.');return;}
-  if(norm(v)===norm(it.right)){if(window.ddFieldError)return ddFieldError(el,'دي الإجابة الصح فعلًا! اكتب حاجة تانية.');return;}
-  if(it.fakes.some(f=>norm(f.text)===norm(v))){if(window.ddFieldError)return ddFieldError(el,'حد كتب نفس الإجابة دي. غيّرها شوية.');return;}
-  it.fakes.push({text:v,by:it.who});it.who++;
-  if(it.who>=G.players.length){it.who=0;it.options=shuffle([{text:it.right,by:-1},...it.fakes,...shuffle(it.wrong).slice(0,2).map(t=>({text:t,by:-2}))]);return bluffVotePass();}
-  bluffPass();
-}
-function bluffVotePass(){
-  const it=G.items[G.i],p=G.players[it.who];
-  shell(`<div class="panel center"><div class="dd-big-icon"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></div><h2>التصويت: ${esc(p.name)}</h2><p>اختار الإجابة اللي شايفها صح.</p><button class="btn big" data-act="bvote">جاهز</button></div>${scoreboard()}`);
-}
-function bluffVote(){
-  const it=G.items[G.i],p=G.players[it.who];
-  shell(`${scoreboard()}${qbox(it.text)}<p class="center">${esc(p.name)}، أي إجابة هي الصح؟ (إجابتك المزيفة متقفلة)</p><div class="opts">${it.options.map((o,k)=>`<button class="opt" data-bv="${k}" ${o.by===it.who?'disabled':''}>${esc(o.text)}</button>`).join('')}</div>`);
-}
-function bluffPick(k){
-  const it=G.items[G.i];it.votes.push({voter:it.who,opt:k});it.who++;
-  if(it.who>=G.players.length)return bluffReveal();
-  bluffVotePass();
-}
-function bluffReveal(){
-  const it=G.items[G.i];const gains=G.players.map(()=>0);
-  it.votes.forEach(v=>{const o=it.options[v.opt];if(o.by===-1){gains[v.voter]+=2;G.players[v.voter].right++;}else if(o.by>=0){gains[o.by]+=1;}});
-  G.players.forEach((p,i)=>p.score+=gains[i]);
-  const rows=it.options.map((o,k)=>{const voters=it.votes.filter(v=>v.opt===k).map(v=>esc(G.players[v.voter].name));const author=o.by===-1?'الإجابة الصح':o.by===-2?'إجابة البيت':'كتبها '+esc(G.players[o.by].name);return `<div class="opt ${o.by===-1?'right':''}" style="cursor:default"><b>${esc(o.text)}</b><small>${author}${voters.length?' | اختارها: '+voters.join('، '):''}</small></div>`}).join('');
-  shell(`${scoreboard()}${qbox(it.text)}<div class="opts">${rows}</div><div class="res good">${G.players.map((p,i)=>`${esc(p.name)} +${gains[i]}`).join(' • ')}</div><button class="btn big" data-act="bnext">${G.i+1>=G.n?'النتيجة':'الجولة الجاية'}</button>`);
-  sfx.ok();
-}
-
 // ---- results ----
 function finish(){
   clearTimer();
   const sorted=G.players.map((p,i)=>({...p,i})).sort((a,b)=>b.score-a.score);
   const top=sorted[0];const tie=sorted.length>1&&sorted[1].score===top.score;
-  const maxPts=G.mode==='bluff'?'':'';
   sfx.win();shell(`<div class="art-result-page">${artPixel}<h1>${tie?'تعادل':'فوز!'}</h1>${tie?'':`<h2>الفائز: ${esc(top.name)}</h2>`}
   <div class="rank">${sorted.map((p,k)=>`<div class="rk"><span class="who">${k+1}. ${avh(store.get('myav',''))}${esc(p.name)}</span><span>${p.score} نقطة • ${p.right} صح${G.mode==='classic'?` • أطول ستريك ${p.best}`:''}</span></div>`).join('')}</div>
   <button class="btn big" data-act="again">العب تاني</button><button class="btn ghost" data-act="home">القائمة</button></div>`);
@@ -517,7 +469,6 @@ document.addEventListener('click',e=>{
   if(t.dataset.pick!==undefined)return answerClassic(+t.dataset.pick);
   if(t.dataset.life)return useLife(t.dataset.life);
   if(t.dataset.fr&&window.FR)return FR.act(t);
-  if(t.dataset.bv!==undefined)return bluffPick(+t.dataset.bv);
   switch(t.dataset.act){
     case 'online':return openOnline();
     case 'htab':return htab(t.dataset.v);
@@ -558,10 +509,6 @@ document.addEventListener('click',e=>{
     case 'ready':return ready();
     case 'nextq':G.i++;return next();
     case 'idk':return answerClassic(-1,'skip');
-    case 'bwrite':return bluffWrite();
-    case 'bsend':return bluffSend();
-    case 'bvote':return bluffVote();
-    case 'bnext':G.i++;return bluffRound();
   }
 });
 document.addEventListener('change',e=>{if(e.target.id==='catg'){catG=e.target.value;catsView();}});
@@ -572,7 +519,6 @@ document.addEventListener('input',e=>{
   if(e.target.id==='orng'){const r=document.getElementById('orv');if(r)r.textContent=e.target.value;}
   if(e.target.id==='pfname'&&PF){PF.name=e.target.value.trim().slice(0,14);const b=document.getElementById('pfsave');if(b)b.disabled=!pfValid();const c=document.querySelector('.dd-name-count');if(c)c.textContent=e.target.value.length+' / 14';}
 });
-document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='fake')bluffSend();});
 
 const ONL=initOnline({picker,app,esc,shuffle,norm,Q,CATS,shell,sfx,home,store,catsBrowser,avh,avOK,setTab:k=>{TAB=k},catsOpen:()=>!!catBr,games:()=>games()});
 window.__picker=picker;window.__catsBrowser=catsBrowser;window.__CFG=CFG;window.__sfx=sfx;window.__ONL=ONL;window.__lgHome=home;window.shell=shell;window.CATS=CATS;
