@@ -1184,6 +1184,32 @@ const CL_HEARTS=4;
 const CL_LET='ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
 const CL_NORM=s=>String(s||'').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
 const CL_KEY=s=>{const n=CL_NORM(s);return n.startsWith('ال')?n.slice(2):n;};
+// one confused letter must not lose the answer: allow a small edit distance that grows with the name,
+// and refuse when two different countries are equally close (no wrong country accepted)
+function clDist(a,b){
+  const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+  let prev=new Array(n+1),cur=new Array(n+1);
+  for(let j=0;j<=n;j++)prev[j]=j;
+  for(let i=1;i<=m;i++){
+    cur[0]=i;
+    for(let j=1;j<=n;j++){const c=a[i-1]===b[j-1]?0:1;cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+c);}
+    const t=prev;prev=cur;cur=t;
+  }
+  return prev[n];
+}
+function clSlack(len){return len>=8?2:(len>=5?1:0);}
+function clNearest(raw,items){
+  // items: [{key,val}]; returns the single closest val, or null when it is a tie
+  const lim=clSlack(raw.length);if(!lim)return null;
+  let best=99,bestVals=[];
+  for(const it of items){
+    const d=clDist(raw,it.key);
+    if(d>lim)continue;
+    if(d<best){best=d;bestVals=[it.val];}
+    else if(d===best&&bestVals.indexOf(it.val)<0)bestVals.push(it.val);
+  }
+  return bestVals.length===1?bestVals[0]:null;
+}
 function clList(){return (window.COUNTRIES_AR||[]).map(c=>({n:CL_NORM(c[0]),cap:CL_NORM(c[1]),raw:c[0],rawCap:c[1]}));}
 function clMatches(prefix){const p=CL_NORM(prefix);if(!p)return clList();return clList().filter(c=>c.n.startsWith(p));}
 function clExact(prefix){const p=CL_NORM(prefix);return clList().find(c=>c.n===p)||null;}
@@ -1247,7 +1273,11 @@ function clCapital(id,txt){
   const h=H,k=h.cl;if(!h||h.ph!=='cl'||!k||k.step!=='capital'||!k.cap)return;
   const i=h.players.findIndex(p=>p.id===id);if(i<0||i!==k.turn||!h.players[i].alive)return;
   const capKey=v=>CL_KEY(v).replace(/\s+/g,'');
-  const ok=capKey(txt)===capKey(k.cap.cap)||capKey(txt)===capKey(k.cap.rawCap)||capKey(txt)===capKey(k.cap.name||'');
+  const want=[k.cap.cap,k.cap.rawCap,k.cap.name].filter(Boolean).map(capKey);
+  const got=capKey(txt);
+  // slack is measured on the word as typed, so a short capital like الرياض still tolerates one slip
+  const slack=clSlack(Math.max(CL_NORM(txt).length,CL_NORM(k.cap.rawCap||k.cap.cap||'').length));
+  const ok=want.indexOf(got)>=0||(slack>0&&want.some(w=>clDist(got,w)<=slack));
   k.last={i,why:ok?'عاصمة صح':'عاصمة غلط',ans:txt,cap:k.cap.rawCap,hp:h.players[i].hp4|0,out:0};
   if(ok){k.prefix='';k.cap=null;k.round++;k.turn=clNextSeat(i);return clBegin('res');}
   return clLose(i,'عاصمة غلط',{cap:k.cap.rawCap});
@@ -1600,7 +1630,12 @@ function kdResolve(txt){
     if(g[c])return g[c];
     const a=A[c];if(a&&g[CL_NORM(a)])return g[CL_NORM(a)];
   }
-  return null;
+  // nothing exact: allow one or two confused letters, but never guess between two countries
+  const items=[];
+  for(const k in g)items.push({key:k,val:k});
+  for(const k in A){const nk=CL_NORM(A[k]);if(g[nk])items.push({key:k,val:nk});}
+  const hit=clNearest(raw,items);
+  return hit?g[hit]:null;
 }
 function kdHandleGuess(fromId,country){
   if(!KD.secret)return;
