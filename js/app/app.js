@@ -134,7 +134,7 @@ function linkJoin(){
 }
 function games(){
   clearTimer();G=null;if(typeof ONL!=='undefined'&&ONL)ONL.leave();TAB='games';
-  const T=window.MODE_TILES||{},order=['classic','qr','mia','rk','ld','cl','kd','ab'];
+  const T=window.MODE_TILES||{},order=['classic','qr','rk','ld','cl','kd','ab'];
   const tiles=order.filter(k=>T[k]).map(k=>`<button class="gcard" data-act="pickmode" data-v="${k}"><span class="gpv">${T[k].svg}</span><b>${T[k].name}</b><small>${T[k].tag}</small></button>`).join('');
   setTimeout(()=>{const sc=document.getElementById('scr');if(sc)sc.scrollTop=0;try{window.scrollTo(0,0)}catch(e){}},0);
   shell(`<div class="ghead art-games-head"><small>دغدغ مع صحابك</small><h1>اختار لعبتك</h1><p class="gsub">كل لعبة ليها كود غرفة تبعته لصحابك.</p></div><div class="ggrid">${tiles}</div><div class="navgap"></div><p class="ghint">دوس على اللعبة وهتفتحلك الغرفة على طول.</p>`,{title:'الألعاب',nav:true});
@@ -440,45 +440,6 @@ const V3GAMES = [
             <rect class="anim-tick-2" x="44" y="71" width="16" height="6" rx="1" fill="#73B824"/>
             <rect class="anim-tick-3" x="66" y="71" width="16" height="6" rx="1" fill="#EAFED6"/>
             <path class="anim-bolt" d="M68 8L34 44H56L50 62L88 28H64L68 8Z" fill="${onLime ? '#0B1405' : '#A6F03B'}" stroke="${onLime ? '#EAFED6' : '#0B1405'}" stroke-width="3"/>
-          </svg>`
-      },
-      {
-        id: 'qarrab',
-        k: 'qr',
-        title: 'قرّب',
-        desc: 'خمّنها بالحبّ',
-        badge: 'بالـ vibes',
-        players: '2-8',
-        lime: false,
-        svg: () => `
-          <svg viewBox="0 0 120 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M18 68 A42 42 0 0 1 102 68" stroke="#3D5F1A" stroke-width="14"/>
-            <path d="M18 68 A42 42 0 0 1 46 28" stroke="#73B824" stroke-width="14"/>
-            <path d="M52 26 A42 42 0 0 1 82 32" stroke="#A6F03B" stroke-width="14"/>
-            <g class="anim-needle">
-              <polygon points="60,68 55,68 60,22 65,68" fill="#EAFED6" stroke="#0B1405" stroke-width="2"/>
-            </g>
-            <rect x="52" y="60" width="16" height="16" rx="4" fill="#A6F03B" stroke="#0B1405" stroke-width="3"/>
-          </svg>`
-      },
-      {
-        id: 'who-am-i',
-        k: 'mia',
-        title: 'مين أنا',
-        desc: 'اسأل واكشفهم',
-        badge: 'حكاية',
-        players: '2-8',
-        lime: false,
-        svg: () => `
-          <svg viewBox="0 0 120 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="34" y="54" width="52" height="32" rx="10" fill="#3D5F1A" stroke="#A6F03B" stroke-width="3"/>
-            <rect x="40" y="34" width="40" height="30" rx="8" fill="#0B1405" stroke="#A6F03B" stroke-width="3"/>
-            <rect class="anim-blink" x="50" y="46" width="6" height="6" fill="#A6F03B"/>
-            <rect class="anim-blink" x="64" y="46" width="6" height="6" fill="#A6F03B"/>
-            <g class="anim-qmark">
-              <rect x="48" y="6" width="24" height="22" rx="5" fill="#A6F03B" stroke="#0B1405" stroke-width="3"/>
-              <text x="60" y="23" text-anchor="middle" fill="#0B1405" font-family="monospace" font-weight="900" font-size="18">?</text>
-            </g>
           </svg>`
       },
       {
