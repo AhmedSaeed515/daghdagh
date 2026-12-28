@@ -37,6 +37,7 @@ const dpill=d=>`<span class="dp d${d}">${['','سهل','متوسط','صعب'][d]|
       setTimeout(function(){el.remove();},220);},kind==='error'?6000:4200);
     return el;
   };
+  document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var b=document.getElementById('dd-toasts');if(b&&b.lastElementChild){clearTimeout(b.lastElementChild.__ddT);b.lastElementChild.remove();}});
   /* Empty/invalid submit: shake the field (or its row), inline hint under it,
      aria-invalid + aria-describedby, focus back to the field. Clears on input. */
   window.ddFieldError=function(input,message){
@@ -180,7 +181,7 @@ function shell(inner,{back=true,nav=false,title='',scrollKey='',toggles=false}={
     +'<header class="top-bar">'+head+'</header>'
     +'<main class="screens-wrap"><section class="screen active"><div class="scr"><div class="scin">'+inner+'</div></div></section></main>'
     +'<div class="ticker-bottom'+(nav?'':' nobar')+'" aria-hidden="true">'+v3track('ticker-track-rev',V3_BOT)+'</div>'
-    +(nav?v3nav((TAB==='me'||TAB==='profile')?'me':TAB==='home'?'home':'games'):'');
+    +(nav?v3nav((TAB==='me'||TAB==='profile'||TAB==='friends')?'me':TAB==='home'?'home':'games'):'');
   sparkle();
   _a.classList.toggle('motion-off',!store.get('arcade',true));
   const _arc=_a.querySelector('[data-act=arcade]');
@@ -233,7 +234,7 @@ const ICL={half:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
    <button class="mode" data-act="howto"><span class="ic">${IC.q}</span><span class="tx"><b>إزاي ألعب؟</b><small>قواعد اللعب.</small></span><span class="ch">‹</span></button>
    <button class="mode" data-act="sound"><span class="ic">${store.get('sound',true)?IC.on:IC.off}</span><span class="tx"><b>الصوت</b><small>${store.get('sound',true)?'شغال - دوس للكتم':'مكتوم - دوس للتشغيل'}</small></span><span class="ch">‹</span></button></div>`;
   shell(`<div class="panel pf center">${first?`<h2>أهلاً بيك في دغدغ!</h2><p>${localStorage.getItem("lo3ba_acct")?"اكتب اسمك واختار أفاتار. بيتحفظوا على حسابك.":"اعمل بروفايلك الأول. بيتحفظ على موبايلك بس."}</p>`:`<div class="pfhero"><div class="big-av">${avh(PF.av,'avxl')}</div><div class="pfi"><small>بروفايلي</small><h2>${esc(PF.name||'لاعب')}</h2></div></div>`}
-  <h3>اسمك</h3><input id="pfname" maxlength="14" value="${esc(PF.name)}" placeholder="اكتب اسمك" aria-label="اسمك" autocomplete="nickname">
+  <h3>اسمك</h3><input id="pfname" maxlength="14" value="${esc(PF.name)}" placeholder="اكتب اسمك" aria-label="اسمك" autocomplete="nickname"><small class="dd-name-count" aria-live="polite">${(PF.name||'').length} / 14</small>
   <h3>اختار أفاتار</h3><div class="avgrid">${AVS.map(a=>`<button class="avb ${PF.av===a?'on':''}" data-pf="av" data-v="${a}" aria-pressed="${PF.av===a}" aria-label="${(AVBY[a]||{}).name||''}">${(AVBY[a]||{}).svg||''}</button>`).join('')}</div>
   <button class="btn big" id="pfsave" data-pf="save" ${pfValid()?'':'disabled'}>${first?'يلا نبدأ':'حفظ'}</button>
   ${first?'':statsBox()}${first?'':'<p style="color:var(--mut);font-size:12px">بعض الأسئلة مقتبسة ومترجمة من قاعدة <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a>. الترخيص: <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. البيانات: data/opentdb-derived.json</p>'}${first?'':'<div style="color:var(--mut);font-size:12px;margin:8px 0"><a href="https://www.themoviedb.org" target="_blank" rel="noopener"><img src="assets/tmdb.svg" alt="TMDB" style="height:12px;display:block;margin-bottom:4px"></a>صور وبيانات الأفلام من TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</div>'}<p style="color:var(--mut);font-size:13px">من غير حساب ولا جوجل. الاسم والأفاتار بس بيتحفظوا، والنقط بتخلص بمجرد ما اللعبة تخلص.</p></div>${extra}${first?'':'<div class="navgap" aria-hidden="true"></div>'}`,first?{back:false,title:'بروفايل'}:{title:'حسابي',nav:true,back:false});
@@ -253,6 +254,7 @@ function pfClick(t){
 }
 window.__qcount=function(){return (typeof Q!=='undefined'&&Q.length)||0};
 window.__qcountRefresh=function(){var c=document.getElementById('qcount');if(c){var n=window.__qcount(),k=Object.keys(CATS||{}).length;c.textContent=n+' سؤال • '+k+' فئة'}};
+let DD_INSTALL_PROMPT=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();DD_INSTALL_PROMPT=e;});
 const INST_OFF=(()=>{try{return (matchMedia&&matchMedia('(display-mode: standalone)').matches)||(matchMedia&&matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true||/;\s*wv\)/.test(navigator.userAgent||'')||!!window.Capacitor||!!window.AndroidBridge;}catch(e){return false}})();
 const SLOGAN='العب، اتحدّى، دغدغ';
 const artPixel=`<svg class="art-pixel" aria-hidden="true" viewBox="0 0 160 128" shape-rendering="crispEdges"><path fill="#080808" d="M38 25h82v8h15v12h12v19h9v18h-8v14h-17v-8h-20v-8H52v8H31v8H14V82H6V64h9V45h12V33h11z"/><path fill="#fff" d="M40 36h80v8h12v11h10v18h-15l-7-8H44l-8 8H20V55h10V44h10z"/><path fill="#c6371a" d="M45 49h9v8h8v9h-8v8h-9v-8h-8v-9h8zM110 50h8v8h-8zm11 11h8v8h-8z"/><path fill="#080808" d="M70 52h6v5h-6zm14 0h6v5h-6z"/><path fill="#080808" d="M15 12h7v7h-7zm114 3h7v7h-7zM67 104h8v8h-8zM37 113h7v7h-7zM147 32h7v7h-7z"/><path fill="#fff" d="M58 16h6v6h-6zM108 103h6v6h-6z"/></svg>`;
@@ -310,6 +312,7 @@ ${G('مين أنا','2-8',`<p>كل جولة واحد فيكم هو اللي بي
 </div>
 <button class="btn" data-act="home">تمام</button></div>`)}
 function installView(){
+  if(DD_INSTALL_PROMPT){const p=DD_INSTALL_PROMPT;DD_INSTALL_PROMPT=null;p.prompt();return;}
   const ua=navigator.userAgent||'';const ios=/iPhone|iPad|iPod/.test(ua);
   shell(`<div class="panel"><h2>ثبّت اللعبة على موبايلك</h2>
   <p>اللعبة موقع شغال من غير تحميل ولا مساحة، وتقدر تضيفها للشاشة الرئيسية فتفتح بضغطة واحدة زي أي تطبيق:</p>
@@ -499,7 +502,7 @@ document.addEventListener('click',e=>{
   if(!t.dataset.pick&&!t.dataset.bv&&!t.dataset.o)sfx.tap();
   if(t.dataset.pf)return pfClick(t);
   if(t.dataset.squad!==undefined)return squadSay(t);
-  if(t.dataset.tab){const k=t.dataset.tab;if(k==='home')return home();if(k==='cats')return catsBrowser({get:()=>CFG.cats,set:c=>{CFG.cats=c;store.set('cats',c);},onDone:()=>home(),tab:'cats'});if(k==='online')return openOnline();if(k==='friends')return FR.open();if(k==='me')return profileView();if(k==='games')return games();return;}
+  if(t.dataset.tab){const k=t.dataset.tab;if(window.__ddRoomGuard&&document.querySelector('.dd-sec,.mfl')){window.__ddRoomGuard(()=>{if(window.__ONL)__ONL.leave();const b=document.querySelector('[data-tab="'+k+'"]');if(b&&b!==t)b.click();else if(k==='home')home();else if(k==='me')profileView();else if(k==='games')games();});return;}if(k==='home')return home();if(k==='cats')return catsBrowser({get:()=>CFG.cats,set:c=>{CFG.cats=c;store.set('cats',c);},onDone:()=>home(),tab:'cats'});if(k==='online')return openOnline();if(k==='friends')return FR.open();if(k==='me')return profileView();if(k==='games')return games();return;}
   if(t.dataset.catf!==undefined){catF=t.dataset.catf;return catsView();}
   if(t.dataset.catt){const c=t.dataset.catt,sel=catBr.get();const i=sel.indexOf(c);if(i>=0){sel.splice(i,1);}else{if(sel.length>=MAXCATS){const sc=document.getElementById('catcount');if(sc){sc.textContent='الحد الأقصى '+MAXCATS+' فئات';setTimeout(()=>catsSync(),1400);}if(window.ddToast)ddToast('الحد الأقصى '+MAXCATS+' فئات، شيل فئة الأول لو عايز تبدّل.','info');return;}sel.push(c);}catBr.set(sel);return catsSync();}
   if(t.dataset.mode)return setup(t.dataset.mode);
@@ -536,12 +539,12 @@ document.addEventListener('click',e=>{
     case 'catsedit':return catsBrowser({get:()=>CFG.cats,set:c=>{CFG.cats=c;store.set('cats',c);},onDone:()=>setup(CFG.mode)});
     case 'catsdone':{const o=catBr;catBr=null;if(o&&o.onDone)return o.onDone();return home();}
     case 'rminus':case 'rplus':{const st=RSTEP[CFG.mode];let i=st.indexOf(CFG.rounds);i+=t.dataset.act==='rplus'?1:-1;i=Math.max(0,Math.min(st.length-1,i));CFG.rounds=st[i];return setup(CFG.mode);}
-    case 'back':return doBack();case 'home':return home();case 'howto':return howto();
+    case 'back':if(window.__ddRoomGuard&&document.querySelector('.dd-sec,.mfl')){window.__ddRoomGuard(()=>{if(window.__ONL)__ONL.leave();home();});return;}return doBack();case 'home':return home();case 'howto':return howto();
     case 'lj':{const el=document.getElementById('ljname');const nm=el?el.value.trim().slice(0,14):'';if(!nm){if(el&&window.ddFieldError)return ddFieldError(el,'اكتب اسمك الأول عشان تدخل الغرفة.');return;}store.set('myname',nm);if(!store.get('myav',''))store.set('myav',AVS[Math.floor(Math.random()*AVS.length)]);return enterRoomNav(()=>ONL.joinCode(JR));}
     case 'back2home':return home();
     case 'arcade':{const on=!store.get('arcade',true);store.set('arcade',on);if(window.ARC)ARC.set(on);return profileView();}
     case 'theme':return setTheme(t.dataset.v);
-    case 'themecycle':{const _i=DD_THEMES.indexOf(ddTheme());return setTheme(DD_THEMES[(_i+1)%DD_THEMES.length]);}
+    case 'themecycle':{const _i=DD_THEMES.indexOf(ddTheme());const _n=DD_THEMES[(_i+1)%DD_THEMES.length];setTheme(_n);if(window.ddToast)ddToast('الثيم: '+({lime:'أخضر غامق',cyber:'أزرق نيون',blaze:'برتقالي دافي',light:'أخضر فاتح'}[_n]||_n),'info');return;}
     case 'sound':store.set('sound',!store.get('sound',true));if(TAB==='me')return profileView();t.classList.toggle('active',store.get('sound',true));t.setAttribute('aria-pressed',store.get('sound',true)?'true':'false');return;
     case 'padd':CFG.players.push('لاعب '+(CFG.players.length+1));return setup(CFG.mode);
     case 'pdel':CFG.players.pop();return setup(CFG.mode);
@@ -562,7 +565,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='catq'){catQ=e.target.value;catsView();const el=document.getElementById('catq');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}}
   if(e.target.id==='rng'){CFG.rounds=+e.target.value;const r=document.getElementById('rv');if(r)r.textContent=CFG.rounds;}
   if(e.target.id==='orng'){const r=document.getElementById('orv');if(r)r.textContent=e.target.value;}
-  if(e.target.id==='pfname'&&PF){PF.name=e.target.value.trim().slice(0,14);const b=document.getElementById('pfsave');if(b)b.disabled=!pfValid();}
+  if(e.target.id==='pfname'&&PF){PF.name=e.target.value.trim().slice(0,14);const b=document.getElementById('pfsave');if(b)b.disabled=!pfValid();const c=document.querySelector('.dd-name-count');if(c)c.textContent=e.target.value.length+' / 14';}
 });
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='fake')bluffSend();});
 
@@ -725,7 +728,7 @@ const V3GAMES = [
       {
         id: 'atobis',
         k: 'ab',
-        title: 'اتوبيس كومبليت',
+        title: 'أتوبيس كومبليت',
         desc: 'حرف واحد و8 خانات',
         badge: 'الشلّة كلها',
         players: '2-16',
@@ -763,7 +766,6 @@ function v3nav(active){
                ['games','الألعاب','<path d="M6 8h12a4 4 0 014 4v4a3 3 0 01-5.2 2l-2-2H9.2l-2 2A3 3 0 012 16v-4a4 4 0 014-4zm2 3v2H6v2h2v2h2v-2h2v-2h-2v-2H8zm8 1a1.25 1.25 0 100 2.5A1.25 1.25 0 0016 12zm2 2.5a1.25 1.25 0 100 2.5 1.25 1.25 0 000-2.5z"/>'],
                ['me','حسابي','<path d="M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9zm-8 9c0-3.9 3.6-7 8-7s8 3.1 8 7H4z"/>']];
   var _inRoom=false;try{_inRoom=!!(typeof ONL!=='undefined'&&ONL&&ONL.meta&&ONL.meta().code)}catch(e){}
-  if(active!=='games'&&!_inRoom)items=items.filter(function(it){return it[0]!=='games'});
   return '<div class="bottom-nav-wrap" data-n="'+items.length+'"><nav class="bottom-nav" aria-label="التنقل الرئيسي">'+items.map(([k,label,p])=>
     '<button class="nav-item'+(k===active?' active':'')+'" data-tab="'+k+'" type="button"'+(k===active?' aria-current="page"':'')+'><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">'+p+'</svg><span>'+label+'</span></button>').join('')+'</nav></div>';
 }
@@ -950,7 +952,7 @@ function profileForm(first){
         <div class="preview-name" id="v3pname">${esc(PF.name||'نجم دغدغ')}</div>
         <div class="preview-tag">جاهز يخش أوضة ويصيح</div></div></div>
       <div class="terminal-input-wrap"><label class="terminal-label" for="pfname">اسمك في اللعب</label>
-        <input class="terminal-input" id="pfname" type="text" maxlength="14" placeholder="اكتب اسمك..." value="${esc(PF.name||'')}" /></div>
+        <input class="terminal-input" id="pfname" type="text" maxlength="14" placeholder="اكتب اسمك..." value="${esc(PF.name||'')}" /><small class="dd-name-count" aria-live="polite">${(PF.name||'').length} / 14</small></div>
     </div>
     <div class="pf-col">
       <div class="terminal-label" style="margin-bottom:8px;">اختار أفاتار (${AVS.length} شخصية)</div>

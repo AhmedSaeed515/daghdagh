@@ -10,7 +10,7 @@ const MODE_TILES={
  qr:{name:'قرّب',tag:'خمّن الرقم، الأقرب يكسب',svg:'<svg viewBox="0 0 32 32" class="pvQr" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 22a11 11 0 1 1 22 0"/><path d="M16 22l6-7"/><circle cx="16" cy="22" r="2"/></svg>'},
  mia:{name:'مين أنا',tag:'خمّن الاسم من تلميحاتهم',svg:'<svg viewBox="0 0 32 32" class="pvMia" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="16" cy="12" r="7"/><path d="M9 27c1.6-4.2 4-6.2 7-6.2s5.4 2 7 6.2"/><path d="M12.5 11.5c.6-.9 1.5-1.4 2.4-1.4M20.6 8.4l1.2-1.2M21.2 12h1.7"/></svg>'},
  cl:{name:'حروف الدول',tag:'حرف بحرف وعواصم',svg:'<svg viewBox="0 0 32 32" class="pvLet"><text x="16" y="25" font-size="24" font-weight="900" fill="currentColor" text-anchor="middle" font-family="Cairo,sans-serif">أ</text></svg>'},
-  ab:{name:'اتوبيس كومبليت',tag:'حرف واحد و8 خانات',svg:'<svg viewBox="0 0 32 32" class="pvBus" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="4" y="7" width="24" height="15" rx="3"/><path d="M4 14h24M9 7V5M23 7V5"/><circle cx="10" cy="25" r="2.2"/><circle cx="22" cy="25" r="2.2"/></svg>'},
+  ab:{name:'أتوبيس كومبليت',tag:'حرف واحد و8 خانات',svg:'<svg viewBox="0 0 32 32" class="pvBus" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="4" y="7" width="24" height="15" rx="3"/><path d="M4 14h24M9 7V5M23 7V5"/><circle cx="10" cy="25" r="2.2"/><circle cx="22" cy="25" r="2.2"/></svg>'},
  };
 window.MODE_TILES=MODE_TILES;
 const DD_META={classic:{badge:'مولّعة',range:'2-16',desc:'سرعة + أدرينالين',filled:1},qr:{badge:'بالـ vibes',range:'2-8',desc:'خمّنها بالحبّ'},rk:{badge:'تحدّي',range:'2-8',desc:'مخّك صاحي؟'},ld:{badge:'شكوك',range:'2-8',desc:'بلاش حوارات'},cl:{badge:'كلاسيك',range:'3-8',desc:'حرف واحد ويقلب',filled:1},kd:{badge:'الشلّة كلها',range:'2-8',desc:'ساقع ولا مولّع؟ قرّب تكسب'},ab:{badge:'الشلّة كلها',range:'2-16',desc:'حرف واحد و8 خانات'},mia:{badge:'برا السرب',range:'2-8',desc:'اسأل واكشفهم'}};
@@ -270,7 +270,7 @@ function lobbyView(){
 }
 function joinUrl(){return location.origin+location.pathname+'?r='+S.code;}
 function readName(){try{const pv=localStorage.getItem('lo3ba_pid');if(/^[A-Z2-9]{8}$/.test(pv||''))ME.id=pv;}catch(e){}ME.name=String(X.store.get('myname','')).trim().slice(0,14);ME.av=avOK(X.store.get('myav',''));ME.g=X.store.get('mygender','');return ME.name;}
-function warn(t,kind){msg=t;const e=document.getElementById('omsg');if(e)e.textContent=t;
+function warn(t,kind){msg=t;const e=document.getElementById('omsg');if(e&&t){e.textContent=t;return;}
   if(t&&window.ddToast)ddToast(t,kind||(/^(بجهّز|اتنسخ)/.test(t)?'info':'error'));}
 
 async function create(){
@@ -316,7 +316,7 @@ function codeCands(raw){
 function joinCode(code){
   if(!readName())return warn('اكتب اسمك الأول');if(window.lgzBad&&window.lgzBad(ME.name))return warn('الاسم ده مش مناسب، غيّره.');
   const cands=codeCands(code);
-  if(!cands.length){const ci=document.getElementById('ocode');if(ci&&window.ddFieldError)return ddFieldError(ci,'الكود لازم يكون 5 حروف وأرقام زي 4K7QZ');return warn('الكود لازم يكون 5 حروف وأرقام زي 4K7QZ');}
+  if(!cands.length){const ci=document.getElementById('ocode');if(ci&&window.ddFieldError)return ddFieldError(ci,'الكود شكله مش صح: 5 خانات وأول خانة رقم، زي 4K7Q2. اتأكد منه وحاول تاني.');return warn('الكود شكله مش صح: 5 خانات وأول خانة رقم، زي 4K7Q2. اتأكد منه وحاول تاني.');}
   if(cands[0][0]!=='4'){const ci=document.getElementById('ocode');if(ci&&window.ddFieldError)return ddFieldError(ci,'الكود ده قديم ومش شغال. خلي صاحب الغرفة يعمل غرفة جديدة ويديك الكود.');return warn('الكود ده قديم ومش شغال. خلي صاحب الغرفة يعمل غرفة جديدة ويديك الكود.');}
   code=cands[0];
   leave(true);room={code,cands,candI:0,host:false,t0:Date.now()};NET=connect(code);joinTries=0;lastSt=0;
@@ -410,7 +410,7 @@ function applyState(s,now,seq){
 // ---------- host engine ----------
 function pubState(extra){
   const h=H;
-  const s={code:room.code,mp:h.cfg.maxP,ph:h.ph,r:h.r,n:(h.ph!=='lobby'&&h.items&&h.items.length?h.items.length:h.cfg.n),mode:h.cfg.mode,cats:h.cfg.cats,diff:h.cfg.diff,tn:h.cfg.teams|0,pl:h.players.map(p=>({i:p.id,b:p.bot?1:0,o:p.own||'',n:p.name,s:p.score,a:p.av||'',h:hpMask(p),tm:p.tm})),ends:h.ends,lim:h.lim||0,hid:h.hid||'',hf:h.hostFree||0,gt:h.giveTo||''};
+  const s={code:room.code,mp:h.cfg.maxP,ph:h.ph,r:h.r,n:(h.ph!=='lobby'&&h.items&&h.items.length?h.items.length:h.cfg.n),mode:h.cfg.mode,cats:h.cfg.cats,diff:h.cfg.diff,tn:h.cfg.teams|0,pl:h.players.map(p=>({i:p.id,b:p.bot?1:0,o:p.own||'',n:p.name,s:p.score,a:p.av||'',h:hpMask(p),tm:p.tm})),ends:h.ends,lim:h.lim||0,hid:h.hid||'',hf:h.hostFree||0,gt:h.giveTo||'',rt:h.cfg.rt||30,rcs:(h.cfg.rcs||[]).slice(),kdh:h.cfg.kdh||5,lt:h.cfg.lt||30,jk:h.cfg.joker!==false,ldp:h.cfg.ld===3?3:5,qn:h.cfg.qn||5,crowd:!!h.cfg.crowd,appr:!!h.cfg.appr,dt:h.cfg.dt||60};
   if(h.cfg.mode==='imp'){s.th=h.iw?h.iw.theme:'';s.rn=h.rounds;if(h.ph==='ir'){s.imp=h.players.findIndex(p=>p.id===h.iw.imp);s.word=h.iw.word;s.iv=h.players.map(p=>{const k=h.iv[p.id];return k===undefined?-1:k});s.gain=h.gain;}return Object.assign(s,extra||{});}
   if(h.cfg.mode==='rk'&&h.rk){const k=h.rk,L=rkL();s.rt=h.cfg.rt||30;s.rcs=(h.cfg.rcs||[]).slice();
     s.rk={id:L.id,t:L.t,n:L.items.length,f:L.items.map((_,i)=>(k.found[i]||k.over)?L.disp[i]:''),x:k.found.slice(),o:k.own.slice(),tu:k.turn,m:k.msg,mk:k.mk,mo:k.mo||-1,ov:k.over?1:0,h:k.hint||'',hp:k.hp||0,hu:k.hu||0,hb:(!k.over&&k.fail>=2*h.players.length)?1:0,v:k.vote?{by:(h.players[k.vote.by]||{}).name||'',y:Object.values(k.vote.v).filter(x=>x).length}:null};return Object.assign(s,extra||{});}
@@ -764,7 +764,7 @@ function rkView(host,tv){
   rkFit();
   const on=document.querySelector('.rsb .rp.on');if(on&&cnt>4&&on.scrollIntoView)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
 }
-// ---------- اتوبيس كومبليت ----------
+// ---------- أتوبيس كومبليت ----------
 const AB_CATS=[['boy','اسم ولد'],['girl','اسم بنت'],['thing','جماد'],['plant','نبات'],['food','أكلة'],['animal','حيوان'],['place','دولة'],['job','وظيفة']];
 const AB_LET=[...'ابتثجحخدذرزسشصعغفقكلمنهوي'].filter(c=>'ءذضظث'.indexOf(c)<0);
 const AB_ROUNDS=5,AB_CAP=90000;
@@ -1926,12 +1926,12 @@ function mfLobby(host){
   const mflTools=`<div class="mfl-tools"><button data-o="mflpanel" data-v="players" aria-expanded="${mfLobbyPanel==='players'}">${host?'إدارة اللاعبين':'اللاعبين وتعديل اسمي'}${requests.length?` (${mfLobbyNum(requests.length)})`:''}</button><button data-o="leave">خروج</button></div>`;
   shell(`<section class="mfl ${dice?'ddl':''}">
     <div class="ddl-heading dd-hero">${(window.ddEmblem&&ddEmblem('ld'))||''}<small>غرفة لعب أونلاين</small><h1>كذّاب الزهر</h1></div><div class="ddl-meta"><span><b>${mfLobbyNum(n)} من ${mfLobbyNum(cap)}</b> لاعبين</span><b class="ddl-status ${n>=cap?'is-full':ready?'is-ready':''}"><i></i>${n>=cap?'الغرفة كاملة':ready?'جاهزين نبدأ':'مستنيين لاعبين'}</b></div><div class="ddl-stage" data-capacity="${cap}"><img class="ddl-model" src="assets/dice-poker-table.svg?v=1" alt="" draggable="false"><div class="mfl-strip" role="list" aria-label="كراسي اللاعبين">${seats}</div></div>
-    <div class="mfl-code"><div><small>كود الغرفة</small><b class="code" dir="ltr">${esc(S.code)}</b></div><button data-o="mflpanel" data-v="invite" aria-expanded="${mfLobbyPanel==='invite'}">${mfLobbyPlus} دعوة</button></div>
+    <div class="mfl-code"><button type="button" class="mfl-code-copy" data-o="copycode" aria-label="كود الغرفة ${esc(S.code)}، دوس للنسخ"><small>كود الغرفة — دوس للنسخ</small><b class="code" dir="ltr">${esc(S.code)}</b></button><button data-o="mflpanel" data-v="invite" aria-expanded="${mfLobbyPanel==='invite'}">${mfLobbyPlus} دعوة</button></div>
     ${dice?'':`<div class="mfl-roster"><div class="mfl-roster-head"><h2>أهل الحارة</h2><span aria-live="polite" aria-atomic="true"><b>${mfLobbyNum(n)}</b> في الغرفة · الحد ${mfLobbyNum(cap)}</span></div><div class="mfl-strip" role="list" aria-label="شبابيك اللاعبين" data-cols="${cols}">${seats}</div><div class="mfl-street" aria-hidden="true"></div></div>`}
     ${dice?'':`<div class="mfl-note"><span class="mfl-signal ${ready?'':'mfl-hold'}"><i></i>${ready?'جاهزين نبدأ':'اللعبة محتاجة 5 لاعبين'}</span><span>${esc((S.pl.find(p=>p.i===owner)||{}).n||'')} <small>المضيف</small></span></div>`}
     ${host?`<button class="mfl-config" data-o="mflpanel" data-v="settings" aria-expanded="${mfLobbyPanel==='settings'}"><span>${mfLobbyGear} الإعدادات</span><b>${dice?'الدور':'النقاش'}: ${mfLobbyNum(dt)} ثانية</b></button>`:`<div class="mfl-guestconfig">${dice?'وقت الدور':'وقت النقاش'} <b>${mfLobbyNum(dt)} ثانية</b></div>`}
     ${dice?mflTools:''}
-    ${host?`<button class="mfl-start" data-o="start" ${ready?'':'disabled'}>${mfLobbyPlay} ابدأ اللعبة</button>`:'<div class="mfl-wait">مستني صاحب الغرفة يبدأ</div>'}
+    ${host?`<button class="mfl-start" data-o="start" ${ready?'':'disabled'}>${mfLobbyPlay} ابدأ اللعبة</button>${ready?'':`<p class="mfl-start-why">محتاجين ${mfLobbyNum(min)} لاعبين على الأقل عشان نبدأ — دلوقتي ${mfLobbyNum(n)}.</p>`}<button class="btn ghost mfl-chgame" data-o="chgame">تغيير اللعبة</button>`:'<div class="mfl-wait">مستني صاحب الغرفة يبدأ</div>'}
     ${dice?'':mflTools}
   </section>`);
   mfLobbySeen={code:S.code,mode:S.mode,slots};
@@ -1979,7 +1979,7 @@ function lobbyRoom(host){
   <h3>مين يقدر ينضم؟</h3><div class="seg" style="width:100%"><button class="${hc.appr?'':'on'}" data-o="appr" data-v="0" aria-pressed="${!hc.appr}" style="flex:1">أي حد معاه الكود</button><button class="${hc.appr?'on':''}" data-o="appr" data-v="1" aria-pressed="${!!hc.appr}" style="flex:1">بموافقتي</button></div>`
   :`<p class="center">${S.mode==='kd'?'كولدر • '+mfLobbyNum(S.pl.length)+' لاعبين • أول جولة':S.mode==='cl'?'حروف الدول • '+mfLobbyNum(S.pl.length)+' لاعبين • 4 قلوب':S.mode==='ld'?'كذّاب الزهر • '+mfLobbyNum(S.lt||30)+' ثانية للدور • 5 زهر لكل لاعب':S.mode==='rk'?'رتّب القايمة • '+((S.rcs||[]).map(k=>{const n=(((window.__rk||{}).RCATS||[]).find(c=>c[0]===k)||[0,''])[1];return window.catLabel?catLabel(n):n;}).filter(Boolean).join(' • ')||'عشوائي')+' • '+mfLobbyNum(S.rt||30)+' ثانية للدور':S.mode==='ab'?'أتوبيس كومبليت • 5 جولات • 8 خانات':S.mode==='mia'?'مين أنا • '+mfLobbyNum(S.pl.length)+' لاعبين':(S.mode==='imp'?'برا السرب':S.mode==='bluff'?'بلوف':'سباق إجابات')+' • '+mfLobbyNum(S.n)+' سؤال • '+mfLobbyNum(S.cats.length)+' فئة'+(S.tn?' • '+mfLobbyNum(S.tn)+' فرق':'')}</p>`;
   const mp=S.mp||16;const seats=Math.max(0,mp-S.pl.length);
-  shell(`${ddHero(S.mode)}<section class="dd-sec dd-code-card"><div class="roomc${animCls}"><div class="rc-label">كود الغرفة — ابعته للشلّة</div><b class="rc-code" data-o="copycode" role="button" tabindex="0" aria-label="كود الغرفة ${esc(S.code)}، دوس للنسخ">${esc(S.code)}</b><div class="rb3"><button class="rbb lime" data-o="invite"><span class="ic"></span><b>دعوة</b></button><button class="rbb" data-o="qr" aria-expanded="${qrOn}"><span class="ic"></span><b>QR</b></button></div>${qrOn?`<div class="qr">${qrHtml(joinUrl(),168)}<small>صوّر الكود بالكاميرا عشان تدخل</small></div>`:''}</div>
+  shell(`${ddHero(S.mode)}<section class="dd-sec dd-code-card"><div class="roomc${animCls}"><div class="rc-label">كود الغرفة — ابعته للشلّة</div><button type="button" class="rc-code" data-o="copycode" aria-label="كود الغرفة ${esc(S.code)}، دوس للنسخ">${esc(S.code)}</button><div class="rb3"><button class="rbb lime" data-o="invite"><span class="ic"></span><b>دعوة</b></button><button class="rbb" data-o="qr" aria-expanded="${qrOn}"><span class="ic"></span><b>QR</b></button></div>${qrOn?`<div class="qr">${qrHtml(joinUrl(),168)}<small>صوّر الكود بالكاميرا عشان تدخل</small></div>`:''}</div>
   </section><section class="dd-sec dd-players-sec"><h3 class="hrow">اللاعيبة <i>${mfLobbyNum(S.pl.length)} من ${mfLobbyNum(mp)}</i></h3><div class="plist">${S.pl.map((p,i)=>`<div class="pl" style="--i:${i}">${avh(p.a,'avl')}<b>${esc(p.n)}</b>${S.tn&&p.tm!==undefined?`<button class="tmb" style="background:${TM[p.tm][1]}" ${host?`data-o="tm" data-v="${esc(p.i)}" aria-label="غيّر فريق ${esc(p.n)}، حاليا ${TM[p.tm][0]}"`:`disabled aria-label="فريق ${esc(p.n)}: ${TM[p.tm][0]}"`}>${TM[p.tm][0]}</button>`:''}${p.i===hostPid()?'<em>صاحب الغرفة</em>':p.b?'<em class="rd">بوت</em>':p.i===ME.id?'<em class="you">إنت</em>':'<em class="rd">جاهز</em>'}${p.i===ME.id?'<button class="kx pe" data-o="editme" aria-label="تعديل اسمي وصورتي"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>':''}${host&&i>0?`<button class="kx" data-o="kick" data-v="${esc(p.i)}" aria-label="طرد ${esc(p.n)}">${ddIc(DD_IC.x,14)}</button>`:(p.b&&p.o===ME.id?`<button class="kx" data-o="botx" data-v="${esc(p.i)}" aria-label="شيل ${esc(p.n)}">${ddIc(DD_IC.x,14)}</button>`:'')}</div>`).join('')}${seats>0?`<div class="empty">+ ${seats} أماكن فاضية</div>`:''}</div>
   ${host&&H.pending.length?`<h3>طلبات انضمام </h3><div class="rank">${H.pending.map(p=>`<div class="rk pend"><span class="who">${avh(p.av)}${esc(p.name)}</span><span style="display:flex;gap:6px"><button class="btn sm" data-o="ok" data-v="${esc(p.id)}">قبول</button><button class="btn sm ghost" data-o="no" data-v="${esc(p.id)}">رفض</button></span></div>`).join('')}</div>`:''}
   ${window.FR&&FR.box?FR.box():''}
@@ -2093,6 +2093,7 @@ document.addEventListener('click',e=>{
 },true);
 
 // the back arrow while a room view is open must land back in the room, never on the home screen
+window.__ddRoomGuard=function(cb){if(room&&S&&room.host&&S.ph==='lobby'&&S.pl.length>1){ddAsk('تسيب الغرفة؟','إنت صاحب الغرفة، ولو خرجت دلوقتي الغرفة هتتقفل على الكل.',cb);return;}cb();};
 window.__roomBack=function(){
   if(!room||!S||!roomCatsOpen)return false;
   roomCatsOpen=false;
@@ -2169,7 +2170,7 @@ document.addEventListener('click',e=>{
     case 'givelist':{if(!room||!room.host||!H)return;return givePicker();}
     case 'start':{if(window.__qxLoaded===false&&window.__mergeQX&&window.__qcount&&window.__qcount()<800){setTimeout(()=>{try{hostStart()}catch(e){}},1200);return;}return hostStart();}
     case 'again':{const h=H;if(!h||h.ph!=='fin')return;h.rk=null;h.ld=null;h.mf=null;h.cl=null;h.kd=null;KD={secret:null};h.ph='lobby';h.r=0;h.items=[];h.ends=0;h.players.forEach(p=>{p.score=0;p.right=0});hpReset();return hostBroadcast();}
-    case 'mode':H.cfg.mode=v;if(v==='ld'){if(H.cfg.maxP>LDMAX)H.cfg.maxP=LDMAX;if(!H.cfg.lt)H.cfg.lt=30;if(H.cfg.ld!==3&&H.cfg.ld!==5)H.cfg.ld=5;if(H.cfg.joker===undefined)H.cfg.joker=true;}return hostBroadcast();
+    case 'mode':H.cfg.mode=v;H.cfg.maxP=(v==='classic'||v==='ab')?Math.max(H.cfg.maxP,16):Math.min(H.cfg.maxP,8);if(v==='ld'){if(H.cfg.maxP>LDMAX)H.cfg.maxP=LDMAX;if(!H.cfg.lt)H.cfg.lt=30;if(H.cfg.ld!==3&&H.cfg.ld!==5)H.cfg.ld=5;if(H.cfg.joker===undefined)H.cfg.joker=true;}return hostBroadcast();
     case 'crowd':H.cfg.crowd=v==='1';if(!H.cfg.crowd&&H.cfg.maxP>16)H.cfg.maxP=16;else if(H.cfg.crowd&&H.cfg.maxP<20)H.cfg.maxP=20;return hostBroadcast();
     case 'teams':H.cfg.teams=+v;tmAssign();return hostBroadcast();
     case 'tm':{const p=H.players.find(x=>x.id===v),n=H.cfg.teams|0;if(!p||!n)return;p.tm=((p.tm|0)+1)%n;return hostBroadcast();}
@@ -2185,7 +2186,7 @@ document.addEventListener('click',e=>{
     case 'hend':if(H&&H.ph!=='lobby'&&H.ph!=='fin'){H.ph='fin';H.ends=0;hostBroadcast();}return;
     case 'qr':qrOn=!qrOn;return view();
     case 'tosettings':{const e=document.getElementById('rsettings');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});return;}
-    case 'mp':{H.cfg.maxP=Math.max(H.cfg.mode==='ld'?Math.max(2,H.players.length):2,Math.min(H.cfg.mode==='ld'?LDMAX:H.cfg.crowd?20:16,H.cfg.maxP+(+v)));const _s=t&&t.closest?t.closest('.stepper'):null;const _b=_s?_s.querySelector('b'):null;if(_b)_b.textContent=H.cfg.maxP;return hostBroadcast(1)}
+    case 'mp':{H.cfg.maxP=Math.max(H.cfg.mode==='ld'?Math.max(2,H.players.length):2,Math.min(H.cfg.mode==='ld'?LDMAX:H.cfg.crowd?20:16,H.cfg.maxP+(+v)));const _s=t&&t.closest?t.closest('.stepper'):null;const _b=_s?_s.querySelector('b'):null;if(_b)_b.textContent=H.cfg.maxP;return hostBroadcast()}
     case 'appr':H.cfg.appr=v==='1';return hostBroadcast();
     case 'cats':return X.catsBrowser({get:()=>H.cfg.cats,set:c=>{H.cfg.cats=c;try{localStorage.setItem('lo3ba_cats',JSON.stringify(c))}catch(e){}},onDone:()=>hostBroadcast()});
     case 'hp':{hpOpen=true;view();const c=document.querySelector('#hpp [data-o="hp0"]');if(c)c.focus();return;}
@@ -2216,7 +2217,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('input',e=>{if(e.target.id==='orng'){const mn=+e.target.min||10,mx=+e.target.max||30;e.target.style.setProperty('--p',Math.max(0,Math.min(100,((+e.target.value-mn)/Math.max(1,mx-mn))*100))+'%')}});
 document.addEventListener('change',e=>{if(e.target.id==='orng'&&H&&H.ph==='lobby'){const mn=+e.target.min||10,mx=+e.target.max||30,key=e.target.dataset.cfg||'n';H.cfg[key]=Math.max(mn,Math.min(mx,+e.target.value||mn));hostBroadcast(1);}});
 (function(){const m=/[?&]tv=([A-Za-z0-9]{5})/.exec(location.search);if(m)setTimeout(()=>tvCode(m[1]),400);})();
-return {open,leave,joinCode,create,join,hostClosed,hostStart:()=>hostStart(),meta:()=>({code:(room&&room.code)||'',ph:(S&&S.ph)||''}),createGame:(m)=>{lobbyCfg.mode=m||'classic';if(lobbyCfg.mode==='ld'&&lobbyCfg.maxP>LDMAX)lobbyCfg.maxP=LDMAX;return create();}};
+return {open,leave,joinCode,create,join,hostClosed,hostStart:()=>hostStart(),meta:()=>({code:(room&&room.code)||'',ph:(S&&S.ph)||''}),createGame:(m)=>{lobbyCfg.mode=m||'classic';lobbyCfg.maxP=(lobbyCfg.mode==='classic'||lobbyCfg.mode==='ab')?16:8;return create();}};
 }
 
 ;
