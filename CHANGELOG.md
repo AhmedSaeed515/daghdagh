@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.21] - 2026-12-28
+
+### Changed
+- اتوبيس كومبليت: the host sets each answer's value himself while grading, 5 or 10, instead of the old rule that gave 10 to a unique answer and 5 to one two players shared. ✕ still scores nothing, an answer left unmarked still counts for nothing, and everyone who wrote the same answer gets the value he picked. Both phones' scoreboards follow the chosen values.
+
 ## [3.3.20] - 2026-12-28
 
 ### Fixed
