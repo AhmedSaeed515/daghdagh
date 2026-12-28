@@ -77,7 +77,7 @@ const pfValid=()=>!!(PF&&PF.name&&PF.av);
 function profileOk(){return !!(store.get('myname','')&&store.get('myav',''));}
 const DD_THEMES=['green','blue','light'];
 function ddTheme(){try{return document.documentElement.getAttribute('data-theme')||'lime'}catch(e){return 'lime'}}
-function setTheme(v){if(DD_THEMES.indexOf(v)<0)v='green';try{document.documentElement.setAttribute('data-theme',v);if(document.body)document.body.setAttribute('data-theme',v);localStorage.setItem('dd_theme',v)}catch(e){}document.querySelectorAll('.theme-sw').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});document.querySelectorAll('.phone').forEach(function(p){p.classList.toggle('dark',v!=='light')});}
+function setTheme(v){if(DD_THEMES.indexOf(v)<0)v='green';try{document.documentElement.setAttribute('data-theme',v);if(document.body)document.body.setAttribute('data-theme',v);localStorage.setItem('dd_theme',v)}catch(e){}document.querySelectorAll('.theme-sw').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});document.querySelectorAll('.phone').forEach(function(p){p.classList.toggle('dark',v!=='light');p.setAttribute('data-theme',v)});}
 function statsBox(){const st=store.get('stats',{gp:0,w:0,l:0,d:0,vs:{}});const vs=Object.entries(st.vs||{}).sort((x,y)=>(y[1].w+y[1].l+y[1].d)-(x[1].w+x[1].l+x[1].d)).slice(0,30);
 return `<div class="sbox"><h3>📊 سجل نتايجي</h3><div class="sg"><div><b>${st.gp}</b><small>لعبت</small></div><div class="w"><b>${st.w}</b><small>فزت</small></div><div class="l"><b>${st.l}</b><small>خسرت</small></div><div><b>${st.d||0}</b><small>تعادل</small></div></div>${vs.length?`<div class="svs">${vs.map(([n,v])=>`<div class="rk"><span class="who">${esc(n)}</span><span>فزت ${v.w} • خسرت ${v.l}${v.d?' • تعادل '+v.d:''}</span></div>`).join('')}</div>`:'<p style="color:var(--mut);font-size:13px">العب أونلاين مع صحابك وهتظهر هنا نتايجك ضد كل واحد. بتتحفظ على جهازك بس.</p>'}</div>`;}
 function welcome(){
@@ -850,7 +850,8 @@ function pickerHTML(){
 }
 function pickView(){
   clearTimer();G=null;if(typeof ONL!=='undefined'&&ONL)ONL.leave();TAB='games';
-  shell('<div class="phone'+(ddTheme()==='light'?'':' dark')+'"><div class="stack anim">'+pickerHTML()+'</div></div>',{title:'دغدغ',nav:true,back:false});
+  const _th=ddTheme(),_mot=store.get('arcade',true)?'':' motion-off';
+  shell('<div class="phone'+(_th==='light'?'':' dark')+_mot+'" data-theme="'+_th+'"><div class="stack anim">'+pickerHTML()+'</div></div>',{title:'دغدغ',nav:true,back:false});
   setTimeout(()=>{const sc=document.getElementById('scr');if(sc)sc.scrollTop=0;try{window.scrollTo(0,0)}catch(e){}},0);
 }
 
