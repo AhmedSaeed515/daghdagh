@@ -1,0 +1,57 @@
+/* سباق إجابات, built from his design file: dark ground, one card for the question with the clock in
+   it, four answer cards each with a key badge, the quiet «مش عارف», then the three help pills.
+   Colours are the app's theme variables, so Lime, Blaze and Cyber come out of the same rules. */
+html.art.drb.nx .lg .screens-wrap>.screen.active:has(>.scr>.scin>.art-round){display:flex;flex-direction:column;height:100%}
+html.art.drb.nx .lg .screens-wrap>.screen.active:has(>.scr>.scin>.art-round)>.scr{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+html.art.drb.nx .lg .screens-wrap>.screen.active:has(>.scr>.scin>.art-round)>.scr>.scin{flex:1 1 auto;min-height:0;padding-bottom:0!important}
+html.art.drb.nx .lg .art-round{flex:1 1 auto;display:flex;flex-direction:column;gap:10px;background:var(--ink);border-radius:22px;padding:12px;margin:0;overflow:auto}
+
+/* score strip: one card per player, the current turn carries the accent */
+html.art.drb.nx .lg .art-round .sb{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0}
+html.art.drb.nx .lg .art-round .sb>*{flex:0 0 calc(25% - 5px);min-width:0;background:var(--forest);color:var(--mint);border:2px solid var(--ink);border-radius:12px;padding:5px 4px;box-shadow:0 3px 0 var(--ink);font-size:11px;font-weight:900;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.art.drb.nx .lg .art-round .sb>.cur{background:var(--lime);color:var(--ink)}
+
+/* the clock: an ink pill with the accent number, like the file's round pill */
+html.art.drb.nx .lg .art-round .art-time{align-self:flex-end;background:var(--ink)!important;color:var(--lime)!important;border:2px solid var(--green)!important;border-radius:999px!important;min-height:28px!important;padding:0 12px!important;font-size:12.5px!important;font-weight:900;display:inline-flex;align-items:center;gap:5px;box-shadow:none!important}
+
+/* the question card */
+html.art.drb.nx .lg .art-round>div.q,html.art.drb.nx .lg .art-round>div.qbox{background:var(--mint)!important;color:var(--ink)!important;border:2.5px solid var(--ink)!important;border-radius:16px!important;height:auto!important;max-height:none!important;min-height:54px!important;padding:12px!important;box-shadow:0 4px 0 var(--ink)!important;font-family:var(--drb-display);font-weight:800;font-size:clamp(17px,5.4vw,22px)!important;line-height:1.4!important;text-align:center;overflow:visible!important;display:block!important}
+
+/* answers: cards with a key badge, not circles */
+html.art.drb.nx .app-shell:not(#v3root) .art-round>div.opts{display:grid!important;gap:8px;counter-reset:opt;margin:0;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-round>div.opts>button.opt{display:flex!important;align-items:center;gap:10px;background:var(--mint)!important;color:var(--ink)!important;border:2.5px solid var(--ink)!important;border-radius:14px!important;padding:10px 12px!important;min-height:48px!important;height:auto!important;font-size:14px!important;font-weight:800!important;box-shadow:0 3px 0 var(--ink)!important;text-align:start;opacity:1!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-round>div.opts>button.opt::before{counter-increment:opt;content:counter(opt,arabic-indic)!important;flex:0 0 auto;width:26px!important;height:26px!important;display:grid!important;place-items:center;background:var(--ink)!important;color:var(--lime)!important;border-radius:8px!important;font-size:13px!important;font-weight:900;position:static!important;inset:auto!important;transform:none!important;visibility:visible!important;opacity:1!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-round>div.opts>button.opt.on,html.art.drb.nx .app-shell:not(#v3root) .art-round>div.opts>button.opt.pick{background:var(--lime)!important}
+
+/* «مش عارف»: a real control, the quietest one on the screen */
+html.art.drb.nx .lg .art-round .idk,html.art.drb.nx .lg .art-round [data-o="idk"]{background:var(--ink)!important;color:var(--mint)!important;border:2.5px solid var(--green)!important;border-radius:14px!important;min-height:44px;font-weight:900;box-shadow:none!important}
+
+/* the three help pills */
+html.art.drb.nx .lg .art-round .llbox{background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+html.art.drb.nx .lg .art-round .llr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+html.art.drb.nx .lg .art-round .ll{background:var(--forest)!important;color:var(--mint)!important;border:2px solid var(--green)!important;border-radius:12px!important;padding:7px 4px!important;font-size:11px!important;font-weight:800!important;min-height:0!important;box-shadow:none!important}
+html.art.drb.nx .lg .art-round .ll .llc{background:var(--lime)!important;color:var(--ink)!important;border-radius:999px;padding:0 5px;margin-inline-end:2px}
+
+/* the report link: a quiet dashed pill under the question, as the file draws it */
+html.art.drb.nx .app-shell:not(#v3root) .art-round>button.rep{background:transparent!important;color:var(--ink)!important;border:1.5px dashed var(--green)!important;border-radius:999px!important;height:auto!important;min-height:26px!important;padding:3px 10px!important;font-size:11px!important;font-weight:800!important;box-shadow:none!important;opacity:1!important;align-self:center;display:block!important;line-height:1.5!important;width:100%!important;max-width:none!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+/* the report pill sits on the dark ground, so it needs the surface behind it to be readable */
+html.art.drb.nx .app-shell:not(#v3root) .art-round>button.rep{background:var(--mint)!important;border:1.5px solid var(--ink)!important;color:var(--ink)!important;box-shadow:0 2px 0 var(--ink)!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-round>button.rep *{color:var(--ink)!important;font-size:11px!important}
+/* keep the score pills one line high: the avatar inside them was taller than the pill */
+html.art.drb.nx .app-shell:not(#v3root) .art-round>div.sb .sp{min-height:34px!important;max-height:38px!important;overflow:hidden!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-round>div.sb .sp .av,html.art.drb.nx .app-shell:not(#v3root) .art-round>div.sb .sp .avimg{width:18px!important;height:18px!important;min-width:18px!important;flex:0 0 18px!important}
+/* the question card must grow with the question: next.css clamps it, which cut a two-line question */
+html.art.drb.nx .app-shell:not(#v3root) .art-round>div.q{display:block!important;height:auto!important;max-height:none!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;overflow:visible!important;white-space:normal!important}
+/* and the score strip was being pinned above the board's top edge, so its pills were half cut */
+html.art.drb.nx .app-shell:not(#v3root) .art-round>div.sb{position:static!important;top:auto!important;height:auto!important;overflow:visible!important;margin:0!important;padding:0!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-round>div.sb .sp{position:static!important;top:auto!important}
+/* every score pill on the dark ground, not just the current turn's */
+html.art.drb.nx .app-shell:not(#v3root) .art-round>div.sb .sp:not(.cur){background:var(--forest)!important;color:var(--mint)!important;border:2px solid var(--ink)!important;box-shadow:0 3px 0 var(--ink)!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-round>div.sb .sp:not(.cur) .who{color:var(--mint)!important}
+/* room at the bottom so the host-board control is never cut by the board's edge */
+html.art.drb.nx .app-shell:not(#v3root) .art-round{padding-bottom:16px!important}
+/* the host-board control was clipped by the board's edge: put it in the flow, full width, above the fold */
+html.art.drb.nx .app-shell:not(#v3root) .art-round .hbw.hbo{position:static!important;inset:auto!important;display:flex!important;flex-wrap:wrap!important;gap:6px!important;justify-content:center!important;margin:4px 0 0!important;width:100%!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-round .hbw.hbo .btn{min-height:34px!important;border-radius:12px!important;font-size:11.5px!important;background:var(--forest)!important;color:var(--mint)!important;border:2px solid var(--green)!important;box-shadow:none!important}
+/* a picked answer lifts, as the file draws its selected option */
+html.art.drb.nx .app-shell:not(#v3root) .art-round>div.opts>button.opt:active{transform:translateY(1px)}

@@ -1,0 +1,77 @@
+/* كذّاب الزهر, from his design file (dice cubes at the 18px his brief asks for) */
+/* The design file's play screens are full phone screens: the frame is the dark theme colour with the
+   cards stacked on it, not a light card floating on a page. So the board fills the height and takes the
+   dark ground; the cards keep the file's borders, radii and hard shadows. */
+html.art.drb.nx .lg .screens-wrap>.screen.active:has(>.scr>.scin>.art-board.ldb){display:flex;flex-direction:column;height:100%}
+html.art.drb.nx .lg .screens-wrap>.screen.active:has(>.scr>.scin>.art-board.ldb)>.scr{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+html.art.drb.nx .lg .screens-wrap>.screen.active:has(>.scr>.scin>.art-board.ldb)>.scr>.scin{flex:1 1 auto;min-height:0;padding-bottom:0!important}
+html.art.drb.nx .lg .art-board.ldb{flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-start!important;gap:10px;background:var(--ink);border-radius:22px;padding:12px;margin:0;overflow:auto}
+
+/* ================= كذّاب الزهر, built from his design file (Gemini «واجهات الألعاب الجديدة») =================
+   The file draws this screen as: a players row of cards with the face-down dice under each name, a bid
+   card, a five-face row, a −/count/+ row with the bid button, and the player's own dice in a dashed box.
+   Colours are the app's own theme variables, so Lime, Blaze and Cyber all come out of the same rules. */
+html.art.drb.nx .lg .ldb{display:flex;flex-direction:column;gap:10px}
+html.art.drb.nx .lg .ldb .ldhead{font-size:12.5px;font-weight:800;color:var(--drb-mut);text-align:center;margin:0}
+
+/* players: one card each, name on top, the face-down dice row under it */
+html.art.drb.nx .lg .ldb .ldpills{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0}
+html.art.drb.nx .lg .ldb .ldp{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--forest);color:var(--mint);border:2px solid var(--ink);border-radius:12px;padding:6px 2px;box-shadow:0 3px 0 var(--ink);min-width:0;flex:0 0 calc(25% - 5px)}
+html.art.drb.nx .lg .ldb .ldp .nm{font-size:11px;font-weight:900;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.art.drb.nx .lg .ldb .ldp .dz{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:nowrap}
+/* Face-down dice, exactly as the file draws them (.ld-opp-die): a solid accent cube with an ink border,
+   the shadow and a «?», and a lost die as an empty dashed outline. Count only, never a value. */
+html.art.drb.nx .lg .ldb .ldp .dz .dd{width:18px;height:18px;border-radius:5px;background:var(--lime);color:var(--ink);border:1.5px solid var(--ink);box-shadow:0 2px 0 var(--ink);font-size:11px;font-weight:900;line-height:1;display:grid;place-items:center}
+html.art.drb.nx .lg .ldb .ldp .dz .dd::after{content:"?";line-height:1}
+html.art.drb.nx .lg .ldb .ldp .dz .dd.off{background:transparent;color:transparent;border:1.5px dashed var(--green);box-shadow:none;opacity:.45}
+html.art.drb.nx .lg .ldb .ldp .dz .dd.off::after{content:""}
+html.art.drb.nx .lg .ldb .ldp.on{background:var(--lime);color:var(--ink);border-color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+html.art.drb.nx .lg .ldb .ldp.on .nm{color:var(--ink)}
+html.art.drb.nx .lg .ldb .ldp.out{opacity:.45}
+
+/* the bid on the table */
+html.art.drb.nx .lg .ldb .ldbid{display:block;margin:0}
+html.art.drb.nx .lg .ldb .ldchip{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;line-height:1.35;height:auto!important;min-height:0!important;background:var(--forest);color:var(--mint);border:2.5px solid var(--lime);border-radius:16px;padding:12px;text-align:center;box-shadow:0 4px 0 var(--ink)}
+html.art.drb.nx .lg .ldb .ldchip>span{display:none}
+html.art.drb.nx .lg .ldb .ldchip b{font-family:var(--drb-display);font-weight:900;font-size:20px;color:var(--lime);line-height:1.1}
+html.art.drb.nx .lg .ldb .ldchip em{flex-basis:100%;font-size:12px;font-style:normal;opacity:.9}
+html.art.drb.nx .lg .ldb .ldchip i{font-size:14px;font-weight:900;font-style:normal;color:var(--mint)}
+html.art.drb.nx .lg .ldb .ldchip.none{display:block;font-size:15px;font-weight:900;color:var(--mint);padding:14px 12px;height:auto!important}
+html.art.drb.nx .lg .ldb .ldchip.none em{display:block;margin-top:4px;font-size:12px;opacity:.75;border:0!important;padding:0!important;line-height:1.4}
+html.art.drb.nx .lg .ldb .ldchip.none em{color:var(--mint);opacity:.75}
+html.art.drb.nx .lg .ldb .ldwho{display:block;text-align:center;margin-top:5px;font-size:12px;font-weight:800;color:var(--drb-mut)}
+
+/* faces */
+html.art.drb.nx .lg .ldb .ldfaces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0}
+html.art.drb.nx .lg .ldb .ldf{background:var(--mint);border:2.5px solid var(--ink);border-radius:12px;padding:8px 0;display:grid;place-items:center;min-height:46px;box-shadow:0 3px 0 var(--ink)}
+html.art.drb.nx .lg .ldb .ldf .ldie.sm{background:none;border:0;box-shadow:none}
+html.art.drb.nx .lg .ldb .ldf.on{background:var(--lime);transform:translateY(-2px);box-shadow:0 3px 0 var(--ink);outline:0}
+
+/* − / bid / + */
+html.art.drb.nx .lg .ldb .ldacts{display:grid;grid-template-columns:42px 1fr 42px;gap:10px;align-items:center;margin:0}
+html.art.drb.nx .lg .ldb .ldstep{width:42px;height:42px;border-radius:12px;background:var(--forest);border:2.5px solid var(--ink);color:var(--lime);font-size:22px;font-weight:900;box-shadow:0 3px 0 var(--ink);padding:0}
+html.art.drb.nx .lg .ldb .btn.big{background:var(--lime)!important;color:var(--ink)!important;border:2.5px solid var(--ink)!important;border-radius:14px!important;font-family:var(--drb-display);font-weight:900;min-height:46px;box-shadow:0 4px 0 var(--ink)!important}
+html.art.drb.nx .lg .ldb .ldchal{background:var(--drb-coral,#EF4444);border:2.5px solid var(--ink);border-radius:14px;padding:12px;font-weight:900;font-size:15px;color:#fff;width:100%;box-shadow:0 4px 0 var(--ink)}
+html.art.drb.nx .lg .ldb .ldhint{text-align:center;font-size:12px;font-weight:800;color:var(--drb-mut)}
+
+/* your own dice, in a dashed box */
+html.art.drb.nx .lg .ldb .ldtray{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;background:var(--ink);border:2px dashed var(--green);border-radius:16px;padding:10px;margin-top:0}
+html.art.drb.nx .lg .ldb .ldtray .cap{font-size:12px;font-weight:800;color:var(--lime);margin-bottom:8px;text-align:center}
+html.art.drb.nx .lg .ldb .ldtray .dd{display:flex;gap:8px;justify-content:center}
+html.art.drb.nx .lg .ldb .ldtray .ldie{box-shadow:0 4px 0 var(--green)}
+html.art.drb.nx .lg .ldb .ldrev{display:flex;flex-direction:column;gap:8px}
+html.art.drb.nx .lg .ldb .rr{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--forest);color:var(--mint);border:2px solid var(--ink);border-radius:14px;padding:8px 12px;box-shadow:0 3px 0 var(--ink)}
+html.art.drb.nx .lg .ldb .rr .nm{font-size:13px;font-weight:900}
+html.art.drb.nx .lg .ldb .rr .dd{display:flex;gap:4px}
+html.art.drb.nx .lg .ldb .rr.lose{box-shadow:inset 0 0 0 2px var(--drb-coral,#EF4444),0 3px 0 var(--ink)}
+html.art.drb.nx .lg .ldb .ldsum,html.art.drb.nx .lg .ldb .ldres{background:var(--mint);border:2.5px solid var(--ink);border-radius:16px;padding:11px 14px;text-align:center;font-size:14px;font-weight:800;color:var(--ink);line-height:1.6;box-shadow:0 4px 0 var(--ink)}
+html.art.drb.nx .lg .ldb .ldres.good{background:var(--lime)}
+html.art.drb.nx .lg .ldb .ldres.bad{background:var(--drb-coral,#F47575)}
+html.art.drb.nx .lg .ldb .ldnx{margin-top:2px}
+
+
+/* player strip: the cards must grow with the dice, never clip them */
+html.art.drb.nx .lg .ldb .ldpills{height:auto!important;min-height:0!important;overflow:visible!important;align-items:stretch!important}
+html.art.drb.nx .lg .ldb .ldp{height:auto!important;min-height:52px!important;overflow:visible!important;flex:1 1 calc(25% - 5px)!important;max-width:none!important;padding:8px 4px!important}
+html.art.drb.nx .lg .ldb .ldp .dz{min-height:20px!important;overflow:visible!important}
+html.art.drb.nx .lg .ldb .ldstep:disabled{opacity:.45!important;color:var(--drb-mut)!important;border-style:dashed!important}

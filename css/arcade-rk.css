@@ -1,0 +1,53 @@
+/* رتّب القايمة, built from his design file: dark ground, a progress card, the ten numbered slots in
+   two columns (found ones in the accent colour), the input row with «تمام», then the three links. */
+html.art.drb.nx .lg .screens-wrap>.screen.active:has(>.scr>.scin>.art-board.rkbd){display:flex;flex-direction:column;height:100%}
+html.art.drb.nx .lg .screens-wrap>.screen.active:has(>.scr>.scin>.art-board.rkbd)>.scr{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+html.art.drb.nx .lg .screens-wrap>.screen.active:has(>.scr>.scin>.art-board.rkbd)>.scr>.scin{flex:1 1 auto;min-height:0;padding-bottom:0!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd{flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-start!important;gap:10px;background:var(--ink)!important;border-radius:22px!important;padding:12px!important;margin:0!important;overflow:auto}
+
+/* the clock, as an ink pill with the accent number */
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .atm{align-self:flex-end!important;background:var(--ink)!important;color:var(--lime)!important;border:2px solid var(--green)!important;border-radius:999px!important;min-height:28px!important;padding:0 12px!important;font-size:12.5px!important;font-weight:900!important;box-shadow:none!important;margin:0!important}
+
+/* players: one card each, the one whose turn it is carries the accent */
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rsb{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:6px!important;margin:0!important;padding:0!important;position:static!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rsb .rp{flex:0 0 calc(50% - 3px)!important;min-width:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px;background:var(--forest)!important;color:var(--mint)!important;border:2px solid var(--ink)!important;border-radius:12px!important;padding:6px 10px!important;box-shadow:0 3px 0 var(--ink)!important;font-size:11.5px!important;font-weight:900!important;opacity:1!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rsb .rp.on{background:var(--lime)!important;color:var(--ink)!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rsb .rp b{color:inherit!important;font-size:13px!important}
+
+/* the list card: title, count, progress bar */
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rhd{background:var(--mint)!important;color:var(--ink)!important;border:2.5px solid var(--ink)!important;border-radius:16px!important;padding:10px 12px!important;box-shadow:0 4px 0 var(--ink)!important;display:block!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rhd .rt{font-family:var(--drb-display);font-weight:900!important;font-size:15px!important;line-height:1.3!important;color:var(--ink)!important;margin:0 0 6px!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rhd .rc{display:flex!important;align-items:center!important;gap:8px!important;color:var(--ink)!important;font-size:12px!important;font-weight:900!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rhd .rc .rbar{flex:1 1 auto!important;height:10px!important;background:var(--forest)!important;border:2px solid var(--ink)!important;border-radius:999px!important;overflow:hidden!important;display:block!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rhd .rc .rbar i{display:block!important;height:100%!important;background:var(--lime)!important;border-radius:999px!important}
+
+/* the ten slots, two columns, found ones in the accent colour */
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rgrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important;margin:0!important;padding:0!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rgrid .rs{display:flex!important;align-items:center!important;gap:6px!important;background:var(--forest)!important;color:var(--mint)!important;border:2px solid var(--ink)!important;border-radius:12px!important;padding:7px 8px!important;box-shadow:0 3px 0 var(--ink)!important;font-size:12px!important;font-weight:800!important;min-height:38px!important;opacity:1!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rgrid .rs em{flex:0 0 auto!important;width:22px!important;height:22px!important;display:grid!important;place-items:center!important;background:var(--ink)!important;color:var(--lime)!important;border-radius:6px!important;font-size:11px!important;font-weight:900!important;font-style:normal!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rgrid .rs.found{background:var(--lime)!important;color:var(--ink)!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rgrid .rs.found em{background:var(--ink)!important;color:var(--lime)!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rgrid .rs b.rsw{color:inherit!important;font-size:10px!important;font-weight:800!important;opacity:.85}
+
+/* the input row and the three links */
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd input{background:var(--mint)!important;color:var(--ink)!important;border:2.5px solid var(--ink)!important;border-radius:12px!important;padding:9px 10px!important;font-weight:800!important;box-shadow:0 3px 0 var(--ink)!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .btn{background:var(--lime)!important;color:var(--ink)!important;border:2.5px solid var(--ink)!important;border-radius:12px!important;font-weight:900!important;box-shadow:0 3px 0 var(--ink)!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd a,html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .lnk{color:var(--lime)!important;font-weight:800!important;text-decoration:underline!important}
+/* text inside the slots and the player cards keeps the card's colour, not a fixed one */
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rgrid .rs span{color:inherit!important;font-size:12px!important;font-weight:800!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rsb .rp span{color:inherit!important}
+/* the clock pill keeps its number and its width */
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .atm{min-width:70px!important;justify-content:center!important;gap:4px!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .atm .atn,html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .atm .atu{color:var(--lime)!important;font-size:12.5px!important;font-weight:900!important;display:inline!important}
+/* the three links are links, not pills */
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd a,html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .btn.ghost,html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .lnk{background:none!important;color:var(--lime)!important;border:0!important;box-shadow:none!important;padding:4px 10px!important;min-height:0!important;font-size:12px!important;font-weight:800!important;text-decoration:underline!important;display:inline-block!important}
+/* the two links under the input: plain accent links, and the turn message gets its own line */
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rlk{display:flex!important;justify-content:center!important;gap:18px!important;position:static!important;margin:2px 0 0!important;padding:0!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rlk .link{background:none!important;color:var(--lime)!important;border:0!important;box-shadow:none!important;padding:2px 6px!important;min-height:0!important;font-size:12px!important;font-weight:800!important;text-decoration:underline!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rmsg{position:static!important;inset:auto!important;display:block!important;text-align:center!important;font-size:12px!important;font-weight:900!important;color:var(--lime)!important;background:none!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important;opacity:1!important}
+/* the unknown slot reads clearly, and the grid takes the height it has instead of leaving a hole */
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rgrid{flex:1 1 auto!important;align-content:start!important;grid-auto-rows:minmax(44px,1fr)!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rgrid .rs span{color:var(--mint)!important;font-size:13.5px!important;font-weight:900!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rgrid .rs.found span{color:var(--ink)!important}
+/* the grid scrolls inside itself so the input row and the links stay on screen even with 15 slots */
+html.art.drb.nx .app-shell:not(#v3root) .art-board.rkbd .rgrid{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;align-content:start!important;grid-auto-rows:minmax(44px,auto)!important}

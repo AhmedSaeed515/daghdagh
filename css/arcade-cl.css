@@ -1,0 +1,47 @@
+/* حروف الدول, from his design file: an open letter strip (no Wordle boxes), 28-key keyboard, prominent «مش دولة» */
+html.art.drb.nx .lg .art-board.clbd{display:flex!important;flex-direction:column!important;gap:10px;background:var(--ink)!important;border-radius:22px;padding:12px;margin:0;overflow:auto}
+html.art.drb.nx .lg .art-board.clbd>.bar{height:6px;border-radius:99px;background:var(--forest);overflow:hidden;margin:0;order:-1}
+html.art.drb.nx .lg .art-board.clbd>.bar>i{display:block;height:100%;background:var(--lime);border-radius:99px}
+
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:10px;min-height:0!important;background:var(--forest)!important;border:2.5px solid var(--lime)!important;border-radius:18px!important;padding:14px 12px!important;box-shadow:0 4px 0 var(--ink)!important;outline:0!important;margin:0}
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .ldlast{font-size:12px;font-weight:800;color:var(--mint)!important;opacity:.78;text-align:center;margin:0}
+
+/* the open strip: the letters written so far, plus a blinking marker for the next one */
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .clword{display:flex!important;align-items:center;justify-content:center;gap:6px;min-height:56px;margin:0!important;padding:0;background:none!important;border:0!important;box-shadow:none!important;font-family:var(--drb-display);font-weight:900;font-size:38px!important;line-height:1.1;letter-spacing:6px!important;color:var(--lime)!important;text-shadow:none!important;text-align:center;direction:rtl;overflow:hidden}
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .clword .ph{font-family:inherit;font-size:15px!important;font-weight:800;letter-spacing:0!important;color:var(--mint)!important;opacity:.62}
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .clword:not(:has(.ph))::after{content:"";width:4px;height:34px;border-radius:2px;background:var(--lime);animation:clblink 1.05s steps(1,end) infinite}
+@keyframes clblink{0%,55%{opacity:1}56%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .clword::after{animation:none!important;opacity:1}}
+
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .clwait{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .clwait b{font-size:14px;font-weight:900;color:var(--mint)!important}
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .clwait span{font-size:12px;font-weight:700;color:var(--drb-mut)!important}
+
+/* 28 Arabic letters */
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .clgrid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:6px;margin:0}
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .clk{height:42px;padding:0!important;border-radius:10px!important;background:var(--mint)!important;color:var(--ink)!important;border:2px solid var(--ink)!important;box-shadow:0 3px 0 var(--ink)!important;font-family:var(--drb-display);font-size:17px!important;font-weight:900;line-height:1;display:grid;place-items:center}
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .clk:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)!important}
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard button.btn.ch{width:100%;min-height:50px;height:auto!important;background:var(--drb-coral,#EF4444)!important;color:#fff!important;border:2.5px solid var(--ink)!important;border-radius:14px!important;font-family:var(--drb-display);font-weight:900;font-size:16px;box-shadow:0 4px 0 var(--ink)!important;padding:0 18px!important}
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard button.btn.ch:disabled{background:var(--drb-coral,#EF4444)!important;color:#fff!important;opacity:.55!important;border-color:var(--ink)!important;box-shadow:0 4px 0 var(--ink)!important}
+
+/* capital turn */
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .clword .cflw{display:flex;align-items:center;justify-content:center;gap:8px;font-size:24px;letter-spacing:0;color:var(--lime)!important}
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .rin{display:grid!important;grid-template-columns:1fr auto;gap:8px;align-items:center;margin:0}
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .rin .mdin{height:50px;border-radius:12px!important;background:var(--mint)!important;color:var(--ink)!important;border:2.5px solid var(--ink)!important;font-family:var(--drb-display);font-size:17px;font-weight:900;padding:0 12px;box-shadow:0 3px 0 var(--ink)!important}
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .rin button.btn{height:50px;border-radius:12px!important;background:var(--lime)!important;color:var(--ink)!important;border:2.5px solid var(--ink)!important;font-family:var(--drb-display);font-weight:900;box-shadow:0 3px 0 var(--ink)!important;padding:0 18px!important}
+
+/* round result */
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .res{margin:0;border-radius:14px;padding:12px;font-size:15px;font-weight:900;text-align:center;border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink)}
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .res.good{background:var(--lime)!important;color:var(--ink)!important}
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard .res.bad{background:var(--drb-coral,#EF4444)!important;color:#fff!important}
+html.art.drb.nx .lg .art-board.clbd .ldcard.clcard button.btn.big{background:var(--lime)!important;color:var(--ink)!important;border:2.5px solid var(--ink)!important;border-radius:14px!important;min-height:48px;box-shadow:0 4px 0 var(--ink)!important}
+
+/* the «مش دولة» button: ref.css sets html.art.drb.nx .app-shell:not(#v3root) .btn with !important,
+   so this matches that shape (the :not(#v3root) id) and adds the board path to win on specificity */
+html.art.drb.nx .app-shell:not(#v3root) .art-board.clbd .ldcard.clcard button.btn.ch{background:#EF4444!important;color:#fff!important;border:2.5px solid var(--ink)!important;border-radius:14px!important;box-shadow:0 4px 0 var(--ink)!important;font-family:var(--drb-display);font-weight:900;font-size:16px;min-height:50px;padding:0 18px!important;opacity:1!important}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.clbd .ldcard.clcard button.btn.ch:disabled{background:#EF4444!important;color:#fff!important;opacity:.55!important}
+
+/* player pills on this screen follow the theme (art-shell's palette is fixed, which left them green in blaze/cyber) */
+html.art.drb.nx .app-shell:not(#v3root) .art-board.clbd .ldp{display:flex!important;align-items:center!important;gap:6px!important;background:var(--forest)!important;color:var(--mint)!important;border:2px solid var(--ink)!important;border-radius:999px!important;padding:5px 12px!important;font-size:12px!important;font-weight:900!important;box-shadow:0 3px 0 var(--ink)!important;min-width:0}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.clbd .ldp b{font-weight:900!important;letter-spacing:1px}
+html.art.drb.nx .app-shell:not(#v3root) .art-board.clbd .ldp.on{background:var(--lime)!important;color:var(--ink)!important}

@@ -1,0 +1,71 @@
+/* كولدر, from his design file: radar card with a proximity ladder, last guesses as cards, the four hints */
+html.art.drb.nx .lg .art-board:has(.kdgs),
+html.art.drb.nx .lg .art-board:has(#kdq),
+html.art.drb.nx .lg .art-board:has(.kdwait){display:flex;flex-direction:column;gap:10px;background:var(--ink);border-radius:22px;padding:12px;margin:0}
+html.art.drb.nx .lg .art-board:has(.kdgs)>.bar,
+html.art.drb.nx .lg .art-board:has(#kdq)>.bar,
+html.art.drb.nx .lg .art-board:has(.kdwait)>.bar{height:6px;border-radius:99px;background:var(--forest);overflow:hidden;margin:0;order:-1}
+html.art.drb.nx .lg .art-board:has(.kdgs)>.bar>i,
+html.art.drb.nx .lg .art-board:has(#kdq)>.bar>i,
+html.art.drb.nx .lg .art-board:has(.kdwait)>.bar>i{display:block;height:100%;background:var(--lime);border-radius:99px}
+
+html.art.drb.nx .lg .art-board:has(.kdgs) .ldcard.clcard,
+html.art.drb.nx .lg .art-board:has(#kdq) .ldcard.clcard,
+html.art.drb.nx .lg .art-board:has(.kdwait) .ldcard.clcard{display:flex!important;flex-direction:column!important;gap:10px;min-height:0!important;background:var(--forest)!important;border:2.5px solid var(--lime)!important;border-radius:18px!important;padding:12px!important;box-shadow:0 4px 0 var(--ink)!important;margin:0}
+html.art.drb.nx .lg .art-board:has(.kdgs) .ldcard.clcard .ldlast{font-size:12px;font-weight:800;color:var(--mint)!important;opacity:.78;text-align:center;margin:0}
+
+/* the radar card: rings behind, and the four-step proximity ladder under them */
+html.art.drb.nx .lg .art-board:has(.kdgs) .ldcard.clcard .clword,
+html.art.drb.nx .lg .art-board:has(#kdq) .ldcard.clcard .clword{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:132px;margin:0!important;padding:10px 8px;border-radius:14px!important;border:2.5px solid var(--ink)!important;background:
+  radial-gradient(circle at 50% 45%,transparent 0 18px,rgba(143,215,40,.28) 19px 20px,transparent 21px 38px,rgba(143,215,40,.20) 39px 40px,transparent 41px 60px,rgba(143,215,40,.14) 61px 62px,transparent 63px),
+  var(--ink)!important;
+  box-shadow:0 3px 0 var(--ink)!important;color:var(--lime)!important;font-size:34px!important;letter-spacing:0!important;text-shadow:none!important;overflow:hidden}
+html.art.drb.nx .lg .art-board:has(.kdgs) .ldcard.clcard .clword::after,
+html.art.drb.nx .lg .art-board:has(#kdq) .ldcard.clcard .clword::after{content:"قريب جدا  ·  قريب  ·  بعيد  ·  بعيد خالص";display:block;width:100%;text-align:center;font-family:inherit;font-size:10.5px!important;font-weight:800;letter-spacing:0!important;color:var(--mint);opacity:.85;background:linear-gradient(90deg,var(--lime),#C7F45B 34%,#F5A03C 67%,#EF4444);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+/* last four guesses */
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdgs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdg{display:flex!important;flex-direction:column;align-items:center;gap:3px;background:var(--mint)!important;color:var(--ink)!important;border:2.5px solid var(--ink)!important;border-radius:12px!important;padding:8px 6px!important;box-shadow:0 3px 0 var(--ink)!important;font-size:13px;font-weight:900;min-width:0}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdg .cflw{display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdg b{font-size:11.5px!important;font-weight:900;color:var(--ink);background:rgba(11,20,5,.08);border-radius:99px;padding:2px 8px}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdg.good{background:var(--lime)!important}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdg.good b{background:var(--ink);color:var(--lime)}
+
+/* the four hints, and the request/vote states */
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdhints,
+html.art.drb.nx .lg .art-board:has(#kdq) .kdhints{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdh,
+html.art.drb.nx .lg .art-board:has(#kdq) .kdh{background:var(--ink)!important;border:2px solid var(--olive);border-radius:10px;padding:7px 8px;font-size:11.5px;font-weight:800;color:var(--mint)!important;box-shadow:none!important;line-height:1.45}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdh b,
+html.art.drb.nx .lg .art-board:has(#kdq) .kdh b{display:block;font-size:10.5px;color:var(--lime);margin-bottom:2px}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdhb{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px;margin:0}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdhb .kdhbtn,
+html.art.drb.nx .lg .art-board:has(#kdq) .kdhb .kdhbtn{background:var(--forest)!important;color:var(--lime)!important;border:2.5px solid var(--lime)!important;border-radius:12px!important;min-height:38px;font-size:13px;font-weight:900;box-shadow:0 3px 0 var(--ink)!important;padding:0 14px!important}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdhn,
+html.art.drb.nx .lg .art-board:has(#kdq) .kdhn{font-size:11px;font-weight:800;color:var(--mint);opacity:.7}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdhlock{font-size:11.5px;font-weight:800;color:var(--mint);opacity:.75;text-align:center}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdhlock b{color:var(--lime)}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdhvote{background:var(--ink)!important;border:2px dashed var(--green);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;font-size:12px;font-weight:800;color:var(--mint)!important}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdhvote b{color:var(--lime);font-size:13px}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdhvote .rvb{display:flex;gap:8px;width:100%}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdhvote .rvb .btn{flex:1;min-height:38px;border-radius:10px;font-size:13px}
+
+/* guess row */
+html.art.drb.nx .lg .art-board:has(#kdq) .ldcard.clcard .kdrow{display:grid!important;grid-template-columns:1fr auto;gap:8px;align-items:center;margin:0!important}
+html.art.drb.nx .lg .art-board:has(#kdq) .ldcard.clcard .kdrow .mdin{height:50px;border-radius:12px!important;background:var(--mint)!important;color:var(--ink)!important;border:2.5px solid var(--ink)!important;font-family:var(--drb-display);font-size:17px;font-weight:900;padding:0 12px;box-shadow:0 3px 0 var(--ink)!important}
+html.art.drb.nx .lg .art-board:has(#kdq) .ldcard.clcard .kdrow .btn{height:50px;border-radius:12px!important;font-family:var(--drb-display);font-weight:900;font-size:16px;padding:0 18px!important}
+html.art.drb.nx .lg .art-board:has(.kdwait) .kdwait{text-align:center;font-size:13px;font-weight:800;color:var(--mint);opacity:.8;padding:6px 0}
+
+/* round result */
+html.art.drb.nx .lg .art-board:has(.kdgs) .ldcard.clcard .res{margin:0;border-radius:14px;padding:12px;font-size:15px;font-weight:900;text-align:center;border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink)}
+html.art.drb.nx .lg .art-board:has(.kdgs) .ldcard.clcard .res.good{background:var(--lime)!important;color:var(--ink)!important}
+html.art.drb.nx .lg .art-board:has(.kdgs) .ldcard.clcard .res.bad{background:#EF4444!important;color:#fff!important}
+html.art.drb.nx .lg .art-board:has(.kdgs) .ldcard.clcard .kdend{display:flex;gap:8px;margin:0}
+
+/* each guess carries its own band class, so the distance is coloured per guess */
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdg.b1{border-color:var(--ink)!important}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdg.b1 b{background:var(--lime)!important;color:var(--ink)!important}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdg.b2 b{background:#C7F45B!important;color:var(--ink)!important}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdg.b3 b{background:#F5A03C!important;color:var(--ink)!important}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdg.b4 b{background:#EF4444!important;color:#fff!important}
+html.art.drb.nx .lg .art-board:has(.kdgs) .kdg.b3,html.art.drb.nx .lg .art-board:has(.kdgs) .kdg.b4{background:var(--mint)!important}
