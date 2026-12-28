@@ -16,11 +16,9 @@ if("serviceWorker" in navigator){
   const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)go();});
   setInterval(()=>{if(pending&&!reloaded)go();},2000);
-  window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("sw.js",{updateViaCache:'none'}).then(reg=>{
+  navigator.serviceWorker.register("sw.js",{updateViaCache:'none'}).then(reg=>{
       const chk=()=>reg.update().catch(()=>{});
       document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});
       setInterval(chk,300000);
     }).catch(()=>{});
-  });
 }
