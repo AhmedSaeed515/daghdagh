@@ -75,7 +75,7 @@ window.avh=avh;window.setTabK=k=>{TAB=k};
 let PF=null;
 const pfValid=()=>!!(PF&&PF.name&&PF.av);
 function profileOk(){return !!(store.get('myname','')&&store.get('myav',''));}
-const DD_THEMES=['lime','blaze','cyber'];
+const DD_THEMES=['lime','cyber','blaze','light'];
 function ddTheme(){try{return document.documentElement.getAttribute('data-theme')||'lime'}catch(e){return 'lime'}}
 function setTheme(v){if(DD_THEMES.indexOf(v)<0)v='lime';try{document.documentElement.setAttribute('data-theme',v);localStorage.setItem('dd_theme',v)}catch(e){}document.querySelectorAll('.theme-sw').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});}
 function statsBox(){const st=store.get('stats',{gp:0,w:0,l:0,d:0,vs:{}});const vs=Object.entries(st.vs||{}).sort((x,y)=>(y[1].w+y[1].l+y[1].d)-(x[1].w+x[1].l+x[1].d)).slice(0,30);
@@ -579,7 +579,7 @@ const V3GAMES = [
         id: 'atobis',
         k: 'ab',
         title: 'اتوبيس كومبليت',
-        desc: 'حرف واحد و6 خانات',
+        desc: 'حرف واحد و8 خانات',
         badge: 'الشلّة كلها',
         players: '2-16',
         svg: () => `
@@ -669,11 +669,11 @@ function games(){
   TAB='';
   refShell(`<div class="section-head"><h2 class="section-title">اختار <span>لعبتك</span></h2>
   <p class="section-sub">كل لعبة ليها كود.. ابعته للشلّة وخلي الضحك يضرب في السقف.</p></div>
-  <div class="games-grid">${V3GAMES.map(g=>{
-    const cls='game-card'+(g.lime?' lime-card':'')+(g.fullWidth?' full-width shimmer-fx':'');
+  <div class="games-grid">${['classic','qr','rk','ld','cl','kd','ab','mia'].map(k=>V3GAMES.find(g=>g.k===k)).filter(Boolean).map((g,i)=>{
+    const cls='game-card dd-pop'+(g.lime?' lime-card':'')+(g.fullWidth?' full-width shimmer-fx':'');
     const top='<div class="card-top"><span class="sticker-sm">'+g.badge+'</span><span class="player-badge">'+g.players+'</span></div>';
-    if(g.fullWidth)return '<button type="button" class="'+cls+'" data-act="pickmode" data-v="'+g.k+'"><div class="card-meta">'+top+'<h3 class="card-title">'+g.title+'</h3><p class="card-desc">'+g.desc+'</p></div><div class="card-art">'+g.svg()+'</div></button>';
-    return '<button type="button" class="'+cls+'" data-act="pickmode" data-v="'+g.k+'"><div>'+top+'<h3 class="card-title">'+g.title+'</h3><p class="card-desc">'+g.desc+'</p></div><div class="card-art">'+g.svg(!g.lime)+'</div></button>';
+    const art=(window.ddEmblem&&ddEmblem(g.k))||g.svg(!g.lime);
+    return '<button type="button" class="'+cls+'" style="animation-delay:'+(i*70)+'ms" data-act="pickmode" data-v="'+g.k+'"><div>'+top+'<h3 class="card-title">'+g.title+'</h3><p class="card-desc">'+g.desc+'</p></div><div class="card-art">'+art+'</div></button>';
   }).join('')}</div>`,{screen:'games'});
 }
 const SQUAD=[['king','الملك','يلا بينا!'],['detective','المحقق','مين هيصيح؟'],['astro','رائد الفضاء','جاهزين؟'],['pirate','القرصان','مين هناك؟'],['chef','الشيف','بلاش غش!']];
@@ -787,7 +787,7 @@ function profileForm(first){
   const av=PF.av||AVS[0];if(!PF.av)PF.av=av;
   const tiles=AVS.map(a=>'<button type="button" class="avatar-tile'+(a===av?' selected':'')+'" data-pf="av" data-v="'+a+'" aria-label="'+((AVBY[a]||{}).name||'أفاتار')+'"><img class="avimg av-anim av-'+a+'" alt="" width="56" height="56" decoding="sync" src="'+avSrc(a)+'"></button>').join('');
   const _th=ddTheme();
-  const extra=first?'':`<div class="theme-row"><div class="terminal-label">لونك في اللعبة</div><div class="theme-swatches">${DD_THEMES.map(k=>`<button class="theme-sw sw-${k}${_th===k?' on':''}" data-act="theme" data-v="${k}" type="button" aria-label="${k==='lime'?'أخضر':k==='blaze'?'برتقالي':'أزرق'}"></button>`).join('')}</div></div>
+  const extra=first?'':`<div class="theme-row"><div class="terminal-label">لونك في اللعبة</div><div class="theme-swatches">${DD_THEMES.map(k=>`<button class="theme-sw sw-${k}${_th===k?' on':''}" data-act="theme" data-v="${k}" type="button" aria-label="${k==='lime'?'أخضر':k==='blaze'?'برتقالي':k==='light'?'فاتح':'أزرق'}"></button>`).join('')}</div></div>
   <div class="mode-switch" style="margin-top:18px">
     <button class="mode-btn" data-act="friends" type="button">صحابي</button>
     ${INST_OFF?'':'<button class="mode-btn" data-act="install" type="button">ثبّت التطبيق</button>'}
