@@ -3063,3 +3063,11 @@ html[data-theme="light"] .mfl-start-why{color:rgba(11,20,5,.72)}
 
 /* 15. Single font family */
 body,.app-shell,button,input,select,textarea{font-family:Alexandria,system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif!important}
+
+/* 16. QA round 2: category icons never black squares on dark cards */
+.catc{color:var(--dd-text)!important}
+.catc .em{color:var(--dd-accent)!important}
+.catc.on .em{color:var(--dd-on-accent)!important}
+html[data-theme="light"] .catc{color:#0B1405!important}
+html[data-theme="light"] .catc .em{color:#4A7C0E!important}
+html[data-theme="light"] .catc.on .em{color:#0B1405!important}

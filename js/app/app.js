@@ -135,7 +135,7 @@ booted=true;
 
 
 // ---------- state ----------
-const CFG={mode:'classic',players:['لاعب 1'],cats:(store.get('cats',[])||[]).filter(k=>CATS[k]).slice(0,6),diff:0,rounds:10};const MINCATS=1,MAXCATS=6;
+const CFG={mode:'classic',players:['لاعب 1'],cats:(()=>{const c=(store.get('cats',[])||[]).filter(k=>CATS[k]).slice(0,6);return c.length?c:['eg','hist','geo','sci','tech','art'].filter(k=>CATS[k])})(),diff:0,rounds:10};const MINCATS=1,MAXCATS=6;
 let G=null,timer=null;
 function clearTimer(){if(timer){clearInterval(timer);timer=null}}
 
@@ -253,7 +253,7 @@ function pfClick(t){
   if(k==='save'&&pfValid()){store.set('myname',PF.name);store.set('myav',PF.av);PF=null;if(window.LGAuth)LGAuth.push();if(window.FR&&FR.sync)FR.sync();return home();}
 }
 window.__qcount=function(){return (typeof Q!=='undefined'&&Q.length)||0};
-window.__qcountRefresh=function(){var c=document.getElementById('qcount');if(c&&window.__qxLoaded!==false){var n=window.__qcount(),k=Object.keys(CATS||{}).length;c.textContent=n+' سؤال • '+k+' فئة'}};
+window.__qcountRefresh=function(){if(window.__qxLoaded===false)return;var n=window.__qcount(),k=Object.keys(CATS||{}).length;var c=document.getElementById('qcount');if(c)c.textContent=n+' سؤال • '+k+' فئة';var h=document.getElementById('hstat');if(h)h.textContent=n+' سؤال • '+k+' فئة • سباق إجابات ورتّب القايمة مع صحابك أونلاين'};
 let DD_INSTALL_PROMPT=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();DD_INSTALL_PROMPT=e;});
 const INST_OFF=(()=>{try{return (matchMedia&&matchMedia('(display-mode: standalone)').matches)||(matchMedia&&matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true||/;\s*wv\)/.test(navigator.userAgent||'')||!!window.Capacitor||!!window.AndroidBridge;}catch(e){return false}})();
 const SLOGAN='العب، اتحدّى، دغدغ';
@@ -280,7 +280,7 @@ function home(){
   <div class="htp on" id="htp-room"><p class="hthint">الغرفة بتتفتح على طول، وابعت الكود لأصحابك عشان يدخلوا معاك.</p></div>
   <div class="htp" id="htp-code"><div class="coderow"><span class="cic">${IC.hash}</span><input id="ocode" maxlength="5" placeholder="اكتب كود الغرفة" aria-label="كود الغرفة" autocomplete="off" autocapitalize="characters" spellcheck="false"></div><button class="cta" data-act="joincode">ادخل الغرفة</button></div>
   <div id="frstrip"></div>
-  <p class="slg hstat" style="text-align:center;color:var(--mut);font-size:13px">${Q.length} سؤال • ${nc} فئة • سباق إجابات ورتّب القايمة مع صحابك أونلاين</p>
+  <p class="slg hstat" id="hstat" style="text-align:center;color:var(--mut);font-size:13px">${window.__qxLoaded===false?'… سؤال • … فئة':Q.length+' سؤال • '+nc+' فئة'} • سباق إجابات ورتّب القايمة مع صحابك أونلاين</p>
   <div class="foot"><button class="link" data-act="howto">إزاي ألعب؟</button>${INST_OFF?'':' · <button class="link" data-act="install">ثبّتها كتطبيق</button>'}</div>`,{back:false,nav:true});
   frStrip();
 }
@@ -477,6 +477,7 @@ function inPlay(){try{const d=ONL&&ONL.meta&&ONL.meta();if(d&&d.ph&&!['lobby','f
  if(G&&s.querySelector('.qmeta,.opts'))return true;
  return !!s.querySelector('.jgrid,.rgrid')&&!s.querySelector('.res.good');}
 function tryBack(fromPop){
+  if(window.__roomBack&&window.__roomBack()){if(fromPop){try{history.pushState({v:1},'');HD++;}catch(e){}}return;}
   if(inPlay()&&!confirm('تخرج من اللعبة؟ اللي لعبته هيضيع.')){if(fromPop){try{history.pushState({v:1},'');HD++;}catch(e){}}return;}
   if(VH.length)return goBack();
   if(CURV&&CURV.n!=='home')return home();
@@ -539,7 +540,7 @@ document.addEventListener('click',e=>{
     case 'catsedit':return catsBrowser({get:()=>CFG.cats,set:c=>{CFG.cats=c;store.set('cats',c);},onDone:()=>setup(CFG.mode)});
     case 'catsdone':{const o=catBr;catBr=null;if(o&&o.onDone)return o.onDone();return home();}
     case 'rminus':case 'rplus':{const st=RSTEP[CFG.mode];let i=st.indexOf(CFG.rounds);i+=t.dataset.act==='rplus'?1:-1;i=Math.max(0,Math.min(st.length-1,i));CFG.rounds=st[i];return setup(CFG.mode);}
-    case 'back':if(window.__ddRoomGuard&&document.querySelector('.dd-sec,.mfl')){window.__ddRoomGuard(()=>{if(window.__ONL)__ONL.leave();home();});return;}return doBack();case 'home':return home();case 'howto':return howto();
+    case 'back':if(window.__roomBack&&window.__roomBack())return;if(window.__ddRoomGuard&&document.querySelector('.dd-sec,.mfl')){window.__ddRoomGuard(()=>{if(window.__ONL)__ONL.leave();home();});return;}return doBack();case 'home':return home();case 'howto':return howto();
     case 'lj':{const el=document.getElementById('ljname');const nm=el?el.value.trim().slice(0,14):'';if(!nm){if(el&&window.ddFieldError)return ddFieldError(el,'اكتب اسمك الأول عشان تدخل الغرفة.');return;}store.set('myname',nm);if(!store.get('myav',''))store.set('myav',AVS[Math.floor(Math.random()*AVS.length)]);return enterRoomNav(()=>ONL.joinCode(JR));}
     case 'back2home':return home();
     case 'arcade':{const on=!store.get('arcade',true);store.set('arcade',on);if(window.ARC)ARC.set(on);return profileView();}
