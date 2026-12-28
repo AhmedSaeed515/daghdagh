@@ -10,7 +10,7 @@ const MODE_TILES={
  qr:{name:'قرّب',tag:'خمّن الرقم، الأقرب يكسب',svg:'<svg viewBox="0 0 32 32" class="pvQr" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 22a11 11 0 1 1 22 0"/><path d="M16 22l6-7"/><circle cx="16" cy="22" r="2"/></svg>'},
  mia:{name:'مين أنا',tag:'خمّن الاسم من تلميحاتهم',svg:'<svg viewBox="0 0 32 32" class="pvMia" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="16" cy="12" r="7"/><path d="M9 27c1.6-4.2 4-6.2 7-6.2s5.4 2 7 6.2"/><path d="M12.5 11.5c.6-.9 1.5-1.4 2.4-1.4M20.6 8.4l1.2-1.2M21.2 12h1.7"/></svg>'},
  cl:{name:'حروف الدول',tag:'حرف بحرف وعواصم',svg:'<svg viewBox="0 0 32 32" class="pvLet"><text x="16" y="25" font-size="24" font-weight="900" fill="currentColor" text-anchor="middle" font-family="Cairo,sans-serif">أ</text></svg>'},
-  ab:{name:'اتوبيس كومبليت',tag:'حرف واحد و6 خانات',svg:'<svg viewBox="0 0 32 32" class="pvBus" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="4" y="7" width="24" height="15" rx="3"/><path d="M4 14h24M9 7V5M23 7V5"/><circle cx="10" cy="25" r="2.2"/><circle cx="22" cy="25" r="2.2"/></svg>'},
+  ab:{name:'اتوبيس كومبليت',tag:'حرف واحد و8 خانات',svg:'<svg viewBox="0 0 32 32" class="pvBus" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="4" y="7" width="24" height="15" rx="3"/><path d="M4 14h24M9 7V5M23 7V5"/><circle cx="10" cy="25" r="2.2"/><circle cx="22" cy="25" r="2.2"/></svg>'},
  };
 window.MODE_TILES=MODE_TILES;
 function initOnline(X){
@@ -98,8 +98,49 @@ function hostClosed(why){
 function sbRpc(fn,args){return window.SBX.session().then(se=>window.SBX.raw('/rest/v1/rpc/'+fn,{method:'POST',tok:se.access_token,body:args}));}
 function snap(){try{return JSON.parse(JSON.stringify(H))}catch(e){return null}}
 function demote(){if(!room||!room.host)return;room.host=false;clearInterval(hostTimer);hostTimer=null;H=null;if(NET&&NET.reset)NET.reset();}
-let freeClaim=0,reclaimAt=0;
+let freeClaim=0,reclaimAt=0,gtClaim=0,gaveAway=0;
 // Take the host role. 'back' is the room's creator asking for it back after it moved.
+// The host hands the room to another player: say who, stop broadcasting so the room goes quiet,
+// and the chosen player claims it. If they never do, the host takes it back after half a minute.
+function handover(id){
+  const h=H;if(!h||!room||!room.host)return false;
+  if(!id||id===ME.id||!h.players.some(p=>p.id===id))return false;
+  h.giveTo=id;h.holdUntil=Date.now()+28000;gaveAway=1;
+  msg='بسلّم الغرفة...';hostBroadcast(1);view();
+  setTimeout(()=>{if(room&&room.host&&H&&H.giveTo){H.giveTo='';H.holdUntil=0;msg='';hostBroadcast();}},32000);
+  return true;
+}
+function takeGiven(){
+  if(!room||room.host)return;
+  let tries=0;
+  const attempt=()=>{
+    if(!room||room.host)return;
+    const fail=()=>{if(++tries<10)setTimeout(attempt,2500);};
+    sbRpc('claim_host',{c:room.code}).then(x=>{
+      if(x&&x.hs&&room&&!room.host){becomeHost(x.hs);}else fail();
+    }).catch(fail);
+  };
+  setTimeout(attempt,800);
+}
+function givePicker(){
+  if(!room||!room.host||!H||!S)return;
+  ddStyle();
+  const others=(S.pl||[]).filter(p=>p.i!==ME.id);
+  if(!others.length){warn('مفيش لاعب تاني في الغرفة');return;}
+  const old=document.getElementById('gpick');if(old)old.remove();
+  if(!document.getElementById('mpickcss')){
+    const st=document.createElement('style');st.id='mpickcss';
+    st.textContent='.mpg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}.mpb{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:right;background:#fff;color:#151515;border:2px solid #151515;border-radius:12px;padding:8px 10px;font:inherit;box-shadow:2px 2px 0 #151515}.mpb b{font-size:13.5px;font-weight:900}.mpb small{font-size:10.5px;opacity:.65;font-weight:700}.mpb.on{background:#A6F03B}';
+    document.head.appendChild(st);
+  }
+  const d=document.createElement('div');d.className='ddc';d.id='gpick';d.setAttribute('role','dialog');
+  d.innerHTML='<div><h3>سلّم الغرفة لمين؟</h3><p>هيبقى هو اللي بيبدأ اللعبة وبيغيّر الإعدادات، وانت تبقى لاعب عادي.</p><div class="mpg">'+
+    others.map(p=>`<button type="button" class="mpb" data-gid="${esc(p.i)}"><b>${esc(p.n)}</b><small>لاعب</small></button>`).join('')+
+    '</div><button type="button" class="n">رجوع</button></div>';
+  d.querySelector('.n').onclick=()=>d.remove();
+  d.addEventListener('click',e=>{const b=e.target.closest('.mpb');if(!b)return;const id=b.dataset.gid;d.remove();handover(id);});
+  document.body.appendChild(d);
+}
 function reclaim(why){
   if(!room||room.host)return;
   if(Date.now()-reclaimAt<6000)return;reclaimAt=Date.now();
@@ -118,7 +159,7 @@ function reclaim(why){
 }
 function becomeHost(hs){
   if(!hs||!hs.players||!hs.players.some(p=>p.id===ME.id))return false;
-  H=hs;H.pending=H.pending||[];H.holdUntil=0;H.hostFree=0;room.host=true;clearInterval(hostTimer);hostTimer=setInterval(hostTick,300);hostBroadcast();return true;}
+  H=hs;H.pending=H.pending||[];H.holdUntil=0;H.hostFree=0;H.giveTo='';room.host=true;clearInterval(hostTimer);hostTimer=setInterval(hostTick,300);hostBroadcast();return true;}
 function openSB(code){
   let stop=false,after=0,sq=0,fails=0,claiming=0;
   const api={
@@ -150,6 +191,7 @@ function openSB(code){
           if(r.age>180000&&S&&room&&!room.tv&&Date.now()-claiming>6000){claiming=Date.now();sbRpc('claim_host',{c:code}).then(x=>{if(x&&x.hs&&room&&!room.host)becomeHost(x.hs)}).catch(()=>{});}
           // The host left on purpose: the room is free now, take it without waiting out the long absence window.
           if(S&&S.hf&&room&&!room.host&&!freeClaim){freeClaim=1;setTimeout(()=>{if(room&&!room.host)reclaim('take');},700+Math.random()*1200);}
+          if(S&&S.gt&&S.gt===ME.id&&room&&!room.host&&!gtClaim){gtClaim=1;takeGiven();}
           await sleep(room&&room.tv?1500:800);
         }
         fails=0;
@@ -312,7 +354,7 @@ function applyState(s,now,seq){
 // ---------- host engine ----------
 function pubState(extra){
   const h=H;
-  const s={code:room.code,mp:h.cfg.maxP,ph:h.ph,r:h.r,n:(h.ph!=='lobby'&&h.items&&h.items.length?h.items.length:h.cfg.n),mode:h.cfg.mode,cats:h.cfg.cats,diff:h.cfg.diff,tn:h.cfg.teams|0,pl:h.players.map(p=>({i:p.id,b:p.bot?1:0,o:p.own||'',n:(p.bot?'🤖 ':'')+p.name,s:p.score,a:p.av||'',h:hpMask(p),tm:p.tm})),ends:h.ends,lim:h.lim||0,hid:h.hid||'',hf:h.hostFree||0};
+  const s={code:room.code,mp:h.cfg.maxP,ph:h.ph,r:h.r,n:(h.ph!=='lobby'&&h.items&&h.items.length?h.items.length:h.cfg.n),mode:h.cfg.mode,cats:h.cfg.cats,diff:h.cfg.diff,tn:h.cfg.teams|0,pl:h.players.map(p=>({i:p.id,b:p.bot?1:0,o:p.own||'',n:(p.bot?'🤖 ':'')+p.name,s:p.score,a:p.av||'',h:hpMask(p),tm:p.tm})),ends:h.ends,lim:h.lim||0,hid:h.hid||'',hf:h.hostFree||0,gt:h.giveTo||''};
   if(h.cfg.mode==='imp'){s.th=h.iw?h.iw.theme:'';s.rn=h.rounds;if(h.ph==='ir'){s.imp=h.players.findIndex(p=>p.id===h.iw.imp);s.word=h.iw.word;s.iv=h.players.map(p=>{const k=h.iv[p.id];return k===undefined?-1:k});s.gain=h.gain;}return Object.assign(s,extra||{});}
   if(h.cfg.mode==='rk'&&h.rk){const k=h.rk,L=rkL();s.rt=h.cfg.rt||30;s.rcs=(h.cfg.rcs||[]).slice();
     s.rk={id:L.id,t:L.t,n:L.items.length,f:L.items.map((_,i)=>(k.found[i]||k.over)?L.disp[i]:''),x:k.found.slice(),o:k.own.slice(),tu:k.turn,m:k.msg,mk:k.mk,mo:k.mo||-1,ov:k.over?1:0,h:k.hint||'',hp:k.hp||0,hu:k.hu||0,hb:(!k.over&&k.fail>=2*h.players.length)?1:0,v:k.vote?{by:(h.players[k.vote.by]||{}).name||'',y:Object.values(k.vote.v).filter(x=>x).length}:null};return Object.assign(s,extra||{});}
@@ -512,6 +554,7 @@ function hostTick(){
   else if(h.ph==='rk'&&h.rk&&h.rk.vote&&now>=h.rk.vote.end)rkVoteEnd(1);
   else if(h.ph==='kd'&&h.kd&&h.kd.hv&&now>=h.kd.hv.end)kdHintVoteEnd(1);
   else if(h.ph==='ab'&&h.ab&&h.ab.step==='play'&&now>=h.ab.cap)abStop(-1);
+  else if(h.ph==='mia'&&h.mia&&h.mia.step==='clue'&&h.ends&&now>=h.ends)miaReveal('');
   else if(h.ph==='qr'&&h.qr&&h.qr.step==='guess'&&h.ends&&now>=h.ends+600)qrReveal();
   else if(h.ph==='ld'&&h.ld&&now>=h.ends){const k=h.ld;if(k.bid)ldChallenge((h.players[k.turn]||{}).id,h.r);else ldBid((h.players[k.turn]||{}).id,h.r,1,2);}
   else if(h.ph==='lr'&&h.ld&&now>=h.ends)ldNextRound();
@@ -1613,7 +1656,7 @@ function view(){
   if((H&&H.ph)===_ph){const _sw2=document.querySelector('.screens-wrap');if(_sw2&&_sy)_sw2.scrollTop=_sy;if(_wy)window.scrollTo(0,_wy);}else{const _sw3=document.querySelector('.screens-wrap');if(_sw3)_sw3.scrollTop=0;if(_wy)window.scrollTo(0,0);}
   hostPop();
   const rb=document.getElementById('reclaim');if(rb)rb.remove();
-  if(room&&!room.host&&S&&S.hid&&S.hid===ME.id&&room.hid&&room.hid!==ME.id){
+  if(room&&!room.host&&!gaveAway&&S&&S.hid&&S.hid===ME.id&&room.hid&&room.hid!==ME.id){
     const d=document.createElement('div');d.id='reclaim';
     d.style.cssText='position:fixed;top:8px;left:8px;right:8px;z-index:60;display:flex;gap:8px;align-items:center;background:#fff3cf;color:#151515;border:3px solid #151515;border-radius:12px;padding:7px 9px;font-weight:800;font-size:13px;box-shadow:3px 3px 0 #151515';
     d.innerHTML='<span style="flex:1">الغرفة دي بتاعتك، بس الهوست اتنقل. ترجّعها؟</span><button class="btn sm" data-o="reclaim">رجّعلي الغرفة</button>';
@@ -1802,6 +1845,7 @@ function lobbyRoom(host){
   let animCls='';
   if(sig!==lobbySig){animCls=lobbySig?' anjoin':' anin';lobbySig=sig;}
   const cfgHtml=host?`<h3 id="rsettings">اللعبة</h3><div class="mlabel"><b>${((window.MODE_TILES||{})[hc.mode]||{}).name||''}</b>${host?'<button class="link" data-o="chgame">تغيير اللعبة</button>':''}</div>
+  ${host?`<div class="mlabel" style="margin-top:6px"><b>الهوست</b><button class="link" data-o="givelist">سلّم الغرفة</button></div>`:''}
   ${hc.mode==='rk'?`<h3>الفئات <small style="font-weight:700">(من فئة لـ ${((window.__rk||{}).RCATS||[]).filter(c=>c[0]!=='all').length})</small></h3><div class="chips"><button class="chip ${(hc.rcs||[]).length?'':'on'}" data-o="rkc" data-v="all">🎲 عشوائي</button>${((window.__rk||{}).RCATS||[]).filter(c=>c[0]!=='all').map(([k,n])=>`<button class="chip ${(hc.rcs||[]).indexOf(k)>=0?'on':''}" data-o="rkc" data-v="${k}">${n}</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">${(hc.rcs||[]).length?(hc.rcs||[]).length+' فئة مختارة، والقايمة بتطلع من الفئات دي':'عشوائي من كل الفئات'}</p><h3>وقت دور كل لاعب</h3><div class="chips">${[15,30,45,60,90].map(t=>`<button class="chip ${(hc.rt||30)===t?'on':''}" data-o="rkt" data-v="${t}">${t} ثانية</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">قايمة عشوائية، كل لاعب بالدور يكتب عنصر. الترتيب الأبعد بياخد نقط أكتر. مفيش قلوب، واللعبة بتخلص لما القايمة تتكمل.</p>`:hc.mode==='kd'?`<h3>التلميح بيتفتح بعد</h3><div class="chips">${[5,10,15].map(t=>`<button class="chip ${(hc.kdh||5)===t?'on':''}" data-o="kdh" data-v="${t}">${t} دقايق</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">التلميح مش بيبان في الأول. العدّاد بيبدأ مع بداية اللعبة وبيكمل بين الجولات، وبعد الوقت ده أي حد في الروم يطلب تلميح، والروم كلها بتصوّت موافق ولا لا، والأغلبية اللي بتقرر، والتلميح بيبان للكل.</p><h3>إزاي بتتلعب</h3><p class="center" style="color:var(--mut);font-size:13px">اللعبة بتختار دولة سرية، وكل اللاعبين بيخمنوا أسماء دول عليها. كل تخمين بيرجع بمسافة: قريب جدا، قريب، بعيد، بعيد خالص. في 4 مساعدات تقدر تطلبها (الموقع، القارة، كأس العالم، جغرافيا) وكل واحدة مرة واحدة في الجولة. أول واحد يخمن صح بياخد نقط أكتر كل ما خمن قبل كده أقل. الدولة مبتظهرش على تليفونات حد غير في آخر الجولة. من 2 لـ 8 لاعبين.</p>`:hc.mode==='cl'?`<h3>إزاي بتتلعب</h3><p class="center" style="color:var(--mut);font-size:13px">بالدور كل لاعب بيضيف حرف على اسم دولة. أي حد في دوره يقدر يقول «مش دولة» لو شايف إن الحروف دي مش بداية أي دولة: لو معاه حق اللي قبله بيخسر قلب، ولو الحروف ليها دول هو بيخسر قلب. لما اسم الدولة يكتمل، اللي بعده لازم يكتب عاصمتها. كل واحد معاه 4 قلوب، واللي قلوبه تخلص يخرج، وآخر واحد بيفضل هو اللي يكسب. من 3 لـ 8 لاعبين.</p>`:hc.mode==='ld'?`<div class="srow"><span class="lb">وقت الدور</span></div><div class="chips">${[20,30,45].map(t=>`<button class="chip ${(hc.lt||30)===t?'on':''}" data-o="ldt" data-v="${t}">${t} ثانية</button>`).join('')}</div><div class="srow"><span class="lb">زهر لكل لاعب</span></div><div class="chips">${[3,5].map(v=>`<button class="chip ${((hc.ld===3)?3:5)===v?'on':''}" data-o="lddice" data-v="${v}">${v} زهر</button>`).join('')}</div><div class="srow"><span class="lb">الواحد جوكر</span></div><div class="chips"><button class="chip ${hc.joker!==false?'on':''}" data-o="ldjk" data-v="1">شغال</button><button class="chip ${hc.joker===false?'on':''}" data-o="ldjk" data-v="0">مقفول</button></div><p class="center" style="color:var(--mut);font-size:13px">كل لاعب معاه 3 أو 5 زهر سري على تليفونه، حسب إعداد الغرفة. بالدور كل واحد يزايد على عدد وش معيّن على الترابيزة كلها، أو يقول «كذّاب!». اللي يخسر بيشيل زهرة، واللي يخلص زهره يخرج. لو «الواحد جوكر» شغال، الواحات بتحسب أي وش ومينفعش تزايد عليها؛ ولو مقفول، الواحد وش عادي والزايدة عليه مسموحة. من 2 لـ 8 لاعبين.</p>`:`<h3>وضع الجمهور 👥</h3><div class="seg" style="width:100%"><button class="${hc.crowd?'':'on'}" data-o="crowd" data-v="0" style="flex:1">عادي (16)</button><button class="${hc.crowd?'on':''}" data-o="crowd" data-v="1" style="flex:1">جمهور (20)</button></div>
   <h3>الفئات</h3><div class="srow"><span class="lb"><span class="e">🗂️</span>${hc.cats.length?mfLobbyNum(hc.cats.length)+' من 6 فئات مختارة':'ماختارتش فئات لسه'}</span><button class="btn sm ghost" data-o="cats">${hc.cats.length?'تعديل':'اختار'}</button></div>
   <h3>عدد الأسئلة</h3><div class="srow slider"><span class="lb"><span class="e">🔁</span>عدد الأسئلة</span><span class="stepper"><button data-o="orngstep" data-v="-1" aria-label="قلّل عدد الأسئلة">−</button><b id="orv">${mfLobbyNum(hc.n)}</b><button data-o="orngstep" data-v="1" aria-label="زوّد عدد الأسئلة">+</button></span></div><input type="range" id="orng" min="10" max="30" step="1" value="${hc.n}" style="display:none">
@@ -1976,6 +2020,7 @@ document.addEventListener('click',e=>{
     case 'mflpanel':if(!S||S.ph!=='lobby'||!S.mode==='ld')return;mfLobbyPanel=mfLobbyPanel===v?'':v;qrOn=false;return view();
     case 'mft':H.cfg.dt=+v;return hostBroadcast();
     case 'chgame':{if(!room||!room.host||!H)return;return modePicker();}
+    case 'givelist':{if(!room||!room.host||!H)return;return givePicker();}
     case 'start':{if(window.__qxLoaded===false&&window.__mergeQX&&window.__qcount&&window.__qcount()<800){setTimeout(()=>{try{hostStart()}catch(e){}},1200);return;}return hostStart();}
     case 'again':{const h=H;h.rk=null;h.ld=null;h.mf=null;h.cl=null;h.kd=null;KD={secret:null};h.ph='lobby';h.r=0;h.items=[];h.ends=0;h.players.forEach(p=>{p.score=0;p.right=0});hpReset();return hostBroadcast();}
     case 'mode':H.cfg.mode=v;if(v==='ld'){if(H.cfg.maxP>LDMAX)H.cfg.maxP=LDMAX;if(!H.cfg.lt)H.cfg.lt=30;if(H.cfg.ld!==3&&H.cfg.ld!==5)H.cfg.ld=5;if(H.cfg.joker===undefined)H.cfg.joker=true;}return hostBroadcast();
