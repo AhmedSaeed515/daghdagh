@@ -1,0 +1,4 @@
+/* No purple, anywhere (his rule, twice): the only lavender token in the theme was the third card
+   in the games grid. Amber keeps the grid's variety without a purple. Loaded after drb.css. */
+html.art.drb{--drb-lav:#F2C14E}
+html.art.drb .lg .gcard:nth-child(5n+3){background:#F2C14E}
