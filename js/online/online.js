@@ -38,7 +38,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ME={id:(()=>{try{let v=localStorage.getItem('lo3ba_pid');if(!/^[A-Z2-9]{8}$/.test(v||'')){v=rid(8);localStorage.setItem('lo3ba_pid',v);}return v;}catch(e){return rid(8);}})(),name:'',av:'',g:''};
 const LIM={q:20,wr:45,vt:30,rv:7};
 let hpOpen=false;let NET=null,S=null,H=null,room=null,off=0,uiTimer=null,hostTimer=null,mine={},msg='',lobbyCfg={mode:'classic',rcs:[],cats:(JSON.parse(localStorage.getItem('lo3ba_cats')||'[]')||[]).filter(k=>CATS[k]).slice(0,6),diff:0,n:10,maxP:8,lt:30,dt:60,appr:false,abPlant:false};
-let IW=null;let joinTries=0,joinT=null,lastSt=0,qrOn=false;
+let IW=null;let joinTries=0,joinT=null,lastSt=0,qrOn=false;let lastSig='';
 
 // ---------- transport ----------
 // Rooms run only on the authenticated Supabase backend. There is deliberately no public-relay
@@ -330,6 +330,7 @@ function onNet(m){
     if(m.t==='kdrev'){if(H&&H.ph==='kd'&&H.kd){H.kd.rev=m.c;hostBroadcast();}return;}
     return;
   }
+  if(m.t==='tick'){if(m.now)off=m.now-Date.now();lastSt=Date.now();return;}
   if(m.t==='st'){if(S&&m.seq<=S.seq)return;applyState(m.s,m.now,m.seq);}
   if(m.t==='iw'&&m.to===ME.id){IW={r:m.r,th:m.th,w:m.w};view();}
   if(m.t==='ld'&&m.to===ME.id){LD={r:m.r,d:m.d||[]};if(S&&S.mode==='ld')view();}
@@ -340,7 +341,12 @@ function onNet(m){
 }
 function applyState(s,now,seq){
   if(room&&!room.sb&&!room.hid&&s.pl&&s.pl[0])room.hid=s.pl[0].i;
-  const prev=S;S=s;S.seq=seq;off=now-Date.now();lastSt=Date.now();clearTimeout(joinT);
+  const prev=S;
+  if(prev){
+    const strip=o=>JSON.stringify(o,(k,v)=>k==='seq'?undefined:v);
+    if(strip(prev)===JSON.stringify(s)){S=s;S.seq=seq;off=now-Date.now();lastSt=Date.now();clearTimeout(joinT);return;}
+  }
+  S=s;S.seq=seq;off=now-Date.now();lastSt=Date.now();clearTimeout(joinT);
   if(!prev||prev.r!==s.r||(prev.q&&s.q&&prev.q.t!==s.q.t))mine={};else if(prev.ph!==s.ph)mine={fk:mine.fk};
   if(!s.rk||!s.rk.v)mine.vv=0;
   if(room&&room.tv){clearInterval(tvT);view();startUi();return;}
@@ -404,6 +410,10 @@ function hostHelp(id,r,k){
 function hostBroadcast(skipView){
   const h=H;h.seq++;try{botPlan()}catch(e){}const s=pubState();if(h.cfg.mode==='imp'&&h.ph==='id')impSendWords();
   const now=Date.now();
+  // nothing changed: resync the clock only, never make every phone rebuild its board
+  const sig=JSON.stringify(s);
+  if(!skipView&&sig===lastSig){lastSt=now;if(NET)NET.send({t:'tick',now});return;}
+  lastSig=sig;
   if(NET)NET.send({t:'st',seq:h.seq,s,now});
   const prev=S;S=s;S.seq=h.seq;off=0;lastSt=now;
   if(!prev||prev.r!==s.r||(prev.q&&s.q&&prev.q.t!==s.q.t))mine={};else if(prev.ph!==s.ph)mine={fk:mine.fk};
@@ -1626,7 +1636,7 @@ function kdView(host,tv){
       ${my===k.t?`<div class="kdrow"><input class="mdin" id="kdq" placeholder="اسم الدولة" autocomplete="off" list="kdls"><datalist id="kdls">${(window.COUNTRIES_AR||[]).map(c=>`<option value="${esc(c[0])}">`).join('')}</datalist><button class="btn" data-o="kdgo">خمّن</button></div>`:`<div class="kdwait">دور ${esc((S.pl[k.t]||{}).n||'')}... مستنيين تخمينه</div>`}
       ${(()=>{const left=Math.max(0,Math.round(((k.hat||0)-(Date.now()+off))/1000));
         if(k.hv)return `<div class="kdhvote"><b>${esc(k.hv.by)} طلب تلميح</b><span>${k.hv.y} من ${S.pl.length} موافقين، ولازم أكتر من النص</span>${(k.hv.vl||[]).indexOf(ME.id)>=0?'<span>صوتك اتسجل، مستنيين الباقي</span>':'<div class="rvb"><button class="btn" data-o="kdhy" data-v="1">موافق ✓</button><button class="btn ghost" data-o="kdhy" data-v="0">لا ✗</button></div>'}</div>`;
-        if(left>0)return `<div class="kdhlock">التلميح بيتفتح بعد <b id="kdhl">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b></div>`;
+        if(left>0)return `<div class="kdhlock">التلميح بيتفتح بعد <b id="kdhl"></b></div>`;
         const used=(k.hinted||[]).length;
         if(used>=KD_HINTS.length)return '<div class="kdhn">التلميحات خلصت</div>';
         return `${k.hvm?`<div class="kdhn">${esc(k.hvm)}</div>`:''}<div class="kdhb"><button class="btn ghost kdhbtn" data-o="kdhint">اطلب تلميح</button><small class="kdhn">${KD_HINTS.length-used} متاحين</small></div>`;})()}</div>`;

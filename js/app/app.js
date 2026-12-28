@@ -814,6 +814,21 @@ function profileForm(first){
   const nm=document.getElementById('pfname');
   if(nm)nm.addEventListener('input',()=>{PF.name=nm.value.trim().slice(0,14);const pv=document.getElementById('v3pname');if(pv)pv.textContent=PF.name||'نجم دغدغ';const sv=document.getElementById('pfsave');if(sv)sv.disabled=!(PF.name&&PF.av);});
 }
+/* backspace walks back one box: clear the current letter and step to the previous box */
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Backspace')return;
+  const b=e.target.closest&&e.target.closest('[data-code]');if(!b)return;
+  const box=b.closest('.code-inputs');if(!box)return;
+  e.preventDefault();
+  const i=+b.dataset.code;
+  const prev=i>0?box.querySelector('[data-code="'+(i-1)+'"]'):null;
+  if(b.value)b.value='';
+  else if(prev)prev.value='';
+  if(prev)prev.focus();else b.focus();
+  const v=[...box.querySelectorAll('[data-code]')].map(x=>x.value.toUpperCase()).join('');
+  const hid=document.getElementById('ocode');if(hid)hid.value=v;
+  const jb=box.parentElement&&box.parentElement.querySelector('[data-act="joincode"]');if(jb)jb.disabled=(v.length!==5);
+});
 document.addEventListener('input',e=>{const b=e.target.closest&&e.target.closest('[data-code]');if(!b)return;
   const box=b.closest('.code-inputs');const v=[...box.querySelectorAll('[data-code]')].map(i=>i.value.toUpperCase()).join('');
   const hid=document.getElementById('ocode');if(hid)hid.value=v;const jb=box.parentElement&&box.parentElement.querySelector('[data-act="joincode"]');if(jb)jb.disabled=(v.length!==5);
