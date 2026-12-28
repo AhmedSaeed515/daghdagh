@@ -1,0 +1,1880 @@
+/* ==========================================================================
+   دغدغ — new-UI layer. Loads LAST, after css/ref.css and css/next.css
+   (index.html appends next.css, then ref.css, then this file).
+
+   How this file wins without breaking layout:
+   - Existing screens live inside `.app-shell`, and ref.css/next.css style them
+     with the high-specificity prefix `html.art.drb.nx .app-shell:not(#v3root)`
+     plus `!important` on most surface properties. Overrides of those classes
+     below therefore reuse that exact prefix (written out in full) and use
+     `!important` only on properties an earlier layer already forces.
+   - Brand-new components (.dd-hero, .dd-ticket, .dd-sticker, …) have no
+     earlier rules, so they are written plainly, without `!important`.
+   - Layout geometry from the earlier layers (clamp() sizing, ≥701px grid
+     columns, ticker/scroll shell) is kept; this layer re-skins surfaces,
+     borders, glow and type colour. Where a phone rule would clobber a
+     desktop rule, the desktop rule is re-stated in a media query.
+   - Every animation animates transform/opacity only.
+   - No purple anywhere. Gold #F7D44C is reserved for the أتوبيس ticket
+     (.dd-ticket) and stickers (.dd-sticker / .sticker).
+   ========================================================================== */
+
+/* ==========================================================================
+   0. Design tokens — one --dd-* set per theme
+   lime (default) · cyber (blue) · blaze (orange) · light (cream)
+   ========================================================================== */
+:root,
+html[data-theme="lime"]{
+  --dd-ink:#0B1405;            /* near-black green: text on accent, borders */
+  --dd-deep:#060B03;           /* deepest surface: inputs, letter tile, chips */
+  --dd-bg:#060B03;             /* page background */
+  --dd-card:#101E08;           /* card gradient, dark end */
+  --dd-card2:#16280C;          /* card gradient, light end / raised surface */
+  --dd-accent:#A6F03B;         /* theme accent (filled cards, primary buttons) */
+  --dd-accent2:#73B824;        /* accent gradient partner / secondary accent */
+  --dd-on-accent:#0B1405;      /* text on a filled accent surface */
+  --dd-line:rgba(166,240,59,.55); /* 1.5px accent-tinted card border */
+  --dd-text:#F2FBE4;
+  --dd-muted:rgba(234,254,214,.66);
+  --dd-input:#060B03;
+  --dd-gold:#F7D44C;           /* ticket + stickers only */
+  --dd-danger:#FF7A66;         /* wrong / bad states only */
+  --dd-bw:1.5px;               /* card border width */
+  --dd-radius:20px;
+  --dd-glow:0 0 18px rgba(166,240,59,.16); /* soft accent glow on cards */
+  --dd-hard:3px 3px 0 rgba(0,0,0,.5);      /* tactile hard offset shadow */
+  --dd-sans:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  --dd-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+html[data-theme="cyber"],
+html[data-theme="blue"]{ /* "blue" kept as an alias of the export's name */
+  --dd-ink:#040B14;
+  --dd-deep:#02060C;
+  --dd-bg:#02060C;
+  --dd-card:#081A2E;
+  --dd-card2:#0B2338;
+  --dd-accent:#38BDF8;
+  --dd-accent2:#0284C7;
+  --dd-on-accent:#040B14;
+  --dd-line:rgba(56,189,248,.55);
+  --dd-text:#EFF8FF;
+  --dd-muted:rgba(224,242,254,.66);
+  --dd-input:#02060C;
+  --dd-glow:0 0 18px rgba(56,189,248,.18);
+}
+html[data-theme="blaze"]{
+  --dd-ink:#160904;
+  --dd-deep:#0B0402;
+  --dd-bg:#0B0402;
+  --dd-card:#211006;
+  --dd-card2:#2B1608;
+  --dd-accent:#FF7A18;
+  --dd-accent2:#EA580C;
+  --dd-on-accent:#160904;
+  --dd-line:rgba(255,122,24,.55);
+  --dd-text:#FFF4E8;
+  --dd-muted:rgba(255,241,230,.66);
+  --dd-input:#0B0402;
+  --dd-glow:0 0 18px rgba(255,122,24,.18);
+}
+html[data-theme="light"]{
+  --dd-ink:#0B1405;
+  --dd-deep:#0B1405;           /* letter tile / dark stop stay ink in light */
+  --dd-bg:#F4FBE6;             /* cream page */
+  --dd-card:#FFFFFF;           /* white cards */
+  --dd-card2:#F7FDEE;
+  --dd-accent:#8FD728;
+  --dd-accent2:#73B824;
+  --dd-on-accent:#0B1405;
+  --dd-line:#0B1405;           /* solid ink borders instead of tinted glow */
+  --dd-text:#0B1405;
+  --dd-muted:rgba(11,20,5,.62);
+  --dd-input:#FFFFFF;
+  --dd-bw:2px;
+  --dd-glow:4px 4px 0 #0B1405; /* hard offset shadow replaces the glow */
+  --dd-hard:3px 3px 0 #0B1405;
+  /* Remap the legacy tokens too, or every un-ported screen keeps mint text
+     on a cream page. --mint is the legacy "text" token, --forest the legacy
+     "card" token; surfaces this file styles explicitly are fixed in §7. */
+  --ink:#0B1405;
+  --forest:#FFFFFF;
+  --olive:#4A7C0E;
+  --green:#73B824;
+  --lime:#8FD728;
+  --mint:#0B1405;
+}
+
+/* Theme swatches in the profile (ref.css has lime/blaze/cyber, no light). */
+.theme-sw.sw-light{background:#F4FBE6}
+.theme-sw.sw-cyber{background:#38BDF8}
+.theme-sw.sw-blaze{background:#FF7A18}
+.theme-sw.sw-lime{background:#A6F03B}
+
+/* Shared card surface: dark gradient + accent-tinted border + soft glow.
+   (In light theme the same variables yield white + 2px ink + hard shadow.) */
+.dd-card{
+  background:linear-gradient(155deg,var(--dd-card2),var(--dd-card));
+  border:var(--dd-bw) solid var(--dd-line);
+  border-radius:var(--dd-radius);
+  box-shadow:var(--dd-glow);
+  color:var(--dd-text);
+  padding:16px;
+}
+
+/* ==========================================================================
+   1. Game picker — section head, 2-column grid, game cards
+   ========================================================================== */
+html.art.drb.nx .app-shell:not(#v3root) .section-head{margin:4px 0 14px}
+html.art.drb.nx .app-shell:not(#v3root) .section-title{
+  margin:0 0 3px;
+  font-size:28px;
+  font-weight:900;
+  line-height:1.15;
+  color:var(--dd-text)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .section-title span{color:var(--dd-accent)!important}
+html.art.drb.nx .app-shell:not(#v3root) .section-sub{
+  margin:0;
+  font-size:13px;
+  font-weight:600;
+  color:var(--dd-muted)!important;
+}
+
+/* Two columns on phones; the ≥701px multi-column layout from ref.css is
+   re-stated below so this rule does not flatten desktop. */
+html.art.drb.nx .app-shell:not(#v3root) .games-grid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;
+}
+@media (min-width:701px){
+  html.art.drb.nx .app-shell:not(#v3root) .games-grid{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    gap:clamp(10px,1.6vw,22px)!important;
+  }
+}
+
+/* Card: gradient + 1.5px accent-tinted border + glow, radius 20px.
+   opacity is forced to 1 (ref.css starts cards at opacity:0 and relies on
+   its pop-in animation); .dd-pop below uses fill-mode:backwards, so the
+   card is visible at rest, on hover/press, and with motion off. */
+html.art.drb.nx .app-shell:not(#v3root) .game-card{
+  position:relative;
+  background:linear-gradient(155deg,var(--dd-card2),var(--dd-card))!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:var(--dd-radius)!important;
+  box-shadow:var(--dd-glow)!important;
+  color:var(--dd-text)!important;
+  padding:14px!important;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  text-align:right;
+  cursor:pointer;
+  overflow:hidden;
+  opacity:1!important;
+  transition:transform .12s ease;
+  font-family:inherit;
+}
+/* Pop-in stagger. animation-delay is deliberately NOT set here: the picker
+   markup passes it inline (style="animation-delay:…ms" per card), and a
+   shorthand or !important delay here would override that inline stagger.
+   Longhand properties only, so the inline delay survives. */
+html.art.drb.nx .app-shell:not(#v3root) .game-card.dd-pop,
+.dd-pop{
+  animation-name:dd-pop!important;
+  animation-duration:.45s!important;
+  animation-timing-function:cubic-bezier(.2,1.4,.4,1)!important;
+  animation-fill-mode:backwards!important;
+}
+@keyframes dd-pop{
+  from{opacity:0;transform:translateY(14px) scale(.97)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+/* Hover lift only where hover is real (no sticky hover on touch). */
+@media (hover:hover) and (pointer:fine){
+  html.art.drb.nx .app-shell:not(#v3root) .game-card:hover{
+    transform:translateY(-4px);
+    box-shadow:var(--dd-glow),0 10px 24px rgba(0,0,0,.35)!important;
+  }
+}
+/* Tactile press. */
+html.art.drb.nx .app-shell:not(#v3root) .game-card:active{
+  transform:translate(3px,3px)!important;
+  box-shadow:0 0 0 rgba(0,0,0,0)!important;
+}
+
+/* Filled card: accent background, ink text. */
+html.art.drb.nx .app-shell:not(#v3root) .game-card.lime-card{
+  background:linear-gradient(155deg,var(--dd-accent),var(--dd-accent2))!important;
+  border-color:var(--dd-ink)!important;
+  color:var(--dd-on-accent)!important;
+  box-shadow:var(--dd-hard)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .game-card.lime-card .card-title{color:var(--dd-on-accent)!important}
+html.art.drb.nx .app-shell:not(#v3root) .game-card.lime-card .card-desc{color:rgba(11,20,5,.72)!important}
+html.art.drb.nx .app-shell:not(#v3root) .game-card.lime-card .sticker-sm{
+  background:var(--dd-ink)!important;
+  color:var(--dd-accent)!important;
+  border-color:var(--dd-ink)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .game-card.lime-card .player-badge{
+  background:transparent!important;
+  color:var(--dd-on-accent)!important;
+  border-color:var(--dd-ink)!important;
+}
+
+/* Full-width card (أتوبيس): spans the row, art beside the text. */
+html.art.drb.nx .app-shell:not(#v3root) .game-card.full-width{
+  grid-column:1/-1!important;
+  flex-direction:row;
+  align-items:center;
+  gap:12px;
+  min-height:150px;
+}
+html.art.drb.nx .app-shell:not(#v3root) .game-card.full-width .card-title{
+  font-size:22px!important;
+  color:var(--dd-accent)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .game-card.full-width.lime-card .card-title{color:var(--dd-on-accent)!important}
+html.art.drb.nx .app-shell:not(#v3root) .game-card.full-width .card-art{
+  width:auto!important;
+  flex:none;
+  margin-top:0;
+}
+
+/* Card top row: badge sticker + player-range chip. */
+html.art.drb.nx .app-shell:not(#v3root) .card-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px;
+  margin-bottom:6px;
+}
+html.art.drb.nx .app-shell:not(#v3root) .sticker-sm{
+  padding:2px 8px;
+  border-radius:8px;
+  background:var(--dd-accent)!important;
+  color:var(--dd-on-accent)!important;
+  border:2px solid var(--dd-ink);
+  font-size:10.5px!important;
+  font-weight:900;
+  box-shadow:2px 2px 0 rgba(0,0,0,.45);
+  transform:rotate(-3.5deg);
+  white-space:nowrap;
+}
+html.art.drb.nx .app-shell:not(#v3root) .game-card:nth-child(even) .sticker-sm{transform:rotate(3deg)}
+html.art.drb.nx .app-shell:not(#v3root) .player-badge{
+  padding:2px 8px;
+  border-radius:999px;
+  background:rgba(0,0,0,.35)!important;
+  border:1.5px solid var(--dd-line)!important;
+  color:var(--dd-text)!important;
+  font-family:var(--dd-mono);
+  font-size:10.5px;
+  font-weight:800;
+  direction:ltr;
+  white-space:nowrap;
+}
+html.art.drb.nx .app-shell:not(#v3root) .card-title{
+  margin:0;
+  font-size:18px!important;
+  font-weight:900;
+  line-height:1.2;
+  color:var(--dd-text)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .card-desc{
+  margin:3px 0 0;
+  font-size:12px!important;
+  font-weight:600;
+  line-height:1.45;
+  color:var(--dd-muted)!important;
+}
+
+/* Card art + the large emblem (~110px on phones, smaller on wide screens
+   where ref.css shrinks the cards). */
+html.art.drb.nx .app-shell:not(#v3root) .card-art{
+  margin-top:8px;
+  width:100%!important;
+  height:auto!important;
+  min-height:110px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.dd-emblem{
+  width:110px;
+  height:110px;
+  max-width:100%;
+  object-fit:contain;
+  filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));
+  pointer-events:none;
+  user-select:none;
+}
+html.art.drb.nx .app-shell:not(#v3root) .card-art svg{
+  width:110px;
+  height:110px;
+  max-width:100%;
+  overflow:visible;
+}
+html.art.drb.nx .app-shell:not(#v3root) .game-card.full-width .dd-emblem,
+html.art.drb.nx .app-shell:not(#v3root) .game-card.full-width .card-art svg{
+  width:120px;
+  height:112px;
+}
+@media (min-width:701px){
+  html.art.drb.nx .app-shell:not(#v3root) .card-art{min-height:84px}
+  .dd-emblem,
+  html.art.drb.nx .app-shell:not(#v3root) .card-art svg{width:84px;height:84px}
+}
+@media (min-width:1100px){
+  html.art.drb.nx .app-shell:not(#v3root) .card-art{min-height:72px}
+  .dd-emblem,
+  html.art.drb.nx .app-shell:not(#v3root) .card-art svg{width:72px;height:72px}
+}
+/* Small emblem in the change-game picker (.mpb buttons). */
+.dd-mp-emblem{width:40px;height:40px;object-fit:contain;pointer-events:none}
+
+/* ==========================================================================
+   2. Lobby — hero component, room code, players, settings, buttons
+   ========================================================================== */
+/* Hero: the lobby header card. Text keeps clear of the emblem via
+   padding-inline-end; the emblem is pinned to the inline-end/bottom. */
+.dd-hero{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(155deg,var(--dd-card2),var(--dd-card));
+  border:var(--dd-bw) solid var(--dd-line);
+  border-radius:var(--dd-radius);
+  box-shadow:var(--dd-glow);
+  color:var(--dd-text);
+  padding:18px;
+  padding-inline-end:118px;
+  min-height:150px;
+}
+.dd-hero.filled{
+  background:linear-gradient(155deg,var(--dd-accent),var(--dd-accent2));
+  border-color:var(--dd-ink);
+  box-shadow:var(--dd-hard);
+  color:var(--dd-on-accent);
+}
+.dd-hero h1{
+  position:relative;
+  z-index:1;
+  margin:6px 0 4px;
+  font-size:34px;
+  font-weight:900;
+  line-height:1.15;
+}
+.dd-hero .desc{
+  position:relative;
+  z-index:1;
+  margin:0;
+  color:var(--dd-muted);
+  font-weight:700;
+  line-height:1.5;
+}
+.dd-hero.filled .desc{color:rgba(11,20,5,.72)}
+.dd-hero small{position:relative;z-index:1;font-weight:800;color:var(--dd-muted)}
+.dd-hero .dd-emblem{
+  position:absolute;
+  inset-inline-end:8px;
+  bottom:4px;
+  width:118px;
+  height:118px;
+  z-index:1;
+}
+@media (max-width:359px){
+  .dd-hero{padding-inline-end:92px;min-height:132px}
+  .dd-hero h1{font-size:28px}
+  .dd-hero .dd-emblem{width:92px;height:92px}
+}
+/* Rotating dashed radar rings behind the emblem (transform only). */
+.dd-radar{
+  position:absolute;
+  inset-inline-end:-56px;
+  bottom:-66px;
+  width:200px;
+  height:200px;
+  border:2px dashed var(--dd-line);
+  border-radius:50%;
+  opacity:.65;
+  pointer-events:none;
+  animation:dd-radar-spin 26s linear infinite;
+}
+.dd-radar::before{
+  content:"";
+  position:absolute;
+  inset:26px;
+  border:2px dashed var(--dd-line);
+  border-radius:50%;
+  animation:dd-radar-spin 18s linear infinite reverse;
+}
+.dd-radar::after{
+  content:"";
+  position:absolute;
+  inset:62px;
+  border:2px dashed var(--dd-accent);
+  border-radius:50%;
+  opacity:.7;
+}
+.dd-hero.filled .dd-radar,
+.dd-hero.filled .dd-radar::before,
+.dd-hero.filled .dd-radar::after{border-color:rgba(11,20,5,.35)}
+@keyframes dd-radar-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+/* Hero meta: badge chip + mono player range. */
+.dd-hero-meta{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.dd-chip{
+  display:inline-block;
+  background:var(--dd-deep);
+  color:var(--dd-accent);
+  border:1.5px solid var(--dd-line);
+  border-radius:999px;
+  padding:2px 11px;
+  font-size:12px;
+  font-weight:900;
+  white-space:nowrap;
+}
+.dd-hero.filled .dd-chip{background:var(--dd-ink);color:#fff;border-color:var(--dd-ink)}
+.dd-range{
+  font-family:var(--dd-mono);
+  font-size:12px;
+  font-weight:800;
+  color:var(--dd-muted);
+  border:1.5px solid var(--dd-line);
+  border-radius:999px;
+  padding:2px 9px;
+  direction:ltr;
+  white-space:nowrap;
+}
+.dd-hero.filled .dd-range{color:rgba(11,20,5,.75);border-color:rgba(11,20,5,.4)}
+
+/* Room-code card. */
+html.art.drb.nx .app-shell:not(#v3root) .roomc{
+  display:block!important;
+  width:100%!important;
+  background:linear-gradient(155deg,var(--dd-card2),var(--dd-card))!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:var(--dd-radius)!important;
+  box-shadow:var(--dd-glow)!important;
+  padding:16px!important;
+  text-align:center!important;
+  color:var(--dd-text)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .roomc .rc-label,
+html.art.drb.nx .app-shell:not(#v3root) .roomc small{
+  display:block!important;
+  font-size:12px!important;
+  font-weight:800!important;
+  color:var(--dd-muted)!important;
+  text-align:center!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .roomc .rc-code,
+html.art.drb.nx .app-shell:not(#v3root) .roomc .code{
+  display:block!important;
+  font-family:var(--dd-mono)!important;
+  font-size:clamp(36px,11vw,52px)!important;
+  font-weight:900!important;
+  letter-spacing:.14em!important;
+  line-height:1.1!important;
+  color:var(--dd-text)!important;
+  background:none!important;
+  border:0!important;
+  padding:6px 0 2px!important;
+  margin:0!important;
+  text-align:center!important;
+  direction:ltr;
+  cursor:pointer;
+}
+html.art.drb.nx .app-shell:not(#v3root) .roomc .rb3{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:10px!important;
+  margin:12px 0 0!important;
+  width:100%!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .rbb{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:58px!important;
+  padding:10px 8px!important;
+  background:var(--dd-card2)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:14px!important;
+  box-shadow:none!important;
+  color:var(--dd-text)!important;
+  font-family:inherit;
+  font-weight:900!important;
+  font-size:13px!important;
+  cursor:pointer;
+  transition:transform .08s ease;
+}
+html.art.drb.nx .app-shell:not(#v3root) .rbb .ic{font-size:19px!important;line-height:1!important}
+html.art.drb.nx .app-shell:not(#v3root) .rbb b{color:inherit!important;font-size:inherit!important;font-weight:900!important}
+html.art.drb.nx .app-shell:not(#v3root) .rbb.lime{
+  background:var(--dd-accent)!important;
+  border-color:var(--dd-ink)!important;
+  color:var(--dd-on-accent)!important;
+  box-shadow:var(--dd-hard)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .rbb:active{transform:translate(3px,3px)}
+html.art.drb.nx .app-shell:not(#v3root) .roomc .qr{margin-top:12px;color:var(--dd-muted);font-size:12px;font-weight:700}
+
+/* Generic panel (players + settings live in one). */
+html.art.drb.nx .app-shell:not(#v3root) .panel{
+  background:linear-gradient(155deg,var(--dd-card2),var(--dd-card))!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:var(--dd-radius)!important;
+  box-shadow:var(--dd-glow)!important;
+  padding:16px!important;
+  color:var(--dd-text)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .panel.center{text-align:center}
+html.art.drb.nx .app-shell:not(#v3root) .panel h3{
+  color:var(--dd-text)!important;
+  font-size:13px!important;
+  font-weight:900!important;
+  margin:14px 0 8px!important;
+  opacity:1!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .panel h3:first-child{margin-top:2px!important}
+html.art.drb.nx .app-shell:not(#v3root) .hrow{
+  display:flex!important;
+  justify-content:space-between!important;
+  align-items:center!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .hrow i{
+  color:var(--dd-accent)!important;
+  font-style:normal!important;
+  font-weight:900!important;
+  font-family:var(--dd-mono);
+}
+
+/* Player list: 4-up tiles on phones, auto-fill on wide screens. */
+html.art.drb.nx .app-shell:not(#v3root) .plist{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:8px!important;
+}
+@media (min-width:701px){
+  html.art.drb.nx .app-shell:not(#v3root) .plist{
+    grid-template-columns:repeat(auto-fill,minmax(84px,1fr))!important;
+    gap:12px!important;
+  }
+}
+html.art.drb.nx .app-shell:not(#v3root) .pl{
+  position:relative;
+  background:var(--dd-deep)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:14px!important;
+  padding:8px 4px!important;
+  min-height:0!important;
+  text-align:center!important;
+  color:var(--dd-text)!important;
+  font-size:11px!important;
+  font-weight:800!important;
+  overflow:hidden!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .pl b{
+  display:block!important;
+  color:var(--dd-text)!important;
+  font-size:11px!important;
+  line-height:1.2!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  max-width:100%!important;
+  margin-top:3px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .pl .avl,
+html.art.drb.nx .app-shell:not(#v3root) .pl .av{
+  width:38px!important;
+  height:38px!important;
+  margin:0 auto!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .pl em{
+  display:block;
+  font-style:normal;
+  font-size:9.5px;
+  font-weight:800;
+  color:var(--dd-muted);
+  margin-top:2px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+html.art.drb.nx .app-shell:not(#v3root) .plist .empty{
+  grid-column:1/-1;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  background:transparent!important;
+  border:2px dashed var(--dd-line)!important;
+  border-radius:14px!important;
+  color:var(--dd-muted)!important;
+  font-size:12.5px!important;
+  font-weight:800!important;
+  padding:10px!important;
+  box-shadow:none!important;
+}
+
+/* Setting rows, labels, warnings, steppers. */
+html.art.drb.nx .app-shell:not(#v3root) .mlabel{
+  display:flex!important;
+  justify-content:space-between!important;
+  align-items:center!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  color:var(--dd-text)!important;
+  font-weight:900!important;
+  font-size:13px!important;
+  padding:2px 2px 6px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .mlabel b{color:var(--dd-accent)!important}
+html.art.drb.nx .app-shell:not(#v3root) .srow{
+  display:flex!important;
+  justify-content:space-between!important;
+  align-items:center!important;
+  gap:10px!important;
+  background:var(--dd-deep)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:14px!important;
+  box-shadow:none!important;
+  padding:10px 12px!important;
+  margin:7px 0!important;
+  color:var(--dd-text)!important;
+  font-size:13px!important;
+  font-weight:800!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .srow .lb{color:var(--dd-text)!important;font-weight:800!important}
+html.art.drb.nx .app-shell:not(#v3root) .srow b,
+html.art.drb.nx .app-shell:not(#v3root) .srow .rv{color:var(--dd-accent)!important;font-weight:900!important}
+html.art.drb.nx .app-shell:not(#v3root) .warn{
+  background:var(--dd-deep)!important;
+  border:2px dashed var(--dd-line)!important;
+  border-radius:14px!important;
+  padding:10px 12px!important;
+  color:var(--dd-muted)!important;
+  font-size:12.5px!important;
+  font-weight:700;
+  margin:10px 0!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .warn:empty{display:none}
+html.art.drb.nx .app-shell:not(#v3root) .stepper{display:inline-flex!important;align-items:center!important;gap:8px!important}
+html.art.drb.nx .app-shell:not(#v3root) .stepper button{
+  width:28px!important;
+  height:28px!important;
+  border-radius:9px!important;
+  background:var(--dd-card2)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  color:var(--dd-accent)!important;
+  font-weight:900!important;
+  font-size:16px!important;
+  cursor:pointer;
+}
+html.art.drb.nx .app-shell:not(#v3root) .stepper b{color:var(--dd-text)!important;font-family:var(--dd-mono);min-width:22px;text-align:center}
+
+/* Chips (categories / options). */
+html.art.drb.nx .app-shell:not(#v3root) .chips{
+  display:flex!important;
+  flex-wrap:wrap;
+  gap:7px!important;
+  padding-bottom:2px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .chip{
+  flex:0 0 auto!important;
+  background:var(--dd-card2)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:999px!important;
+  color:var(--dd-text)!important;
+  font-family:inherit;
+  font-size:12px!important;
+  font-weight:800!important;
+  padding:7px 13px!important;
+  cursor:pointer;
+  transition:transform .08s ease;
+}
+html.art.drb.nx .app-shell:not(#v3root) .chip.on{
+  background:var(--dd-accent)!important;
+  border-color:var(--dd-ink)!important;
+  color:var(--dd-on-accent)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .chip:active{transform:translate(2px,2px)}
+
+/* Segmented control. */
+html.art.drb.nx .app-shell:not(#v3root) .seg{
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:stretch!important;
+  gap:6px!important;
+  width:100%!important;
+  max-width:100%!important;
+  background:var(--dd-deep)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:999px!important;
+  padding:4px!important;
+  overflow:hidden!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .seg>button{
+  flex:1 1 0!important;
+  min-width:0!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:4px!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:999px!important;
+  color:var(--dd-muted)!important;
+  font-family:inherit;
+  font-weight:900!important;
+  font-size:12px!important;
+  line-height:1.15!important;
+  padding:9px 6px!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  cursor:pointer;
+}
+html.art.drb.nx .app-shell:not(#v3root) .seg>button.on{
+  background:var(--dd-accent)!important;
+  color:var(--dd-on-accent)!important;
+  box-shadow:none!important;
+}
+
+/* Buttons. Primary = filled accent; .big = lobby CTA with shimmer sweep;
+   .ghost = dark outline button. */
+html.art.drb.nx .app-shell:not(#v3root) .btn{
+  background:var(--dd-accent)!important;
+  color:var(--dd-on-accent)!important;
+  border:2px solid var(--dd-ink)!important;
+  border-radius:16px!important;
+  box-shadow:var(--dd-hard)!important;
+  font-family:inherit;
+  font-weight:900!important;
+  font-size:15px!important;
+  padding:12px 16px!important;
+  cursor:pointer;
+  transition:transform .08s ease;
+}
+html.art.drb.nx .app-shell:not(#v3root) .btn:active{transform:translate(3px,3px);box-shadow:0 0 0 rgba(0,0,0,0)!important}
+html.art.drb.nx .app-shell:not(#v3root) .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+html.art.drb.nx .app-shell:not(#v3root) .btn.big{
+  position:relative!important;
+  overflow:hidden!important;
+  min-height:56px!important;
+  font-size:18px!important;
+  padding:15px 18px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .panel>.btn,
+html.art.drb.nx .app-shell:not(#v3root) .scin>.btn.big{width:100%!important;display:block!important;margin-top:10px}
+html.art.drb.nx .app-shell:not(#v3root) .btn.big::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.55) 46%,transparent 62%);
+  transform:translateX(-120%);
+  animation:dd-shimmer 4.8s ease-in-out infinite;
+}
+@keyframes dd-shimmer{
+  0%,62%{transform:translateX(-120%)}
+  100%{transform:translateX(120%)}
+}
+html.art.drb.nx .app-shell:not(#v3root) .btn.ghost{
+  background:var(--dd-card)!important;
+  color:var(--dd-text)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  box-shadow:none!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .btn.sm{font-size:12px!important;padding:7px 12px!important;min-height:0!important;border-radius:12px!important}
+html.art.drb.nx .app-shell:not(#v3root) .btn.link{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  color:var(--dd-accent)!important;
+  text-decoration:underline;
+}
+
+/* كذّاب الزهر lobby (mfl/ddl): no rules exist in ref.css/next.css, so these
+   are plain themed surfaces only — seat/stage positioning is left alone. */
+.ddl-heading{margin-bottom:10px}
+.ddl-meta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  color:var(--dd-muted);
+  font-size:13px;
+  font-weight:800;
+  margin:0 2px 10px;
+}
+.ddl-meta b{color:var(--dd-text)}
+.ddl-status{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:var(--dd-card2);
+  border:var(--dd-bw) solid var(--dd-line);
+  border-radius:999px;
+  color:var(--dd-text);
+  padding:4px 12px;
+  font-size:12px;
+  font-weight:900;
+  white-space:nowrap;
+}
+.ddl-status i{width:8px;height:8px;border-radius:50%;background:var(--dd-muted);flex:none}
+.ddl-status.is-ready{background:var(--dd-accent);border-color:var(--dd-ink);color:var(--dd-on-accent)}
+.ddl-status.is-ready i{background:var(--dd-ink)}
+.ddl-status.is-full{border-color:var(--dd-danger);color:var(--dd-danger)}
+.ddl-status.is-full i{background:var(--dd-danger)}
+.ddl-stage{
+  position:relative;
+  border:var(--dd-bw) solid var(--dd-line);
+  border-radius:var(--dd-radius);
+  box-shadow:var(--dd-glow);
+  overflow:hidden;
+  background:linear-gradient(155deg,var(--dd-card2),var(--dd-card));
+}
+.ddl-model{display:block;width:100%;height:auto}
+.mfl-code{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  background:linear-gradient(155deg,var(--dd-card2),var(--dd-card));
+  border:var(--dd-bw) solid var(--dd-line);
+  border-radius:var(--dd-radius);
+  box-shadow:var(--dd-glow);
+  padding:12px 16px;
+  color:var(--dd-text);
+  margin-top:10px;
+}
+.mfl-code small{display:block;color:var(--dd-muted);font-size:11.5px;font-weight:800}
+.mfl-code .code{font-family:var(--dd-mono);font-size:30px;font-weight:900;letter-spacing:.14em;direction:ltr}
+.mfl-code button,
+.mfl-config,
+.mfl-tools button,
+.mfl-picks button{
+  background:var(--dd-accent);
+  color:var(--dd-on-accent);
+  border:2px solid var(--dd-ink);
+  border-radius:999px;
+  box-shadow:var(--dd-hard);
+  font-family:inherit;
+  font-weight:900;
+  font-size:13px;
+  padding:9px 16px;
+  cursor:pointer;
+  transition:transform .08s ease;
+}
+.mfl-code button:active,
+.mfl-config:active,
+.mfl-tools button:active,
+.mfl-picks button:active{transform:translate(3px,3px);box-shadow:0 0 0 rgba(0,0,0,0)}
+.mfl-picks{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.mfl-picks button{background:var(--dd-card2);color:var(--dd-text);border:var(--dd-bw) solid var(--dd-line);box-shadow:none}
+.mfl-picks button[aria-pressed="true"]{background:var(--dd-accent);color:var(--dd-on-accent);border-color:var(--dd-ink)}
+.mfl-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mfl-tools button{background:var(--dd-card);color:var(--dd-text);border:var(--dd-bw) solid var(--dd-line);box-shadow:none}
+.mfl-config{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  width:100%;
+  border-radius:16px;
+  background:var(--dd-card2);
+  color:var(--dd-text);
+  border:var(--dd-bw) solid var(--dd-line);
+  box-shadow:none;
+  padding:13px 16px;
+  margin-top:10px;
+}
+.mfl-config b{color:var(--dd-accent)}
+.mfl-guestconfig,.mfl-note,.mfl-wait{color:var(--dd-muted);font-size:13px;font-weight:700;margin-top:10px}
+.mfl-start{
+  position:relative;
+  overflow:hidden;
+  width:100%;
+  min-height:56px;
+  margin-top:12px;
+  background:var(--dd-accent);
+  color:var(--dd-on-accent);
+  border:2px solid var(--dd-ink);
+  border-radius:16px;
+  box-shadow:var(--dd-hard);
+  font-family:inherit;
+  font-size:18px;
+  font-weight:900;
+  cursor:pointer;
+  transition:transform .08s ease;
+}
+.mfl-start:active{transform:translate(3px,3px);box-shadow:0 0 0 rgba(0,0,0,0)}
+.mfl-start:disabled{opacity:.45;cursor:not-allowed}
+.mfl-sheet{
+  background:linear-gradient(155deg,var(--dd-card2),var(--dd-card));
+  border:var(--dd-bw) solid var(--dd-line);
+  border-radius:var(--dd-radius);
+  color:var(--dd-text);
+  padding:16px;
+}
+.mfl-setting{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:8px 0;
+  font-weight:800;
+  font-size:13px;
+}
+.mfl-seat{color:var(--dd-text);font-weight:800;font-size:11px;text-align:center}
+.mfl-seat b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mfl-empty{color:var(--dd-muted)}
+
+/* ==========================================================================
+   3. In-game — question, options, timer, score pills, inputs, results
+   ========================================================================== */
+html.art.drb.nx .app-shell:not(#v3root) .qbox{
+  background:linear-gradient(155deg,var(--dd-card2),var(--dd-card))!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:var(--dd-radius)!important;
+  box-shadow:var(--dd-glow)!important;
+  padding:18px 16px!important;
+  color:var(--dd-text)!important;
+  font-weight:900!important;
+  font-size:clamp(18px,5.4vw,24px)!important;
+  line-height:1.4!important;
+  text-align:center!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .qbox.big{font-size:clamp(20px,6vw,28px)!important}
+
+html.art.drb.nx .app-shell:not(#v3root) .opts{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:9px!important;
+  margin-top:12px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .opt{
+  background:var(--dd-card2)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:16px!important;
+  box-shadow:none!important;
+  color:var(--dd-text)!important;
+  font-family:inherit;
+  font-weight:900!important;
+  font-size:15px!important;
+  line-height:1.4;
+  padding:14px 16px!important;
+  text-align:right!important;
+  cursor:pointer;
+  transition:transform .08s ease;
+}
+html.art.drb.nx .app-shell:not(#v3root) .opt small{
+  display:block;
+  font-size:11px;
+  font-weight:700;
+  color:var(--dd-muted);
+  margin-top:3px;
+}
+@media (hover:hover) and (pointer:fine){
+  html.art.drb.nx .app-shell:not(#v3root) button.opt:hover{transform:translateY(-2px)}
+}
+html.art.drb.nx .app-shell:not(#v3root) button.opt:active{transform:translate(3px,3px)}
+html.art.drb.nx .app-shell:not(#v3root) .opt:disabled{cursor:default;opacity:.75}
+/* Picked (waiting for reveal): accent-tinted, accent border. */
+html.art.drb.nx .app-shell:not(#v3root) .opt.picked{
+  background:var(--dd-card2)!important;
+  background:color-mix(in srgb,var(--dd-accent) 24%,var(--dd-card))!important;
+  border-color:var(--dd-accent)!important;
+  color:var(--dd-text)!important;
+  box-shadow:0 0 0 2px var(--dd-accent) inset!important;
+  opacity:1;
+}
+/* Right / wrong after reveal. */
+html.art.drb.nx .app-shell:not(#v3root) .opt.right{
+  background:var(--dd-accent)!important;
+  border-color:var(--dd-ink)!important;
+  color:var(--dd-on-accent)!important;
+  box-shadow:var(--dd-hard)!important;
+  opacity:1;
+}
+html.art.drb.nx .app-shell:not(#v3root) .opt.right small{color:rgba(11,20,5,.7)}
+html.art.drb.nx .app-shell:not(#v3root) .opt.wrong{
+  background:var(--dd-card)!important;
+  border-color:var(--dd-danger)!important;
+  color:var(--dd-danger)!important;
+  opacity:1;
+}
+html.art.drb.nx .app-shell:not(#v3root) .opt.gone{opacity:.35;text-decoration:line-through}
+
+/* Question meta chips (category · difficulty · round). */
+html.art.drb.nx .app-shell:not(#v3root) .qmeta{
+  display:flex!important;
+  align-items:center!important;
+  flex-wrap:wrap;
+  gap:6px!important;
+  color:var(--dd-muted)!important;
+  font-size:11.5px!important;
+  font-weight:800!important;
+  opacity:1!important;
+  margin:10px 0!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .qmeta>span,
+html.art.drb.nx .app-shell:not(#v3root) .qmeta>bdi{
+  display:inline-flex!important;
+  align-items:center;
+  gap:4px;
+  background:var(--dd-card2)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:999px!important;
+  color:var(--dd-text)!important;
+  font-size:11.5px!important;
+  font-weight:800!important;
+  padding:4px 11px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .qmeta .dp i{font-style:normal;color:var(--dd-accent);font-family:var(--dd-mono)}
+
+/* Timer bar. Width is driven by JS; no width transition (transform/opacity
+   only rule) — the fill itself is the accent. */
+html.art.drb.nx .app-shell:not(#v3root) .bar{
+  height:10px!important;
+  border-radius:999px!important;
+  background:var(--dd-deep)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  overflow:hidden!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .bar i{
+  display:block!important;
+  height:100%!important;
+  background:var(--dd-accent)!important;
+  border-radius:999px;
+}
+html.art.drb.nx .app-shell:not(#v3root) .bar i.low{background:var(--dd-danger)!important}
+
+/* Scoreboard pills. */
+html.art.drb.nx .app-shell:not(#v3root) .sb{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:0 0 10px;
+}
+html.art.drb.nx .app-shell:not(#v3root) .sb .sp{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  background:var(--dd-card2)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:999px!important;
+  box-shadow:none!important;
+  color:var(--dd-text)!important;
+  font-size:12.5px;
+  font-weight:800;
+  padding:6px 12px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .sb .sp .who{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  min-width:0;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+html.art.drb.nx .app-shell:not(#v3root) .sb .sp b{
+  font-family:var(--dd-mono);
+  font-weight:900;
+  font-size:14px;
+  color:var(--dd-accent);
+}
+html.art.drb.nx .app-shell:not(#v3root) .sb .sp.cur{
+  background:var(--dd-accent)!important;
+  border-color:var(--dd-ink)!important;
+  color:var(--dd-on-accent)!important;
+  box-shadow:var(--dd-hard)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .sb .sp.cur b{color:var(--dd-on-accent)}
+
+/* Dice-game player pills + card (also reused by أتوبيس). */
+html.art.drb.nx .app-shell:not(#v3root) .ldpills{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:0 0 10px;
+}
+html.art.drb.nx .app-shell:not(#v3root) .ldp{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:var(--dd-card2);
+  border:var(--dd-bw) solid var(--tc,var(--dd-line));
+  border-radius:999px;
+  color:var(--dd-text);
+  font-size:12.5px;
+  font-weight:800;
+  padding:6px 12px;
+}
+html.art.drb.nx .app-shell:not(#v3root) .ldp b{font-family:var(--dd-mono);font-weight:900;color:var(--dd-accent)}
+html.art.drb.nx .app-shell:not(#v3root) .ldcard{
+  background:linear-gradient(155deg,var(--dd-card2),var(--dd-card));
+  border:var(--dd-bw) solid var(--dd-line);
+  border-radius:var(--dd-radius);
+  box-shadow:var(--dd-glow);
+  color:var(--dd-text);
+  padding:16px;
+}
+
+/* Inputs. 16px font-size stops iOS Safari zooming on focus. */
+html.art.drb.nx .app-shell:not(#v3root) input[type="text"],
+html.art.drb.nx .app-shell:not(#v3root) input[type="email"],
+html.art.drb.nx .app-shell:not(#v3root) input[type="password"],
+html.art.drb.nx .app-shell:not(#v3root) input:not([type]),
+html.art.drb.nx .app-shell:not(#v3root) textarea,
+html.art.drb.nx .app-shell:not(#v3root) .mdin{
+  background:var(--dd-input)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:14px!important;
+  box-shadow:none!important;
+  color:var(--dd-text)!important;
+  font-family:inherit;
+  font-size:16px!important;
+  font-weight:700;
+  padding:12px 14px!important;
+  outline:none;
+}
+html.art.drb.nx .app-shell:not(#v3root) input:focus,
+html.art.drb.nx .app-shell:not(#v3root) textarea:focus,
+html.art.drb.nx .app-shell:not(#v3root) .mdin:focus{
+  border-color:var(--dd-accent)!important;
+  box-shadow:0 0 0 3px var(--dd-line)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) input::placeholder,
+html.art.drb.nx .app-shell:not(#v3root) textarea::placeholder{color:var(--dd-muted)}
+html.art.drb.nx .app-shell:not(#v3root) .code-box{
+  background:var(--dd-input)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:14px!important;
+  color:var(--dd-accent)!important;
+  font-family:var(--dd-mono);
+  font-size:20px!important;
+  font-weight:900;
+  text-align:center!important;
+}
+
+/* Rank rows + result banner. */
+html.art.drb.nx .app-shell:not(#v3root) .rank{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin:12px 0;
+}
+html.art.drb.nx .app-shell:not(#v3root) .rank .rk{
+  display:flex!important;
+  justify-content:space-between!important;
+  align-items:center!important;
+  gap:10px;
+  background:var(--dd-deep)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:14px!important;
+  box-shadow:none!important;
+  padding:10px 13px!important;
+  margin:0!important;
+  color:var(--dd-text)!important;
+  font-weight:800!important;
+  font-size:13.5px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .rank .rk:first-child{border-color:var(--dd-accent)!important}
+html.art.drb.nx .app-shell:not(#v3root) .rank .rk .who{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+html.art.drb.nx .app-shell:not(#v3root) .rank .rk b{color:var(--dd-accent);font-family:var(--dd-mono)}
+html.art.drb.nx .app-shell:not(#v3root) .res{
+  background:var(--dd-card2);
+  border:var(--dd-bw) solid var(--dd-line);
+  border-radius:16px;
+  color:var(--dd-text);
+  font-weight:900;
+  font-size:15px;
+  line-height:1.5;
+  text-align:center;
+  padding:13px 14px;
+  margin:12px 0;
+}
+html.art.drb.nx .app-shell:not(#v3root) .res.good{
+  background:var(--dd-accent);
+  border-color:var(--dd-ink);
+  color:var(--dd-on-accent);
+  box-shadow:var(--dd-hard);
+}
+html.art.drb.nx .app-shell:not(#v3root) .res.bad{
+  background:var(--dd-card);
+  border-color:var(--dd-danger);
+  color:var(--dd-danger);
+}
+html.art.drb.nx .app-shell:not(#v3root) .res.wait{
+  background:transparent;
+  border-style:dashed;
+  color:var(--dd-muted);
+  font-size:13.5px;
+}
+
+/* ==========================================================================
+   4. أتوبيس كومبليت — letter tile, category grid, gold ticket, stop button
+   (No .ab* rules exist in ref.css/next.css; plain selectors, no !important
+   except where the generic .btn/.mdin rules above would otherwise win.)
+   ========================================================================== */
+.abcard{padding:16px}
+.abtop{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.ablt{color:var(--dd-muted);font-size:12.5px;font-weight:900;white-space:nowrap}
+/* Glowing letter tile: ink surface, accent letter + halo. */
+.abbig{
+  display:inline-grid;
+  place-items:center;
+  min-width:66px;
+  height:66px;
+  padding:0 12px;
+  background:var(--dd-deep);
+  color:var(--dd-accent);
+  border:var(--dd-bw) solid var(--dd-line);
+  border-radius:16px;
+  box-shadow:0 0 24px var(--dd-line),inset 0 0 14px rgba(0,0,0,.55);
+  font-size:40px;
+  font-weight:900;
+  line-height:1;
+  flex:none;
+}
+.abrd{
+  margin-inline-start:auto;
+  text-align:end;
+  color:var(--dd-muted);
+  font-size:12px;
+  font-weight:800;
+  line-height:1.6;
+}
+.abrd b{font-family:var(--dd-mono);color:var(--dd-accent);font-size:15px}
+.abrd span{display:block}
+
+/* Category grid: two columns of answer cards. */
+.abrows{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:16px 0 4px;
+}
+.abrow{
+  position:relative;
+  background:var(--dd-card2);
+  border:var(--dd-bw) solid var(--dd-line);
+  border-radius:16px;
+  padding:11px 10px 10px;
+}
+.ablab{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  color:var(--dd-text);
+  font-size:13px;
+  font-weight:900;
+  margin-bottom:8px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.dd-cat-ic{
+  width:26px;
+  height:26px;
+  object-fit:contain;
+  flex:none;
+  pointer-events:none;
+}
+html.art.drb.nx .app-shell:not(#v3root) .abrow .abin{
+  width:100%;
+  box-sizing:border-box;
+  border-radius:11px!important;
+  padding:10px 11px!important;
+  font-size:16px!important; /* iOS zoom guard, same as §3 inputs */
+}
+
+/* Gold sticker tag on a category card, wiggling. */
+.dd-sticker{
+  position:absolute;
+  top:-10px;
+  inset-inline-start:10px;
+  z-index:2;
+  background:var(--dd-gold);
+  color:#0B1405;
+  border:2px solid #0B1405;
+  border-radius:8px;
+  box-shadow:2px 2px 0 rgba(0,0,0,.45);
+  padding:1px 9px;
+  font-size:11px;
+  font-weight:900;
+  transform:rotate(-6deg);
+  animation:dd-wiggle 3s ease-in-out infinite;
+  pointer-events:none;
+  white-space:nowrap;
+}
+@keyframes dd-wiggle{
+  0%,100%{transform:rotate(-6deg) translateY(0)}
+  50%{transform:rotate(-2deg) translateY(-2px)}
+}
+
+/* The ticket: gold, perforated stub at the inline-start edge.
+   Perforation = a column of radial-gradient dots + a dashed stub divider +
+   two punched notches (::before/::after circles in the card colour).
+   The dot column is positioned physically (right:) because the app is RTL
+   and background-position has no logical axis; the notches use logical
+   inset-inline-start. Stub width is fixed so the perforation lines up. */
+.dd-ticket{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  width:100%;
+  margin-top:14px;
+  padding:16px 18px;
+  background-color:var(--dd-gold);
+  background-image:radial-gradient(circle,rgba(11,20,5,.38) 1.6px,transparent 1.7px);
+  background-size:8px 13px;
+  background-repeat:repeat-y;
+  background-position:right 76px center;
+  color:#0B1405;
+  border:2px solid #0B1405;
+  border-radius:16px;
+  box-shadow:var(--dd-hard);
+  font-family:inherit;
+  font-size:23px;
+  font-weight:900;
+  text-align:center;
+  cursor:pointer;
+  overflow:visible;
+  transition:transform .08s ease;
+}
+.dd-ticket:active{transform:translate(3px,3px);box-shadow:0 0 0 rgba(0,0,0,0)}
+.dd-ticket::before,
+.dd-ticket::after{
+  content:"";
+  position:absolute;
+  inset-inline-start:67px;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:var(--dd-card);
+  border:2px solid #0B1405;
+  pointer-events:none;
+}
+.dd-ticket::before{top:-11px}
+.dd-ticket::after{bottom:-11px}
+.dd-ticket-stub{
+  flex:none;
+  width:58px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding-inline-end:14px;
+  border-inline-end:2px dashed rgba(11,20,5,.55);
+}
+.dd-ticket-bus{width:46px;height:46px;object-fit:contain;pointer-events:none}
+.dd-ticket>span:last-child{flex:1}
+
+/* Dark stop button under the ticket (host only). */
+html.art.drb.nx .app-shell:not(#v3root) .btn.ghost.abb.dd-stop,
+.dd-stop{
+  width:100%;
+  margin-top:12px;
+  background:var(--dd-deep)!important;
+  color:var(--dd-text)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  box-shadow:none!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .abb{width:100%}
+html.art.drb.nx .app-shell:not(#v3root) .btn.big.abb{margin-top:14px}
+
+/* أتوبيس results: per-category answer lines + host marking buttons. */
+.abhint{color:var(--dd-muted);font-size:12.5px;font-weight:700;margin:12px 0 4px;text-align:center}
+.abscore{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.abline{
+  background:var(--dd-card2);
+  border:var(--dd-bw) solid var(--dd-line);
+  border-radius:16px;
+  padding:11px 13px;
+}
+.abh{color:var(--dd-accent);font-size:13px;font-weight:900;margin-bottom:6px}
+.abans{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:5px 0;
+  color:var(--dd-text);
+  font-size:14px;
+  font-weight:800;
+}
+.abans.rej{opacity:.5}
+.abans .dim{color:var(--dd-muted)}
+.abans small{color:var(--dd-muted);font-size:11px;font-weight:700}
+.abwarn{
+  display:inline-grid;
+  place-items:center;
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  background:var(--dd-danger);
+  color:#0B1405;
+  font-size:11px;
+  font-weight:900;
+  flex:none;
+}
+.abans .pts{font-family:var(--dd-mono);font-weight:900;margin-inline-start:auto}
+.abans .pts.p10{color:var(--dd-accent)}
+.abans .pts.p5{color:var(--dd-accent2)}
+.abans .pts.p0{color:var(--dd-danger)}
+.abans .pts.pwait{color:var(--dd-muted)}
+.abmk{display:inline-flex;gap:5px}
+.abmkb{
+  min-width:34px;
+  padding:5px 8px;
+  background:var(--dd-deep);
+  border:var(--dd-bw) solid var(--dd-line);
+  border-radius:9px;
+  color:var(--dd-text);
+  font-family:var(--dd-mono);
+  font-size:12.5px;
+  font-weight:900;
+  cursor:pointer;
+}
+.abmkb.on{background:var(--dd-accent);border-color:var(--dd-ink);color:var(--dd-on-accent)}
+.abmkb.no.on{background:var(--dd-danger);border-color:var(--dd-ink);color:#0B1405}
+.abtot{margin-top:14px}
+
+/* ==========================================================================
+   5. Shell & animation — page, tickers, sparkles, home hero, stickers
+   ========================================================================== */
+body{background:var(--dd-bg);color:var(--dd-text)}
+html.art.drb.nx .app-shell:not(#v3root){
+  background:
+    radial-gradient(120% 340px at 50% -60px,var(--dd-line),transparent 62%),
+    var(--dd-bg)!important;
+  color:var(--dd-text)!important;
+}
+/* Tickers keep their existing scroll animation untouched — this layer only
+   re-colours the bands. Do not set `animation` on the tracks here. */
+html.art.drb.nx .app-shell:not(#v3root)>.ticker-wrap{
+  background:var(--dd-accent)!important;
+  color:var(--dd-on-accent)!important;
+  border-bottom:2px solid var(--dd-ink);
+}
+html.art.drb.nx .app-shell:not(#v3root)>.ticker-wrap .ticker-track,
+html.art.drb.nx .app-shell:not(#v3root)>.ticker-wrap .ticker-track span{color:var(--dd-on-accent)!important}
+html.art.drb.nx .app-shell:not(#v3root)>.ticker-bottom{
+  background:var(--dd-deep)!important;
+  color:var(--dd-accent)!important;
+  border-top:var(--dd-bw) solid var(--dd-line);
+  border-bottom:var(--dd-bw) solid var(--dd-line);
+}
+html.art.drb.nx .app-shell:not(#v3root) .ticker-track,
+html.art.drb.nx .app-shell:not(#v3root) .ticker-track-rev{will-change:transform}
+
+/* Background sparkles: float + twinkle (transform/opacity only).
+   ref.css hides them at ≤700px; that rule is intentionally left in force. */
+html.art.drb.nx .app-shell:not(#v3root) .bg-sparkles{pointer-events:none}
+html.art.drb.nx .app-shell:not(#v3root) .bg-spark{
+  color:var(--dd-accent);
+  animation:dd-float 7s ease-in-out infinite;
+}
+.dd-spark{
+  position:absolute;
+  color:var(--dd-accent);
+  opacity:.5;
+  pointer-events:none;
+  animation:dd-float 7s ease-in-out infinite;
+}
+@keyframes dd-float{
+  0%,100%{transform:translateY(0) rotate(0) scale(1);opacity:.25}
+  50%{transform:translateY(-18px) rotate(16deg) scale(1.2);opacity:.75}
+}
+.dd-twinkle{animation:dd-twinkle 2.2s ease-in-out infinite}
+@keyframes dd-twinkle{
+  0%,100%{transform:scale(1);opacity:.35}
+  50%{transform:scale(1.25);opacity:.9}
+}
+
+/* Home hero. */
+html.art.drb.nx .app-shell:not(#v3root) .home-hero{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(155deg,var(--dd-card2),var(--dd-card))!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:var(--dd-radius)!important;
+  box-shadow:var(--dd-glow)!important;
+  color:var(--dd-text)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .home-greet{color:var(--dd-accent)!important}
+html.art.drb.nx .app-shell:not(#v3root) .home-title{color:var(--dd-text)!important}
+html.art.drb.nx .app-shell:not(#v3root) .home-title span{color:var(--dd-accent)!important}
+html.art.drb.nx .app-shell:not(#v3root) .hero-aura{
+  opacity:.35;
+  pointer-events:none;
+  animation:dd-radar-spin 30s linear infinite;
+}
+
+/* Stickers: gold is allowed here. .dark/.alt keep their contrast roles. */
+html.art.drb.nx .app-shell:not(#v3root) .sticker{
+  display:inline-block;
+  background:var(--dd-gold)!important;
+  color:#0B1405!important;
+  border:2px solid #0B1405;
+  border-radius:9px;
+  box-shadow:2px 2px 0 rgba(0,0,0,.45);
+  padding:2px 10px;
+  font-weight:900;
+  transform:rotate(-3deg);
+}
+html.art.drb.nx .app-shell:not(#v3root) .sticker.dark{
+  background:var(--dd-deep)!important;
+  color:var(--dd-accent)!important;
+  border-color:var(--dd-line);
+}
+html.art.drb.nx .app-shell:not(#v3root) .sticker.alt{
+  background:var(--dd-accent)!important;
+  color:var(--dd-on-accent)!important;
+  border-color:var(--dd-ink);
+}
+html.art.drb.nx .app-shell:not(#v3root) .orbit-sticker{animation:dd-wiggle 3.1s ease-in-out infinite}
+html.art.drb.nx .app-shell:not(#v3root) .orbit-sticker.delay{animation-delay:1.4s}
+
+/* Shimmer sweep utility (full-width picker card, primary buttons). */
+html.art.drb.nx .app-shell:not(#v3root) .shimmer-fx{position:relative!important;overflow:hidden!important}
+html.art.drb.nx .app-shell:not(#v3root) .shimmer-fx::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.45) 46%,transparent 62%);
+  transform:translateX(-120%);
+  animation:dd-shimmer 4.8s ease-in-out infinite;
+}
+
+/* Confetti-ready pieces (JS sets left/--dx/--rot/--dur inline).
+   .px-confetti/.px-burst already exist in ref.css; only their border is
+   re-tinted here so the existing fall/burst animations keep running. */
+.dd-confetti{
+  position:fixed;
+  top:-14px;
+  width:10px;
+  height:10px;
+  border:2px solid var(--dd-ink);
+  background:var(--dd-accent);
+  pointer-events:none;
+  z-index:140;
+  animation:dd-confetti-fall var(--dur,1.3s) cubic-bezier(.25,.46,.45,.94) forwards;
+}
+.dd-confetti:nth-child(3n){background:var(--dd-text)}
+.dd-confetti:nth-child(3n+1){background:var(--dd-accent2)}
+.dd-confetti:nth-child(4n){border-radius:50%}
+@keyframes dd-confetti-fall{
+  to{transform:translate(var(--dx,0px),105vh) rotate(var(--rot,360deg));opacity:.15}
+}
+.px-confetti,.px-burst{border-color:var(--dd-ink)}
+
+/* Visible keyboard focus, themed. */
+html.art.drb.nx .app-shell:not(#v3root) button:focus-visible,
+html.art.drb.nx .app-shell:not(#v3root) a:focus-visible,
+html.art.drb.nx .app-shell:not(#v3root) [role="button"]:focus-visible{
+  outline:3px solid var(--dd-accent);
+  outline-offset:2px;
+}
+
+/* ==========================================================================
+   6. Motion safety — .motion-off toggle + prefers-reduced-motion
+   Kills every animation/transition (tickers included, as before) and makes
+   sure pop-in elements rest fully visible.
+   ========================================================================== */
+.motion-off *,
+.motion-off *::before,
+.motion-off *::after{
+  animation:none!important;
+  transition:none!important;
+}
+.motion-off .game-card,
+.motion-off .dd-pop{opacity:1!important;transform:none!important}
+@media (prefers-reduced-motion:reduce){
+  *,
+  *::before,
+  *::after{
+    animation:none!important;
+    transition:none!important;
+  }
+  .game-card,
+  .dd-pop{opacity:1!important;transform:none!important}
+}
+
+/* ==========================================================================
+   7. Light theme — cream page, white cards, 2px ink borders, hard shadows
+   Most of this falls out of the --dd-* variables in §0 (white --dd-card,
+   ink --dd-line, 2px --dd-bw, hard-shadow --dd-glow). The rules below fix
+   the places where a dark-theme assumption is baked into a value above:
+   translucent black fills, white shimmer, notch colour, muted-on-accent.
+   ========================================================================== */
+html[data-theme="light"] body{background:#F4FBE6;color:#0B1405}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root){
+  background:
+    radial-gradient(120% 340px at 50% -60px,rgba(143,215,40,.35),transparent 62%),
+    #F4FBE6!important;
+  color:#0B1405!important;
+}
+/* Picker */
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .game-card{
+  background:#FFFFFF!important;
+  border:2px solid #0B1405!important;
+  box-shadow:4px 4px 0 #0B1405!important;
+  color:#0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .game-card.lime-card{
+  background:linear-gradient(155deg,#A6F03B,#8FD728)!important;
+  box-shadow:4px 4px 0 #0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .card-title{color:#0B1405!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .card-desc{color:rgba(11,20,5,.62)!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .game-card.full-width .card-title{color:#3D5F1A!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .player-badge{
+  background:#F4FBE6!important;
+  border-color:#0B1405!important;
+  color:#0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .section-title{color:#0B1405!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .section-title span{color:#4A7C0E!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .section-sub{color:rgba(11,20,5,.62)!important}
+/* Lobby hero + room + panel + players + settings */
+html[data-theme="light"] .dd-hero{
+  background:#FFFFFF;
+  border:2px solid #0B1405;
+  box-shadow:4px 4px 0 #0B1405;
+  color:#0B1405;
+}
+html[data-theme="light"] .dd-hero.filled{
+  background:linear-gradient(155deg,#A6F03B,#8FD728);
+  box-shadow:4px 4px 0 #0B1405;
+}
+html[data-theme="light"] .dd-hero .desc{color:rgba(11,20,5,.62)}
+html[data-theme="light"] .dd-hero.filled .desc{color:rgba(11,20,5,.72)}
+html[data-theme="light"] .dd-chip{background:#0B1405;color:#A6F03B;border-color:#0B1405}
+html[data-theme="light"] .dd-range{color:rgba(11,20,5,.62);border-color:#0B1405}
+html[data-theme="light"] .dd-radar,
+html[data-theme="light"] .dd-radar::before{border-color:rgba(11,20,5,.3)}
+html[data-theme="light"] .dd-radar::after{border-color:rgba(74,124,14,.55)}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .roomc,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .panel,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .ldcard,
+html[data-theme="light"] .mfl-code,
+html[data-theme="light"] .ddl-stage,
+html[data-theme="light"] .mfl-sheet{
+  background:#FFFFFF!important;
+  border:2px solid #0B1405!important;
+  box-shadow:4px 4px 0 #0B1405!important;
+  color:#0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .rc-code,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .roomc .code{color:#0B1405!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .rbb{
+  background:#F7FDEE!important;
+  border:2px solid #0B1405!important;
+  color:#0B1405!important;
+  box-shadow:3px 3px 0 #0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .rbb.lime{background:#8FD728!important;color:#0B1405!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .pl,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .srow,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .rank .rk{
+  background:#F7FDEE!important;
+  border:2px solid #0B1405!important;
+  color:#0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .pl b,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .srow .lb{color:#0B1405!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .chip{
+  background:#FFFFFF!important;
+  border:2px solid #0B1405!important;
+  color:#0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .chip.on{background:#8FD728!important;color:#0B1405!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .seg{
+  background:#F4FBE6!important;
+  border:2px solid #0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .seg>button{color:rgba(11,20,5,.62)!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .seg>button.on{background:#8FD728!important;color:#0B1405!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .btn{
+  background:#8FD728!important;
+  color:#0B1405!important;
+  box-shadow:3px 3px 0 #0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .btn.ghost{
+  background:#FFFFFF!important;
+  border:2px solid #0B1405!important;
+  color:#0B1405!important;
+  box-shadow:3px 3px 0 #0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .warn{
+  background:#F7FDEE!important;
+  border-color:#0B1405!important;
+  color:rgba(11,20,5,.7)!important;
+}
+/* In-game */
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .qbox{
+  background:#FFFFFF!important;
+  border:2px solid #0B1405!important;
+  box-shadow:4px 4px 0 #0B1405!important;
+  color:#0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .opt{
+  background:#FFFFFF!important;
+  border:2px solid #0B1405!important;
+  box-shadow:3px 3px 0 #0B1405!important;
+  color:#0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .opt.picked{
+  background:#EAFED6!important;
+  border-color:#0B1405!important;
+  box-shadow:0 0 0 2px #4A7C0E inset,3px 3px 0 #0B1405!important;
+  color:#0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .opt.right{
+  background:#8FD728!important;
+  color:#0B1405!important;
+  box-shadow:3px 3px 0 #0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .opt.wrong{
+  background:#FFFFFF!important;
+  border-color:#D64533!important;
+  color:#D64533!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .qmeta>span,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .qmeta>bdi,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .sb .sp,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .ldp{
+  background:#FFFFFF!important;
+  border:2px solid #0B1405!important;
+  color:#0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .sb .sp b,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .ldp b{color:#4A7C0E}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .sb .sp.cur{
+  background:#8FD728!important;
+  color:#0B1405!important;
+  box-shadow:3px 3px 0 #0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .sb .sp.cur b{color:#0B1405}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .bar{
+  background:#FFFFFF!important;
+  border:2px solid #0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .bar i{background:#8FD728!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) input[type="text"],
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) input[type="email"],
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) input[type="password"],
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) input:not([type]),
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) textarea,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .mdin{
+  background:#FFFFFF!important;
+  border:2px solid #0B1405!important;
+  color:#0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .res{
+  background:#FFFFFF;
+  border:2px solid #0B1405;
+  color:#0B1405;
+  box-shadow:3px 3px 0 #0B1405;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .res.good{background:#8FD728;color:#0B1405}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .res.bad{border-color:#D64533;color:#D64533}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .res.wait{background:transparent;box-shadow:none;color:rgba(11,20,5,.62)}
+/* أتوبيس */
+html[data-theme="light"] .abrow,
+html[data-theme="light"] .abline{
+  background:#F7FDEE;
+  border:2px solid #0B1405;
+}
+html[data-theme="light"] .ablab,
+html[data-theme="light"] .abans{color:#0B1405}
+html[data-theme="light"] .abh{color:#4A7C0E}
+html[data-theme="light"] .abbig{
+  background:#0B1405;
+  color:#A6F03B;
+  border:2px solid #0B1405;
+  box-shadow:4px 4px 0 rgba(11,20,5,.35);
+}
+html[data-theme="light"] .abrd b{color:#4A7C0E}
+html[data-theme="light"] .dd-ticket{box-shadow:4px 4px 0 #0B1405}
+html[data-theme="light"] .dd-ticket::before,
+html[data-theme="light"] .dd-ticket::after{background:#FFFFFF}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .btn.ghost.abb.dd-stop,
+html[data-theme="light"] .dd-stop{
+  background:#0B1405!important;
+  color:#EAFED6!important;
+  border-color:#0B1405!important;
+  box-shadow:3px 3px 0 rgba(11,20,5,.35)!important;
+}
+html[data-theme="light"] .abmkb{background:#FFFFFF;border:2px solid #0B1405;color:#0B1405}
+html[data-theme="light"] .abmkb.on{background:#8FD728;color:#0B1405}
+/* Shell */
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root)>.ticker-wrap{
+  background:#8FD728!important;
+  color:#0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root)>.ticker-bottom{
+  background:#0B1405!important;
+  color:#A6F03B!important;
+  border-color:#0B1405;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .home-hero{
+  background:#FFFFFF!important;
+  border:2px solid #0B1405!important;
+  box-shadow:4px 4px 0 #0B1405!important;
+  color:#0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .home-title{color:#0B1405!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .home-title span,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .home-greet{color:#4A7C0E!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .sticker.dark{
+  background:#0B1405!important;
+  color:#A6F03B!important;
+  border-color:#0B1405;
+}
+html[data-theme="light"] .ddl-status{background:#FFFFFF;border:2px solid #0B1405;color:#0B1405}
+html[data-theme="light"] .ddl-status.is-ready{background:#8FD728;color:#0B1405}
+html[data-theme="light"] .mfl-picks button,
+html[data-theme="light"] .mfl-tools button,
+html[data-theme="light"] .mfl-config{
+  background:#FFFFFF;
+  border:2px solid #0B1405;
+  color:#0B1405;
+  box-shadow:3px 3px 0 #0B1405;
+}
+html[data-theme="light"] .mfl-picks button[aria-pressed="true"]{background:#8FD728;color:#0B1405}
+html[data-theme="light"] .mfl-start{background:#8FD728;color:#0B1405;box-shadow:3px 3px 0 #0B1405}
