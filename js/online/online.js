@@ -1703,17 +1703,17 @@ function view0(){
   if(S.mode==='rk')return rkView(host);
   const q=S.q,cat=(CATS[q.c]||'').replace(/^[^\p{L}\p{N}]+/u,'');
   const _pills=S.pl.map(p=>`<div class="mc mpl ${p.i===ME.id?'mme mac':''}">${avh(p.a||'')}<span>${esc(p.n)}<b>${p.s|0}</b></span></div>`).join('');
-  const meta=`<div class="mrow">${_pills}</div><div class="mrow"><div class="mc mac" style="flex:0 0 104px;white-space:nowrap;font-size:15px">⏱ <b id="art-time-value">—</b> ث</div><div class="mc">السؤال ${mfLobbyNum(S.r+1)} من ${mfLobbyNum(S.n)}</div></div><div class="mc" style="padding:14px 10px"><span class="ms" style="top:-11px;right:28%">${esc(cat)}</span><div style="font-size:21px;line-height:1.45">${esc(q.t)}</div><span class="msp" style="top:-12px;left:6px">✦</span></div>`;
+  const meta=`<div class="mrow">${_pills}</div><div class="mrow"><div class="mc mac" style="flex:0 0 100px">⏱ <b id="art-time-value">—</b> ث</div><div class="mc">السؤال ${mfLobbyNum(S.r+1)} من ${mfLobbyNum(S.n)}</div></div><div class="mc" style="padding:15px 12px"><span class="ms" style="top:-12px;right:30%">${esc(cat)}</span><div style="font-size:23px;line-height:1.5">${esc(q.t)}</div><span class="msp" style="top:-12px;left:6px">✦</span></div>`;
   const bar=(S.ph==='rv')?'':`<div class="bar" style="display:none"><i id="obar"></i></div>`;
   let body='';
   if(S.ph==='q'){
     const my0=myIndex(),hm=my0>=0?(S.pl[my0].h||0):0,hd=mine.hide||[],U=mine.used||{};
-    const CLS=['mq1','mq2','mq3','mq4'];
-    const opts=S.o.map((o,k)=>`<button class="mc ${CLS[k%4]}" data-o="ans" data-k="${k}" ${mine.k!==undefined||hd.includes(k)?'disabled':''} style="min-height:74px;font-size:28px;font-weight:900;${hd.includes(k)?'opacity:.22':''}${mine.k===k?';box-shadow:0 0 0 4px var(--ac),'+'var(--sh)':''}">${esc(o)}</button>`).join('');
-    const hbtn=(v,ic,lab,ok)=>`<button data-o="help" data-v="${v}" ${ok?'':'disabled'} style="min-height:38px;font-size:12.5px;padding:2px 4px;${ok?'':'opacity:.4'}">${ic} ${lab}</button>`;
-    const hrow=`<div class="mrow" style="gap:6px">${hbtn('f','✂️','50/50',(hm&1)&&!U.f)}${hbtn('s','⏭','تخطي',(hm&2)&&!U.s)}${hbtn('x','🔥','×2',(hm&4)&&!U.x)}</div>`;
-    const strip=`<div style="height:44px"><span class="ms" style="right:8px;top:4px">مولّع 🔥</span><span class="ms mg" style="left:16px;top:2px">GG!</span><span class="ms mp" style="right:42%;top:12px">يا لهوي!</span></div>`;
-    body=`<div class="mg2">${opts}</div>${mine.k!==undefined?'<div class="mc md" style="font-size:12px">اتسجلت إجابتك، مستني الباقي…</div>':hrow}${mine.k!==undefined?hrow:''}${mine.k===undefined?'<button data-o="idk" style="min-height:38px;font-size:12.5px">🤷 مش عارف</button>':''}${strip}`;
+    const CLS=['mg','mb','my','mp'];
+    const opts=S.o.map((o,k)=>`<button class="${CLS[k%4]}" data-o="ans" data-k="${k}" ${mine.k!==undefined||hd.includes(k)?'disabled':''} style="height:76px;font-size:30px;${hd.includes(k)?'opacity:.22':''}${mine.k===k?';outline:4px solid var(--ac)':''}">${esc(o)}</button>`).join('');
+    const hbtn=(v,ic,lab,ok)=>`<button data-o="help" data-v="${v}" ${ok?'':'disabled'} style="min-height:40px;font-size:15px;${ok?'':'opacity:.4'}">${ic} ${lab}</button>`;
+    const hrow=`<div class="mrow">${hbtn('f','✂️','50/50',(hm&1)&&!U.f)}${hbtn('s','⏭','تخطي',(hm&2)&&!U.s)}${hbtn('x','🔥','×2',(hm&4)&&!U.x)}</div>`;
+    const strip=`<div style="height:40px"><span class="ms" style="right:8px;top:4px">مولّع 🔥</span><span class="ms mg" style="left:20px;top:4px">GG!</span><span class="ms mp" style="right:40%;top:14px">يا لهوي!</span></div>`;
+    body=`<div class="mg2" style="gap:10px">${opts}</div>${mine.k!==undefined?'<div class="mc md" style="font-size:13px">اتسجلت إجابتك، مستني الباقي…</div>':hrow}${mine.k===undefined?'<button data-o="idk" style="min-height:40px;font-size:15px">🤷 مش عارف</button>':''}${strip}`;
   }else if(S.ph==='wr'){
     body=`${qbox(q.t)}${mine.fk?`<div class="res wait">إجابتك المضروبة: <b>${esc(mine.fk)}</b><br>مستني الباقي...</div>`:`<div class="panel center"><p>اكتب إجابة مزيفة مقنعة. الباقي هيشوفوها وسط الإجابة الصح.</p><div class="ans"><input id="ofake" maxlength="40" placeholder="إجابتك المضروبة" autocomplete="off"><button class="btn" data-o="fake">ابعت</button></div><div class="warn">${mine.rej?'دي قريبة أوي من الإجابة الصح أو فاضية. اكتب حاجة تانية.':''}</div></div>`}`;
   }else if(S.ph==='vt'){

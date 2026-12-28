@@ -4,29 +4,29 @@
 
 #ddmk{
   font-family:"Alexandria","Cairo",system-ui,"Noto Color Emoji",sans-serif;
-  /* every surface is one of the three palettes: no white panels anywhere */
-  --out:var(--mint);--bg:var(--forest);--dot:rgba(255,255,255,.07);--txt:var(--mint);
-  --card:color-mix(in srgb,var(--forest) 58%,#000);
-  --ac:var(--lime);--deep:var(--olive);--light:var(--mint);
-  --sh:0 5px 0 rgba(0,0,0,.65);
-  display:flex;flex-direction:column;gap:7px;padding:7px;flex:1 1 auto;min-height:0;
+  /* his file's palette, bound to our three themes:
+     --out page, --bg ground, --card his cream card, --ac accent, --deep deep card.
+     The only substitution: his #fff (sticker border) becomes the theme's cream. */
+  --out:var(--ink);--bg:var(--forest);--dot:rgba(255,255,255,.07);--txt:var(--mint);
+  --card:var(--mint);--ac:var(--lime);--deep:var(--olive);
+  --sh:0 5px 0 var(--ink);
+  display:flex;flex-direction:column;gap:13px;padding:13px;flex:1 1 auto;min-height:0;
   background:radial-gradient(var(--dot) 1px,transparent 1.5px) 0 0/9px 9px,var(--bg);
   color:var(--txt);overflow-y:auto;overflow-x:hidden
 }
 #ddmk *{box-sizing:border-box;margin:0;padding:0;font-family:inherit}
-#ddmk .mc,.mk button,#ddmk input{background:var(--card);color:var(--txt);border:3px solid var(--out);border-radius:16px;box-shadow:var(--sh)}
-#ddmk .mc{padding:5px;text-align:center!important;font-weight:800;position:relative;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important}
+#ddmk .mc,.mk button,#ddmk input{background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:var(--sh)}
+#ddmk .mc{padding:10px;text-align:center!important;font-weight:800;position:relative;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important}
 #ddmk button{font-weight:900;font-size:17px;min-height:46px;padding:4px 12px;cursor:pointer;transition:.08s}
 #ddmk button:active{translate:0 5px;box-shadow:none}
-#ddmk input{width:100%;min-width:0;height:46px;text-align:center;font-weight:800;font-size:15px;box-shadow:inset 0 3px 0 rgba(0,0,0,.35)}
-#ddmk input::placeholder{color:color-mix(in srgb,var(--mint) 55%,transparent)}
+#ddmk input{width:100%;min-width:0;height:46px;text-align:center;font-weight:800;font-size:15px;box-shadow:inset 0 3px 0 rgba(0,0,0,.13)}
 #ddmk .mac{background:var(--ac);color:var(--ink);flex-direction:row!important;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
-#ddmk .my{background:#ffd23f;color:var(--ink)}
-#ddmk .mg{background:var(--green);color:var(--ink)}
-#ddmk .mp{background:#ff9ec4;color:var(--ink)}
-#ddmk .mb{background:var(--lime);color:var(--ink)}
-#ddmk .mr{background:#ff6b5e;color:var(--ink)}
-#ddmk .md{background:var(--deep);color:var(--light)}
+#ddmk .my{background:#ffd23f;color:#1c1206}
+#ddmk .mg{background:#8cf07a;color:#1c1206}
+#ddmk .mp{background:#ff9ec4;color:#1c1206}
+#ddmk .mb{background:#7fe3f0;color:#1c1206}
+#ddmk .mr{background:#ff6b5e;color:#1c1206}
+#ddmk .md{background:var(--deep);color:var(--mint)}
 #ddmk .mrow{display:flex!important;flex-direction:row!important;gap:8px;align-items:stretch}
 #ddmk .mrow>*{flex:1;min-width:0}
 #ddmk .mg2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
@@ -46,7 +46,7 @@
 #ddmk .mrw .pt{background:var(--ac);color:var(--ink);border:2px solid var(--out);border-radius:8px;padding:0 6px;font-size:12px;font-variant-numeric:tabular-nums}
 #ddmk .mrw.best{background:color-mix(in srgb,var(--ac) 26%,transparent);box-shadow:inset 0 0 0 2px var(--ac)}
 #ddmk .mme{box-shadow:0 0 0 3px #ffd23f,0 0 18px #ffd23f}
-#ddmk .ms{position:absolute;z-index:5;font-size:13px;background:#ffd23f;color:#160904;border:3px solid var(--mint);border-radius:10px;padding:1px 7px;font-weight:900;font-size:13px;box-shadow:0 0 0 2px var(--ink),0 5px 8px rgba(0,0,0,.3);animation:mkwig 1.2s ease-in-out infinite alternate;pointer-events:none;white-space:nowrap}
+#ddmk .ms{position:absolute;z-index:5;font-size:15px;background:#ffd23f;color:#1c1206;border:3px solid var(--mint);border-radius:10px;padding:1px 7px;font-weight:900;font-size:13px;box-shadow:0 0 0 2px var(--ink),0 5px 8px rgba(0,0,0,.3);animation:mkwig 1.2s ease-in-out infinite alternate;pointer-events:none;white-space:nowrap}
 #ddmk .msp{position:absolute;color:#ffc42e;font-size:20px;text-shadow:0 0 8px #ffc42e;animation:mktw .9s ease-in-out infinite alternate;pointer-events:none;line-height:1}
 #ddmk>*{animation:mkpop .45s cubic-bezier(.2,1.6,.4,1) both;position:relative}
 #ddmk>:nth-child(2){animation-delay:.07s}
@@ -82,7 +82,7 @@ html.nm #ddmk *,html[data-motion="off"] #ddmk *{animation:none!important}
 #ddmk .hbw .btn{min-height:36px;font-size:12px;background:var(--card);color:var(--txt);border:3px solid var(--out);border-radius:12px;box-shadow:var(--sh)}
 #ddmk .ans{display:flex;gap:6px}
 /* answer tiles keep four distinct game colours in every theme (they encode the answer, not the theme) */
-#ddmk .mq1{background:#a6f03b;color:#0b1405}
-#ddmk .mq2{background:#38bdf8;color:#04121e}
+#ddmk .mq1{background:#8cf07a;color:#1c1206}
+#ddmk .mq2{background:#7fe3f0;color:#1c1206}
 #ddmk .mq3{background:#ffd23f;color:#1c1206}
-#ddmk .mq4{background:#ff9ec4;color:#20060f}
+#ddmk .mq4{background:#ff9ec4;color:#1c1206}
