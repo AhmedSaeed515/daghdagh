@@ -2121,7 +2121,7 @@ document.addEventListener('click',e=>{
     case 'idk':return doIdk();
     case 'vote':return doVote(+t.dataset.k);
     case 'fake':return doFake();
-    case 'copycode':{const sm=document.querySelector('.roomc .rc-label')||document.querySelector('.roomc small');const done=()=>{if(window.ddToast)ddToast('اتنسخ كود الغرفة','success');if(!sm)return;const t=sm.textContent;sm.textContent='اتنسخ';setTimeout(()=>{sm.textContent=t},1300)};if(navigator.clipboard)navigator.clipboard.writeText(S.code).then(done).catch(done);else prompt('الكود',S.code);return;}
+    case 'copycode':{const sm=document.querySelector('.roomc .rc-label')||document.querySelector('.roomc small');const done=()=>{if(window.ddToast)ddToast('اتنسخ كود الغرفة','success');const bt=t.querySelector('b')||t;const ot=bt.textContent;bt.textContent='اتنسخ ✓';setTimeout(()=>{bt.textContent=ot},1300);if(sm){const lt=sm.textContent;sm.textContent='اتنسخ';setTimeout(()=>{sm.textContent=lt},1300)}};if(navigator.clipboard)navigator.clipboard.writeText(S.code).then(done).catch(done);else prompt('الكود',S.code);return;}
     case 'tvlink':{const u=location.origin+location.pathname+'?tv='+S.code;if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>warn('اتنسخ لينك شاشة التلفزيون. افتحه على الشاشة.')).catch(()=>prompt('افتح اللينك ده على التلفزيون',u));else prompt('افتح اللينك ده على التلفزيون',u);return;}
     case 'qrs':{const el=document.getElementById('qrg');qrSend(el?el.value:'');return;}
     case 'qrn':if(H&&H.ph==='qr')qrNext();return;
@@ -2186,7 +2186,7 @@ document.addEventListener('click',e=>{
     case 'hend':if(H&&H.ph!=='lobby'&&H.ph!=='fin'){H.ph='fin';H.ends=0;hostBroadcast();}return;
     case 'qr':qrOn=!qrOn;return view();
     case 'tosettings':{const e=document.getElementById('rsettings');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});return;}
-    case 'mp':{H.cfg.maxP=Math.max(H.cfg.mode==='ld'?Math.max(2,H.players.length):2,Math.min(H.cfg.mode==='ld'?LDMAX:H.cfg.crowd?20:16,H.cfg.maxP+(+v)));const _s=t&&t.closest?t.closest('.stepper'):null;const _b=_s?_s.querySelector('b'):null;if(_b)_b.textContent=H.cfg.maxP;return hostBroadcast()}
+    case 'mp':{H.cfg.maxP=Math.max(H.cfg.mode==='ld'?Math.max(2,H.players.length):2,Math.min(H.cfg.mode==='ld'?LDMAX:(H.cfg.mode==='classic'||H.cfg.mode==='ab')?(H.cfg.crowd?20:16):8,H.cfg.maxP+(+v)));const _s=t&&t.closest?t.closest('.stepper'):null;const _b=_s?_s.querySelector('b'):null;if(_b)_b.textContent=H.cfg.maxP;return hostBroadcast()}
     case 'appr':H.cfg.appr=v==='1';return hostBroadcast();
     case 'cats':return X.catsBrowser({get:()=>H.cfg.cats,set:c=>{H.cfg.cats=c;try{localStorage.setItem('lo3ba_cats',JSON.stringify(c))}catch(e){}},onDone:()=>hostBroadcast()});
     case 'hp':{hpOpen=true;view();const c=document.querySelector('#hpp [data-o="hp0"]');if(c)c.focus();return;}

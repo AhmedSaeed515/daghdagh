@@ -253,7 +253,7 @@ function pfClick(t){
   if(k==='save'&&pfValid()){store.set('myname',PF.name);store.set('myav',PF.av);PF=null;if(window.LGAuth)LGAuth.push();if(window.FR&&FR.sync)FR.sync();return home();}
 }
 window.__qcount=function(){return (typeof Q!=='undefined'&&Q.length)||0};
-window.__qcountRefresh=function(){var c=document.getElementById('qcount');if(c){var n=window.__qcount(),k=Object.keys(CATS||{}).length;c.textContent=n+' سؤال • '+k+' فئة'}};
+window.__qcountRefresh=function(){var c=document.getElementById('qcount');if(c&&window.__qxLoaded!==false){var n=window.__qcount(),k=Object.keys(CATS||{}).length;c.textContent=n+' سؤال • '+k+' فئة'}};
 let DD_INSTALL_PROMPT=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();DD_INSTALL_PROMPT=e;});
 const INST_OFF=(()=>{try{return (matchMedia&&matchMedia('(display-mode: standalone)').matches)||(matchMedia&&matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true||/;\s*wv\)/.test(navigator.userAgent||'')||!!window.Capacitor||!!window.AndroidBridge;}catch(e){return false}})();
 const SLOGAN='العب، اتحدّى، دغدغ';
@@ -870,7 +870,7 @@ function home(){
           <div>
             <div class="home-greet" id="homeGreet">أهلاً ${esc(store.get('myname',''))}</div>
             <h1 class="home-title">العب مع <span>صحابك</span></h1>
-            <span class="sticker" id="qcount">${Q.length} سؤال • ${nc} فئة</span>
+            <span class="sticker" id="qcount">${window.__qxLoaded===false?'… سؤال • … فئة':Q.length+' سؤال • '+nc+' فئة'}</span>
           </div>
           <!-- Animated Pixel SVG: Cracked Game Controller wearing a Pixel Tarboush (Fez) -->
           <div class="home-hero-art" aria-hidden="true">
