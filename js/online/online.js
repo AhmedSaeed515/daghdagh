@@ -79,7 +79,7 @@ const rid=n=>Array.from({length:n},()=>ALPH[Math.floor(Math.random()*ALPH.length
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ME={id:(()=>{try{let v=localStorage.getItem('lo3ba_pid');if(!/^[A-Z2-9]{8}$/.test(v||'')){v=rid(8);localStorage.setItem('lo3ba_pid',v);}return v;}catch(e){return rid(8);}})(),name:'',av:'',g:''};
 const LIM={q:20,wr:45,vt:30,rv:7};
-let hpOpen=false;let NET=null,S=null,H=null,room=null,off=0,uiTimer=null,hostTimer=null,mine={},msg='',lobbyCfg={mode:'classic',rcs:[],cats:(JSON.parse(localStorage.getItem('lo3ba_cats')||'[]')||[]).filter(k=>CATS[k]).slice(0,6),diff:0,n:10,qn:5,maxP:8,lt:30,dt:60,appr:false,abPlant:false};
+let hpOpen=false;let roomCatsOpen=false,roomGen=0;let NET=null,S=null,H=null,room=null,off=0,uiTimer=null,hostTimer=null,mine={},msg='',lobbyCfg={mode:'classic',rcs:[],cats:(()=>{let c=[];try{c=X.store.get('cats',[])||[]}catch(e){}if(!c.length){try{c=JSON.parse(localStorage.getItem('lo3ba_cats')||'[]')||[]}catch(e){}}c=c.filter(k=>CATS[k]).slice(0,6);return c.length?c:['eg','hist','geo','sci','tech','art'].filter(k=>CATS[k])})(),diff:0,n:10,qn:5,maxP:8,lt:30,dt:60,appr:false,abPlant:false};
 let IW=null;let joinTries=0,joinT=null,lastSt=0,qrOn=false;let lastSig='';
 
 // ---------- transport ----------
@@ -210,15 +210,17 @@ function becomeHost(hs){
   if(H.kd&&H.kd.secret)KD.secret=H.kd.secret; // كولدر: الدولة السرية بتسافر في snapshot الـ host بس، مش في حالة الغرفة
   room.host=true;clearInterval(hostTimer);hostTimer=setInterval(hostTick,300);hostBroadcast();return true;}
 function openSB(code){
+  const gen=++roomGen;const alive=()=>gen===roomGen&&room&&room.code===code;
   let stop=false,after=0,sq=0,fails=0,claiming=0;
   const api={
     send(m){
+      if(!alive())return Promise.resolve(false);
       if(room&&room.host){
-        if(m.t==='st')return sbRpc('host_state',{c:code,st:m,sq:m.seq,hs:snap()}).then(ok=>{if(ok===false)demote();return true}).catch(()=>false);
+        if(m.t==='st')return sbRpc('host_state',{c:code,st:m,sq:m.seq,hs:snap()}).then(ok=>{if(ok===false&&alive())demote();return true}).catch(()=>false);
         if(m.t==='close')return sbRpc('host_close',{c:code,why:m.why||'host'}).catch(()=>false);
         if(m.to)return sbRpc('host_send',{c:code,to_pid:m.to,b:m}).catch(()=>false);
         return Promise.resolve(false);}
-      return sbRpc('send_host',{c:code,b:m}).then(r=>{if(r==='gone')sbClosed('gone');return r==='ok'}).catch(()=>false);},
+      return sbRpc('send_host',{c:code,b:m}).then(r=>{if(r==='gone'&&alive())sbClosed('gone');return r==='ok'}).catch(()=>false);},
     close(){stop=true},
     reset(){sq=0}
   };
@@ -227,12 +229,12 @@ function openSB(code){
       try{
         if(room&&room.host){
           const r=await sbRpc('host_poll',{c:code,after});
-          if(stop)return;
+          if(stop||!alive())return;
           if(r===null){demote();}else{r.ms.forEach(x=>{after=Math.max(after,x.id);if(x.b&&x.b.t&&room&&room.host)try{onNet(Object.assign({},x.b,{id:x.f}))}catch(e){console.error(e)}});if(H)H.pr=r.pr;}
           await sleep(600);
         }else{
           const r=await sbRpc('client_poll',{c:code,sq,after});
-          if(stop)return;
+          if(stop||!alive())return;
           if(r.gone||r.closed){sbClosed(r.closed?(r.why||'host'):'gone');return;}
           if(room&&r.hid)room.hid=r.hid;
           r.ms.forEach(x=>{after=Math.max(after,x.id);try{onNet(x.b)}catch(e){console.error(e)}});
@@ -255,6 +257,7 @@ function connect(code){room.sb=true;return openSB(code);}
 // ---------- entry ----------
 function open(){leave(true);msg='';lobbyView();}
 function leave(quiet){
+  roomGen++;roomCatsOpen=false;
   if(room&&room.sb&&NET&&!room.tv){try{sbRpc('leave_room',{c:room.code})}catch(e){}}
   if(NET){NET.close();NET=null}
   clearInterval(uiTimer);clearInterval(hostTimer);clearTimeout(joinT);uiTimer=hostTimer=joinT=null;
@@ -2112,7 +2115,7 @@ document.addEventListener('click',e=>{
     case 'editme':return editMe();
     case 'create':return create();
     case 'join':return join();
-    case 'closeall':{if(!room||!room.host)return;ddAsk('تقفل الغرفة للكل؟','كل اللاعبين هيرجعوا للرئيسية.',()=>{NET.send({t:'close',why:'host'});setTimeout(()=>{hostClosedLocal()},300);});return;}
+    case 'closeall':{if(!room||!room.host)return;const _cc=room.code;ddAsk('تقفل الغرفة للكل؟','كل اللاعبين هيرجعوا للرئيسية.',()=>{if(!room||room.code!==_cc)return;NET.send({t:'close',why:'host'});setTimeout(()=>{if(room&&room.code===_cc)hostClosedLocal()},300);});return;}
     case 'leave':{
       if(room&&room.host&&H&&NET){H.hostFree=Date.now();try{hostBroadcast(1)}catch(e){}setTimeout(()=>{leave();X.home()},300);return;}
       if(room&&!room.host&&NET)NET.send({t:'bye',id:ME.id});
@@ -2189,8 +2192,8 @@ document.addEventListener('click',e=>{
     case 'qr':qrOn=!qrOn;return view();
     case 'tosettings':{const e=document.getElementById('rsettings');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});return;}
     case 'mp':{H.cfg.maxP=Math.min(H.cfg.maxP,H.cfg.mode==='ld'?LDMAX:(H.cfg.mode==='classic'||H.cfg.mode==='ab')?20:8);H.cfg.maxP=Math.max(H.cfg.mode==='ld'?Math.max(2,H.players.length):2,Math.min(H.cfg.mode==='ld'?LDMAX:(H.cfg.mode==='classic'||H.cfg.mode==='ab')?(H.cfg.crowd?20:16):8,H.cfg.maxP+(+v)));const _s=t&&t.closest?t.closest('.stepper'):null;const _b=_s?_s.querySelector('b'):null;if(_b)_b.textContent=H.cfg.maxP;return hostBroadcast()}
-    case 'appr':H.cfg.appr=v==='1';return hostBroadcast();
-    case 'cats':return X.catsBrowser({get:()=>H.cfg.cats,set:c=>{H.cfg.cats=c;try{localStorage.setItem('lo3ba_cats',JSON.stringify(c))}catch(e){}},onDone:()=>hostBroadcast()});
+    case 'appr':{H.cfg.appr=v==='1';const _seg=t.closest('.seg,.mfl-picks');if(_seg)_seg.querySelectorAll('[data-o="appr"]').forEach(b=>{const on=(b.dataset.v==='1')===H.cfg.appr;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});warn(H.cfg.appr?'الانضمام بموافقتك بس':'أي حد معاه الكود يقدر ينضم','info');return hostBroadcast();}
+    case 'cats':{roomCatsOpen=true;const _rc=room&&room.code;return X.catsBrowser({get:()=>H.cfg.cats,set:c=>{H.cfg.cats=c;try{localStorage.setItem('lo3ba_cats',JSON.stringify(c));X.store.set('cats',c)}catch(e){}},onDone:()=>{roomCatsOpen=false;if(!room||room.code!==_rc||!H)return;lastSig='';hostBroadcast();view();startUi();}});}
     case 'hp':{hpOpen=true;view();const c=document.querySelector('#hpp [data-o="hp0"]');if(c)c.focus();return;}
     case 'hp0':{hpOpen=false;view();const b2=document.getElementById('hpb');if(b2)b2.focus();return;}
     case 'hpin':return;
