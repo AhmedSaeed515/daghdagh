@@ -634,7 +634,7 @@ function rkView(host,tv){
   const on=document.querySelector('.rsb .rp.on');if(on&&cnt>4&&on.scrollIntoView)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
 }
 // ---------- اتوبيس كومبليت ----------
-const AB_CATS=[['name','اسم'],['animal','حيوان'],['food','أكلة'],['thing','جماد'],['place','بلد'],['plant','نبات']];
+const AB_CATS=[['boy','اسم ولد'],['girl','اسم بنت'],['thing','جماد'],['plant','نبات'],['food','أكلة'],['animal','حيوان'],['place','دولة'],['job','وظيفة']];
 const AB_LET=[...'ابتثجحخدذرزسشصعغفقكلمنهوي'].filter(c=>'ءذضظث'.indexOf(c)<0);
 const AB_ROUNDS=5,AB_CAP=90000;
 function abN(t){
@@ -743,19 +743,18 @@ function abClock(el){
 function abView(host,tv){
   const k=S.ab||{rd:0,st:'play',l:'',res:null},my=myIndex();
   if(ABME.rd!==(k.rd|0))ABME={rd:k.rd|0,v:{}};
-  const plant=!!((S.cfg||{}).abPlant);
   // The play card stays in the DOM while it is on screen: the heartbeat re-renders every few
   // seconds and swapping the inputs under a finger closes the phone keyboard mid-word. Only the
   // clock and the "n/m كتبوا" count change during play, so they are patched in place.
-  const sig=[k.st,k.rd|0,k.l,plant?1:0,host?1:0,S.pl.length].join('|');
+  const sig=[k.st,k.rd|0,k.l,host?1:0,S.pl.length].join('|');
   const clk=document.getElementById('abt');
-  if(k.st==='play'&&clk&&clk.dataset.sig===sig&&document.getElementById('ab_name')){
+  if(k.st==='play'&&clk&&clk.dataset.sig===sig&&document.getElementById('ab_'+AB_CATS[0][0])){
     abClock(clk);
     const c=document.getElementById('abs');
     if(c){const txt=abCountText(k);if(c.textContent!==txt)c.textContent=txt;}
     return;
   }
-  const cats=AB_CATS.filter(c=>c[0]!=='plant'||plant);
+  const cats=AB_CATS;
   const pc=i=>RKC[i%RKC.length];
   const pills=S.pl.map((p,i)=>`<div class="ldp ${k.st==='play'&&k.by<0?'':''}" style="--tc:${pc(i)}"><span>${esc(p.n)}</span><b>${(p.s|0)}</b></div>`).join('');
   const left=Math.max(0,Math.round(((k.cap||0)-(Date.now()+off))/1000));
@@ -766,7 +765,6 @@ function abView(host,tv){
     body=`<div class="ldcard abcard">
       <div class="abtop"><span class="ablt">الحرف</span><span class="abbig">${esc(k.l)}</span><span class="abrd">الجولة ${mfLobbyNum((k.rd|0)+1)} من ${mfLobbyNum(AB_ROUNDS)} · <b id="abt" data-sig="${sig}">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b><span id="abs">${abCountText(k)}</span></span></div>
       <div class="abrows">${rows}</div>
-      ${host?`<button class="link abplant" data-o="abp">${plant?'نبات: شغال':'نبات: مقفول'}</button>`:''}
       <button class="btn big abb" data-o="abgo">اتوبيس!</button>
       ${host?`<button class="btn ghost abb abhold" data-o="abstop">وقّف واعرض الإجابات</button>`:''}
     </div>`;
@@ -800,19 +798,22 @@ function abView(host,tv){
       ${host?`<button class="btn big abb" data-o="abnext">${(k.rd|0)+1>=AB_ROUNDS?'النتيجة':'الجولة الجاية'}</button>`:'<div class="res wait">مستنيين صاحب الغرفة يعلّم الإجابات...</div>'}</div>`;
   }
   shell(`<style>
-    .abcard{display:flex;flex-direction:column;gap:10px;padding:12px}
-    .abtop{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:8px 12px;box-shadow:0 0 0 1.5px rgba(11,20,5,.12)}
+    .abcard{display:flex;flex-direction:column;gap:8px;padding:10px}
+    .abtop{display:flex;align-items:center;gap:9px;background:#fff;border-radius:14px;padding:6px 10px;box-shadow:0 0 0 1.5px rgba(11,20,5,.12)}
     .ablt{font-size:12px;font-weight:800;color:var(--drb-mut)}
     .abbig{width:46px;height:46px;border-radius:14px;background:var(--drb-ink,#0B1405);color:var(--drb-accent,#A6F03B);display:grid;place-items:center;font-size:26px;font-weight:900;line-height:1}
     .abrd{margin-inline-start:auto;font-weight:900;font-size:12.5px;color:var(--drb-mut);font-variant-numeric:tabular-nums}
-    .abrows{display:flex;flex-direction:column;gap:7px}
-    .abrow{display:flex;align-items:center;gap:8px;background:#fff;border-radius:13px;padding:6px 10px;box-shadow:0 0 0 1.5px rgba(11,20,5,.12)}
-    .ablab{width:58px;flex:0 0 auto;font-weight:900;font-size:13px;color:var(--drb-ink,#0B1405)}
+    .abrows{display:flex;flex-direction:column;gap:5px}
+    .abrow{display:flex;align-items:center;gap:7px;background:#fff;border-radius:11px;padding:3px 9px;box-shadow:0 0 0 1.5px rgba(11,20,5,.12)}
+    .ablab{width:62px;flex:0 0 auto;font-weight:900;font-size:12px;line-height:1.15;color:var(--drb-ink,#0B1405)}
+    .lg .abcard .abin{padding:6px 8px;font-size:14.5px;border-width:1.5px;border-radius:10px}
+    html.art .lg .abcard .btn.abb{min-height:42px!important;height:42px;font-size:15px;margin-top:0;display:flex;align-items:center;justify-content:center;line-height:1.15;padding:0 10px}
+    html.art .lg .abcard .btn.abb.abhold{min-height:34px!important;height:34px;font-size:12.5px;padding:0 10px}
     .abin{flex:1;border:0;background:transparent;font:inherit;font-weight:800;font-size:15px;color:var(--drb-ink,#0B1405);min-width:0}
     .abin:focus{outline:none}
     .abplant{align-self:flex-start;font-size:12px}
     .abb{margin-top:2px}
-    .abscore{display:flex;flex-direction:column;gap:7px;overflow:auto;max-height:52vh}
+    .abscore{display:flex;flex-direction:column;gap:7px;overflow:auto;max-height:38vh}
     .abline{background:#fff;border-radius:13px;padding:7px 10px;box-shadow:0 0 0 1.5px rgba(11,20,5,.12)}
     .abh{font-weight:900;font-size:12px;color:var(--drb-mut);margin-bottom:3px}
     .abans{display:flex;align-items:center;gap:6px;font-weight:900;font-size:13.5px}
@@ -1904,7 +1905,6 @@ document.addEventListener('click',e=>{
     case 'abstop':{if(!room.host||!H||H.ph!=='ab')return;abStop(myIndex());return;}
     case 'abnext':{if(!room.host||!H||H.ph!=='ab')return;abRound();return;}
     case 'abmk':{if(!room.host)return;abMark(t.dataset.k,t.dataset.v,+(t.dataset.y||0));return;}
-    case 'abp':{if(!room.host||!H)return;H.cfg.abPlant=!H.cfg.abPlant;hostBroadcast();return;}
     case 'kdhint':{if(!S||S.mode!=='kd'||S.ph!=='kd'||!S.kd||S.kd.hv)return;if(room.host)kdHintVoteStart(ME.id);else NET.send({t:'kdw',id:ME.id});return view();}
     case 'kdhy':{if(!S||!S.kd||!S.kd.hv||(S.kd.hv.vl||[]).indexOf(ME.id)>=0)return;if(room.host)kdHintVote(ME.id,v==='1');else NET.send({t:'kdv',id:ME.id,k:v==='1'});return view();}
     case 'kdn':if(H&&H.ph==='kd'){kdNext();}return;
