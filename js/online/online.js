@@ -1183,6 +1183,7 @@ function ldView(host,tv){
 const CL_HEARTS=4;
 const CL_LET='ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
 const CL_NORM=s=>String(s||'').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
+const CL_KEY=s=>{const n=CL_NORM(s);return n.startsWith('ال')?n.slice(2):n;};
 function clList(){return (window.COUNTRIES_AR||[]).map(c=>({n:CL_NORM(c[0]),cap:CL_NORM(c[1]),raw:c[0],rawCap:c[1]}));}
 function clMatches(prefix){const p=CL_NORM(prefix);if(!p)return clList();return clList().filter(c=>c.n.startsWith(p));}
 function clExact(prefix){const p=CL_NORM(prefix);return clList().find(c=>c.n===p)||null;}
@@ -1245,7 +1246,8 @@ function clChallenge(id){
 function clCapital(id,txt){
   const h=H,k=h.cl;if(!h||h.ph!=='cl'||!k||k.step!=='capital'||!k.cap)return;
   const i=h.players.findIndex(p=>p.id===id);if(i<0||i!==k.turn||!h.players[i].alive)return;
-  const ok=CL_NORM(txt)===k.cap.cap||CL_NORM(txt)===CL_NORM(k.cap.rawCap);
+  const capKey=v=>CL_KEY(v).replace(/\s+/g,'');
+  const ok=capKey(txt)===capKey(k.cap.cap)||capKey(txt)===capKey(k.cap.rawCap)||capKey(txt)===capKey(k.cap.name||'');
   k.last={i,why:ok?'عاصمة صح':'عاصمة غلط',ans:txt,cap:k.cap.rawCap,hp:h.players[i].hp4|0,out:0};
   if(ok){k.prefix='';k.cap=null;k.round++;k.turn=clNextSeat(i);return clBegin('res');}
   return clLose(i,'عاصمة غلط',{cap:k.cap.rawCap});
@@ -1589,9 +1591,20 @@ function kdAutoPick(){
   if(!S||S.mode!=='kd'||S.ph!=='kd'||!S.kd||S.kd.p!==myIndex())return;
   const g=kdList();KD.secret=g[Math.floor(Math.random()*g.length)].n;kdPickedLocal();
 }
+// a guess may be a short name, the official name, or the same without «ال»
+function kdResolve(txt){
+  const raw=CL_NORM(txt);if(!raw)return null;
+  const g=kdGeo(),A=window.CTRY_ALIAS||{};
+  const cand=[raw,CL_KEY(raw),raw.replace(/\s+/g,'')];
+  for(const c of cand){
+    if(g[c])return g[c];
+    const a=A[c];if(a&&g[CL_NORM(a)])return g[CL_NORM(a)];
+  }
+  return null;
+}
 function kdHandleGuess(fromId,country){
   if(!KD.secret)return;
-  const g=kdGeo(),s=g[CL_NORM(KD.secret)],o=g[CL_NORM(country)];if(!s||!o)return;
+  const g=kdGeo(),s=g[CL_NORM(KD.secret)],o=kdResolve(country);if(!s||!o)return;
   const km=kdDist(s,o),right=CL_NORM(o.n)===CL_NORM(s.n),band=kdNear(km);
   if(room.host){kdAddGuess(o.n,fromId,band,right,km);if(right){H.kd.rev=KD.secret;hostBroadcast();}return;}
   NET.send({t:'kdr',c:o.n,by:fromId,band,right:right?1:0,km});
