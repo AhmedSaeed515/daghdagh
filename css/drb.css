@@ -4,7 +4,7 @@
 html.art.drb{
   --drb-ground:var(--mint);--drb-ink:var(--ink);--drb-panel:#C7F45B;--drb-accent:#8FD728;--drb-mid:#4A7C0E;
   --drb-surface:#FFFFFF;--drb-onink:#F3FFE6;--drb-mut:var(--ink)99;--drb-line:var(--ink)22;
-  --drb-blue:#7DCAF6;--drb-lav:#A293FF;--drb-pink:#FFBBF4;--drb-coral:#F47575;--drb-green:#7ED08A;
+  --drb-blue:#7DCAF6;--drb-lav:#F2C14E;--drb-pink:#FFBBF4;--drb-coral:#F47575;--drb-green:#7ED08A;
   --drb-paper:var(--drb-ground);--drb-yellow:var(--drb-panel);--drb-teal:var(--drb-mid);
   --drb-display:Alexandria,"Rubik",Cairo,system-ui,sans-serif;
   --art-paper:var(--drb-ground);--art-ink:var(--drb-ink);--art-red:var(--drb-panel);--art-white:var(--drb-surface);--art-raised:var(--drb-ink);
