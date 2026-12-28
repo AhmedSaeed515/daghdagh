@@ -1,0 +1,3 @@
+/* his call: أتوبيس كومبليت takes the full row, laid on top of his grid from our side.
+   His .pick-grid stays two columns and his card markup and art are untouched. */
+.pick-grid > .pick-card:last-child{grid-column:1 / -1}
