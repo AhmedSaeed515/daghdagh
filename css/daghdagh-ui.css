@@ -2589,3 +2589,78 @@ html.motion-off .dd-crew-av,html.motion-off .dd-wait-dots span{animation:none!im
 .app-shell.motion-off .card-art::before,.app-shell.motion-off .card-art::after,
 .app-shell.motion-off .card-art .dd-emblem,.app-shell.motion-off .dd-hero-sticker,
 .app-shell.motion-off .dd-crew-av,.app-shell.motion-off .dd-wait-dots span{animation:none!important}
+
+/* ==========================================================================
+   10. Lobby player cards: name + owner label visible (root-cause fix)
+   theme.css lays .lg .pl out as a horizontal flex ROW (avatar | name flex:1
+   | tag) from the old full-width player list. Inside the 4-up tile grid the
+   name's flex box was squeezed to ~0 width (ellipsis + overflow:hidden), so
+   name and «صاحب الغرفة» were in the DOM but invisible, with blank space
+   under the avatar (min-height tile, row pinned to top). Fix: explicit
+   column layout + 2-column cards on phones, matching the design reference
+   (avatar, name, tag stacked, centred). Colours come from --dd-* tokens so
+   all four themes (lime/cyber/blaze/light) stay readable; light restated
+   explicitly because §7 light rules predate this section.
+   ========================================================================== */
+html.art.drb.nx .lg .app-shell:not(#v3root) .dd-players-sec .plist{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:10px!important;grid-auto-rows:auto!important;
+}
+@media (min-width:701px){
+  html.art.drb.nx .lg .app-shell:not(#v3root) .dd-players-sec .plist{
+    grid-template-columns:repeat(auto-fill,minmax(170px,1fr))!important;
+  }
+}
+html.art.drb.nx .lg .app-shell:not(#v3root) .dd-players-sec .plist>.pl{
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:flex-start!important;
+  gap:3px!important;height:auto!important;min-height:104px!important;
+  padding:12px 8px 10px!important;overflow:visible!important;position:relative;
+  background:var(--dd-card2)!important;border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:16px!important;color:var(--dd-text)!important;text-align:center!important;
+}
+html.art.drb.nx .lg .app-shell:not(#v3root) .dd-players-sec .plist>.pl .avl,
+html.art.drb.nx .lg .app-shell:not(#v3root) .dd-players-sec .plist>.pl .av{
+  width:44px!important;height:44px!important;flex:none!important;margin:0 auto!important;
+}
+html.art.drb.nx .lg .app-shell:not(#v3root) .dd-players-sec .plist>.pl>b{
+  display:block!important;flex:none!important;width:100%!important;max-width:100%!important;
+  color:var(--dd-text)!important;font-size:14px!important;font-weight:900!important;
+  line-height:1.35!important;margin:2px 0 0!important;padding:0!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  visibility:visible!important;opacity:1!important;
+}
+html.art.drb.nx .lg .app-shell:not(#v3root) .dd-players-sec .plist>.pl>em{
+  display:inline-block!important;flex:none!important;max-width:100%!important;
+  font-style:normal!important;font-size:11px!important;font-weight:800!important;
+  line-height:1.4!important;color:var(--dd-muted)!important;background:transparent!important;
+  border:0!important;padding:0!important;margin:0!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  visibility:visible!important;opacity:1!important;
+}
+html.art.drb.nx .lg .app-shell:not(#v3root) .dd-players-sec .plist>.pl>em.you{
+  background:var(--dd-accent)!important;color:var(--dd-on-accent)!important;
+  border-radius:999px!important;padding:1px 10px!important;
+}
+html.art.drb.nx .lg .app-shell:not(#v3root) .dd-players-sec .plist>.pl>.tmb{
+  flex:none!important;max-width:100%!important;
+}
+html.art.drb.nx .lg .app-shell:not(#v3root) .dd-players-sec .plist>.pl>.kx{
+  position:absolute!important;top:6px!important;inset-inline-start:6px!important;z-index:2;
+  width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;
+  display:grid!important;place-items:center!important;padding:0!important;margin:0!important;
+  border-radius:50%!important;background:var(--dd-deep)!important;color:var(--dd-text)!important;
+  border:1.5px solid var(--dd-line)!important;box-shadow:none!important;
+}
+html[data-theme="light"].art.drb.nx .lg .app-shell:not(#v3root) .dd-players-sec .plist>.pl{
+  background:#F7FDEE!important;border:2px solid #0B1405!important;color:#0B1405!important;
+  box-shadow:3px 3px 0 #0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .lg .app-shell:not(#v3root) .dd-players-sec .plist>.pl>b{color:#0B1405!important}
+html[data-theme="light"].art.drb.nx .lg .app-shell:not(#v3root) .dd-players-sec .plist>.pl>em{color:rgba(11,20,5,.66)!important}
+html[data-theme="light"].art.drb.nx .lg .app-shell:not(#v3root) .dd-players-sec .plist>.pl>em.you{
+  background:#8FD728!important;color:#0B1405!important;border:1.5px solid #0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .lg .app-shell:not(#v3root) .dd-players-sec .plist>.pl>.kx{
+  background:#FFFFFF!important;color:#0B1405!important;border:1.5px solid #0B1405!important;
+}
