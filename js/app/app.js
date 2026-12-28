@@ -77,7 +77,7 @@ const pfValid=()=>!!(PF&&PF.name&&PF.av);
 function profileOk(){return !!(store.get('myname','')&&store.get('myav',''));}
 const DD_THEMES=['green','blue','light'];
 function ddTheme(){try{return document.documentElement.getAttribute('data-theme')||'lime'}catch(e){return 'lime'}}
-function setTheme(v){if(DD_THEMES.indexOf(v)<0)v='green';try{document.documentElement.setAttribute('data-theme',v);localStorage.setItem('dd_theme',v)}catch(e){}document.querySelectorAll('.theme-sw').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});}
+function setTheme(v){if(DD_THEMES.indexOf(v)<0)v='green';try{document.documentElement.setAttribute('data-theme',v);if(document.body)document.body.setAttribute('data-theme',v);localStorage.setItem('dd_theme',v)}catch(e){}document.querySelectorAll('.theme-sw').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});document.querySelectorAll('.phone').forEach(function(p){p.classList.toggle('dark',v!=='light')});}
 function statsBox(){const st=store.get('stats',{gp:0,w:0,l:0,d:0,vs:{}});const vs=Object.entries(st.vs||{}).sort((x,y)=>(y[1].w+y[1].l+y[1].d)-(x[1].w+x[1].l+x[1].d)).slice(0,30);
 return `<div class="sbox"><h3>📊 سجل نتايجي</h3><div class="sg"><div><b>${st.gp}</b><small>لعبت</small></div><div class="w"><b>${st.w}</b><small>فزت</small></div><div class="l"><b>${st.l}</b><small>خسرت</small></div><div><b>${st.d||0}</b><small>تعادل</small></div></div>${vs.length?`<div class="svs">${vs.map(([n,v])=>`<div class="rk"><span class="who">${esc(n)}</span><span>فزت ${v.w} • خسرت ${v.l}${v.d?' • تعادل '+v.d:''}</span></div>`).join('')}</div>`:'<p style="color:var(--mut);font-size:13px">العب أونلاين مع صحابك وهتظهر هنا نتايجك ضد كل واحد. بتتحفظ على جهازك بس.</p>'}</div>`;}
 function welcome(){
@@ -119,7 +119,7 @@ function pfClick(t){
     if(pv&&typeof avh==='function')pv.innerHTML=avh(v,'avt');
     const sv=document.getElementById('pfsave');if(sv)sv.disabled=!(PF.name&&PF.av);
     return;}
-  if(k==='save'&&pfValid()){store.set('myname',PF.name);store.set('myav',PF.av);PF=null;if(window.LGAuth)LGAuth.push();if(window.FR&&FR.sync)FR.sync();return home();}
+  if(k==='save'&&pfValid()){store.set('myname',PF.name);store.set('myav',PF.av);PF=null;if(window.LGAuth)LGAuth.push();if(window.FR&&FR.sync)FR.sync();return pickView();}
 }
 window.__qcount=function(){return (typeof Q!=='undefined'&&Q.length)||0};
 window.__qcountRefresh=function(){var c=document.getElementById('qcount');if(c){var n=window.__qcount(),k=Object.keys(CATS||{}).length;c.innerHTML='<span class="qfig">'+n+' سؤال</span><i class="qsep">•</i><span class="qfig">'+k+' فئة</span>'}};
@@ -345,7 +345,7 @@ function enterRoomNav(fn){
   return fn();
 }
 function trk(n,fn,reset){return function(...a){if(n!=='cats')catBr=null;if(reset){VH=[];CURV=null;if(HD>0){const k=HD;HD=0;SKIP++;try{history.go(-k);}catch(e){SKIP--;}}}else if(!NAVING){if(CURV&&CURV.n!==n){VH.push(CURV);try{history.pushState({v:1},'');HD++;}catch(e){}}}CURV={n,f:()=>fn.apply(null,a)};return fn.apply(this,a);}}
-home=trk('home',home,true);setup=trk('setup',setup);catsBrowser=trk('cats',catsBrowser);profileView=trk('me',profileView);installView=trk('inst',installView);howto=trk('how',howto);
+home=trk('home',home,true);setup=trk('setup',setup);pickView=trk('pick',pickView,true);catsBrowser=trk('cats',catsBrowser);profileView=trk('me',profileView);installView=trk('inst',installView);howto=trk('how',howto);
 CURV={n:'home',f:()=>home()};const _ool=()=>ONL.open();openOnline=trk('onl',_ool);
 window.__trk=trk;window.__back=doBack;window.__nd=()=>({VH:VH.map(v=>v.n),HD,CURV:CURV&&CURV.n});
 window.__navPopSilent=function(){VH.pop();CURV=null;if(HD>0){HD--;SKIP++;try{history.back();}catch(e){SKIP--;}}};
@@ -374,6 +374,7 @@ document.addEventListener('click',e=>{
     case 'htab':return htab(t.dataset.v);
     case 'games':return games();
     case 'pickmode':return enterRoomNav(()=>ONL.createGame(t.dataset.v));
+    case 'pick':{const gm=t.dataset.val;if(!(window.MODE_TILES||{})[gm])return;return enterRoomNav(()=>ONL.createGame(gm));}
     case 'newroom':return enterRoomNav(()=>ONL.create());
     case 'joincode':{const cv=document.getElementById('ocode');if(!cv||String(cv.value||'').trim().length!==5)return;return enterRoomNav(()=>ONL.join());}
     case 'gotsolo':return enterRoomNav(()=>ONL.create());
@@ -814,10 +815,49 @@ document.addEventListener('input',e=>{const b=e.target.closest&&e.target.closest
   const box=b.closest('.code-inputs');const v=[...box.querySelectorAll('[data-code]')].map(i=>i.value.toUpperCase()).join('');
   const hid=document.getElementById('ocode');if(hid)hid.value=v;const jb=box.parentElement&&box.parentElement.querySelector('[data-act="joincode"]');if(jb)jb.disabled=(v.length!==5);
   if(b.value){const nx=b.nextElementSibling;if(nx&&nx.dataset&&nx.dataset.code!==undefined)nx.focus();}});
+try{document.body.setAttribute('data-theme',document.documentElement.getAttribute('data-theme')||'green');}catch(e){}
+/* ===== اختار لعبتك: his picker, markup and values copied verbatim from his reference ===== */
+var PICK_ORDER=["classic","qr","rk","ld","cl","kd","ab","mn"];
+var FILLED={classic:1,cl:1};
+var PICK_GAMES=[
+{id:"classic",name:"سباق إجابات",desc:"سرعة + أدرينالين",badge:"مولّعة",min:2,max:16},
+{id:"rk",name:"رتّب القايمة",desc:"مخّك صاحي؟",badge:"تحدّي",min:2,max:8},
+{id:"ld",name:"كذّاب الزهر",desc:"بلاش حوارات",badge:"شكوك",min:2,max:8},
+{id:"cl",name:"حروف الدول",desc:"حرف واحد ويقلب",badge:"كلاسيك",min:3,max:8},
+{id:"kd",name:"كولدر",desc:"ساقع ولا مولّع؟ قرّب تكسب",badge:"الشلّة كلها",min:2,max:8},
+{id:"qr",name:"قرّب",desc:"خمّنها بالحبّ",badge:"بالـ vibes",min:2,max:8},
+{id:"mn",name:"مين أنا",desc:"مين اللي برا السرب؟",badge:"شكوك",min:5,max:16},
+{id:"ab",name:"أتوبيس كومبليت",desc:"حرف واحد و8 خانات",badge:"الشلّة كلها",min:2,max:16}
+];
+function logoSVG(id){
+  return '<img class="emblem-img" src="assets/emblem-'+id+'.png" alt="شعار اللعبة">';
+}
+function pickerHTML(){
+  var cards=PICK_ORDER.map(function(id){
+    var g=PICK_GAMES.filter(function(x){return x.id===id;})[0];
+    var badge=id==="mn"?"برا السرب":g.badge;
+    return '<button class="pick-card'+(FILLED[g.id]?" filled":"")+'" data-act="pick" data-val="'+g.id+'"'
+      +' aria-label="العب '+g.name+" — من "+g.min+" لـ "+g.max+' لاعب">'
+      +'<span class="pick-top"><span class="badge">'+badge+'</span>'
+      +'<span class="range">'+g.min+"-"+g.max+'</span></span>'
+      +'<span class="pick-name">'+g.name+'</span><span class="desc">'+g.desc+"</span>"
+      +'<span class="pick-art">'+logoSVG(g.id)+"</span></button>";
+  }).join("");
+  return '<section class="pick-head"><span class="sticker gold">يلا بينا!</span>'
+    +"<h1>اختار <span>لعبتك</span></h1>"
+    +"<p>كل لعبة ليها كود.. ابعته للشلّة وخلي الضحك يضرب في السقف.</p></section>"
+    +'<section class="pick-grid">'+cards+"</section>";
+}
+function pickView(){
+  clearTimer();G=null;if(typeof ONL!=='undefined'&&ONL)ONL.leave();TAB='games';
+  shell('<div class="phone'+(ddTheme()==='light'?'':' dark')+'"><div class="stack anim">'+pickerHTML()+'</div></div>',{title:'دغدغ',nav:true,back:false});
+  setTimeout(()=>{const sc=document.getElementById('scr');if(sc)sc.scrollTop=0;try{window.scrollTo(0,0)}catch(e){}},0);
+}
+
 /* app.js boots before this file loads, so paint the first screen again on the new base */
 
 
-JR?linkJoin():(profileOk()?home():((window.LGAuth&&!localStorage.getItem('lo3ba_guest')&&!localStorage.getItem('lo3ba_acct'))?welcome():profileForm(true)));
+JR?linkJoin():(profileOk()?pickView():((window.LGAuth&&!localStorage.getItem('lo3ba_guest')&&!localStorage.getItem('lo3ba_acct'))?welcome():profileForm(true)));
 
 }
 
