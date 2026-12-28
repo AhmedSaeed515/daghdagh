@@ -127,12 +127,12 @@ function editMe(){
   document.body.appendChild(d);
   const closeEdit=window.ddDialog?ddDialog(d,{initial:d.querySelector('#epn')}):()=>d.remove();
 }
-function hostClosedLocal(){hostClosed('host');}
+function hostClosedLocal(){hostClosed('me');}
 function hostPid(){if(room&&room.host)return ME.id;if(room&&room.hid)return room.hid;return S&&S.pl&&S.pl[0]?S.pl[0].i:''}
 function hostClosed(why){
-  const few=why==='few'||why==='gone';leave(true);msg='';
+  const few=why==='few'||why==='gone',own=why==='me';leave(true);msg='';
   try{if(!document.getElementById('ddcs')){const st=document.createElement('style');st.id='ddcs';st.textContent='.ddc{position:fixed;inset:0;z-index:var(--dd-z-dialog,1100);background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px}.ddc>div{max-width:300px;width:100%;background:#fff3cf;color:#1b1b1b;border:4px solid #1b1b1b;box-shadow:6px 6px 0 #1b1b1b;padding:20px 16px;text-align:center;font-family:Cairo,sans-serif}.ddc h3{margin:0 0 8px;font-size:22px;font-weight:900}.ddc p{margin:0 0 14px;font-size:14px}.ddc button{font:inherit;font-weight:900;background:#ffd23f;color:#1b1b1b;border:3px solid #1b1b1b;box-shadow:3px 3px 0 #1b1b1b;padding:9px 26px;cursor:pointer}';document.head.appendChild(st);}}catch(e){}
-  const d=document.createElement('dialog');d.className='ddc';d.setAttribute('role','alertdialog');d.innerHTML='<div><h3>'+(few?'الغرفة اتقفلت':'صاحب الغرفة قفلها')+'</h3><p>'+(few?'لأن مفيش لاعبين كفاية. هنرجعك للرئيسية.':'اللعبة خلصت. هنرجعك للرئيسية.')+'</p><button type="button">تمام</button></div>';
+  const d=document.createElement('dialog');d.className='ddc';d.setAttribute('role','alertdialog');d.innerHTML='<div><h3>'+(own?'قفلت الغرفة':few?'الغرفة اتقفلت':'صاحب الغرفة قفلها')+'</h3><p>'+(own?'الغرفة اتقفلت لكل اللاعبين. هنرجعك للرئيسية.':few?'لأن مفيش لاعبين كفاية. هنرجعك للرئيسية.':'اللعبة خلصت. هنرجعك للرئيسية.')+'</p><button type="button">تمام</button></div>';
   document.body.appendChild(d);
   const close=window.ddDialog?ddDialog(d,{}):()=>d.remove();
   d.querySelector('button').onclick=()=>close();
@@ -260,6 +260,9 @@ function leave(quiet){
   if(NET){NET.close();NET=null}
   clearInterval(uiTimer);clearInterval(hostTimer);clearTimeout(joinT);uiTimer=hostTimer=joinT=null;
   S=null;H=null;room=null;mine={};mfLobbySeen=null;mfLobbyPanel='';qrOn=false;document.getElementById('mfl-dialog')?.remove();['hpb','hpp'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});
+  /* Per-mode scratch that outlives a room: a new room reuses the same variables, so
+     answers and guesses from the last room must not show up in this one. */
+  ABME={rd:-1,v:{}};Object.keys(abT).forEach(k=>delete abT[k]);IW=null;KD={secret:null};hpOpen=false;freeClaim=0;reclaimAt=0;gtClaim=0;gaveAway=0;
 }
 function lobbyView(){
   X.setTab&&X.setTab('online');
@@ -1551,9 +1554,20 @@ function hostBoard(){
   if(!mine.hb)return `<div class="hbw"><button class="btn sm ghost" data-o="hb" aria-expanded="false">لوحة المضيف</button></div>`;
   return `<div class="hbw hbo"><button class="btn sm ghost" data-o="hb" aria-expanded="true">إخفاء اللوحة ▲</button><div class="hbr"><button class="btn sm" data-o="hskip">تخطي السؤال</button><button class="btn sm ghost" data-o="hend">إنهاء اللعبة</button><button class="btn sm ghost" data-o="closeall">اقفل الغرفة</button></div>${S.pl.filter(p=>p.i!==ME.id).map(p=>`<div class="rk"><span class="who">${avh(p.a)}${esc(p.n)}</span><button class="btn sm ghost" data-o="kick" data-v="${esc(p.i)}" aria-label="طرد ${esc(p.n)}">طرد ${ddIc(DD_IC.x,14)}</button></div>`).join('')||'<small>مفيش لاعبين تانيين</small>'}</div>`;
 }
-function hostKick(id){const h=H,i=h.players.findIndex(p=>p.id===id);if(i<=0)return;h.players.splice(i,1);delete h.ans[id];if(h.fakes)delete h.fakes[id];if(h.votes)delete h.votes[id];
-  if(h.rk){const r=h.rk;if(r.own)r.own=r.own.map(o=>o===i?-1:(o>i?o-1:o));if(r.turn>i)r.turn--;if(r.turn>=h.players.length)r.turn=0;}
-  if(h.ld){const r=h.ld;if(r.turn>i)r.turn--;if(r.starter>i)r.starter--;if(r.turn>=h.players.length)r.turn=0;if(r.starter>=h.players.length)r.starter=0;if(r.rev&&r.rev.dice)r.rev.dice.splice(i,1);}
+function hostKick(id){const h=H,i=h.players.findIndex(p=>p.id===id);if(i<0||h.players[i].id===ME.id)return;
+  h.players.splice(i,1);
+  /* One place repairs every per-seat index the modes keep, so a kick mid-game cannot
+     leave a turn pointing at a seat that no longer exists, skip the next player, or
+     keep the turn on the kicked seat. seat() moves indices above the hole down by one
+     and sends the kicked seat to whoever slid into it (wrapping to 0 at the end). */
+  const n=h.players.length,seat=v=>(v===i?(n?i%n:0):(v>i?v-1:v)),clamp=v=>(v>=n||v<0)?0:v;
+  ['ans','fakes','votes'].forEach(k=>{if(h[k])delete h[k][id]});
+  if(h.rk){const r=h.rk;if(r.own)r.own=r.own.map(o=>o===i?-1:(o>i?o-1:o));if(r.turn!==undefined)r.turn=clamp(seat(r.turn));}
+  if(h.ld){const r=h.ld;if(r.turn!==undefined)r.turn=clamp(seat(r.turn));if(r.starter!==undefined)r.starter=clamp(seat(r.starter));if(r.rev&&r.rev.dice)r.rev.dice.splice(i,1);if(r.bid&&r.bid.by!==undefined&&r.bid.by>i)r.bid.by--;}
+  if(h.cl){const r=h.cl;if(r.turn!==undefined)r.turn=clamp(seat(r.turn));if(r.by!==undefined&&r.by>i)r.by--;}
+  if(h.kd){const r=h.kd;if(r.turn!==undefined)r.turn=clamp(seat(r.turn));if(r.picker!==undefined)r.picker=seat(r.picker);if(r.guesses){r.guesses=r.guesses.filter(g=>g.by!==i);r.guesses.forEach(g=>{if(g.by>i)g.by--});}if(r.last&&r.last.by>i)r.last.by--;}
+  if(h.mia){const r=h.mia;if(r.guesser!==undefined)r.guesser=clamp(seat(r.guesser));if(r.clues)r.clues=r.clues.filter(c=>c.i!==id);if(r.last&&r.last.by>i)r.last.by--;}
+  if(h.ab&&h.ab.ans)delete h.ab.ans[id];
 NET.send({t:'kick',to:id,why:'صاحب الغرفة طردك.'});
   if(h.ph==='q'&&h.players.length&&h.players.every(p=>h.ans[p.id]))return hostReveal();
   if(h.ph==='wr'&&h.players.length&&h.players.every(p=>h.fakes[p.id]))return hostVoteStart();

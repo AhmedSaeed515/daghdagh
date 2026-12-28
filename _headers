@@ -8,7 +8,18 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()
   Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
+  # Pages and the shell are revalidated so a new build is picked up on the next open.
+  Cache-Control: no-cache
 
 # The service worker must never be served stale, or a new build cannot take over.
 /sw.js
   Cache-Control: no-cache
+
+# Every static asset is requested with a ?v= that changes when the file changes
+# (see sw.js), so the URL itself identifies the version and can be cached hard.
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

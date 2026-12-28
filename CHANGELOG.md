@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.33] - 2026-12-29
+
+### Fixed
+- Kicking a player mid-game only repaired the turn index in رتّب القايمة. A kick in حروف الدول, كولدر or أتوبيس could leave the turn on the seat that no longer existed, skip the next player, or keep the kicked player's guess attached to whoever took his seat. One helper now repairs every per-seat index in those modes (turn, starter, picker, guesser, the by-index guesses and the last guess) and drops the kicked player's answers and clues. The host check is also "is this me" now instead of "is this seat 0", so a host who is not the first seat can still not be kicked.
+- Leaving a room and opening another kept the previous room's per-mode scratch. أتوبيس inputs came back with the last room's answers because both rooms count rounds from 0, so the new-round guard never fired. The scratch (أتوبيس answers and hints) is cleared when a room is left.
+- A host who closed his own room got the guest wording about himself: «صاحب الغرفة قفلها». He now gets «قفلت الغرفة» and a line saying the room is closed for everyone.
+- `_headers` set Cache-Control only on /sw.js, so the versioned css/, js/ and assets/ files were revalidated on every load. They are now cached as immutable, since their ?v= changes with the file; pages and the shell stay no-cache.
+
 ## [3.3.32] - 2026-12-29
 
 ### Removed
