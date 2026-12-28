@@ -75,9 +75,9 @@ window.avh=avh;window.setTabK=k=>{TAB=k};
 let PF=null;
 const pfValid=()=>!!(PF&&PF.name&&PF.av);
 function profileOk(){return !!(store.get('myname','')&&store.get('myav',''));}
-const DD_THEMES=['lime','blaze','cyber'];
+const DD_THEMES=['green','blue','light'];
 function ddTheme(){try{return document.documentElement.getAttribute('data-theme')||'lime'}catch(e){return 'lime'}}
-function setTheme(v){if(DD_THEMES.indexOf(v)<0)v='lime';try{document.documentElement.setAttribute('data-theme',v);localStorage.setItem('dd_theme',v)}catch(e){}document.querySelectorAll('.theme-sw').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});}
+function setTheme(v){if(DD_THEMES.indexOf(v)<0)v='green';try{document.documentElement.setAttribute('data-theme',v);localStorage.setItem('dd_theme',v)}catch(e){}document.querySelectorAll('.theme-sw').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});}
 function statsBox(){const st=store.get('stats',{gp:0,w:0,l:0,d:0,vs:{}});const vs=Object.entries(st.vs||{}).sort((x,y)=>(y[1].w+y[1].l+y[1].d)-(x[1].w+x[1].l+x[1].d)).slice(0,30);
 return `<div class="sbox"><h3>📊 سجل نتايجي</h3><div class="sg"><div><b>${st.gp}</b><small>لعبت</small></div><div class="w"><b>${st.w}</b><small>فزت</small></div><div class="l"><b>${st.l}</b><small>خسرت</small></div><div><b>${st.d||0}</b><small>تعادل</small></div></div>${vs.length?`<div class="svs">${vs.map(([n,v])=>`<div class="rk"><span class="who">${esc(n)}</span><span>فزت ${v.w} • خسرت ${v.l}${v.d?' • تعادل '+v.d:''}</span></div>`).join('')}</div>`:'<p style="color:var(--mut);font-size:13px">العب أونلاين مع صحابك وهتظهر هنا نتايجك ضد كل واحد. بتتحفظ على جهازك بس.</p>'}</div>`;}
 function welcome(){
@@ -767,7 +767,7 @@ function profileForm(first){
   const av=PF.av||AVS[0];if(!PF.av)PF.av=av;
   const tiles=AVS.map(a=>'<button type="button" class="avatar-tile'+(a===av?' selected':'')+'" data-pf="av" data-v="'+a+'" aria-label="'+((AVBY[a]||{}).name||'أفاتار')+'"><img class="avimg av-anim av-'+a+'" alt="" width="56" height="56" decoding="sync" src="'+avSrc(a)+'"></button>').join('');
   const _th=ddTheme();
-  const extra=first?'':`<div class="theme-row"><div class="terminal-label">لونك في اللعبة</div><div class="theme-swatches">${DD_THEMES.map(k=>`<button class="theme-sw sw-${k}${_th===k?' on':''}" data-act="theme" data-v="${k}" type="button" aria-label="${k==='lime'?'أخضر':k==='blaze'?'برتقالي':'أزرق'}"></button>`).join('')}</div></div>
+  const extra=first?'':`<div class="theme-row"><div class="terminal-label">لونك في اللعبة</div><div class="theme-swatches">${DD_THEMES.map(k=>`<button class="theme-sw sw-${k}${_th===k?' on':''}" data-act="theme" data-v="${k}" type="button" aria-label="${k==='green'?'أخضر':k==='blue'?'أزرق':'فاتح'}"></button>`).join('')}</div></div>
   <div class="mode-switch" style="margin-top:18px">
     <button class="mode-btn" data-act="friends" type="button">صحابي</button>
     ${INST_OFF?'':'<button class="mode-btn" data-act="install" type="button">ثبّت التطبيق</button>'}

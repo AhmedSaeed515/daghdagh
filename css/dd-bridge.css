@@ -1,0 +1,16 @@
+/* Integration layer for the UI export (css/daghdagh-ui.css stays untouched).
+   The app's own token names follow the export's three themes so every existing
+   screen takes the same palette as the new .dd-* components. */
+html[data-theme="green"],html[data-theme=""]{
+  --ink:#0B1405;--forest:#1A2B11;--olive:#3D5F1A;--green:#73B824;--lime:#A6F03B;--mint:#EAFED6
+}
+html[data-theme="blue"]{
+  --ink:#04121F;--forest:#0A1C30;--olive:#0E2742;--green:#7DD3FC;--lime:#38BDF8;--mint:#EAF6FF
+}
+html[data-theme="light"]{
+  --ink:#14290A;--forest:#1F3D0D;--olive:#4A7C0E;--green:#8FD728;--lime:#C7F45B;--mint:#F4FBE6
+}
+/* theme picker swatches */
+.theme-sw.sw-green{background:linear-gradient(135deg,#A6F03B,#1A2B11)}
+.theme-sw.sw-blue{background:linear-gradient(135deg,#38BDF8,#0A1C30)}
+.theme-sw.sw-light{background:linear-gradient(135deg,#F4FBE6,#8FD728)}
