@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.23] - 2026-12-28
+
+### Changed
+- Changing the game inside a room no longer leaves it. «تغيير اللعبة» opens a picker over the lobby and switches the mode in place: same code, same players, same room, scores reset for the new game.
+- The host role no longer moves on a brief absence. A room is taken over only after three minutes without the host (it was 15 seconds), so backgrounding the app for a moment no longer costs the host his room. A host who leaves on purpose frees the room at once so another player takes over immediately instead of waiting.
+- A room remembers who created it. If the host role does move and the creator comes back, he gets a «رجّعلي الغرفة» button: it asks whoever holds the room to stand down for a few seconds and takes the host role back.
+
 ## [3.3.22] - 2026-12-28
 
 ### Changed
