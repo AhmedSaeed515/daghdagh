@@ -689,7 +689,7 @@ function rkView(host,tv){
   const slots=k.f.map((f,i)=>{
     const ow=k.o&&k.o[i]>=0?k.o[i]:-1;const nm=f||'؟';const on=ow>=0&&S.pl[ow];
     const cls=on?(ow===my?'mg':'my'):'md';
-    if(!on)return `<div class="mc md" style="${rowStyle}"><span>${mfLobbyNum(i+1)}.</span><span style="flex:1;text-align:start">؟</span></div>`;
+    if(!on)return `<div class="mc" style="${rowStyle};border-style:dashed;opacity:.85"><span>${mfLobbyNum(i+1)}.</span><span style="flex:1;text-align:start">؟</span></div>`;
     return `<div class="mc ${cls}" style="${rowStyle}"><span>${mfLobbyNum(i+1)}.</span><span style="flex:1;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline-end:34px">${esc(nm)}</span><span class="ms" style="left:3px;top:50%;translate:0 -50%">+${mfLobbyNum(i+1)}</span></div>`;
   }).join('');
   const b3=`<div class="mrow" style="gap:6px">${k.hb&&!over?`<button data-o="rh" style="min-height:34px;font-size:12.5px;padding:2px 4px">💡 تلميح</button>`:''}<button data-o="rvq" style="min-height:34px;font-size:12.5px;padding:2px 4px">🔄 غيّر</button>${meT?`<button data-o="rsk" style="min-height:34px;font-size:12.5px;padding:2px 4px">⏭ تخطي</button>`:''}</div>`;
@@ -865,7 +865,7 @@ function abView(host,tv){
   if(k.st==='play'){
     const stick=[['ms','GG!'],null,['ms','100% EGY'],['ms mg','قريّب!'],null,['ms mg','يلا!'],null,null];
     const rows=cats.map(([key,lab],i)=>`<label class="mc">${lab}<input id="ab_${key}" data-abk="${key}" autocomplete="off" value="${esc((ABME.v||{})[key]||'')}" placeholder="اكتب هنا…" style="margin-top:4px;height:26px;font-size:13px">${stick[i]?`<span class="${stick[i][0]}" style="top:-11px;left:-6px">${stick[i][1]}</span>`:'<span class="msp" style="top:-10px;left:-4px">✦</span>'}</label>`).join('');
-    const two=S.pl.slice(0,2).map((p,i)=>`<div class="mc mpl ${i===0?'mac':'md'}">${avh(p.a||'')}<span>${esc(p.n)}<b>${(p.s|0)}</b></span></div>`).join('<div style="flex:0 0 50px;font-size:15px;rotate:-10deg;position:relative;z-index:9;text-align:center;line-height:1;white-space:nowrap;align-self:center">⚡VS</div>');
+    const two=S.pl.slice(0,2).map((p,i)=>`<div class="mc mpl ${i===0?'mac':''}">${avh(p.a||'')}<span>${esc(p.n)}<b>${(p.s|0)}</b></span></div>`).join('<div style="flex:0 0 50px;font-size:15px;rotate:-10deg;position:relative;z-index:9;text-align:center;line-height:1;white-space:nowrap;align-self:center">⚡VS</div>');
     body=`<div class="mrow"><div class="mc mrow" style="align-items:center">${two}</div><div class="mc md" style="flex:0 0 74px;color:var(--lime);border-color:var(--lime);box-shadow:0 0 22px var(--lime);font-size:10px;line-height:1;gap:0;padding:3px 2px;justify-content:space-evenly">الحرف<div style="font-size:30px;line-height:1;text-shadow:0 0 14px var(--lime)">${esc(k.l)}</div><span class="msp" style="left:-9px;bottom:4px">✦</span><span class="msp" style="right:-7px;bottom:2px">✦</span></div></div>
       <div class="mc" style="margin-inline:44px;border-radius:40px;font-size:12.5px;white-space:nowrap;flex-direction:row!important;align-items:center;justify-content:center;gap:4px">الجولة ${mfLobbyNum((k.rd|0)+1)} من ${mfLobbyNum(AB_ROUNDS)} • ⏱ <b id="abt" data-sig="${sig}" style="font-variant-numeric:tabular-nums">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b><span id="abs" style="font-size:12px;opacity:.75"> ${abCountText(k)}</span></div>
       <div class="mg2">${rows}</div>
@@ -1588,37 +1588,46 @@ function kdSendGuess(c){if(!S||S.mode!=='kd'||S.ph!=='kd'||!S.kd)return;const x=
 function kdSendHint(){if(!S||S.mode!=='kd'||S.ph!=='kd'||!S.kd)return;if(room.host){kdOpenHint();return;}NET.send({t:'kdw',id:ME.id});}
 function kdView(host,tv){
   ldCss();
-  const k=S.kd,my=myIndex(),pc=i=>RKC[i%RKC.length];
-  const isPicker=false;
-  const pills=S.pl.map((p,i)=>`<div class="ldp ${k.t===i?'on':''}" style="--tc:${pc(i)}"><span>${esc(p.n)}</span><b>${(p.s|0)}</b></div>`).join('');
-  const head=`<div class="ldpills">${pills}</div>`;
-  const bar=k.st==='res'?'':'<div class="bar"><i id="obar"></i></div>';
-  const hintsHtml=(k.hs&&k.hs.length)?`<div class="kdhints">${k.hs.map(x=>`<div class="kdh"><b>${esc(x.w)}</b> ${esc(x.t)}</div>`).join('')}</div>`:'';
-  const guesses=(k.gs||[]).slice(-4).map(g=>`<div class="kdg ${g.r?'good':''} ${kdBandCls(g.b)}"><span class="cflw">${cflag(g.n)}${esc(g.n)}</span><b>${g.r?'صح':kdBandHtml(g.b,g.km)}</b></div>`).join('');
-  if(tv){
-    const body=`<div class="qbox big">${esc(k.last?k.last.n:'')}${k.last&&!k.last.r&&k.last.b?` — ${kdBandHtml(k.last.b,k.last.km)}`:''}</div>`;
-    return shell(`${bar}${head}${body}`);
-  }
+  const k=S.kd,my=myIndex();
+  const pills=S.pl.map((p,i)=>`<div class="mc mpl ${p.i===ME.id?'mme mac':''}">${avh(p.a||'')}<span>${esc(p.n)}<b>${(p.s|0)}</b></span></div>`).join('');
+  const head=`<div class="mrow">${pills}</div>`;
+  const bcl=(b)=>b==='قريب جدا'?'#ff8a4c':b==='قريب'?'var(--green)':b==='بعيد'?'var(--olive)':b==='بعيد خالص'?'#7fbfff':'var(--card)';
+  const btxt=(b)=>b==='بعيد خالص'?'#04121e':b==='قريب جدا'?'#1c1206':'var(--ink)';
+  const guessRows=(k.gs||[]).slice(-3).map((g,i)=>{
+    const bg=g.r?'var(--lime)':bcl(g.b),fg=g.r?'var(--ink)':btxt(g.b);
+    return `<div class="mc mrow" style="rotate:${i%2?-1:1}deg;font-size:12.5px;padding:3px 8px;background:${bg};color:${fg}"><span style="flex:1;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${cflag(g.n)}${esc(g.n)}</span><span style="white-space:nowrap;font-weight:900">${g.r?'صح ✓':esc(g.b||'')}</span></div>`;
+  }).join('');
+  if(tv)return shell(`<div class="mk" id="ddmk">${head}<div class="mc" style="font-size:16px">${esc(k.last?k.last.n:'')}${k.last&&!k.last.r&&k.last.b?` — ${esc(k.last.b)}`:''}</div></div>`);
   let body='';
   if(k.st==='guess'){
-    body=`<div class="ldcard clcard"><div class="ldlast">الجولة ${mfLobbyNum((k.rd|0)+1)} · خمّن الدولة</div>
-      <div class="clword" style="font-size:20px">؟</div>
-      ${guesses?`<div class="kdgs">${guesses}</div>`:''}
-      ${hintsHtml}
-      ${my===k.t?`<div class="kdrow"><input class="mdin" id="kdq" placeholder="اسم الدولة" autocomplete="off" list="kdls"><datalist id="kdls">${(window.COUNTRIES_AR||[]).map(c=>`<option value="${esc(c[0])}">`).join('')}</datalist><button class="btn" data-o="kdgo">خمّن</button></div>`:`<div class="kdwait">دور ${esc((S.pl[k.t]||{}).n||'')}... مستنيين تخمينه</div>`}
-      ${(()=>{const left=Math.max(0,Math.round(((k.hat||0)-(Date.now()+off))/1000));
-        if(k.hv)return `<div class="kdhvote"><b>${esc(k.hv.by)} طلب تلميح</b><span>${k.hv.y} من ${S.pl.length} موافقين، ولازم أكتر من النص</span>${(k.hv.vl||[]).indexOf(ME.id)>=0?'<span>صوتك اتسجل، مستنيين الباقي</span>':'<div class="rvb"><button class="btn" data-o="kdhy" data-v="1">موافق ✓</button><button class="btn ghost" data-o="kdhy" data-v="0">لا ✗</button></div>'}</div>`;
-        if(left>0)return `<div class="kdhlock">التلميح بيتفتح بعد <b id="kdhl"></b></div>`;
-        const used=(k.hinted||[]).length;
-        if(used>=KD_HINTS.length)return '<div class="kdhn">التلميحات خلصت</div>';
-        return `${k.hvm?`<div class="kdhn">${esc(k.hvm)}</div>`:''}<div class="kdhb"><button class="btn ghost kdhbtn" data-o="kdhint">اطلب تلميح</button><small class="kdhn">${KD_HINTS.length-used} متاحين</small></div>`;})()}</div>`;
+    const left=Math.max(0,Math.round(((k.hat||0)-(Date.now()+off))/1000));
+    const used=(k.hinted||[]).length;
+    let hint='';
+    if(k.hv)hint=`<div class="mc" style="font-size:11.5px;gap:3px"><b>${esc(k.hv.by)} طلب تلميح</b><span>${mfLobbyNum(k.hv.y)} من ${mfLobbyNum(S.pl.length)} موافقين، ولازم أكتر من النص</span>${(k.hv.vl||[]).indexOf(ME.id)>=0?'<span>صوتك اتسجل، مستنيين الباقي</span>':'<div class="mrow" style="gap:6px"><button class="mac" data-o="kdhy" data-v="1" style="min-height:34px;font-size:12.5px">موافق ✓</button><button data-o="kdhy" data-v="0" style="min-height:34px;font-size:12.5px">لا ✗</button></div>'}</div>`;
+    else if(left>0)hint=`<div class="mc md" style="font-size:11.5px">التلميح بيتفتح بعد <b id="kdhl"></b></div>`;
+    else if(used>=KD_HINTS.length)hint=`<div class="mc md" style="font-size:11.5px">التلميحات خلصت</div>`;
+    else hint=`${k.hvm?`<div class="mc md" style="font-size:11.5px">${esc(k.hvm)}</div>`:''}<div class="mrow" style="gap:6px"><button data-o="kdhint" style="min-height:36px;font-size:12.5px">اطلب تلميح</button><div class="mc" style="flex:0 0 78px;font-size:11px;display:flex;align-items:center;justify-content:center">${mfLobbyNum(KD_HINTS.length-used)} متاحين</div></div>`;
+    const hintsHtml=(k.hs&&k.hs.length)?`<div class="mc" style="font-size:11.5px;gap:2px">${k.hs.map(x=>`<div><b>${esc(x.w)}</b> ${esc(x.t)}</div>`).join('')}</div>`:'';
+    body=`<div class="mc md" style="font-size:12.5px">الجولة ${mfLobbyNum((k.rd|0)+1)} · خمّن الدولة السرية 🕵️</div>
+      <div class="mrow">
+        <div class="mc" style="flex:0 0 60px;border-radius:40px;padding:0;background:linear-gradient(var(--lime) 40%,var(--card) 40%)"><span class="ms" style="bottom:8px;left:50%;translate:-50% 0;font-size:11.5px;padding:0 4px">سخّنت!</span></div>
+        <div style="display:grid;gap:5px;flex:1;min-width:0">
+          <div class="mc" style="background:#ff8a4c;color:#1c1206;font-size:12px">قريب جدًا 🔥</div>
+          <div class="mc mg" style="font-size:12px">قريب 😏</div>
+          <div class="mc" style="background:var(--olive);color:var(--mint);font-size:12px">بعيد 😬</div>
+          <div class="mc" style="background:#7fbfff;color:#04121e;font-size:12px">متلّج 🥶</div>
+        </div>
+      </div>
+      ${guessRows}${hintsHtml}
+      ${my===k.t?`<div class="mrow" style="gap:6px"><input id="kdq" placeholder="اسم الدولة…" autocomplete="off" list="kdls" style="height:44px;font-size:14px"><button class="mac" data-o="kdgo" style="flex:0 0 92px;min-height:44px;font-size:14px">خمّن 🌍</button></div><datalist id="kdls">${(window.COUNTRIES_AR||[]).map(c=>`<option value="${esc(c[0])}">`).join('')}</datalist>`:`<div class="mc md" style="font-size:12px">دور ${esc((S.pl[k.t]||{}).n||'')}… مستنيين تخمينه</div>`}
+      ${hint}`;
   }else if(k.st==='res'){
     const L=k.last||{};
-    body=`<div class="ldcard clcard"><div class="res ${L.r?'good':'bad'}">${L.r?`${esc((S.pl[L.by]||{}).n||'')} خمّن صح: ${esc(L.n)}`:`<span class="cflw">${cflag(L.n)}${esc(L.n||'محدش خمّن')}</span>${L.b?(' — '+kdBandHtml(L.b,L.km)):''}`}</div>
-      ${L.r?`<div class="ldlast">الدولة كانت <span class="cflw">${cflag(k.rev)}${esc(k.rev||'')}</span></div>`:''}
-      ${host?'<div class="kdend"><button class="btn big" data-o="kdn">الجولة الجاية</button><button class="btn ghost" data-o="kdfin">نهاية اللعبة</button></div>':`<div class="clwait"><span class="dots"><i></i><i></i><i></i></span><b>مستني صاحب الغرفة يبدأ الجولة الجاية</b></div>`}</div>`;
+    body=`<div class="mc" style="font-size:13px;${L.r?'background:var(--green);color:var(--ink)':''}">${L.r?`${esc((S.pl[L.by]||{}).n||'')} خمّن صح: ${esc(L.n)}`:`${cflag(L.n)}${esc(L.n||'محدش خمّن')}${L.b?(' — '+esc(L.b)):''}`}</div>
+      ${L.r?`<div class="mc md" style="font-size:12.5px">الدولة كانت ${cflag(k.rev)}${esc(k.rev||'')}</div>`:''}
+      ${host?`<div class="mrow" style="gap:6px"><button class="mac" data-o="kdn" style="min-height:44px;font-size:14px">الجولة الجاية</button><button data-o="kdfin" style="min-height:44px;font-size:13px">نهاية اللعبة</button></div>`:`<div class="mc md" style="font-size:12px">مستني صاحب الغرفة يبدأ الجولة الجاية</div>`}`;
   }
-  shell(`<div class="art-board">${bar}${head}${body}</div>`);
+  shell(`<div class="mk" id="ddmk">${head}${body}</div>`);
 }
 
 // ---------- views ----------
@@ -1693,13 +1702,18 @@ function view0(){
   if(S.mode==='ld')return ldView(host);
   if(S.mode==='rk')return rkView(host);
   const q=S.q,cat=(CATS[q.c]||'').replace(/^[^\p{L}\p{N}]+/u,'');
-  const meta=`<div class="qmeta"><span>${cat}</span>${dpO(q.d)}<bdi dir="ltr">${S.r+1}/${S.n}</bdi></div>`;
-  const bar=(S.ph==='rv')?'':`<div class="art-time" role="timer" aria-label="الثواني المتبقية"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><b id="art-time-value"></b><span>ث</span></div><div class="bar"><i id="obar"></i></div>`;
+  const _pills=S.pl.map(p=>`<div class="mc mpl ${p.i===ME.id?'mme mac':''}">${avh(p.a||'')}<span>${esc(p.n)}<b>${p.s|0}</b></span></div>`).join('');
+  const meta=`<div class="mrow">${_pills}</div><div class="mrow"><div class="mc mac" style="flex:0 0 104px;white-space:nowrap;font-size:15px">⏱ <b id="art-time-value">—</b> ث</div><div class="mc">السؤال ${mfLobbyNum(S.r+1)} من ${mfLobbyNum(S.n)}</div></div><div class="mc" style="padding:14px 10px"><span class="ms" style="top:-11px;right:28%">${esc(cat)}</span><div style="font-size:21px;line-height:1.45">${esc(q.t)}</div><span class="msp" style="top:-12px;left:6px">✦</span></div>`;
+  const bar=(S.ph==='rv')?'':`<div class="bar" style="display:none"><i id="obar"></i></div>`;
   let body='';
   if(S.ph==='q'){
     const my0=myIndex(),hm=my0>=0?(S.pl[my0].h||0):0,hd=mine.hide||[],U=mine.used||{};
-    const hbar=mine.k===undefined?`<div class="llbox"><div class="llt">🛟 وسائل مساعدة</div><div class="llr"><button class="ll" data-o="help" data-v="f" ${(hm&1)&&!U.f?'':'disabled'}><b class="llc">${(hm&1)&&!U.f?1:0}</b>🎯 50/50</button><button class="ll" data-o="help" data-v="s" ${(hm&2)&&!U.s?'':'disabled'}><b class="llc">${(hm&2)&&!U.s?1:0}</b>⏭️ تخطي</button><button class="ll" data-o="help" data-v="x" ${(hm&4)&&!U.x?'':'disabled'}><b class="llc">×2</b>✖️ نقط مضاعفة</button></div></div>`:'';
-    body=`${qbox(q.t)}<div class="opts">${S.o.map((o,k)=>`<button class="opt ${mine.k===k?'picked':''} ${hd.includes(k)?'gone':''}" data-o="ans" data-k="${k}" ${mine.k!==undefined||hd.includes(k)?'disabled':''}>${esc(o)}</button>`).join('')}</div>${hbar}${mine.k!==undefined?'<div class="res wait">اتسجلت إجابتك. مستني الباقي...</div>':'<button class="btn ghost big" data-o="idk" style="margin-top:10px">مش عارف</button>'}`;
+    const CLS=['mq1','mq2','mq3','mq4'];
+    const opts=S.o.map((o,k)=>`<button class="mc ${CLS[k%4]}" data-o="ans" data-k="${k}" ${mine.k!==undefined||hd.includes(k)?'disabled':''} style="min-height:74px;font-size:28px;font-weight:900;${hd.includes(k)?'opacity:.22':''}${mine.k===k?';box-shadow:0 0 0 4px var(--ac),'+'var(--sh)':''}">${esc(o)}</button>`).join('');
+    const hbtn=(v,ic,lab,ok)=>`<button data-o="help" data-v="${v}" ${ok?'':'disabled'} style="min-height:38px;font-size:12.5px;padding:2px 4px;${ok?'':'opacity:.4'}">${ic} ${lab}</button>`;
+    const hrow=`<div class="mrow" style="gap:6px">${hbtn('f','✂️','50/50',(hm&1)&&!U.f)}${hbtn('s','⏭','تخطي',(hm&2)&&!U.s)}${hbtn('x','🔥','×2',(hm&4)&&!U.x)}</div>`;
+    const strip=`<div style="height:44px"><span class="ms" style="right:8px;top:4px">مولّع 🔥</span><span class="ms mg" style="left:16px;top:2px">GG!</span><span class="ms mp" style="right:42%;top:12px">يا لهوي!</span></div>`;
+    body=`<div class="mg2">${opts}</div>${mine.k!==undefined?'<div class="mc md" style="font-size:12px">اتسجلت إجابتك، مستني الباقي…</div>':hrow}${mine.k!==undefined?hrow:''}${mine.k===undefined?'<button data-o="idk" style="min-height:38px;font-size:12.5px">🤷 مش عارف</button>':''}${strip}`;
   }else if(S.ph==='wr'){
     body=`${qbox(q.t)}${mine.fk?`<div class="res wait">إجابتك المضروبة: <b>${esc(mine.fk)}</b><br>مستني الباقي...</div>`:`<div class="panel center"><p>اكتب إجابة مزيفة مقنعة. الباقي هيشوفوها وسط الإجابة الصح.</p><div class="ans"><input id="ofake" maxlength="40" placeholder="إجابتك المضروبة" autocomplete="off"><button class="btn" data-o="fake">ابعت</button></div><div class="warn">${mine.rej?'دي قريبة أوي من الإجابة الصح أو فاضية. اكتب حاجة تانية.':''}</div></div>`}`;
   }else if(S.ph==='vt'){
@@ -1714,7 +1728,7 @@ function view0(){
     <div class="rank" ${rows.length>2?'tabindex="0" role="region" aria-label="ترتيب الجولة"':''}>${rows.map(x=>`<div class="rk"><span class="who">${avh(x.p.a)}${esc(x.p.n)}</span><span>+${x.pt}</span></div>`).join('')}</div>${room.host?'<button class="btn big" data-o="skip">التالي</button>':'<div class="center" style="color:var(--mut)">الجولة الجاية بعد ثواني...</div>'}`;
   }
   const hb=host?hostBoard():'';
-  shell(`<section class="art-round${S.ph==='rv'?' art-reveal':''}">${sbHtml()}${meta}${bar}${body}${hb}</section>`,{scrollKey:`round:${S.r}:${S.ph}`});
+  shell(`<div class="mk${S.ph==='rv'?' art-reveal':''}" id="ddmk">${meta}${bar}${body}${hb}</div>`,{scrollKey:`round:${S.r}:${S.ph}`});
   updateBar();
 }
 function hostBoard(){
