@@ -1924,6 +1924,7 @@ document.addEventListener('click',e=>{
   if(!room||!S||!roomCatsOpen)return;
   e.preventDefault();e.stopPropagation();
   roomCatsOpen=false;
+  try{if(window.__catsClose)window.__catsClose();}catch(_){}
   view();startUi();
 },true);
 
@@ -1931,6 +1932,7 @@ document.addEventListener('click',e=>{
 window.__roomBack=function(){
   if(!room||!S||!roomCatsOpen)return false;
   roomCatsOpen=false;
+  try{if(window.__catsClose)window.__catsClose();}catch(_){}
   view();startUi();
   return true;
 };

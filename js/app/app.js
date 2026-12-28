@@ -326,6 +326,7 @@ function finish(){
 
 // ---------- navigation history ----------
 var openOnline=function(){return openOnline();};let VH=[],CURV=null,NAVING=false,SKIP=0,HD=0;
+window.__catsClose=function(){catBr=null;catQ='';catF='all';catG='';};
 function goBack(){catBr=null;const p=VH.pop();if(!p)return home();NAVING=true;CURV=p;try{p.f();}finally{NAVING=false;}}
 function inPlay(){try{const d=ONL&&ONL.meta&&ONL.meta();if(d&&d.ph&&!['lobby','fin'].includes(d.ph))return true;}catch(e){}
  const s=document.getElementById('scr');if(!s)return false;
