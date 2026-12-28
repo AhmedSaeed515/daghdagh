@@ -689,11 +689,12 @@ function abScore(){
     h.players.forEach(p=>{
       const n=abN((k.ans[p.id]||{})[key]||'');
       if(!n)return;
-      if(((k.mark||{})[key]||{})[n]!==1)return;
+      const st=((k.mark||{})[key]||{})[n];
+      if(st!==5&&st!==10)return;
       (m[n]=m[n]||[]).push(p.id);
     });
     Object.keys(m).forEach(n=>{
-      const ids=m[n],v=ids.length>1?5:10;
+      const ids=m[n],v=((k.mark[key]||{})[n]===10)?10:5;
       ids.forEach(id=>{pts[id]+=v});
     });
     groups[key]=m;
@@ -714,7 +715,7 @@ function abMark(key,norm,val){
   const h=H,k=h.ab;if(!h||!k||k.step!=='res')return;
   if(!AB_CATS.some(c=>c[0]===key))return;
   k.mark=k.mark||{};k.mark[key]=k.mark[key]||{};
-  const v=val?1:0;
+  const raw=+val,v=(raw===0||raw===5||raw===10)?raw:0;
   if(k.mark[key][norm]===v)delete k.mark[key][norm];else k.mark[key][norm]=v;
   k.res=abGroups();k.pts=abScore().pts;abApply();hostBroadcast();
 }
@@ -777,23 +778,24 @@ function abView(host,tv){
       const m=g.m||{},first=g.first||'';
       const names=Object.keys(m);
       const inner=names.length?names.map(n=>{
-        const ids=m[n],v=ids.length>1?5:10;
+        const ids=m[n];
         const who=ids.map(id=>{const p=S.pl.find(x=>x.i===id);return p?p.n:''}).filter(Boolean).join(' · ');
         const st=(mk[key]||{})[n];
         const bad=first&&n.slice(0,1)!==first;
-        const pts=st===1?('+'+v):(st===0?'0':'—');
-        const cls=st===1?'p10':(st===0?'p0':'pwait');
+        const pts=(st===5||st===10)?('+'+st):(st===0?'0':'—');
+        const cls=(st===5||st===10)?(st===10?'p10':'p5'):(st===0?'p0':'pwait');
+        const mkB=(y,lab,cls2,aria)=>`<button class="abmkb ${cls2}${st===y?' on':''}" data-o="abmk" data-k="${key}" data-v="${esc(n)}" data-y="${y}" aria-label="${aria}">${lab}</button>`;
         return `<div class="abans${st===0?' rej':''}">
           <b>${esc(n)}</b>${bad?'<span class="abwarn" title="مش بادئة بالحرف">!</span>':''}
           <span class="pts ${cls}">${pts}</span><small>${esc(who)}</small>
-          ${host?`<span class="abmk"><button class="abmkb ok${st===1?' on':''}" data-o="abmk" data-k="${key}" data-v="${esc(n)}" data-y="1" aria-label="صح">✓</button><button class="abmkb no${st===0?' on':''}" data-o="abmk" data-k="${key}" data-v="${esc(n)}" data-y="0" aria-label="غلط">✕</button></span>`:''}
+          ${host?`<span class="abmk">${mkB(5,'5','ok','خمسة')}${mkB(10,'10','ok','عشرة')}${mkB(0,'✕','no','غلط')}</span>`:''}
         </div>`;
       }).join(''):'<div class="abans"><b class="dim">محدش كتب</b><span class="pts p0">0</span></div>';
       return `<div class="abline"><div class="abh">${lab}</div>${inner}</div>`;
     }).join('');
     const tot=S.pl.map(p=>`<div class="ldp" style="--tc:${pc(S.pl.indexOf(p))}"><span>${esc(p.n)}</span><b>${(p.s|0)}</b></div>`).join('');
     body=`<div class="ldcard abcard"><div class="abtop"><span class="ablt">الحرف</span><span class="abbig">${esc(k.l)}</span><span class="abrd">${k.by>=0?'وقّفها '+esc((S.pl[k.by]||{}).n||''):'خلص الوقت'}</span></div>
-      ${host?'<div class="abhint">علّم كل إجابة: صح تنقط، غلط تتصفّر. اللي مش متعلّم مش بيتحسب.</div>':''}
+      ${host?'<div class="abhint">علّم كل إجابة: 5 ولا 10، و✕ تتصفّر. اللي مش متعلّم مش بيتحسب.</div>':''}
       <div class="abscore">${lines}</div><div class="ldpills abtot">${tot}</div>
       ${host?`<button class="btn big abb" data-o="abnext">${(k.rd|0)+1>=AB_ROUNDS?'النتيجة':'الجولة الجاية'}</button>`:'<div class="res wait">مستنيين صاحب الغرفة يعلّم الإجابات...</div>'}</div>`;
   }
