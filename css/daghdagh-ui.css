@@ -1878,3 +1878,425 @@ html[data-theme="light"] .mfl-config{
 }
 html[data-theme="light"] .mfl-picks button[aria-pressed="true"]{background:#8FD728;color:#0B1405}
 html[data-theme="light"] .mfl-start{background:#8FD728;color:#0B1405;box-shadow:3px 3px 0 #0B1405}
+
+/* ==========================================================================
+   8. Gap fixes — shell/home/light completeness + bespoke in-game surfaces
+   AHMED compared live vs the designed reference: home/header/nav were still
+   old-layer surfaces, light theme left the bottom nav ink-on-ink, runtime
+   inline <style> blocks (أتوبيس card, dice, mode picker, hint popup) were
+   overriding §4/§3, and several game-specific classes had no new-layer
+   rules at all. Everything below closes those gaps. Prefix + !important is
+   used where ref/next or a runtime-injected style would otherwise win.
+   ========================================================================== */
+
+/* ---- 8.1 Shell: header, toggles, bottom nav (all themes) ---- */
+html.art.drb.nx .app-shell:not(#v3root) .brand-badge{
+  background:linear-gradient(155deg,var(--dd-accent),var(--dd-accent2))!important;
+  color:var(--dd-on-accent)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:12px!important;
+  box-shadow:var(--dd-hard)!important;
+  transform:rotate(-2deg);
+  font-weight:900!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .toggle-btn{
+  background:var(--dd-card2)!important;
+  color:var(--dd-text)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:999px!important;
+  box-shadow:var(--dd-hard)!important;
+  font-weight:900!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .toggle-btn.active{
+  background:var(--dd-accent)!important;
+  color:var(--dd-on-accent)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .bottom-nav{
+  background:var(--dd-card2)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:999px!important;
+  box-shadow:var(--dd-glow),var(--dd-hard)!important;
+  padding:5px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .nav-item{
+  color:var(--dd-muted)!important;
+  border-radius:999px!important;
+  font-weight:900!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .nav-item.active{
+  background:linear-gradient(155deg,var(--dd-accent),var(--dd-accent2))!important;
+  color:var(--dd-on-accent)!important;
+  box-shadow:var(--dd-hard)!important;
+}
+
+/* ---- 8.2 Home / main screen ---- */
+html.art.drb.nx .app-shell:not(#v3root) .home-hero{
+  background:linear-gradient(160deg,var(--dd-card2),var(--dd-card) 72%)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:22px!important;
+  box-shadow:var(--dd-glow)!important;
+  color:var(--dd-text)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .home-greet{color:var(--dd-accent)!important;font-weight:900!important}
+html.art.drb.nx .app-shell:not(#v3root) .home-title{color:var(--dd-text)!important;font-weight:900!important}
+html.art.drb.nx .app-shell:not(#v3root) .home-title span{color:var(--dd-accent)!important}
+html.art.drb.nx .app-shell:not(#v3root) .sticker{
+  background:var(--dd-accent)!important;color:var(--dd-on-accent)!important;
+  border:2px solid var(--dd-ink)!important;border-radius:999px!important;
+  box-shadow:2px 2px 0 rgba(0,0,0,.45)!important;font-weight:900!important;
+  transform:rotate(-2deg);
+}
+html.art.drb.nx .app-shell:not(#v3root) .arcade-btn{
+  background:linear-gradient(180deg,var(--dd-accent),var(--dd-accent2))!important;
+  color:var(--dd-on-accent)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:18px!important;
+  box-shadow:var(--dd-hard)!important;
+  font-weight:900!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .arcade-btn:active{
+  transform:translate(3px,3px);box-shadow:0 0 0 rgba(0,0,0,0)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .arcade-btn.secondary{
+  background:var(--dd-card2)!important;color:var(--dd-text)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .join-card{
+  background:linear-gradient(160deg,var(--dd-card2),var(--dd-card))!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:20px!important;
+  box-shadow:var(--dd-glow)!important;
+  color:var(--dd-text)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .join-label{color:var(--dd-text)!important;font-weight:900!important}
+html.art.drb.nx .app-shell:not(#v3root) .code-box{
+  background:var(--dd-deep)!important;color:var(--dd-accent)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;border-radius:14px!important;
+  font-family:var(--dd-mono)!important;font-weight:900!important;
+  box-shadow:inset 0 0 12px rgba(0,0,0,.45)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .code-box:focus{
+  border-color:var(--dd-accent)!important;
+  box-shadow:0 0 0 3px var(--dd-line),inset 0 0 12px rgba(0,0,0,.45)!important;
+  outline:none!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .pill-sticker{
+  background:var(--dd-card2)!important;color:var(--dd-text)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;border-radius:999px!important;
+  box-shadow:var(--dd-hard)!important;font-weight:900!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .dd-squad-stage{
+  background:linear-gradient(165deg,var(--dd-card2),var(--dd-card) 72%)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:20px!important;box-shadow:var(--dd-glow)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .dd-squad-pill{
+  background:var(--dd-accent)!important;color:var(--dd-on-accent)!important;
+  border:2px solid var(--dd-ink)!important;border-radius:999px!important;font-weight:900!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .dd-bubble{
+  background:#fff!important;color:#0B1405!important;
+  border:2px solid #0B1405!important;border-radius:12px!important;
+  box-shadow:2px 2px 0 rgba(0,0,0,.45)!important;font-weight:900!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .dd-stage-sticker{
+  background:var(--dd-gold)!important;color:#0B1405!important;
+  border:2px solid #0B1405!important;border-radius:8px!important;font-weight:900!important;
+}
+/* Login / profile surfaces */
+html.art.drb.nx .app-shell:not(#v3root) .login-card,
+html.art.drb.nx .app-shell:not(#v3root) .pf-wrap{
+  background:linear-gradient(160deg,var(--dd-card2),var(--dd-card))!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;border-radius:20px!important;
+  box-shadow:var(--dd-glow)!important;color:var(--dd-text)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .avatar-tile{
+  background:var(--dd-card2)!important;border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:16px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .avatar-tile.selected{
+  border-color:var(--dd-accent)!important;box-shadow:0 0 0 3px var(--dd-line)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .guest-link{color:var(--dd-accent)!important;font-weight:900!important}
+
+/* ---- 8.3 Picker proportions: taller cards, radar behind emblem ---- */
+html.art.drb.nx .app-shell:not(#v3root) .game-card{min-height:172px!important}
+html.art.drb.nx .app-shell:not(#v3root) .card-art{position:relative;min-height:96px!important}
+html.art.drb.nx .app-shell:not(#v3root) .card-art::before{
+  content:"";position:absolute;inset:2px auto auto 50%;width:92px;height:92px;
+  transform:translateX(-50%);border:2px dashed var(--dd-line);border-radius:50%;
+  opacity:.55;pointer-events:none;animation:dd-radar-spin 24s linear infinite;
+}
+html.art.drb.nx .app-shell:not(#v3root) .game-card.lime-card .card-art::before{border-color:rgba(11,20,5,.4)}
+@keyframes dd-radar-spin{to{transform:translateX(-50%) rotate(360deg)}}
+html.art.drb.nx .app-shell:not(#v3root) .card-art .dd-emblem{position:relative;z-index:1;width:96px;height:96px}
+html.art.drb.nx .app-shell:not(#v3root) .card-title{font-size:21px!important;font-weight:900!important}
+
+/* ---- 8.4 Lobby body ---- */
+html.art.drb.nx .app-shell:not(#v3root) .rc-code{
+  font-family:var(--dd-mono)!important;color:var(--dd-accent)!important;
+  font-size:34px!important;font-weight:900!important;letter-spacing:3px;
+}
+html.art.drb.nx .app-shell:not(#v3root) .rc-label{color:var(--dd-muted)!important;font-weight:900!important}
+html.art.drb.nx .app-shell:not(#v3root) .rbb{
+  background:var(--dd-card2)!important;color:var(--dd-text)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;border-radius:14px!important;
+  box-shadow:var(--dd-hard)!important;font-weight:900!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .rbb.lime{
+  background:linear-gradient(180deg,var(--dd-accent),var(--dd-accent2))!important;
+  color:var(--dd-on-accent)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .plist .pl{
+  background:var(--dd-card2)!important;border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:14px!important;color:var(--dd-text)!important;font-weight:800!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .srow{
+  background:var(--dd-card2)!important;border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:14px!important;color:var(--dd-text)!important;padding:10px 12px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .seg{
+  background:var(--dd-deep)!important;border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:999px!important;padding:4px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .seg button{
+  color:var(--dd-muted)!important;border-radius:999px!important;font-weight:900!important;background:transparent!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .seg button.on{
+  background:var(--dd-accent)!important;color:var(--dd-on-accent)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .stepper button{
+  background:var(--dd-card)!important;color:var(--dd-accent)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;border-radius:10px!important;font-weight:900!important;
+}
+.dd-fixed{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.dd-fixed span{
+  background:var(--dd-card2);color:var(--dd-text);
+  border:var(--dd-bw) solid var(--dd-line);border-radius:999px;
+  padding:6px 14px;font-weight:900;font-size:13px;box-shadow:var(--dd-hard);
+}
+html.art.drb.nx .app-shell:not(#v3root) .btn.big{
+  background:linear-gradient(180deg,var(--dd-accent),var(--dd-accent2))!important;
+  color:var(--dd-on-accent)!important;border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:18px!important;box-shadow:var(--dd-hard)!important;font-weight:900!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .btn.big:active{transform:translate(3px,3px);box-shadow:0 0 0 rgba(0,0,0,0)!important}
+/* كذّاب الزهر lobby bits that had no rules */
+.mfl-roster,.mfl-strip{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.mfl-portrait{background:var(--dd-card2);border:var(--dd-bw) solid var(--dd-line);border-radius:14px;padding:6px}
+.mfl-qr{background:#fff;border-radius:14px;padding:8px;display:inline-block}
+.mfl-host-mark{background:var(--dd-gold);color:#0B1405;border:2px solid #0B1405;border-radius:999px;padding:1px 9px;font-weight:900;font-size:11px}
+
+/* ---- 8.5 أتوبيس: beat the runtime inline <style> (white single-column) ---- */
+html.art.drb.nx .app-shell:not(#v3root) .abcard{background:transparent!important;box-shadow:none!important;border:0!important;padding:4px 0 10px!important}
+html.art.drb.nx .app-shell:not(#v3root) .abtop{
+  display:grid!important;grid-template-columns:auto 1fr!important;align-items:center!important;
+  gap:12px!important;background:linear-gradient(160deg,var(--dd-card2),var(--dd-card))!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;border-radius:20px!important;
+  box-shadow:var(--dd-glow)!important;padding:12px 14px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .ablt{color:var(--dd-muted)!important;font-weight:900!important}
+html.art.drb.nx .app-shell:not(#v3root) .abbig{
+  width:72px!important;height:80px!important;min-width:72px!important;
+  background:linear-gradient(180deg,#1C360B,#0E2006)!important;color:var(--dd-accent)!important;
+  border:2px solid var(--dd-accent)!important;border-radius:17px!important;
+  box-shadow:0 0 0 3px var(--dd-line),0 0 22px var(--dd-line)!important;
+  font-size:46px!important;font-weight:900!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .abrd{color:var(--dd-muted)!important;font-weight:900!important;text-align:end}
+html.art.drb.nx .app-shell:not(#v3root) .abrd b{
+  font-family:var(--dd-mono)!important;color:var(--dd-accent)!important;font-size:17px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .abrows{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;margin:16px 0 6px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .abrow{
+  display:block!important;position:relative!important;
+  background:linear-gradient(165deg,var(--dd-card2),var(--dd-card))!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;border-radius:18px!important;
+  box-shadow:var(--dd-glow)!important;padding:12px 11px 11px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .ablab{
+  display:flex!important;align-items:center!important;gap:7px!important;width:auto!important;
+  color:var(--dd-text)!important;font-size:15px!important;font-weight:900!important;margin-bottom:9px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .abrow .abin{
+  width:100%!important;box-sizing:border-box!important;
+  background:var(--dd-deep)!important;color:var(--dd-text)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;border-radius:999px!important;
+  padding:10px 14px!important;font-size:16px!important;font-weight:800!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .abrow .abin:focus{border-color:var(--dd-accent)!important;outline:none!important}
+html.art.drb.nx .app-shell:not(#v3root) .abline{
+  background:linear-gradient(165deg,var(--dd-card2),var(--dd-card))!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;border-radius:16px!important;
+  color:var(--dd-text)!important;box-shadow:var(--dd-glow)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .abh{color:var(--dd-accent)!important;font-weight:900!important}
+html.art.drb.nx .app-shell:not(#v3root) .ldpills{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px}
+html.art.drb.nx .app-shell:not(#v3root) .ldp{
+  background:var(--dd-card2)!important;color:var(--dd-text)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;border-radius:999px!important;
+  padding:6px 14px!important;font-weight:900!important;opacity:1!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .ldp b{font-family:var(--dd-mono)!important;color:var(--dd-accent)!important}
+.dd-vs{
+  background:var(--dd-gold);color:#0B1405;border:2px solid #0B1405;border-radius:10px;
+  padding:2px 10px;font-weight:900;font-size:13px;transform:rotate(-6deg);
+  box-shadow:2px 2px 0 rgba(0,0,0,.45);animation:dd-wiggle 2.6s ease-in-out infinite;
+}
+html.art.drb.nx .app-shell:not(#v3root) .dd-stop{
+  background:var(--dd-deep)!important;color:var(--dd-text)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;border-radius:16px!important;
+  font-weight:900!important;width:100%;
+}
+
+/* ---- 8.6 In-game bespoke surfaces (rk/ld/cl/qr/mia/kd/fin/dialogs) ---- */
+html.art.drb.nx .app-shell:not(#v3root) .rp,
+html.art.drb.nx .app-shell:not(#v3root) .rs,
+html.art.drb.nx .app-shell:not(#v3root) .rmsg,
+html.art.drb.nx .app-shell:not(#v3root) .rhint,
+html.art.drb.nx .app-shell:not(#v3root) .qrow,
+html.art.drb.nx .app-shell:not(#v3root) .clw,
+html.art.drb.nx .app-shell:not(#v3root) .kdh,
+html.art.drb.nx .app-shell:not(#v3root) .kdg,
+html.art.drb.nx .app-shell:not(#v3root) .kdwait,
+html.art.drb.nx .app-shell:not(#v3root) .pod,
+html.art.drb.nx .app-shell:not(#v3root) .frest{
+  background:linear-gradient(165deg,var(--dd-card2),var(--dd-card))!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;border-radius:16px!important;
+  color:var(--dd-text)!important;box-shadow:var(--dd-glow)!important;
+}
+.rin,.kdrow{display:flex;gap:8px;align-items:center;margin:10px 0}
+.rin .mdin,.kdrow .mdin{flex:1;min-width:0}
+.kdhints{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+html.art.drb.nx .app-shell:not(#v3root) .clk{
+  background:var(--dd-card2)!important;color:var(--dd-text)!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;border-radius:12px!important;font-weight:900!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .clk:active{background:var(--dd-accent)!important;color:var(--dd-on-accent)!important}
+/* Dice: override runtime ldCss() white/#151515 */
+html.art.drb.nx .app-shell:not(#v3root) .ldie{
+  background:var(--dd-card2)!important;border:2px solid var(--dd-line)!important;
+  border-radius:10px!important;box-shadow:var(--dd-hard)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .ldtray,
+html.art.drb.nx .app-shell:not(#v3root) .dz{
+  background:linear-gradient(165deg,var(--dd-card2),var(--dd-card))!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;border-radius:18px!important;
+  box-shadow:var(--dd-glow)!important;color:var(--dd-text)!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .ldf{
+  background:var(--dd-card2)!important;border:var(--dd-bw) solid var(--dd-line)!important;border-radius:12px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .ldbtns .btn.ch{
+  background:var(--dd-danger)!important;color:#fff!important;
+  border:2px solid var(--dd-ink)!important;box-shadow:var(--dd-hard)!important;font-weight:900!important;
+}
+/* Change-game picker + dialogs + hint popup: override runtime styles */
+.mpg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 12px}
+html.art.drb.nx .app-shell:not(#v3root) .mpb,
+.mpb{
+  display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:right;
+  background:linear-gradient(165deg,var(--dd-card2),var(--dd-card))!important;
+  color:var(--dd-text)!important;border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:16px!important;padding:12px!important;font:inherit;
+  box-shadow:var(--dd-glow)!important;font-weight:900;
+}
+.mpb.on{background:linear-gradient(155deg,var(--dd-accent),var(--dd-accent2))!important;color:var(--dd-on-accent)!important}
+.mpb small{opacity:.7;font-weight:700}
+.ddc>div{
+  background:linear-gradient(165deg,var(--dd-card2),var(--dd-card))!important;
+  color:var(--dd-text)!important;border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:20px!important;box-shadow:var(--dd-glow)!important;
+}
+.ddc button{
+  background:var(--dd-accent)!important;color:var(--dd-on-accent)!important;
+  border:2px solid var(--dd-ink)!important;border-radius:12px!important;font-weight:900!important;
+}
+.hntp .hc{
+  background:linear-gradient(165deg,var(--dd-card2),var(--dd-card))!important;
+  color:var(--dd-text)!important;border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:20px!important;box-shadow:var(--dd-glow)!important;
+}
+.hntp .hh{background:var(--dd-gold)!important;color:#0B1405!important;font-weight:900!important}
+#hpp .hpc{
+  background:linear-gradient(165deg,var(--dd-card2),var(--dd-card))!important;
+  color:var(--dd-text)!important;border:var(--dd-bw) solid var(--dd-line)!important;
+  border-radius:20px!important;box-shadow:var(--dd-glow)!important;
+}
+.tmbar{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.tmc{border:var(--dd-bw) solid var(--dd-line);border-radius:999px;padding:4px 12px;font-weight:900;color:var(--dd-text);background:var(--dd-card2)}
+html.art.drb.nx .app-shell:not(#v3root) .art-result-page{
+  background:linear-gradient(165deg,var(--dd-card2),var(--dd-card))!important;
+  border:var(--dd-bw) solid var(--dd-line)!important;border-radius:22px!important;
+  box-shadow:var(--dd-glow)!important;color:var(--dd-text)!important;padding:20px 16px!important;
+}
+
+/* ---- 8.7 Light theme completeness (shell/home/nav were ink-on-ink) ---- */
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .bottom-nav{
+  background:#FFFFFF!important;border:2px solid #0B1405!important;box-shadow:4px 4px 0 #0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .nav-item{color:rgba(11,20,5,.6)!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .nav-item.active{
+  background:linear-gradient(155deg,#A6F03B,#8FD728)!important;color:#0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .toggle-btn{
+  background:#FFFFFF!important;color:#0B1405!important;border:2px solid #0B1405!important;box-shadow:3px 3px 0 #0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .toggle-btn.active{background:#A6F03B!important;color:#0B1405!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .brand-badge{
+  background:linear-gradient(155deg,#C7F45B,#A6F03B)!important;color:#0B1405!important;
+  border:2px solid #0B1405!important;box-shadow:3px 3px 0 #0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .home-hero,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .join-card,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .login-card,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .pf-wrap,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .dd-squad-stage{
+  background:#FFFFFF!important;border:2px solid #0B1405!important;
+  box-shadow:4px 4px 0 #0B1405!important;color:#0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .home-title{color:#0B1405!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .home-title span{color:#4A7C0E!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .home-greet{color:#4A7C0E!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .join-label{color:#0B1405!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .code-box{
+  background:#F4FBE6!important;color:#0B1405!important;border:2px solid #0B1405!important;box-shadow:none!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .arcade-btn{
+  background:linear-gradient(180deg,#A8E84A,#8FD728)!important;color:#0B1405!important;
+  border:2px solid #0B1405!important;box-shadow:3px 3px 0 #0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .arcade-btn.secondary{background:#FFFFFF!important;color:#0B1405!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .pill-sticker{
+  background:#FFFFFF!important;color:#0B1405!important;border:2px solid #0B1405!important;box-shadow:3px 3px 0 #0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .avatar-tile{background:#F4FBE6!important;border:2px solid #0B1405!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .abtop,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .abrow,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .abline,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .rp,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .rs,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .rmsg,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .qrow,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .kdh,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .ldtray,
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .art-result-page{
+  background:#FFFFFF!important;border:2px solid #0B1405!important;
+  box-shadow:4px 4px 0 #0B1405!important;color:#0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .ablab{color:#0B1405!important}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .abrow .abin{
+  background:#F4FBE6!important;color:#0B1405!important;border:2px solid #0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .ldp{
+  background:#FFFFFF!important;color:#0B1405!important;border:2px solid #0B1405!important;
+}
+html[data-theme="light"].art.drb.nx .app-shell:not(#v3root) .ldp b{color:#4A7C0E!important}
+html[data-theme="light"] .mpb{background:#FFFFFF!important;color:#0B1405!important;border:2px solid #0B1405!important;box-shadow:4px 4px 0 #0B1405!important}
+html[data-theme="light"] .dd-fixed span{background:#FFFFFF;color:#0B1405;border:2px solid #0B1405;box-shadow:3px 3px 0 #0B1405}
+@media (prefers-reduced-motion:reduce){
+  .card-art::before,.dd-vs{animation:none!important}
+}
+html.motion-off .card-art::before,html.motion-off .dd-vs{animation:none!important}
