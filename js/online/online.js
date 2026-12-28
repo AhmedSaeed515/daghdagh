@@ -684,25 +684,59 @@ function rkFit(){
 }
 function rkView(host,tv){
   const k=S.rk,my=myIndex(),meT=!tv&&k.tu===my,over=!!k.ov,n=k.n,nf=k.x.filter(Boolean).length;
-  const pc=i=>RKC[i%RKC.length];
-  const cards=S.pl.map((p,i)=>`<div class="rp ${i===k.tu&&!over?'on':''}" style="--tc:${pc(i)}"><span>${esc(p.n)}</span><b>${p.s|0}</b></div>`).join('');
-  const cnt=S.pl.length;const cls=cnt>4?'many':'n'+cnt;
-  const slots=k.f.map((f,i)=>{const ow=k.o&&k.o[i]>=0?k.o[i]:-1;const nm=f||'؟';const on=ow>=0&&S.pl[ow];
-    return `<div class="rs ${k.x[i]?'f ow':''} ${over&&!k.x[i]?'miss':''} ${nm.length>9?'ln':''}" style="--tc:${on?pc(ow):'#1fa34a'}"><em>${i+1}</em><span class="${nm.length>12?'l3':nm.length>9?'l2':nm.length>6?'l1':''}">${esc(nm)}</span><b class="rsw">${on?esc(S.pl[ow].n):''}</b></div>`}).join('');
-  const links=`<div class="rlk">${k.hb&&!over?'<button class="link" data-o="rh">تلميح</button>':''}<button class="link" data-o="rvq">غيّر السؤال</button>${meT?'<button class="link" data-o="rsk">تخطي</button>':''}</div>`;
+  const cards=S.pl.map((p,i)=>`<div class="mc mpl ${i===k.tu&&!over?'mme mac':''}">${avh(p.a||'')}<span>${esc(p.n)}<b>${(p.s|0)}</b></span></div>`).join('');
+  const rowStyle='min-height:36px;font-size:12px;flex-direction:row!important;align-items:center;justify-content:space-between;padding:2px 6px;gap:5px';
+  const slots=k.f.map((f,i)=>{
+    const ow=k.o&&k.o[i]>=0?k.o[i]:-1;const nm=f||'؟';const on=ow>=0&&S.pl[ow];
+    const cls=on?(ow===my?'mg':'my'):'md';
+    if(!on)return `<div class="mc" style="${rowStyle};border-style:dashed;opacity:.85"><span>${mfLobbyNum(i+1)}.</span><span style="flex:1;text-align:start">؟</span></div>`;
+    return `<div class="mc ${cls}" style="${rowStyle}"><span>${mfLobbyNum(i+1)}.</span><span style="flex:1;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline-end:34px">${esc(nm)}</span><span class="ms" style="left:3px;top:50%;translate:0 -50%">+${mfLobbyNum(i+1)}</span></div>`;
+  }).join('');
+  const b3=`<div class="mrow" style="gap:6px">${k.hb&&!over?`<button data-o="rh" style="min-height:34px;font-size:12.5px;padding:2px 4px">💡 تلميح</button>`:''}<button data-o="rvq" style="min-height:34px;font-size:12.5px;padding:2px 4px">🔄 غيّر</button>${meT?`<button data-o="rsk" style="min-height:34px;font-size:12.5px;padding:2px 4px">⏭ تخطي</button>`:''}</div>`;
   let foot='';
-  if(over)foot=`<div class="res good">خلصت القايمة</div>${host?'<button class="btn big" data-o="rkfin">شوف النتيجة</button>':'<p class="warn">مستني صاحب الغرفة...</p>'}`;
-  else if(k.v)foot=`<div class="rvcard"><b>${esc(k.v.by)} عايز يغيّر السؤال</b><span>${k.v.y|0} من ${cnt} موافقين، ولازم أكتر من النص</span>${mine.vv?'<span>صوتك اتسجل، مستنيين الباقي</span>':'<div class="rvb"><button class="btn" data-o="rvy" data-v="1">موافق ✓</button><button class="btn ghost" data-o="rvy" data-v="0">لا ✗</button></div>'}</div>`;
-  else if(meT)foot=`${k.h?`<div class="rhint">${esc(k.h)}</div>`:''}<div class="rmsg"${k.mo>=0?` style="background:${pc(k.mo)};color:#fff"`:''}>${esc(k.m||'دورك!')}</div><div class="rin"><input class="mdin" id="orans" autocomplete="off" placeholder="اكتب اسم عنصر"><button class="btn" data-o="rans">تمام</button></div><div class="rsg" id="orsg"></div>${links}`;
-  else foot=`${k.h?`<div class="rhint">${esc(k.h)}</div>`:''}<div class="rmsg"${k.mo>=0?` style="background:${pc(k.mo)};color:#fff"`:''}>${esc(k.m||'')}</div><div class="res wait">دور ${esc(S.pl[k.tu].n)}...</div>${links}`;
-  shell(`<div class="art-board tight rkbd">${over?'':'<div class="bar"><i id="obar"></i></div>'}<div class="rsb ${cls}">${cards}</div><div class="rhd"><div class="rt">${esc(rkT(k.t))}</div><div class="rc"><span class="rbar"><i style="width:${Math.round(100*nf/n)}%"></i></span><b>${nf}/${n}</b></div></div><div class="rgrid ${n>12?'dense':n>8?'mid':''}">${slots}</div>${foot}${hintPop(k)}</div>`);
+  if(over)foot=`<div class="mc md" style="font-size:13px">خلصت القايمة</div>${host?'<button class="mac" data-o="rkfin" style="min-height:44px">شوف النتيجة</button>':'<div class="mc md" style="font-size:12px">مستني صاحب الغرفة…</div>'}`;
+  else if(k.v)foot=`<div style="font-size:12.5px;font-weight:800">${esc(k.v.by)} عايز يغيّر السؤال</div><div style="font-size:11px;opacity:.8">${mfLobbyNum(k.v.y)} من ${mfLobbyNum(S.pl.length)} موافقين، ولازم أكتر من النص</div>${mine.vv?'<div style="font-size:11.5px">صوتك اتسجل، مستنيين الباقي</div>':'<div class="mrow" style="gap:6px"><button class="mac" data-o="rvy" data-v="1" style="min-height:36px;font-size:13px">موافق ✓</button><button data-o="rvy" data-v="0" style="min-height:36px;font-size:13px">لا ✗</button></div>'}`;
+  else if(meT)foot=`${k.h?`<div style="font-size:11.5px;background:var(--ac);border:2px solid var(--ink);border-radius:9px;padding:2px 6px">${esc(k.h)}</div>`:''}<div style="font-size:12px;font-weight:800${k.mo>=0?';background:var(--ac);border-radius:9px;padding:2px 6px':''}">${esc(k.m||'دورك!')}</div><div class="mrow" style="gap:6px"><input id="orans" autocomplete="off" placeholder="اكتب اسم لاعب…" style="height:40px;font-size:14px"><button class="mac" data-o="rans" style="flex:0 0 74px;min-height:40px;font-size:14px">تمام</button></div>${b3}`;
+  else foot=`${k.h?`<div style="font-size:11.5px;background:var(--ac);border:2px solid var(--ink);border-radius:9px;padding:2px 6px">${esc(k.h)}</div>`:''}<div style="font-size:12px;font-weight:800${k.mo>=0?';background:var(--ac);border-radius:9px;padding:2px 6px':''}">${esc(k.m||'')}</div><div class="mc md" style="font-size:12px">دور ${esc((S.pl[k.tu]||{}).n||'')}…</div>${b3}`;
+  const pct=Math.round(100*(n?nf/n:0));
+  const sec=Math.max(0,Math.ceil((((S&&S.ends)||0)-(Date.now()+off))/1000));
+  shell(`<div class="mk" id="ddmk">
+    <div class="mrow">${cards}</div>
+    <div class="mc mac" style="font-size:12.5px;white-space:nowrap;flex-direction:row!important;align-items:center;justify-content:center;gap:4px">الجولة ${mfLobbyNum(k.r||1)} · ${over?'خلصت القايمة':'دور '+esc((S.pl[k.tu]||{}).n||'')}${over?'':' · ⏱ <b id="rkt" style="font-variant-numeric:tabular-nums">'+sec+'</b> ث'}</div>
+    <div class="mc" style="padding:9px 10px;text-align:start!important;gap:2px">
+      <div style="font-size:15px;line-height:1.3">${esc(rkT(k.t))}</div>
+      <div style="font-size:10.5px;opacity:.8">المكتشف ${mfLobbyNum(nf)} من ${mfLobbyNum(n)}</div>
+      <div style="height:12px;border:2px solid var(--ink);border-radius:9px;background:linear-gradient(to left,var(--ac) ${pct}%,color-mix(in srgb,var(--ink) 40%,transparent) ${pct}%);margin-top:5px"></div>
+    </div>
+    <div class="mg2">${slots}</div>
+    <div class="mc" style="padding:7px 6px;gap:6px">${foot}<span class="ms" style="position:static;display:inline-block;align-self:center;margin-top:0">الأبعد بياخد أكتر!</span></div>
+    ${hintPop(k)}
+  </div>`);
   if(k.hu&&k.hu>Date.now()+off){clearTimeout(rkHT);rkHT=setTimeout(()=>{try{view()}catch(e){}},k.hu-(Date.now()+off)+80);}
   if(!over&&typeof turnWatch==='function')turnWatch(k.tu);
-  rkFit();
-  const on=document.querySelector('.rsb .rp.on');if(on&&cnt>4&&on.scrollIntoView)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
+  rkTick();
+}
+let rkT2=null;
+function rkTick(){
+  if(rkT2)clearInterval(rkT2);
+  const draw=()=>{const e=document.getElementById('rkt');if(!e){clearInterval(rkT2);rkT2=null;return;}e.textContent=Math.max(0,Math.ceil((((S&&S.ends)||0)-(Date.now()+off))/1000));};
+  draw();rkT2=setInterval(draw,500);
 }
 // ---------- اتوبيس كومبليت ----------
-const AB_CATS=[['boy','اسم ولد'],['girl','اسم بنت'],['thing','جماد'],['plant','نبات'],['food','أكلة'],['animal','حيوان'],['place','دولة'],['job','وظيفة']];
+const AB_CATS=[['boy','ولد 👦'],['girl','بنت 👧'],['thing','جماد 📦'],['plant','نبات 🌿'],['food','أكلة 🍛'],['animal','حيوان 🦁'],['place','دولة 🗺️'],['job','وظيفة 🛠️']];
+const AB_IC={
+ boy:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/></svg>',
+ girl:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M8.6 5.4C9 3.4 10.3 2.2 12 2.2s3 1.2 3.4 3.2"/><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/></svg>',
+ thing:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>',
+ plant:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 11C12 6.5 8.5 4 4 4c0 4.5 3 7 8 7z"/><path d="M12 13c0-3.6 2.7-6 6.5-6 0 3.6-2.6 6-6.5 6z"/></svg>',
+ food:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/></svg>',
+ animal:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="7" cy="9" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="17" cy="9" r="2"/><path d="M12 12c-3 0-5 2.2-5 4.4C7 18.4 8.6 19 12 19s5-.6 5-2.6C17 14.2 15 12 12 12z"/></svg>',
+ place:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.4 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.4-3.6-8.5S9.6 5.9 12 3.5z"/></svg>',
+ job:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0 5.2 5.2L21 21l-3 .5L6.5 10a4 4 0 0 1 5.2-5.2z"/><path d="M4 20l3.5-3.5"/></svg>',
+ vs:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M13 2 4.5 13.5H10L9 22l8.5-11.5H12z"/></svg>',
+ bus:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="12.5" rx="2.5"/><path d="M3.5 10.5h17M7.5 16.5v2.5M16.5 16.5v2.5"/><circle cx="7.5" cy="13.6" r="1"/><circle cx="16.5" cy="13.6" r="1"/></svg>',
+ clock:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'};
+const AB_H={boy:'اسم ولد',girl:'اسم بنت',thing:'اسم جماد',plant:'اسم نبات',food:'اسم أكلة',animal:'اسم حيوان',place:'اسم دولة',job:'اسم وظيفة'};
 const AB_LET=[...'ابتثجحخدذرزسشصعغفقكلمنهوي'].filter(c=>'ءذضظث'.indexOf(c)<0);
 const AB_ROUNDS=5,AB_CAP=90000;
 function abN(t){
@@ -829,13 +863,14 @@ function abView(host,tv){
   const head=`<div class="ldpills">${pills}</div>`;
   let body='';
   if(k.st==='play'){
-    const rows=cats.map(([key,lab])=>`<div class="abrow"><span class="ablab">${lab}</span><input class="mdin abin" id="ab_${key}" data-abk="${key}" autocomplete="off" value="${esc((ABME.v||{})[key]||'')}" placeholder="اكتب هنا"></div>`).join('');
-    body=`<div class="ldcard abcard">
-      <div class="abtop"><span class="ablt">الحرف</span><span class="abbig">${esc(k.l)}</span><span class="abrd">الجولة ${mfLobbyNum((k.rd|0)+1)} من ${mfLobbyNum(AB_ROUNDS)} · <b id="abt" data-sig="${esc(sig)}">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b><span id="abs">${abCountText(k)}</span></span></div>
-      <div class="abrows">${rows}</div>
-      <button class="btn big abb" data-o="abgo">اتوبيس!</button>
-      ${host?`<button class="btn ghost abb abhold" data-o="abstop">وقّف واعرض الإجابات</button>`:''}
-    </div>`;
+    const stick=[['ms','GG!'],null,['ms','100% EGY'],['ms mg','قريّب!'],null,['ms mg','يلا!'],null,null];
+    const rows=cats.map(([key,lab],i)=>`<label class="mc">${lab}<input id="ab_${key}" data-abk="${key}" autocomplete="off" value="${esc((ABME.v||{})[key]||'')}" placeholder="اكتب هنا…" style="margin-top:4px;height:26px;font-size:13px">${stick[i]?`<span class="${stick[i][0]}" style="top:-11px;left:-6px">${stick[i][1]}</span>`:'<span class="msp" style="top:-10px;left:-4px">✦</span>'}</label>`).join('');
+    const two=S.pl.slice(0,2).map((p,i)=>`<div class="mc mpl ${i===0?'mac':''}">${avh(p.a||'')}<span>${esc(p.n)}<b>${(p.s|0)}</b></span></div>`).join('<div style="flex:0 0 50px;font-size:15px;rotate:-10deg;position:relative;z-index:9;text-align:center;line-height:1;white-space:nowrap;align-self:center">⚡VS</div>');
+    body=`<div class="mrow"><div class="mc mrow" style="align-items:center">${two}</div><div class="mc md" style="flex:0 0 74px;color:var(--lime);border-color:var(--lime);box-shadow:0 0 22px var(--lime);font-size:10px;line-height:1;gap:0;padding:3px 2px;justify-content:space-evenly">الحرف<div style="font-size:30px;line-height:1;text-shadow:0 0 14px var(--lime)">${esc(k.l)}</div><span class="msp" style="left:-9px;bottom:4px">✦</span><span class="msp" style="right:-7px;bottom:2px">✦</span></div></div>
+      <div class="mc" style="margin-inline:44px;border-radius:40px;font-size:12.5px;white-space:nowrap;flex-direction:row!important;align-items:center;justify-content:center;gap:4px">الجولة ${mfLobbyNum((k.rd|0)+1)} من ${mfLobbyNum(AB_ROUNDS)} • ⏱ <b id="abt" data-sig="${esc(sig)}" style="font-variant-numeric:tabular-nums">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b><span id="abs" style="font-size:12px;opacity:.75"> ${abCountText(k)}</span></div>
+      <div class="mg2">${rows}</div>
+      <button class="my" data-o="abgo" style="height:56px;font-size:20px;border-style:dashed">📯 أتوبيس كومبليت! 🚌</button>
+      ${host?`<button class="md" data-o="abstop" style="min-height:42px;font-size:14px">⏱ وقّف واعرض الإجابات</button>`:''}`;
   }else if(k.st==='res'){
     const res=k.res||{groups:{}};
     const mk=k.mk||{};
@@ -865,41 +900,7 @@ function abView(host,tv){
       <div class="abscore">${lines}</div><div class="ldpills abtot">${tot}</div>
       ${host?`<button class="btn big abb" data-o="abnext">${(k.rd|0)+1>=AB_ROUNDS?'النتيجة':'الجولة الجاية'}</button>`:'<div class="res wait">مستنيين صاحب الغرفة يعلّم الإجابات...</div>'}</div>`;
   }
-  shell(`<style>
-    .abcard{display:flex;flex-direction:column;gap:8px;padding:10px}
-    .abtop{display:flex;align-items:center;gap:9px;background:#fff;border-radius:14px;padding:6px 10px;box-shadow:0 0 0 1.5px rgba(11,20,5,.12)}
-    .ablt{font-size:12px;font-weight:800;color:var(--drb-mut)}
-    .abbig{width:46px;height:46px;border-radius:14px;background:var(--drb-ink,#0B1405);color:var(--drb-accent,#A6F03B);display:grid;place-items:center;font-size:26px;font-weight:900;line-height:1}
-    .abrd{margin-inline-start:auto;font-weight:900;font-size:12.5px;color:var(--drb-mut);font-variant-numeric:tabular-nums}
-    .abrows{display:flex;flex-direction:column;gap:5px}
-    .abrow{display:flex;align-items:center;gap:7px;background:#fff;border-radius:11px;padding:3px 9px;box-shadow:0 0 0 1.5px rgba(11,20,5,.12)}
-    .ablab{width:62px;flex:0 0 auto;font-weight:900;font-size:12px;line-height:1.15;color:var(--drb-ink,#0B1405)}
-    .lg .abcard .abin{padding:6px 8px;font-size:14.5px;border-width:1.5px;border-radius:10px}
-    html.art .lg .abcard .btn.abb{min-height:42px!important;height:42px;font-size:15px;margin-top:0;display:flex;align-items:center;justify-content:center;line-height:1.15;padding:0 10px}
-    html.art .lg .abcard .btn.abb.abhold{min-height:34px!important;height:34px;font-size:12.5px;padding:0 10px}
-    .abin{flex:1;border:0;background:transparent;font:inherit;font-weight:800;font-size:15px;color:var(--drb-ink,#0B1405);min-width:0}
-    .abin:focus{outline:none}
-    .abplant{align-self:flex-start;font-size:12px}
-    .abb{margin-top:2px}
-    .abscore{display:flex;flex-direction:column;gap:7px;overflow:auto;max-height:38vh}
-    .abline{background:#fff;border-radius:13px;padding:7px 10px;box-shadow:0 0 0 1.5px rgba(11,20,5,.12)}
-    .abh{font-weight:900;font-size:12px;color:var(--drb-mut);margin-bottom:3px}
-    .abans{display:flex;align-items:center;gap:6px;font-weight:900;font-size:13.5px}
-    .abans small{margin-inline-start:auto;font-size:11px;font-weight:800;color:var(--drb-mut)}
-    .pts{border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:900}
-    .p10{background:#A6F03B;color:#0B1405}.p5{background:#FFD23F;color:#0B1405}.p0{background:#E4EFD5;color:#5D6B4E}
-    .dim{color:var(--drb-mut)}
-    .abans.rej b{text-decoration:line-through;color:var(--drb-mut)}
-    .pwait{background:#EDF3E3;color:#6B7A5C}
-    .abwarn{width:16px;height:16px;border-radius:50%;background:#FFD23F;color:#0B1405;font-size:11px;font-weight:900;display:grid;place-items:center}
-    .abmk{margin-inline-start:6px;display:flex;gap:4px}
-    .abmkb{width:26px;height:26px;border-radius:9px;border:0;font-weight:900;font-size:12px;line-height:1;display:grid;place-items:center;background:#EDF3E3;color:#5D6B4E}
-    .abmkb.ok.on{background:#A6F03B;color:#0B1405}
-    .abmkb.no.on{background:#F3C9C0;color:#8C2B1B}
-    .abhint{font-size:11.5px;font-weight:800;color:var(--drb-mut);text-align:center}
-    .abtot{margin:0}
-    html.art .lg .abcard .btn.ghost.abhold{background:#1A2B11!important;color:#EAFED6!important;opacity:1!important;font-weight:900;font-size:14px}
-  </style><div class="art-board tight">${head}${body}</div>`);
+  shell(`<div class="mk" id="ddmk">${body}</div>`);
   if(k.st==='play'){
     document.querySelectorAll('.abin').forEach(el=>{el.addEventListener('input',()=>abSend(el))});
     const clkEl=document.getElementById('abt');if(clkEl)abClock(clkEl);
@@ -1374,33 +1375,51 @@ function qrSend(v){
   if(room.host)qrGuess(ME.id,x);else NET.send({t:'qrg',id:ME.id,v:x});
   mine.qg={rd:S.qr.rd,v:x};view();
 }
+
+const QR_IC={'cat':'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-6M22 19H2"/></svg>','send':'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>','who':'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M15 20c0-2.4 1.4-4 3.6-4"/></svg>','cup':'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M9 20h6M12 14v6"/></svg>'};
 function qrView(host){
   const k=S.qr||{st:'guess',rd:0,n:5,q:null,gs:[]};
   const my=myIndex();
   const answered=k.st==='guess'&&!!mine.qg&&mine.qg.rd===k.rd;
-  const hd=`<div class="qhd"><b>قرّب</b><span>${(k.rd|0)+1}/${k.n|0}</span>${k.st==='guess'&&S.ends?'<i id="qrt">—</i>':''}</div>`;
-  const qq=`<div class="qq">${esc(k.q?k.q.t:'')}</div>`;
+  const nAns=(k.ans||[]).filter(Boolean).length;
+  const pct=Math.round(100*Math.min(1,(k.rd+(k.st==='res'?1:0))/(k.n||1)));
+  const top=`${sbHtml()}
+    <div class="qrhead"><span class="qrrd">السؤال ${mfLobbyNum(k.rd+1)} من ${mfLobbyNum(k.n)}</span>${k.st==='guess'&&S.ends?'<i id="qrt">—</i>':'<i class="qrfin">خلصت</i>'}</div>
+    <div class="qrbar"><b style="width:${pct}%"></b></div>`;
+  const card=(extra)=>`<div class="qcard"><div class="qcat">${QR_IC.cat} معلومات وأرقام</div>${extra}</div>`;
+  const pls=S.pl.map((p,i)=>`<div class="mc mpl ${p.i===ME.id?'mme mac':''}">${avh(p.a||'')}<span>${esc(p.n)}<b>${(p.s|0)}</b></span></div>`).join('');
   if(k.st==='res'){
-    const rows=(k.gs||[]).slice().sort((a,b)=>b.pt-a.pt);
-    const list=rows.map(r=>{const p=S.pl.find(x=>x.i===r.i)||{};const isMe=r.i===ME.id;return `<div class="qrow${isMe?' cur':''}"><span class="who">${avh(p.a||'')}${esc(p.n||(isMe?'انت':''))}</span><b>${r.g===null?'—':mfLobbyNum(r.g)}</b><i class="pt">+${r.pt|0}</i></div>`}).join('');
-    shell(`<section class="qrs">${hd}${qq}
-      <div class="qans"><small>الإجابة</small><b>${mfLobbyNum(k.a!=null?k.a:((k.last&&k.last.a)||0))}</b><span>${esc(k.q?k.q.u:'')}</span></div>
-      <div class="qlist">${list||'<div class="qrow"><span class="who">محدش خمّن</span></div>'}</div>
-      ${host?'<button class="btn big" data-o="qrn">السؤال الجاي</button>':`<div class="qwait">مستني صاحب الغرفة...</div>`}</section>`);
+    const rows=(k.gs||[]).slice().sort((a,b)=>(b.pt||0)-(a.pt||0));
+    const best=rows.length?(rows[0].pt||0):0;
+    const list=rows.map(r=>{const p=S.pl.find(x=>x.i===r.i)||{};const isMe=r.i===ME.id;
+      return `<div class="mrw${best>0&&r.pt===best?' best':''}">${avh(p.a||'')}<span class="nm">${esc(p.n||(isMe?'انت':''))}</span><span class="gs">${r.g===null?'—':esc(String(r.g))}</span><span class="pt">+${mfLobbyNum(r.pt||0)}</span></div>`}).join('');
+    shell(`<div class="mk" id="ddmk">
+      <div class="mrow">${pls}</div>
+      <div class="mc mac" style="font-size:15px;white-space:nowrap">✅ الإجابة الصح: <b>${mfLobbyNum(k.a!=null?k.a:((k.last&&k.last.a)||0))}</b> ${esc(k.q?k.q.u:'')}</div>
+      <div class="mc" style="padding:26px 10px 14px;font-size:17px;line-height:1.4">${esc(k.q?k.q.t:'')}<span class="ms" style="top:-11px;right:28%">📊 معلومات وأرقام</span></div>
+      <div class="mc" style="padding:6px 4px">${list||'<div class="mrw"><span class="nm">محدش خمّن</span></div>'}</div>
+      ${host?'<button class="mac" data-o="qrn" style="min-height:50px;font-size:17px">السؤال الجاي ➜</button>':'<div class="mc md">مستني صاحب الغرفة…</div>'}
+    </div>`);
     return;
   }
-  shell(`<section class="qrs">${hd}${qq}
-    <div class="qunit">اكتب رقم بـ${esc(k.q?k.q.u:'')}</div>
-    ${answered?`<div class="qdone">تخمينك <b>${esc(mine.qg.v)}</b><span>مستني الباقي...</span></div>`
-    :`<div class="qin"><input id="qrg" inputmode="decimal" autocomplete="off" placeholder="0"><button class="btn" data-o="qrs">ابعت</button></div>`}
-  </section>`);
+  const sec=Math.max(0,Math.ceil((((S&&S.ends)||0)-(Date.now()+off))/1000));
+  shell(`<div class="mk" id="ddmk">
+    <div class="mrow">${pls}</div>
+    <div class="mrow"><div class="mc mac" style="flex:0 0 104px;white-space:nowrap;font-size:15px">⏱ <b id="qrt">${sec}</b> ث</div><div class="mc">السؤال ${mfLobbyNum(k.rd+1)} من ${mfLobbyNum(k.n)}</div></div>
+    <div class="mc" style="padding:14px 10px"><span class="ms" style="top:-11px;right:28%">📊 معلومات وأرقام</span><div style="font-size:22px;line-height:1.45">${esc(k.q?k.q.t:'')}</div><div class="mc" style="margin-top:8px;font-size:12.5px">📏 اكتب رقم بـ«${esc(k.q?k.q.u:'')}»</div><span class="msp" style="top:-12px;left:6px">✦</span></div>
+    ${answered?`<div class="mc md">⏳ تخمينك اتسجل — مستني الباقي…</div>`
+      :`<div class="mc mrow"><input id="qrg" inputmode="numeric" aria-label="تخمينك" style="font-size:24px;height:50px"><button class="mac" data-o="qrs" style="flex:0 0 112px">ابعت! 🎯</button></div>`}
+    <div class="mc md">⏳ ${mfLobbyNum(nAns)} من ${mfLobbyNum(S.pl.length)} لاعبين جاوبوا…</div>
+    <div class="mc" style="margin-inline:34px;font-size:12px">🏆 الأقرب بياخد ١٠ نقط!<span class="ms" style="left:-26px;bottom:-17px">قريّب!</span><span class="msp" style="top:-14px;left:-6px">✦</span></div>
+    <div style="height:46px"><span class="ms mac" style="right:4px;top:6px">100% EGY</span><span class="ms mr" style="left:8px;top:16px">مولّع 🔥</span></div>
+  </div>`);
   qrTick();
 }
 let qrT=null;
 function qrTick(){
   if(qrT)clearInterval(qrT);
   const el=()=>document.getElementById('qrt');
-  const draw=()=>{const e=el();if(!e){clearInterval(qrT);qrT=null;return;}const s=Math.max(0,Math.ceil((((S&&S.ends)||0)-(Date.now()+off))/1000));e.textContent=s+' ث';};
+  const draw=()=>{const e=el();if(!e){clearInterval(qrT);qrT=null;return;}const s=Math.max(0,Math.ceil((((S&&S.ends)||0)-(Date.now()+off))/1000));e.textContent=s;};
   draw();qrT=setInterval(draw,500);
 }
 
@@ -1573,37 +1592,46 @@ function kdSendGuess(c){if(!S||S.mode!=='kd'||S.ph!=='kd'||!S.kd)return;const x=
 function kdSendHint(){if(!S||S.mode!=='kd'||S.ph!=='kd'||!S.kd)return;if(room.host){kdOpenHint();return;}NET.send({t:'kdw',id:ME.id});}
 function kdView(host,tv){
   ldCss();
-  const k=S.kd,my=myIndex(),pc=i=>RKC[i%RKC.length];
-  const isPicker=false;
-  const pills=S.pl.map((p,i)=>`<div class="ldp ${k.t===i?'on':''}" style="--tc:${pc(i)}"><span>${esc(p.n)}</span><b>${(p.s|0)}</b></div>`).join('');
-  const head=`<div class="ldpills">${pills}</div>`;
-  const bar=k.st==='res'?'':'<div class="bar"><i id="obar"></i></div>';
-  const hintsHtml=(k.hs&&k.hs.length)?`<div class="kdhints">${k.hs.map(x=>`<div class="kdh"><b>${esc(x.w)}</b> ${esc(x.t)}</div>`).join('')}</div>`:'';
-  const guesses=(k.gs||[]).slice(-4).map(g=>`<div class="kdg ${g.r?'good':''} ${kdBandCls(g.b)}"><span class="cflw">${cflag(g.n)}${esc(g.n)}</span><b>${g.r?'صح':kdBandHtml(g.b,g.km)}</b></div>`).join('');
-  if(tv){
-    const body=`<div class="qbox big">${esc(k.last?k.last.n:'')}${k.last&&!k.last.r&&k.last.b?` — ${kdBandHtml(k.last.b,k.last.km)}`:''}</div>`;
-    return shell(`${bar}${head}${body}`);
-  }
+  const k=S.kd,my=myIndex();
+  const pills=S.pl.map((p,i)=>`<div class="mc mpl ${p.i===ME.id?'mme mac':''}">${avh(p.a||'')}<span>${esc(p.n)}<b>${(p.s|0)}</b></span></div>`).join('');
+  const head=`<div class="mrow">${pills}</div>`;
+  const bcl=(b)=>b==='قريب جدا'?'#ff8a4c':b==='قريب'?'var(--green)':b==='بعيد'?'var(--olive)':b==='بعيد خالص'?'#7fbfff':'var(--card)';
+  const btxt=(b)=>b==='بعيد خالص'?'#04121e':b==='قريب جدا'?'#1c1206':'var(--ink)';
+  const guessRows=(k.gs||[]).slice(-3).map((g,i)=>{
+    const bg=g.r?'var(--lime)':bcl(g.b),fg=g.r?'var(--ink)':btxt(g.b);
+    return `<div class="mc mrow" style="rotate:${i%2?-1:1}deg;font-size:12.5px;padding:3px 8px;background:${bg};color:${fg}"><span style="flex:1;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${cflag(g.n)}${esc(g.n)}</span><span style="white-space:nowrap;font-weight:900">${g.r?'صح ✓':esc(g.b||'')}</span></div>`;
+  }).join('');
+  if(tv)return shell(`<div class="mk" id="ddmk">${head}<div class="mc" style="font-size:16px">${esc(k.last?k.last.n:'')}${k.last&&!k.last.r&&k.last.b?` — ${esc(k.last.b)}`:''}</div></div>`);
   let body='';
   if(k.st==='guess'){
-    body=`<div class="ldcard clcard"><div class="ldlast">الجولة ${mfLobbyNum((k.rd|0)+1)} · خمّن الدولة</div>
-      <div class="clword" style="font-size:20px">؟</div>
-      ${guesses?`<div class="kdgs">${guesses}</div>`:''}
-      ${hintsHtml}
-      ${my===k.t?`<div class="kdrow"><input class="mdin" id="kdq" placeholder="اسم الدولة" autocomplete="off" list="kdls"><datalist id="kdls">${(window.COUNTRIES_AR||[]).map(c=>`<option value="${esc(c[0])}">`).join('')}</datalist><button class="btn" data-o="kdgo">خمّن</button></div>`:`<div class="kdwait">دور ${esc((S.pl[k.t]||{}).n||'')}... مستنيين تخمينه</div>`}
-      ${(()=>{const left=Math.max(0,Math.round(((k.hat||0)-(Date.now()+off))/1000));
-        if(k.hv)return `<div class="kdhvote"><b>${esc(k.hv.by)} طلب تلميح</b><span>${k.hv.y|0} من ${S.pl.length} موافقين، ولازم أكتر من النص</span>${(k.hv.vl||[]).indexOf(ME.id)>=0?'<span>صوتك اتسجل، مستنيين الباقي</span>':'<div class="rvb"><button class="btn" data-o="kdhy" data-v="1">موافق ✓</button><button class="btn ghost" data-o="kdhy" data-v="0">لا ✗</button></div>'}</div>`;
-        if(left>0)return `<div class="kdhlock">التلميح بيتفتح بعد <b id="kdhl"></b></div>`;
-        const used=(k.hinted||[]).length;
-        if(used>=KD_HINTS.length)return '<div class="kdhn">التلميحات خلصت</div>';
-        return `${k.hvm?`<div class="kdhn">${esc(k.hvm)}</div>`:''}<div class="kdhb"><button class="btn ghost kdhbtn" data-o="kdhint">اطلب تلميح</button><small class="kdhn">${KD_HINTS.length-used} متاحين</small></div>`;})()}</div>`;
+    const left=Math.max(0,Math.round(((k.hat||0)-(Date.now()+off))/1000));
+    const used=(k.hinted||[]).length;
+    let hint='';
+    if(k.hv)hint=`<div class="mc" style="font-size:11.5px;gap:3px"><b>${esc(k.hv.by)} طلب تلميح</b><span>${mfLobbyNum(k.hv.y)} من ${mfLobbyNum(S.pl.length)} موافقين، ولازم أكتر من النص</span>${(k.hv.vl||[]).indexOf(ME.id)>=0?'<span>صوتك اتسجل، مستنيين الباقي</span>':'<div class="mrow" style="gap:6px"><button class="mac" data-o="kdhy" data-v="1" style="min-height:34px;font-size:12.5px">موافق ✓</button><button data-o="kdhy" data-v="0" style="min-height:34px;font-size:12.5px">لا ✗</button></div>'}</div>`;
+    else if(left>0)hint=`<div class="mc md" style="font-size:11.5px">التلميح بيتفتح بعد <b id="kdhl"></b></div>`;
+    else if(used>=KD_HINTS.length)hint=`<div class="mc md" style="font-size:11.5px">التلميحات خلصت</div>`;
+    else hint=`${k.hvm?`<div class="mc md" style="font-size:11.5px">${esc(k.hvm)}</div>`:''}<div class="mrow" style="gap:6px"><button data-o="kdhint" style="min-height:36px;font-size:12.5px">اطلب تلميح</button><div class="mc" style="flex:0 0 78px;font-size:11px;display:flex;align-items:center;justify-content:center">${mfLobbyNum(KD_HINTS.length-used)} متاحين</div></div>`;
+    const hintsHtml=(k.hs&&k.hs.length)?`<div class="mc" style="font-size:11.5px;gap:2px">${k.hs.map(x=>`<div><b>${esc(x.w)}</b> ${esc(x.t)}</div>`).join('')}</div>`:'';
+    body=`<div class="mc md" style="font-size:12.5px">الجولة ${mfLobbyNum((k.rd|0)+1)} · خمّن الدولة السرية 🕵️</div>
+      <div class="mrow">
+        <div class="mc" style="flex:0 0 60px;border-radius:40px;padding:0;background:linear-gradient(var(--lime) 40%,var(--card) 40%)"><span class="ms" style="bottom:8px;left:50%;translate:-50% 0;font-size:11.5px;padding:0 4px">سخّنت!</span></div>
+        <div style="display:grid;gap:5px;flex:1;min-width:0">
+          <div class="mc" style="background:#ff8a4c;color:#1c1206;font-size:12px">قريب جدًا 🔥</div>
+          <div class="mc mg" style="font-size:12px">قريب 😏</div>
+          <div class="mc" style="background:var(--olive);color:var(--mint);font-size:12px">بعيد 😬</div>
+          <div class="mc" style="background:#7fbfff;color:#04121e;font-size:12px">متلّج 🥶</div>
+        </div>
+      </div>
+      ${guessRows}${hintsHtml}
+      ${my===k.t?`<div class="mrow" style="gap:6px"><input id="kdq" placeholder="اسم الدولة…" autocomplete="off" list="kdls" style="height:44px;font-size:14px"><button class="mac" data-o="kdgo" style="flex:0 0 92px;min-height:44px;font-size:14px">خمّن 🌍</button></div><datalist id="kdls">${(window.COUNTRIES_AR||[]).map(c=>`<option value="${esc(c[0])}">`).join('')}</datalist>`:`<div class="mc md" style="font-size:12px">دور ${esc((S.pl[k.t]||{}).n||'')}… مستنيين تخمينه</div>`}
+      ${hint}`;
   }else if(k.st==='res'){
     const L=k.last||{};
-    body=`<div class="ldcard clcard"><div class="res ${L.r?'good':'bad'}">${L.r?`${esc((S.pl[L.by]||{}).n||'')} خمّن صح: ${esc(L.n)}`:`<span class="cflw">${cflag(L.n)}${esc(L.n||'محدش خمّن')}</span>${L.b?(' — '+kdBandHtml(L.b,L.km)):''}`}</div>
-      ${L.r?`<div class="ldlast">الدولة كانت <span class="cflw">${cflag(k.rev)}${esc(k.rev||'')}</span></div>`:''}
-      ${host?'<div class="kdend"><button class="btn big" data-o="kdn">الجولة الجاية</button><button class="btn ghost" data-o="kdfin">نهاية اللعبة</button></div>':`<div class="clwait"><span class="dots"><i></i><i></i><i></i></span><b>مستني صاحب الغرفة يبدأ الجولة الجاية</b></div>`}</div>`;
+    body=`<div class="mc" style="font-size:13px;${L.r?'background:var(--green);color:var(--ink)':''}">${L.r?`${esc((S.pl[L.by]||{}).n||'')} خمّن صح: ${esc(L.n)}`:`${cflag(L.n)}${esc(L.n||'محدش خمّن')}${L.b?(' — '+esc(L.b)):''}`}</div>
+      ${L.r?`<div class="mc md" style="font-size:12.5px">الدولة كانت ${cflag(k.rev)}${esc(k.rev||'')}</div>`:''}
+      ${host?`<div class="mrow" style="gap:6px"><button class="mac" data-o="kdn" style="min-height:44px;font-size:14px">الجولة الجاية</button><button data-o="kdfin" style="min-height:44px;font-size:13px">نهاية اللعبة</button></div>`:`<div class="mc md" style="font-size:12px">مستني صاحب الغرفة يبدأ الجولة الجاية</div>`}`;
   }
-  shell(`<div class="art-board">${bar}${head}${body}</div>`);
+  shell(`<div class="mk" id="ddmk">${head}${body}</div>`);
 }
 
 // ---------- views ----------
@@ -1678,13 +1706,18 @@ function view0(){
   if(S.mode==='ld')return ldView(host);
   if(S.mode==='rk')return rkView(host);
   const q=S.q,cat=(CATS[q.c]||'').replace(/^[^\p{L}\p{N}]+/u,'');
-  const meta=`<div class="qmeta"><span>${cat}</span>${dpO(q.d)}<bdi dir="ltr">${(S.r|0)+1}/${S.n|0}</bdi></div>`;
-  const bar=(S.ph==='rv')?'':`<div class="art-time" role="timer" aria-label="الثواني المتبقية"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><b id="art-time-value"></b><span>ث</span></div><div class="bar"><i id="obar"></i></div>`;
+  const _pills=S.pl.map(p=>`<div class="mc mpl ${p.i===ME.id?'mme mac':''}">${avh(p.a||'')}<span>${esc(p.n)}<b>${p.s|0}</b></span></div>`).join('');
+  const meta=`<div class="mrow">${_pills}</div><div class="mrow"><div class="mc mac" style="flex:0 0 100px">⏱ <b id="art-time-value">—</b> ث</div><div class="mc">السؤال ${mfLobbyNum(S.r+1)} من ${mfLobbyNum(S.n)}</div></div><div class="mc" style="padding:15px 12px"><span class="ms" style="top:-12px;right:30%">${esc(cat)}</span><div style="font-size:23px;line-height:1.5">${esc(q.t)}</div><span class="msp" style="top:-12px;left:6px">✦</span></div>`;
+  const bar=(S.ph==='rv')?'':`<div class="bar" style="display:none"><i id="obar"></i></div>`;
   let body='';
   if(S.ph==='q'){
     const my0=myIndex(),hm=my0>=0?(S.pl[my0].h||0):0,hd=mine.hide||[],U=mine.used||{};
-    const hbar=mine.k===undefined?`<div class="llbox"><div class="llt">🛟 وسائل مساعدة</div><div class="llr"><button class="ll" data-o="help" data-v="f" ${(hm&1)&&!U.f?'':'disabled'}><b class="llc">${(hm&1)&&!U.f?1:0}</b>🎯 50/50</button><button class="ll" data-o="help" data-v="s" ${(hm&2)&&!U.s?'':'disabled'}><b class="llc">${(hm&2)&&!U.s?1:0}</b>⏭️ تخطي</button><button class="ll" data-o="help" data-v="x" ${(hm&4)&&!U.x?'':'disabled'}><b class="llc">×2</b>✖️ نقط مضاعفة</button></div></div>`:'';
-    body=`${qbox(q.t)}<div class="opts">${S.o.map((o,k)=>`<button class="opt ${mine.k===k?'picked':''} ${hd.includes(k)?'gone':''}" data-o="ans" data-k="${k}" ${mine.k!==undefined||hd.includes(k)?'disabled':''}>${esc(o)}</button>`).join('')}</div>${hbar}${mine.k!==undefined?'<div class="res wait">اتسجلت إجابتك. مستني الباقي...</div>':'<button class="btn ghost big" data-o="idk" style="margin-top:10px">مش عارف</button>'}`;
+    const CLS=['mg','mb','my','mp'];
+    const opts=S.o.map((o,k)=>`<button class="${CLS[k%4]}" data-o="ans" data-k="${k}" ${mine.k!==undefined||hd.includes(k)?'disabled':''} style="height:76px;font-size:30px;${hd.includes(k)?'opacity:.22':''}${mine.k===k?';outline:4px solid var(--ac)':''}">${esc(o)}</button>`).join('');
+    const hbtn=(v,ic,lab,ok)=>`<button data-o="help" data-v="${v}" ${ok?'':'disabled'} style="min-height:40px;font-size:15px;${ok?'':'opacity:.4'}">${ic} ${lab}</button>`;
+    const hrow=`<div class="mrow">${hbtn('f','✂️','50/50',(hm&1)&&!U.f)}${hbtn('s','⏭','تخطي',(hm&2)&&!U.s)}${hbtn('x','🔥','×2',(hm&4)&&!U.x)}</div>`;
+    const strip=`<div style="height:40px"><span class="ms" style="right:8px;top:4px">مولّع 🔥</span><span class="ms mg" style="left:20px;top:4px">GG!</span><span class="ms mp" style="right:40%;top:14px">يا لهوي!</span></div>`;
+    body=`<div class="mg2" style="gap:10px">${opts}</div>${mine.k!==undefined?'<div class="mc md" style="font-size:13px">اتسجلت إجابتك، مستني الباقي…</div>':hrow}${mine.k===undefined?'<button data-o="idk" style="min-height:40px;font-size:15px">🤷 مش عارف</button>':''}${strip}`;
   }else if(S.ph==='wr'){
     body=`${qbox(q.t)}${mine.fk?`<div class="res wait">إجابتك المضروبة: <b>${esc(mine.fk)}</b><br>مستني الباقي...</div>`:`<div class="panel center"><p>اكتب إجابة مزيفة مقنعة. الباقي هيشوفوها وسط الإجابة الصح.</p><div class="ans"><input id="ofake" maxlength="40" placeholder="إجابتك المضروبة" autocomplete="off"><button class="btn" data-o="fake">ابعت</button></div><div class="warn">${mine.rej?'دي قريبة أوي من الإجابة الصح أو فاضية. اكتب حاجة تانية.':''}</div></div>`}`;
   }else if(S.ph==='vt'){
@@ -1699,7 +1732,7 @@ function view0(){
     <div class="rank" ${rows.length>2?'tabindex="0" role="region" aria-label="ترتيب الجولة"':''}>${rows.map(x=>`<div class="rk"><span class="who">${avh(x.p.a)}${esc(x.p.n)}</span><span>+${x.pt|0}</span></div>`).join('')}</div>${room.host?'<button class="btn big" data-o="skip">التالي</button>':'<div class="center" style="color:var(--mut)">الجولة الجاية بعد ثواني...</div>'}`;
   }
   const hb=host?hostBoard():'';
-  shell(`<section class="art-round${S.ph==='rv'?' art-reveal':''}">${sbHtml()}${meta}${bar}${body}${hb}</section>`,{scrollKey:`round:${S.r}:${S.ph}`});
+  shell(`<div class="mk${S.ph==='rv'?' art-reveal':''}" id="ddmk">${meta}${bar}${body}${hb}</div>`,{scrollKey:`round:${S.r}:${S.ph}`});
   updateBar();
 }
 function hostBoard(){
@@ -1812,12 +1845,12 @@ function lobbyRoom(host){
   if(sig!==lobbySig){animCls=lobbySig?' anjoin':' anin';lobbySig=sig;}
   const cfgHtml=host?`<h3 id="rsettings">اللعبة</h3><div class="mlabel"><b>${((window.MODE_TILES||{})[hc.mode]||{}).name||''}</b>${host?'<button class="link" data-o="chgame">تغيير اللعبة</button>':''}</div>
   ${host?`<div class="mlabel" style="margin-top:6px"><b>الهوست</b><button class="link" data-o="givelist">سلّم الغرفة</button></div>`:''}
-  ${hc.mode==='rk'?`<h3>الفئات <small style="font-weight:700">(من فئة لـ ${((window.__rk||{}).RCATS||[]).filter(c=>c[0]!=='all').length})</small></h3><div class="chips"><button class="chip ${(hc.rcs||[]).length?'':'on'}" data-o="rkc" data-v="all">🎲 عشوائي</button>${((window.__rk||{}).RCATS||[]).filter(c=>c[0]!=='all').map(([k,n])=>`<button class="chip ${(hc.rcs||[]).indexOf(k)>=0?'on':''}" data-o="rkc" data-v="${k}">${n}</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">${(hc.rcs||[]).length?(hc.rcs||[]).length+' فئة مختارة، والقايمة بتطلع من الفئات دي':'عشوائي من كل الفئات'}</p><h3>وقت دور كل لاعب</h3><div class="chips">${[15,30,45,60,90].map(t=>`<button class="chip ${(hc.rt||30)===t?'on':''}" data-o="rkt" data-v="${t}">${t} ثانية</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">قايمة عشوائية، كل لاعب بالدور يكتب عنصر. الترتيب الأبعد بياخد نقط أكتر. مفيش قلوب، واللعبة بتخلص لما القايمة تتكمل.</p>`:hc.mode==='kd'?`<h3>التلميح بيتفتح بعد</h3><div class="chips">${[5,10,15].map(t=>`<button class="chip ${(hc.kdh||5)===t?'on':''}" data-o="kdh" data-v="${t}">${t} دقايق</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">التلميح مش بيبان في الأول. العدّاد بيبدأ مع بداية اللعبة وبيكمل بين الجولات، وبعد الوقت ده أي حد في الروم يطلب تلميح، والروم كلها بتصوّت موافق ولا لا، والأغلبية اللي بتقرر، والتلميح بيبان للكل.</p><h3>إزاي بتتلعب</h3><p class="center" style="color:var(--mut);font-size:13px">اللعبة بتختار دولة سرية، وكل اللاعبين بيخمنوا أسماء دول عليها. كل تخمين بيرجع بمسافة: قريب جدا، قريب، بعيد، بعيد خالص. في 4 مساعدات تقدر تطلبها (الموقع، القارة، كأس العالم، جغرافيا) وكل واحدة مرة واحدة في الجولة. أول واحد يخمن صح بياخد نقط أكتر كل ما خمن قبل كده أقل. الدولة مبتظهرش على تليفونات حد غير في آخر الجولة. من 2 لـ 8 لاعبين.</p>`:hc.mode==='cl'?`<h3>إزاي بتتلعب</h3><p class="center" style="color:var(--mut);font-size:13px">بالدور كل لاعب بيضيف حرف على اسم دولة. أي حد في دوره يقدر يقول «مش دولة» لو شايف إن الحروف دي مش بداية أي دولة: لو معاه حق اللي قبله بيخسر قلب، ولو الحروف ليها دول هو بيخسر قلب. لما اسم الدولة يكتمل، اللي بعده لازم يكتب عاصمتها. كل واحد معاه 4 قلوب، واللي قلوبه تخلص يخرج، وآخر واحد بيفضل هو اللي يكسب. من 3 لـ 8 لاعبين.</p>`:hc.mode==='ld'?`<div class="srow"><span class="lb">وقت الدور</span></div><div class="chips">${[20,30,45].map(t=>`<button class="chip ${(hc.lt||30)===t?'on':''}" data-o="ldt" data-v="${t}">${t} ثانية</button>`).join('')}</div><div class="srow"><span class="lb">زهر لكل لاعب</span></div><div class="chips">${[3,5].map(v=>`<button class="chip ${((hc.ld===3)?3:5)===v?'on':''}" data-o="lddice" data-v="${v}">${v} زهر</button>`).join('')}</div><div class="srow"><span class="lb">الواحد جوكر</span></div><div class="chips"><button class="chip ${hc.joker!==false?'on':''}" data-o="ldjk" data-v="1">شغال</button><button class="chip ${hc.joker===false?'on':''}" data-o="ldjk" data-v="0">مقفول</button></div><p class="center" style="color:var(--mut);font-size:13px">كل لاعب معاه 3 أو 5 زهر سري على تليفونه، حسب إعداد الغرفة. بالدور كل واحد يزايد على عدد وش معيّن على الترابيزة كلها، أو يقول «كذّاب!». اللي يخسر بيشيل زهرة، واللي يخلص زهره يخرج. لو «الواحد جوكر» شغال، الواحات بتحسب أي وش ومينفعش تزايد عليها؛ ولو مقفول، الواحد وش عادي والزايدة عليه مسموحة. من 2 لـ 8 لاعبين.</p>`:`<h3>وضع الجمهور 👥</h3><div class="seg" style="width:100%"><button class="${hc.crowd?'':'on'}" data-o="crowd" data-v="0" style="flex:1">عادي (16)</button><button class="${hc.crowd?'on':''}" data-o="crowd" data-v="1" style="flex:1">جمهور (20)</button></div>
+  ${hc.mode==='rk'?`<h3>الفئات <small style="font-weight:700">(من فئة لـ ${((window.__rk||{}).RCATS||[]).filter(c=>c[0]!=='all').length})</small></h3><div class="chips"><button class="chip ${(hc.rcs||[]).length?'':'on'}" data-o="rkc" data-v="all">🎲 عشوائي</button>${((window.__rk||{}).RCATS||[]).filter(c=>c[0]!=='all').map(([k,n])=>`<button class="chip ${(hc.rcs||[]).indexOf(k)>=0?'on':''}" data-o="rkc" data-v="${k}">${n}</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">${(hc.rcs||[]).length?(hc.rcs||[]).length+' فئة مختارة، والقايمة بتطلع من الفئات دي':'عشوائي من كل الفئات'}</p><h3>وقت دور كل لاعب</h3><div class="chips">${[15,30,45,60,90].map(t=>`<button class="chip ${(hc.rt||30)===t?'on':''}" data-o="rkt" data-v="${t}">${t} ثانية</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">قايمة عشوائية، كل لاعب بالدور يكتب عنصر. الترتيب الأبعد بياخد نقط أكتر. مفيش قلوب، واللعبة بتخلص لما القايمة تتكمل.</p>`:hc.mode==='kd'?`<h3>التلميح بيتفتح بعد</h3><div class="chips">${[5,10,15].map(t=>`<button class="chip ${(hc.kdh||5)===t?'on':''}" data-o="kdh" data-v="${t}">${t} دقايق</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">التلميح مش بيبان في الأول. العدّاد بيبدأ مع بداية اللعبة وبيكمل بين الجولات، وبعد الوقت ده أي حد في الروم يطلب تلميح، والروم كلها بتصوّت موافق ولا لا، والأغلبية اللي بتقرر، والتلميح بيبان للكل.</p><h3>إزاي بتتلعب</h3><p class="center" style="color:var(--mut);font-size:13px">اللعبة بتختار دولة سرية، وكل اللاعبين بيخمنوا أسماء دول عليها. كل تخمين بيرجع بمسافة: قريب جدا، قريب، بعيد، بعيد خالص. في 4 مساعدات تقدر تطلبها (الموقع، القارة، كأس العالم، جغرافيا) وكل واحدة مرة واحدة في الجولة. أول واحد يخمن صح بياخد نقط أكتر كل ما خمن قبل كده أقل. الدولة مبتظهرش على تليفونات حد غير في آخر الجولة. من 2 لـ 8 لاعبين.</p>`:hc.mode==='cl'?`<h3>إزاي بتتلعب</h3><p class="center" style="color:var(--mut);font-size:13px">بالدور كل لاعب بيضيف حرف على اسم دولة. أي حد في دوره يقدر يقول «مش دولة» لو شايف إن الحروف دي مش بداية أي دولة: لو معاه حق اللي قبله بيخسر قلب، ولو الحروف ليها دول هو بيخسر قلب. لما اسم الدولة يكتمل، اللي بعده لازم يكتب عاصمتها. كل واحد معاه 4 قلوب، واللي قلوبه تخلص يخرج، وآخر واحد بيفضل هو اللي يكسب. من 3 لـ 8 لاعبين.</p>`:hc.mode==='ld'?`<div class="srow"><span class="lb">وقت الدور</span></div><div class="chips">${[20,30,45].map(t=>`<button class="chip ${(hc.lt||30)===t?'on':''}" data-o="ldt" data-v="${t}">${t} ثانية</button>`).join('')}</div><div class="srow"><span class="lb">زهر لكل لاعب</span></div><div class="chips">${[3,5].map(v=>`<button class="chip ${((hc.ld===3)?3:5)===v?'on':''}" data-o="lddice" data-v="${v}">${v} زهر</button>`).join('')}</div><div class="srow"><span class="lb">الواحد جوكر</span></div><div class="chips"><button class="chip ${hc.joker!==false?'on':''}" data-o="ldjk" data-v="1">شغال</button><button class="chip ${hc.joker===false?'on':''}" data-o="ldjk" data-v="0">مقفول</button></div><p class="center" style="color:var(--mut);font-size:13px">كل لاعب معاه 3 أو 5 زهر سري على تليفونه، حسب إعداد الغرفة. بالدور كل واحد يزايد على عدد وش معيّن على الترابيزة كلها، أو يقول «كذّاب!». اللي يخسر بيشيل زهرة، واللي يخلص زهره يخرج. لو «الواحد جوكر» شغال، الواحات بتحسب أي وش ومينفعش تزايد عليها؛ ولو مقفول، الواحد وش عادي والزايدة عليه مسموحة. من 2 لـ 8 لاعبين.</p>`:hc.mode==='ab'?`<h3>شكل اللعبة ثابت</h3><div class="chips"><span class="chip on" style="cursor:default">${mfLobbyNum(AB_ROUNDS)} جولات</span><span class="chip on" style="cursor:default">${mfLobbyNum(AB_CAP/1000)} ثانية للجولة</span><span class="chip on" style="cursor:default">${mfLobbyNum(AB_CATS.length)} خانات</span></div><div class="chips" style="margin-top:8px">${["بنت","ولد","نبات","جماد","حيوان","أكلة","وظيفة","دولة"].map(c=>`<span class="chip on" style="cursor:default">${c}</span>`).join("")}</div><div class="center" style="color:var(--mint);opacity:.85;font-size:13px;flex:0 0 auto">صاحب الغرفة هو اللي بيقيّم الإجابات: 5 أو 10 على كل خانة. أول واحد يكمّل الـ 8 يصيح «اتوبيس كومبليت!» ويوقف الجولة.</div>`:`<h3>وضع الجمهور 👥</h3><div class="seg" style="width:100%"><button class="${hc.crowd?'':'on'}" data-o="crowd" data-v="0" style="flex:1">عادي (16)</button><button class="${hc.crowd?'on':''}" data-o="crowd" data-v="1" style="flex:1">جمهور (20)</button></div>
 ${hc.mode==='qr'?'':`  <h3>الفئات</h3><div class="srow"><span class="lb"><span class="e">🗂️</span>${hc.cats.length?mfLobbyNum(hc.cats.length)+' من 6 فئات مختارة':'ماختارتش فئات لسه'}</span><button class="btn sm ghost" data-o="cats">${hc.cats.length?'تعديل':'اختار'}</button></div>`}
 ${hc.mode==='qr'?`<h3>عدد الأسئلة</h3><div class="chips">${[10,20,30].map(v=>`<button class="chip ${(hc.n|0)===v?'on':''}" data-o="rounds" data-v="${v}">${mfLobbyNum(v)} سؤال</button>`).join('')}</div>`:`  <h3>عدد الأسئلة</h3><div class="srow slider"><span class="lb"><span class="e">🔁</span>عدد الأسئلة</span><span class="stepper"><button data-o="orngstep" data-v="-1" aria-label="قلّل عدد الأسئلة">−</button><b id="orv">${mfLobbyNum(hc.n)}</b><button data-o="orngstep" data-v="1" aria-label="زوّد عدد الأسئلة">+</button></span></div><input type="range" id="orng" min="10" max="30" step="1" value="${hc.n|0}" style="display:none">`}
   `}<div class="srow"><span class="lb"><span class="e">👥</span>الحد الأقصى للاعبين</span><span class="stepper"><button data-o="mp" data-v="-1">−</button><b>${hc.maxP|0}</b><button data-o="mp" data-v="1">+</button></span></div>
   <h3>مين يقدر ينضم؟</h3><div class="seg" style="width:100%"><button class="${hc.appr?'':'on'}" data-o="appr" data-v="0" style="flex:1">أي حد معاه الكود</button><button class="${hc.appr?'on':''}" data-o="appr" data-v="1" style="flex:1">بموافقتي 🔒</button></div>`
-  :`<p class="center">${S.mode==='kd'?'🧭 كولدر • '+mfLobbyNum(S.pl.length)+' لاعبين • أول جولة':S.mode==='cl'?'🔤 حروف الدول • '+mfLobbyNum(S.pl.length)+' لاعبين • 4 قلوب':S.mode==='ld'?'🎲 كذّاب الزهر • '+mfLobbyNum(S.lt||30)+' ثانية للدور • 5 زهر لكل لاعب':S.mode==='rk'?'🔟 رتّب القايمة • '+((S.rcs||[]).map(k=>(((window.__rk||{}).RCATS||[]).find(c=>c[0]===k)||[0,''])[1]).filter(Boolean).join(' • ')||'🎲 عشوائي')+' • '+mfLobbyNum(S.rt||30)+' ثانية للدور':(S.mode==='imp'?'🕵️ برا السرب':S.mode==='bluff'?'🎭 بلوف':'🎯 سباق إجابات')+' • '+mfLobbyNum(S.n)+' سؤال • '+mfLobbyNum(S.cats.length)+' فئة'+(S.tn?' • '+mfLobbyNum(S.tn)+' فرق':'')}</p>`;
+  :`<p class="center">${S.mode==='kd'?'🧭 كولدر • '+mfLobbyNum(S.pl.length)+' لاعبين • أول جولة':S.mode==='cl'?'🔤 حروف الدول • '+mfLobbyNum(S.pl.length)+' لاعبين • 4 قلوب':S.mode==='ld'?'🎲 كذّاب الزهر • '+mfLobbyNum(S.lt||30)+' ثانية للدور • 5 زهر لكل لاعب':S.mode==='ab'?'🚌 أتوبيس كومبليت • '+mfLobbyNum(AB_ROUNDS)+' جولات • '+mfLobbyNum(AB_CAP/1000)+' ثانية للجولة • '+mfLobbyNum(AB_CATS.length)+' خانات':S.mode==='rk'?'🔟 رتّب القايمة • '+((S.rcs||[]).map(k=>(((window.__rk||{}).RCATS||[]).find(c=>c[0]===k)||[0,''])[1]).filter(Boolean).join(' • ')||'🎲 عشوائي')+' • '+mfLobbyNum(S.rt||30)+' ثانية للدور':(S.mode==='imp'?'🕵️ برا السرب':S.mode==='bluff'?'🎭 بلوف':'🎯 سباق إجابات')+' • '+mfLobbyNum(S.n)+' سؤال • '+mfLobbyNum(S.cats.length)+' فئة'+(S.tn?' • '+mfLobbyNum(S.tn)+' فرق':'')}</p>`;
   const mp=S.mp||16;const seats=Math.max(0,mp-S.pl.length);
   shell(`<div class="roomc${animCls}"><div class="rc-label">كود الغرفة</div><b class="rc-code" data-o="copycode" role="button" aria-label="كود الغرفة، دوس للنسخ">${esc(S.code)}</b><div class="rb3"><button class="rbb lime" data-o="invite"><span class="ic">📨</span><b>دعوة</b></button><button class="rbb" data-o="qr"><span class="ic">📷</span><b>QR</b></button></div>${qrOn?`<div class="qr">${qrHtml(joinUrl(),168)}<small>صوّر الكود بالكاميرا عشان تدخل</small></div>`:''}</div>
   <div class="panel center${animCls}"><h3 class="hrow">اللاعبين <i>${mfLobbyNum(S.pl.length)} من ${mfLobbyNum(mp)}</i></h3><div class="plist">${S.pl.map((p,i)=>`<div class="pl" style="--i:${i}">${avh(p.a,'avl')}<b>${esc(p.n)}</b>${S.tn&&p.tm!==undefined?`<button class="tmb" style="background:${TM[p.tm][1]}" ${host?`data-o="tm" data-v="${esc(p.i)}"`:''}>${TM[p.tm][0]}</button>`:''}${p.i===hostPid()?'<em>👑 صاحب الغرفة</em>':p.b?'<em class="rd">بوت</em>':p.i===ME.id?'<em class="you">إنت</em>':'<em class="rd">✅ جاهز</em>'}${p.i===ME.id?'<button class="kx pe" data-o="editme" aria-label="تعديل اسمي وصورتي"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>':''}${host&&i>0?`<button class="kx" data-o="kick" data-v="${esc(p.i)}" aria-label="طرد">✖</button>`:(p.b&&p.o===ME.id?`<button class="kx" data-o="botx" data-v="${esc(p.i)}" aria-label="شيل البوت">✖</button>`:'')}</div>`).join('')}${seats>0?`<div class="empty">+ ${seats} أماكن فاضية</div>`:''}</div>
