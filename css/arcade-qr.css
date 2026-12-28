@@ -31,3 +31,8 @@ html.art.drb.nx .lg section.qrs .btn.big{background:var(--lime)!important;color:
 html.art.drb.nx .lg .scr:has(section.qrs),
 html.art.drb.nx .lg .scin:has(section.qrs){justify-content:flex-start!important;align-items:stretch!important;height:auto!important}
 html.art.drb.nx .lg section.qrs{align-self:stretch!important;margin-top:0!important}
+
+/* this section is the flex column that centres its content: keep it at the top like the other boards */
+html.art.drb.nx .lg section.qrs{justify-content:flex-start!important;align-content:flex-start!important}
+/* the number placeholder was a fixed grey-lavender: tint it from the theme instead */
+html.art.drb.nx .lg section.qrs .qin input#qrg::placeholder{color:var(--ink)!important;opacity:.42}
