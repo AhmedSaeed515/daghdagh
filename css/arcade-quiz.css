@@ -139,6 +139,9 @@ html.art.drb.nx .lg section.qrs .qq *{white-space:normal!important;overflow:visi
 /* the start button stays reachable without scrolling, on every lobby */
 html.art.drb.nx .app-shell:not(#v3root) .roomc .btn.big[data-o="start"],
 html.art.drb.nx .app-shell:not(#v3root) .mfl-start{
-  position:sticky!important;bottom:6px!important;z-index:6!important;
-  box-shadow:0 -8px 14px rgba(4,11,20,.55),0 4px 0 var(--ink)!important;
+  position:fixed!important;left:14px!important;right:14px!important;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 84px)!important;z-index:45!important;
+  box-shadow:0 -10px 18px rgba(4,11,20,.6),0 4px 0 var(--ink)!important;
 }
+html.art.drb.nx .app-shell:not(#v3root) .roomc,
+html.art.drb.nx .app-shell:not(#v3root) .mfl-wrap{padding-bottom:96px!important}
