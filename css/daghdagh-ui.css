@@ -3004,3 +3004,59 @@ html[data-theme="light"] .dd-howto-game summary .dd-howto-players{color:#4A7C0E;
 .cati{width:16px;height:16px;vertical-align:-3px;margin-inline-end:5px;flex:none}
 .catc .em .cati{width:20px;height:20px;margin:0;vertical-align:middle}
 .jh .cati{width:22px;height:22px;margin:0}
+
+/* ==========================================================================
+   14. QA round (2026-12-28): contrast, clipping, toggles, nav, toast, lobby.
+   ========================================================================== */
+/* dark themes: body/heading text must never be dark-on-dark */
+html:not([data-theme="light"]) .app-shell .panel p,
+html:not([data-theme="light"]) .app-shell .panel h2,
+html:not([data-theme="light"]) .app-shell .panel h3,
+html:not([data-theme="light"]) .dd-howto-game summary,
+html:not([data-theme="light"]) .dd-howto-game .dd-howto-body,
+html:not([data-theme="light"]) .dd-howto-game .dd-howto-body p,
+html:not([data-theme="light"]) .dd-hero h1,
+html:not([data-theme="light"]) .dd-hero .desc,
+html:not([data-theme="light"]) .cathd h3,
+html:not([data-theme="light"]) .catsec h3{color:var(--dd-text)!important}
+html:not([data-theme="light"]) .dd-hero.filled h1,
+html:not([data-theme="light"]) .dd-hero.filled .desc{color:#0B1405!important}
+/* light theme pale text fixes */
+html[data-theme="light"] .section-sub,
+html[data-theme="light"] .mfl-qr small,
+html[data-theme="light"] .qr small,
+html[data-theme="light"] .preview-tag{color:rgba(11,20,5,.72)!important}
+/* category footer above ticker+nav, tappable */
+.footbar.catbar{bottom:calc(118px + env(safe-area-inset-bottom))!important;z-index:60!important}
+.catlist{padding-bottom:150px!important}
+/* toggles: visible on/off */
+.toggle-btn{position:relative}
+.toggle-btn:not(.active){opacity:.55!important;filter:grayscale(.7)}
+.toggle-btn:not(.active) span{text-decoration:line-through;text-decoration-thickness:2px}
+.toggle-btn.active::after{content:"";position:absolute;top:3px;inset-inline-end:5px;width:7px;height:7px;border-radius:50%;background:var(--dd-accent,#8FD728);border:1.5px solid #0B1405}
+/* nav label not overlapped by icon */
+.nav-item{display:flex!important;flex-direction:column;align-items:center;gap:2px;line-height:1.15}
+.nav-item svg{flex:none}
+.nav-item span{position:static!important;transform:none!important}
+/* toast above ticker/nav */
+.dd-toasts{bottom:calc(126px + env(safe-area-inset-bottom))!important}
+/* header pills readable over scrolled text */
+.top-bar{background:color-mix(in srgb,var(--dd-bg,#0B1405) 88%,transparent);backdrop-filter:blur(6px);border-radius:0 0 16px 16px}
+html[data-theme="light"] .top-bar{background:rgba(234,254,214,.92)}
+/* stickers not clipped */
+.qr,.dd-code-card,.roomc{overflow:visible!important}
+.dd-stage-sticker{z-index:3}
+/* أتوبيس lobby hero art not empty box */
+.dd-hero-art{min-height:96px;display:grid;place-items:center}
+.dd-hero-art .dd-emblem{max-height:92px}
+/* friends error wraps, not squeezed */
+.fempty,.fnote,#frinv p{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+.dd-name-count{display:block;text-align:end;font-size:12px;font-weight:800;color:var(--dd-muted,#5c5a52);margin-top:4px}
+/* disabled start looks disabled */
+#pfsave:disabled,.arcade-btn:disabled,.btn.big:disabled{opacity:.45!important;filter:grayscale(.6);box-shadow:none!important;cursor:not-allowed}
+/* mfLobby additions */
+.mfl-code-copy{background:transparent;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer;padding:6px}
+.mfl-start-why{text-align:center;font-weight:800;color:var(--dd-muted,#cfe8b0);margin:8px 0 0}
+html[data-theme="light"] .mfl-start-why{color:rgba(11,20,5,.72)}
+.mfl-chgame{width:100%;margin-top:10px}
+.rc-code{background:transparent;border:0;font:inherit;color:inherit;cursor:pointer}
