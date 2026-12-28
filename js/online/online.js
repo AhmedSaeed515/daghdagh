@@ -98,9 +98,27 @@ function hostClosed(why){
 function sbRpc(fn,args){return window.SBX.session().then(se=>window.SBX.raw('/rest/v1/rpc/'+fn,{method:'POST',tok:se.access_token,body:args}));}
 function snap(){try{return JSON.parse(JSON.stringify(H))}catch(e){return null}}
 function demote(){if(!room||!room.host)return;room.host=false;clearInterval(hostTimer);hostTimer=null;H=null;if(NET&&NET.reset)NET.reset();}
+let freeClaim=0,reclaimAt=0;
+// Take the host role. 'back' is the room's creator asking for it back after it moved.
+function reclaim(why){
+  if(!room||room.host)return;
+  if(Date.now()-reclaimAt<6000)return;reclaimAt=Date.now();
+  // Ask whoever holds the room to stand down for a moment: the server only hands a room over
+  // once its state has gone quiet, so the claim is retried until it takes.
+  if(why==='back'){const ids=(S&&S.pl?S.pl:[]).map(p=>p.i).filter(id=>id!==ME.id);ids.forEach(id=>{try{NET.send({t:'givehost',id:ME.id,to:id})}catch(e){}});}
+  let tries=0;
+  const attempt=()=>{
+    if(!room||room.host)return;
+    const fail=()=>{if(++tries<8)setTimeout(attempt,3000);else if(why==='back')warn('مقدرتش أرجّع الغرفة دلوقتي، جرّب تاني.');};
+    sbRpc('claim_host',{c:room.code}).then(x=>{
+      if(x&&x.hs&&room&&!room.host){freeClaim=0;becomeHost(x.hs);}else fail();
+    }).catch(fail);
+  };
+  setTimeout(attempt,1500);
+}
 function becomeHost(hs){
   if(!hs||!hs.players||!hs.players.some(p=>p.id===ME.id))return false;
-  H=hs;H.pending=H.pending||[];room.host=true;clearInterval(hostTimer);hostTimer=setInterval(hostTick,300);hostBroadcast();return true;}
+  H=hs;H.pending=H.pending||[];H.holdUntil=0;H.hostFree=0;room.host=true;clearInterval(hostTimer);hostTimer=setInterval(hostTick,300);hostBroadcast();return true;}
 function openSB(code){
   let stop=false,after=0,sq=0,fails=0,claiming=0;
   const api={
@@ -129,7 +147,9 @@ function openSB(code){
           if(room&&r.hid)room.hid=r.hid;
           r.ms.forEach(x=>{after=Math.max(after,x.id);try{onNet(x.b)}catch(e){console.error(e)}});
           if(r.st){sq=r.seq;try{onNet(r.st)}catch(e){console.error(e)}}
-          if(r.age>15000&&S&&room&&!room.tv&&Date.now()-claiming>6000){claiming=Date.now();sbRpc('claim_host',{c:code}).then(x=>{if(x&&x.hs&&room&&!room.host)becomeHost(x.hs)}).catch(()=>{});}
+          if(r.age>180000&&S&&room&&!room.tv&&Date.now()-claiming>6000){claiming=Date.now();sbRpc('claim_host',{c:code}).then(x=>{if(x&&x.hs&&room&&!room.host)becomeHost(x.hs)}).catch(()=>{});}
+          // The host left on purpose: the room is free now, take it without waiting out the long absence window.
+          if(S&&S.hf&&room&&!room.host&&!freeClaim){freeClaim=1;setTimeout(()=>{if(room&&!room.host)reclaim('take');},700+Math.random()*1200);}
           await sleep(room&&room.tv?1500:800);
         }
         fails=0;
@@ -168,7 +188,7 @@ async function create(){
   for(let a=0;a<3&&!code;a++){const c='4'+rid(4);try{const r=await sbRpc('create_room',{c,p:ME.id});if(r==='ok')code=c;}catch(e){}}
   if(!code)return relayDown();
   room={code,host:true,sb:true};
-  H={players:[{id:ME.id,name:ME.name,av:ME.av,score:0,right:0}],pending:[],cfg:{...lobbyCfg,cats:lobbyCfg.cats.slice()},r:0,ph:'lobby',seq:0,items:[],ans:{},fakes:{},votes:{},opts:[],owners:[],right:-1,ends:0};
+  H={players:[{id:ME.id,name:ME.name,av:ME.av,score:0,right:0}],pending:[],cfg:{...lobbyCfg,cats:lobbyCfg.cats.slice()},r:0,ph:'lobby',seq:0,items:[],ans:{},fakes:{},votes:{},opts:[],owners:[],right:-1,ends:0,hid:ME.id};
   NET=connect(code);
   hostTimer=setInterval(hostTick,300);
   hostBroadcast();
@@ -256,6 +276,7 @@ function onNet(m){
     if(m.t==='miac'){if(H&&H.ph==='mia')miaClue(m.id,m.v);return;}
     if(m.t==='miag'){if(H&&H.ph==='mia')miaGuess(m.id,m.v);return;}
     if(m.t==='kdg'){if(KD.secret)kdHandleGuess(m.id,m.c);return;}
+    if(m.t==='givehost'){const h=H;if(!h||!h.hid||m.id!==h.hid)return;h.holdUntil=Date.now()+20000;msg='صاحب الغرفة طلب يرجعها، بسلّمهاله.';view();return;}
     if(m.t==='aba'){abAns(m.id,m.k,m.v);return;}
     if(m.t==='abx'){const _ai=H&&H.players?H.players.findIndex(x=>x.id===m.id):-1;if(_ai>=0){const _a=m.ans||{};Object.keys(_a).forEach(k=>abAns(m.id,k,_a[k]));abStop(_ai);}return;}
     if(m.t==='kdw'){if(H&&H.ph==='kd')kdHintVoteStart(m.id);return;}
@@ -291,7 +312,7 @@ function applyState(s,now,seq){
 // ---------- host engine ----------
 function pubState(extra){
   const h=H;
-  const s={code:room.code,mp:h.cfg.maxP,ph:h.ph,r:h.r,n:(h.ph!=='lobby'&&h.items&&h.items.length?h.items.length:h.cfg.n),mode:h.cfg.mode,cats:h.cfg.cats,diff:h.cfg.diff,tn:h.cfg.teams|0,pl:h.players.map(p=>({i:p.id,b:p.bot?1:0,o:p.own||'',n:(p.bot?'🤖 ':'')+p.name,s:p.score,a:p.av||'',h:hpMask(p),tm:p.tm})),ends:h.ends,lim:h.lim||0};
+  const s={code:room.code,mp:h.cfg.maxP,ph:h.ph,r:h.r,n:(h.ph!=='lobby'&&h.items&&h.items.length?h.items.length:h.cfg.n),mode:h.cfg.mode,cats:h.cfg.cats,diff:h.cfg.diff,tn:h.cfg.teams|0,pl:h.players.map(p=>({i:p.id,b:p.bot?1:0,o:p.own||'',n:(p.bot?'🤖 ':'')+p.name,s:p.score,a:p.av||'',h:hpMask(p),tm:p.tm})),ends:h.ends,lim:h.lim||0,hid:h.hid||'',hf:h.hostFree||0};
   if(h.cfg.mode==='imp'){s.th=h.iw?h.iw.theme:'';s.rn=h.rounds;if(h.ph==='ir'){s.imp=h.players.findIndex(p=>p.id===h.iw.imp);s.word=h.iw.word;s.iv=h.players.map(p=>{const k=h.iv[p.id];return k===undefined?-1:k});s.gain=h.gain;}return Object.assign(s,extra||{});}
   if(h.cfg.mode==='rk'&&h.rk){const k=h.rk,L=rkL();s.rt=h.cfg.rt||30;s.rcs=(h.cfg.rcs||[]).slice();
     s.rk={id:L.id,t:L.t,n:L.items.length,f:L.items.map((_,i)=>(k.found[i]||k.over)?L.disp[i]:''),x:k.found.slice(),o:k.own.slice(),tu:k.turn,m:k.msg,mk:k.mk,mo:k.mo||-1,ov:k.over?1:0,h:k.hint||'',hp:k.hp||0,hu:k.hu||0,hb:(!k.over&&k.fail>=2*h.players.length)?1:0,v:k.vote?{by:(h.players[k.vote.by]||{}).name||'',y:Object.values(k.vote.v).filter(x=>x).length}:null};return Object.assign(s,extra||{});}
@@ -481,6 +502,7 @@ function hostPresence(h,now){
 }
 function hostTick(){
   const h=H;if(!h)return;const now=Date.now();
+  if(h.holdUntil&&now<h.holdUntil)return;
   if(now-lastSt>4000)hostBroadcast();
   if(room&&room.sb&&h.pr)hostPresence(h,now);
   if(h.ph==='q'&&now>=h.ends+800)hostReveal();
@@ -1590,6 +1612,44 @@ function view(){
   }
   if((H&&H.ph)===_ph){const _sw2=document.querySelector('.screens-wrap');if(_sw2&&_sy)_sw2.scrollTop=_sy;if(_wy)window.scrollTo(0,_wy);}else{const _sw3=document.querySelector('.screens-wrap');if(_sw3)_sw3.scrollTop=0;if(_wy)window.scrollTo(0,0);}
   hostPop();
+  const rb=document.getElementById('reclaim');if(rb)rb.remove();
+  if(room&&!room.host&&S&&S.hid&&S.hid===ME.id&&room.hid&&room.hid!==ME.id){
+    const d=document.createElement('div');d.id='reclaim';
+    d.style.cssText='position:fixed;top:8px;left:8px;right:8px;z-index:60;display:flex;gap:8px;align-items:center;background:#fff3cf;color:#151515;border:3px solid #151515;border-radius:12px;padding:7px 9px;font-weight:800;font-size:13px;box-shadow:3px 3px 0 #151515';
+    d.innerHTML='<span style="flex:1">الغرفة دي بتاعتك، بس الهوست اتنقل. ترجّعها؟</span><button class="btn sm" data-o="reclaim">رجّعلي الغرفة</button>';
+    document.body.appendChild(d);
+  }
+}
+// ---------- changing the game without leaving the room ----------
+function switchMode(m){
+  const h=H;if(!h||!room||!room.host)return false;
+  h.cfg.mode=m||'classic';
+  h.ph='lobby';h.r=0;h.items=[];h.ans={};h.fakes={};h.votes={};h.opts=[];h.owners=[];h.right=-1;h.ends=0;h.lim=0;h.pending=[];
+  h.rk=null;h.ld=null;h.kd=null;h.cl=null;h.qr=null;h.mia=null;h.ab=null;h.iw=null;h.iv=null;h.hel=null;h.gain=null;h.rounds=0;h.hostFree=0;
+  h.players.forEach(p=>{p.score=0;p.right=0;p.hp={f:1,s:1,x:1};p.tm=undefined;});
+  lobbyCfg.mode=h.cfg.mode;
+  mine={};
+  hostBroadcast();
+  return true;
+}
+function modePicker(){
+  if(!room||!room.host||!H)return;
+  ddStyle();
+  const T=window.MODE_TILES||{},order=['classic','qr','mia','rk','ld','cl','kd','ab'];
+  const cur=(H.cfg&&H.cfg.mode)||'classic';
+  const old=document.getElementById('mpick');if(old)old.remove();
+  if(!document.getElementById('mpickcss')){
+    const st=document.createElement('style');st.id='mpickcss';
+    st.textContent='.mpg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}.mpb{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:right;background:#fff;color:#151515;border:2px solid #151515;border-radius:12px;padding:8px 10px;font:inherit;box-shadow:2px 2px 0 #151515}.mpb b{font-size:13.5px;font-weight:900}.mpb small{font-size:10.5px;opacity:.65;font-weight:700}.mpb.on{background:#A6F03B}';
+    document.head.appendChild(st);
+  }
+  const d=document.createElement('div');d.className='ddc';d.id='mpick';d.setAttribute('role','dialog');
+  d.innerHTML='<div><h3>غيّر اللعبة</h3><p>نفس الغرفة ونفس الكود ونفس اللاعبين.</p><div class="mpg">'+
+    order.filter(k=>T[k]).map(k=>`<button type="button" class="mpb${k===cur?' on':''}" data-m="${k}"><b>${esc(T[k].name)}</b><small>${esc(T[k].tag)}</small></button>`).join('')+
+    '</div><button type="button" class="n">رجوع</button></div>';
+  d.querySelector('.n').onclick=()=>d.remove();
+  d.addEventListener('click',e=>{const b=e.target.closest('.mpb');if(!b)return;const m=b.dataset.m;d.remove();switchMode(m);});
+  document.body.appendChild(d);
 }
 function view0(){
   if(!S||!room)return;
@@ -1860,7 +1920,11 @@ document.addEventListener('click',e=>{
     case 'create':return create();
     case 'join':return join();
     case 'closeall':{if(!room||!room.host)return;ddAsk('تقفل الغرفة للكل؟','كل اللاعبين هيرجعوا للرئيسية.',()=>{NET.send({t:'close',why:'host'});setTimeout(()=>{hostClosedLocal()},300);});return;}
-    case 'leave':{if(room&&!room.host&&NET)NET.send({t:'bye',id:ME.id});leave();return X.home();}
+    case 'leave':{
+      if(room&&room.host&&H&&NET){H.hostFree=Date.now();try{hostBroadcast(1)}catch(e){}setTimeout(()=>{leave();X.home()},300);return;}
+      if(room&&!room.host&&NET)NET.send({t:'bye',id:ME.id});
+      leave();return X.home();}
+    case 'reclaim':{reclaim('back');return;}
     case 'ans':return doAnswer(+t.dataset.k);
     case 'help':return doHelp(v);
     case 'idk':return doIdk();
@@ -1911,7 +1975,7 @@ document.addEventListener('click',e=>{
     case 'kdfin':if(H&&H.ph==='kd'){H.ph='fin';H.ends=0;hostBroadcast();view();}return;
     case 'mflpanel':if(!S||S.ph!=='lobby'||!S.mode==='ld')return;mfLobbyPanel=mfLobbyPanel===v?'':v;qrOn=false;return view();
     case 'mft':H.cfg.dt=+v;return hostBroadcast();
-    case 'chgame':{leave();if(X.games)return X.games();return X.home();}
+    case 'chgame':{if(!room||!room.host||!H)return;return modePicker();}
     case 'start':{if(window.__qxLoaded===false&&window.__mergeQX&&window.__qcount&&window.__qcount()<800){setTimeout(()=>{try{hostStart()}catch(e){}},1200);return;}return hostStart();}
     case 'again':{const h=H;h.rk=null;h.ld=null;h.mf=null;h.cl=null;h.kd=null;KD={secret:null};h.ph='lobby';h.r=0;h.items=[];h.ends=0;h.players.forEach(p=>{p.score=0;p.right=0});hpReset();return hostBroadcast();}
     case 'mode':H.cfg.mode=v;if(v==='ld'){if(H.cfg.maxP>LDMAX)H.cfg.maxP=LDMAX;if(!H.cfg.lt)H.cfg.lt=30;if(H.cfg.ld!==3&&H.cfg.ld!==5)H.cfg.ld=5;if(H.cfg.joker===undefined)H.cfg.joker=true;}return hostBroadcast();
