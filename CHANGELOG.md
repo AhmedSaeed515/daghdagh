@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.24] - 2026-12-28
+
+### Added
+- The host can hand the room to another player: «سلّم الغرفة» in the lobby settings lists the other players and gives the room to the one he picks. The code and everyone in it stay put; the new host gets the start button, the game picker and the settings, and the old host becomes a normal player. If the chosen player never picks it up, the room comes back to him after half a minute.
+
+### Fixed
+- The اتوبيس tile in «اختار لعبتك» said «حرف واحد و6 خانات» while the game has eight fields; it now says eight.
+- مين أنا: a round had a 60-second clock but nothing closed it, so if the guesser never guessed the round stayed open for ever. When the minute runs out the round now reveals like a wrong guess - no points for the guesser, the name shown to everyone, and the host's «الدور الجاي» button.
+
 ## [3.3.23] - 2026-12-28
 
 ### Changed
