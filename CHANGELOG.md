@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.22] - 2026-12-28
+
+### Changed
+- اتوبيس كومبليت: the fields are now his eight, in this order — اسم ولد، اسم بنت، جماد، نبات، أكلة، حيوان، دولة، وظيفة. اسم splits into a boy's name and a girl's name, بلد becomes دولة, وظيفة is new, and نبات is always in, so the host's «نبات: مقفول» switch is gone.
+- The eight fields fit one phone screen without scrolling: shorter answer rows and buttons. On the grading screen the answer list scrolls inside the card so the totals and «الجولة الجاية» stay on screen with eight groups.
+
 ## [3.3.21] - 2026-12-28
 
 ### Changed
