@@ -99,6 +99,14 @@ html.art.drb.nx .app-shell:not(#v3root) .mfl-start{
   position:fixed!important;left:14px!important;right:14px!important;
   bottom:calc(env(safe-area-inset-bottom,0px) + 84px)!important;z-index:45!important;
   box-shadow:0 -10px 18px rgba(4,11,20,.6),0 4px 0 var(--ink)!important;
+  background:var(--lime)!important;color:var(--ink)!important;border:2.5px solid var(--ink)!important;
+  opacity:1!important;filter:none!important;
+}
+/* solid ground behind the pinned start bar, so rows scrolled under it never show through the button */
+html.art.drb.nx .app-shell:not(#v3root) .btn.big[data-o="start"]::before{
+  content:"";position:fixed;left:0;right:0;z-index:-1;pointer-events:none;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 46px);height:132px;
+  background:linear-gradient(180deg,rgba(11,20,5,0) 0%,var(--ink) 42%,var(--ink) 100%);
 }
 html.art.drb.nx .app-shell:not(#v3root) .scin:has([data-o="start"]),
 html.art.drb.nx .app-shell:not(#v3root) .mfl-wrap{padding-bottom:104px!important}
