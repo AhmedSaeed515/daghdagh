@@ -314,8 +314,6 @@ function onNet(m){
     if(m.t==='clc')return clChallenge(m.id);
     if(m.t==='clk')return clCapital(m.id,m.x);
     if(m.t==='qrg'){if(H&&H.ph==='qr')qrGuess(m.id,m.v);return;}
-    if(m.t==='miac'){if(H&&H.ph==='mia')miaClue(m.id,m.v);return;}
-    if(m.t==='miag'){if(H&&H.ph==='mia')miaGuess(m.id,m.v);return;}
     if(m.t==='kdg'){if(KD.secret)kdHandleGuess(m.id,m.c);return;}
     if(m.t==='givehost'){const h=H;if(!h||!h.hid||m.id!==h.hid)return;h.holdUntil=Date.now()+20000;msg='صاحب الغرفة طلب يرجعها، بسلّمهاله.';view();return;}
     if(m.t==='aba'){abAns(m.id,m.k,m.v);return;}
@@ -332,7 +330,6 @@ function onNet(m){
   if(m.t==='st'){if(S&&m.seq<=S.seq)return;applyState(m.s,m.now,m.seq);}
   if(m.t==='iw'&&m.to===ME.id){IW={r:m.r,th:m.th,w:m.w};view();}
   if(m.t==='ld'&&m.to===ME.id){LD={r:m.r,d:m.d||[]};if(S&&S.mode==='ld')view();}
-  if(m.t==='mian'&&m.to===ME.id){MIA={r:m.r,nm:m.nm};if(S&&S.mode==='mia')view();}
       if(m.t==='fh'&&m.to===ME.id&&S&&m.r===S.r){mine.hide=m.hide;view();}
   if(m.t==='rj'&&m.to===ME.id&&S&&m.r===S.r){mine.rej=true;if(S.ph==='wr'){mine.fk=null;view();}}
   if(m.t==='kick'&&m.to===ME.id){leave();msg=m.why||'خرجت من الغرفة';lobbyView();}
@@ -358,7 +355,6 @@ function pubState(extra){
   if(h.cfg.mode==='rk'&&h.rk){const k=h.rk,L=rkL();s.rt=h.cfg.rt||30;s.rcs=(h.cfg.rcs||[]).slice();
     s.rk={id:L.id,t:L.t,n:L.items.length,f:L.items.map((_,i)=>(k.found[i]||k.over)?L.disp[i]:''),x:k.found.slice(),o:k.own.slice(),tu:k.turn,m:k.msg,mk:k.mk,mo:k.mo||-1,ov:k.over?1:0,h:k.hint||'',hp:k.hp||0,hu:k.hu||0,hb:(!k.over&&k.fail>=2*h.players.length)?1:0,v:k.vote?{by:(h.players[k.vote.by]||{}).name||'',y:Object.values(k.vote.v).filter(x=>x).length}:null};return Object.assign(s,extra||{});}
   if(h.cfg.mode==='qr'&&h.qr){const k=h.qr;s.qr={st:k.step,rd:k.round,n:k.n,q:k.q?{t:k.q.t,u:k.q.u}:null,a:(k.step==='res'&&k.last)?k.last.a:null,gs:(k.last?k.last.rows:[]).map(r=>({i:r.i,g:r.g,pt:r.pt})),ans:h.players.map(p=>k.g[p.id]!==undefined?1:0)};return Object.assign(s,extra||{});}
-  if(h.cfg.mode==='mia'&&h.mia){const k=h.mia;s.mia={st:k.step,rd:k.round,n:k.n,gs:k.guesser,cl:k.clues.map(c=>{const p=h.players.find(x=>x.id===c.i)||{};return {n:p.name||'',a:p.av||'',w:c.w}}),last:k.last?{g:k.last.g,r:k.last.right,by:k.last.by}:null,reveal:(k.step==='res')?(k.name||''):''};return Object.assign(s,extra||{});}
   if(h.cfg.mode==='kd'&&h.kd){const k=h.kd;
     s.kd={st:k.step,t:k.turn,p:k.picker,rd:k.round,hat:(k.g0||k.t0||0)+kdWaitMs(h),
       gs:k.guesses.map(g=>({n:g.name,b:g.band||'',r:g.right?1:0,by:g.by,km:g.km||0})),
@@ -464,7 +460,6 @@ function hostBye(id){const h=H;if(h.ph!=='lobby')return;const i=h.players.findIn
 function pickItems(cfg){return X.picker.pick(cfg.cats,cfg.diff,cfg.n);}
 function hostStart(){
   const h=H;if(h.cfg.mode==='qr'){if(h.players.length<2){hostBroadcast();return;}return qrStart();}
-  if(h.cfg.mode==='mia'){if(h.players.length<2){hostBroadcast();return;}return miaStart();}
   if(h.cfg.mode==='kd'){if(h.players.filter(p=>!p.bot).length<2){hostBroadcast();return;}return kdStart();}
   if(h.cfg.mode==='ab'){if(h.players.filter(p=>!p.bot).length<2){hostBroadcast();return;}return abStart();}
   if(h.cfg.mode==='cl'){if(h.players.filter(p=>!p.bot).length<3){hostBroadcast();return;}return clStart();}
@@ -553,7 +548,6 @@ function hostTick(){
   else if(h.ph==='rk'&&h.rk&&h.rk.vote&&now>=h.rk.vote.end)rkVoteEnd(1);
   else if(h.ph==='kd'&&h.kd&&h.kd.hv&&now>=h.kd.hv.end)kdHintVoteEnd(1);
   else if(h.ph==='ab'&&h.ab&&h.ab.step==='play'&&now>=h.ab.cap)abStop(-1);
-  else if(h.ph==='mia'&&h.mia&&h.mia.step==='clue'&&h.ends&&now>=h.ends)miaReveal('');
   else if(h.ph==='qr'&&h.qr&&h.qr.step==='guess'&&h.ends&&now>=h.ends+600)qrReveal();
   else if(h.ph==='ld'&&h.ld&&now>=h.ends){const k=h.ld;if(k.bid)ldChallenge((h.players[k.turn]||{}).id,h.r);else ldBid((h.players[k.turn]||{}).id,h.r,1,2);}
   else if(h.ph==='lr'&&h.ld&&now>=h.ends)ldNextRound();
@@ -1399,95 +1393,6 @@ function qrTick(){
   draw();qrT=setInterval(draw,500);
 }
 
-// ---- «مين أنا»: تخمين اسم من تلميحات مكتوبة ----
-let MIA={};
-function miaPool(){const all=(window.MIA_NAMES||['نجيب محفوظ']);return all.slice();}
-function miaStart(){
-  const h=H;h.players.forEach(p=>{p.score=0;});
-  h.mia={round:0,n:Math.max(3,Math.min(8,(h.cfg.n|0)||5)),guesser:0,name:'',clues:[],step:'clue',last:null,used:[]};
-  h.ph='mia';miaBegin();
-}
-function miaBegin(){
-  const h=H,k=h.mia;if(!k)return;
-  if(k.round>=k.n)return miaFinish();
-  const P=h.players;if(P.length<2)return miaFinish();
-  k.guesser=k.round%P.length;
-  const pool=miaPool().filter(n=>k.used.indexOf(n)<0);
-  const nm=(pool.length?pool:miaPool())[Math.floor(Math.random()*((pool.length?pool:miaPool()).length))];
-  k.name=nm;k.used.push(nm);
-  k.clues=[];k.step='clue';k.last=null;k.t0=Date.now();
-  h.lim=60;h.ends=Date.now()+60000;
-  P.forEach((p,i)=>{if(i!==k.guesser)NET.send({t:'mian',to:p.id,r:k.round,nm:nm});});
-  hostBroadcast();
-}
-function miaClue(id,w){
-  const h=H,k=h.mia;if(!h||h.ph!=='mia'||!k||k.step!=='clue')return;
-  const x=String(w==null?'':w).trim();if(!x)return;
-  if(h.players[k.guesser]&&h.players[k.guesser].id===id)return;
-  const i=h.players.findIndex(p=>p.id===id);if(i<0)return;
-  k.clues=k.clues.filter(c=>c.i!==id);
-  k.clues.push({i:id,w:x.slice(0,80)});
-  hostBroadcast();
-}
-function miaGuess(id,v){
-  const h=H,k=h.mia;if(!h||h.ph!=='mia'||!k||k.step!=='clue')return;
-  if(!h.players[k.guesser]||h.players[k.guesser].id!==id)return;
-  miaReveal(String(v==null?'':v).trim());
-}
-function miaReveal(g){
-  const h=H,k=h.mia;if(!k||k.step!=='clue')return;
-  const right=!!g&&norm(g)===norm(k.name||'');
-  if(right){const p=h.players[k.guesser];if(p)p.score=(p.score|0)+10;}
-  k.step='res';k.last={g:g||'',right:right?1:0,by:k.guesser};
-  h.ends=0;h.lim=0;hostBroadcast();
-}
-function miaNext(){const h=H,k=h.mia;if(!k)return;k.round++;miaBegin();}
-function miaFinish(){const h=H;if(!h.mia)return;h.mia.step='done';h.ph='fin';hostBroadcast();}
-function miaSendClue(v){
-  if(!S||S.mode!=='mia'||S.ph!=='mia'||!S.mia||S.mia.st!=='clue')return;
-  const x=String(v==null?'':v).trim();if(!x)return;
-  if(room.host)miaClue(ME.id,x);else NET.send({t:'miac',id:ME.id,v:x});
-  mine.clue={rd:S.mia.rd,w:x};view();
-}
-function miaSendGuess(v){
-  if(!S||S.mode!=='mia'||S.ph!=='mia'||!S.mia||S.mia.st!=='clue')return;
-  const x=String(v==null?'':v).trim();if(!x)return;
-  if(room.host)miaGuess(ME.id,x);else NET.send({t:'miag',id:ME.id,v:x});
-  mine.guess={rd:S.mia.rd,v:x};view();
-}
-function miaView(host){
-  const k=S.mia||{st:'clue',rd:0,n:5,cl:[],gs:0};
-  const isG=myIndex()===(k.gs|0);
-  const nm=(MIA&&MIA.r===k.rd)?MIA.nm:'';
-  const hd=`<div class="qhd"><b>مين أنا؟</b><span>${k.rd+1}/${k.n}</span>${isG&&k.st==='clue'?'<i>انت بتخمّن</i>':''}</div>`;
-  const clues=(k.cl||[]).map(c=>`<div class="qrow"><span class="who">${avh(c.a||'')}${esc(c.n||'')}</span><span class="clw">${esc(c.w)}</span></div>`).join('');
-  if(k.st==='res'){
-    const L=k.last||{};const by=(S.pl[L.by|0]||{}).n||'';
-    shell(`<section class="qrs mia">${hd}
-      <div class="mname"><small>الاسم كان</small><b>${esc(k.reveal||'')}</b></div>
-      <div class="mres ${L.r?'ok':'no'}">${L.r?'<b>صح ✓</b>':'<b>مش هو ✗</b>'}<span>${esc(by)}${L.g?' خمّن '+esc(L.g):' ما خمّنش'}</span></div>
-      <div class="qlist">${clues||'<div class="qrow"><span class="who">مفيش تلميحات</span></div>'}</div>
-      ${host?'<button class="btn big" data-o="mian">الدور الجاي</button>':'<div class="qwait">مستني صاحب الغرفة...</div>'}</section>`);
-    return;
-  }
-  if(isG){
-    const sent=!!mine.guess&&mine.guess.rd===k.rd;
-    shell(`<section class="qrs mia">${hd}
-      <div class="qlist big">${clues||'<div class="qrow"><span class="who">مستني التلميحات...</span></div>'}</div>
-      ${sent?`<div class="qdone">تخمينك <b>${esc(mine.guess.v)}</b><span>مستني الباقي...</span></div>`
-      :`<div class="qin"><input id="miain" autocomplete="off" placeholder="الاسم؟"><button class="btn" data-o="miag">خمّن</button></div>`}
-    </section>`);
-    return;
-  }
-  const sentC=!!mine.clue&&mine.clue.rd===k.rd;
-  shell(`<section class="qrs mia">${hd}
-    <div class="mname"><small>الاسم اللي بتوصفه</small><b>${esc(nm||'...')}</b></div>
-    ${sentC?`<div class="qdone">تلميحك <b>${esc(mine.clue.w)}</b><span>مستني التخمين...</span></div>`
-    :`<div class="qin"><input id="miain" autocomplete="off" placeholder="اكتب تلميح واحد"><button class="btn" data-o="miac">ابعت</button></div>`}
-    <div class="qlist">${clues||''}</div>
-  </section>`);
-}
-
 function cflag(name){try{const r=(window.COUNTRY_BY_NAME&&name)?window.COUNTRY_BY_NAME(String(name).trim()):null;if(!r)return '';return '<img class="cfl" src="https://flagcdn.com/w40/'+r[1]+'.png" alt="" loading="lazy" decoding="async">'}catch(e){return ''}}
 function kdGeo(){ if(window.__kdGeo)return window.__kdGeo; const m={}; (window.COUNTRIES_GEO||[]).forEach(r=>{m[CL_NORM(r[0])]={n:r[0],lat:r[1],lon:r[2],reg:r[3]}}); window.__kdGeo=m; return m; }
 function kdCaps(){ if(window.__kdCap)return window.__kdCap; const m={}; (window.COUNTRIES_AR||[]).forEach(c=>{m[CL_NORM(c[0])]=c[1]}); window.__kdCap=m; return m; }
@@ -1716,7 +1621,7 @@ function switchMode(m){
   const h=H;if(!h||!room||!room.host)return false;
   h.cfg.mode=m||'classic';
   h.ph='lobby';h.r=0;h.items=[];h.ans={};h.fakes={};h.votes={};h.opts=[];h.owners=[];h.right=-1;h.ends=0;h.lim=0;h.pending=[];
-  h.rk=null;h.ld=null;h.kd=null;h.cl=null;h.qr=null;h.mia=null;h.ab=null;h.iw=null;h.iv=null;h.hel=null;h.gain=null;h.rounds=0;h.hostFree=0;
+  h.rk=null;h.ld=null;h.kd=null;h.cl=null;h.qr=null;h.ab=null;h.iw=null;h.iv=null;h.hel=null;h.gain=null;h.rounds=0;h.hostFree=0;
   h.players.forEach(p=>{p.score=0;p.right=0;p.hp={f:1,s:1,x:1};p.tm=undefined;});
   lobbyCfg.mode=h.cfg.mode;
   mine={};
@@ -1726,7 +1631,7 @@ function switchMode(m){
 function modePicker(){
   if(!room||!room.host||!H)return;
   ddStyle();
-  const T=window.MODE_TILES||{},order=['classic','qr','mia','rk','ld','cl','kd','ab'];
+  const T=window.MODE_TILES||{},order=['classic','qr','rk','ld','cl','kd','ab'];
   const cur=(H.cfg&&H.cfg.mode)||'classic';
   const old=document.getElementById('mpick');if(old)old.remove();
   if(!document.getElementById('mpickcss')){
@@ -1753,7 +1658,6 @@ function view0(){
   if(S.ph==='fin')return finView();
   if(S.mode==='imp')return impView(host);
   if(S.mode==='qr')return qrView(host);
-  if(S.mode==='mia')return miaView(host);
   if(S.mode==='kd')return kdView(host);
   if(S.mode==='ab')return abView(host);
   if(S.mode==='cl')return clView(host);
@@ -2026,9 +1930,6 @@ document.addEventListener('click',e=>{
     case 'tvlink':{const u=location.origin+location.pathname+'?tv='+S.code;if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>warn('اتنسخ لينك شاشة التلفزيون. افتحه على الشاشة.')).catch(()=>prompt('افتح اللينك ده على التلفزيون',u));else prompt('افتح اللينك ده على التلفزيون',u);return;}
     case 'qrs':{const el=document.getElementById('qrg');qrSend(el?el.value:'');return;}
     case 'qrn':if(H&&H.ph==='qr')qrNext();return;
-    case 'miac':{const el=document.getElementById('miain');miaSendClue(el?el.value:'');return;}
-    case 'miag':{const el=document.getElementById('miain');miaSendGuess(el?el.value:'');return;}
-    case 'mian':if(H&&H.ph==='mia')miaNext();return;
     case 'skip':if(H&&H.ph==='rv')hostNext();return;
     case 'ivs':if(H&&H.ph==='id')impVoteStart();return;
     case 'inx':if(H&&H.ph==='ir')impNext();return;
