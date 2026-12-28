@@ -35,13 +35,13 @@
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 
-<script>if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){})}catch(e){}}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&amp;family=Inter:wght@500;600;700&display=swap"><link rel="stylesheet" href="css/base.css?v=133"><link rel="stylesheet" href="css/theme.css?v=138">
-<link rel="stylesheet" href="css/dark.css?v=132"><link rel="stylesheet" href="css/ptr.css?v=2">
+<script>if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){})}catch(e){}}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&display=swap"><link rel="stylesheet" href="css/base.css?v=133"><link rel="stylesheet" href="css/theme.css?v=138">
+<link rel="stylesheet" href="css/ptr.css?v=2">
 <link rel="stylesheet" href="css/modes.css?v=133"><link rel="stylesheet" href="css/arcade.css?v=13"><link rel="stylesheet" href="css/anim.css?v=15">
 <link rel="stylesheet" href="css/art-shell.css?v=67">
 <link rel="stylesheet" href="css/drb.css?v=20"><link rel="stylesheet" href="css/fix-purple.css?v=1">
-<script>try{document.documentElement.classList.add("drb","nx");var dl=document.createElement("link");dl.rel="stylesheet";dl.href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=Rubik:wght@400;500;600;700&display=swap";document.head.appendChild(dl);var dn=document.createElement("link");dn.rel="stylesheet";dn.href="css/next.css?v=132";document.head.appendChild(dn);var dr=document.createElement("link");dr.rel="stylesheet";dr.href="css/ref.css?v=64";document.head.appendChild(dr);var du=document.createElement("link");du.rel="stylesheet";du.href="css/daghdagh-ui.css?v=9";document.head.appendChild(du);}catch(e){}</script><script>try{var _t=localStorage.getItem('dd_theme');document.documentElement.setAttribute('data-theme',(_t==='blaze'||_t==='cyber'||_t==='lime'||_t==='light')?_t:'lime');}catch(e){document.documentElement.setAttribute('data-theme','lime');}</script>
-<script>try{if(/[?&]theme=drb/.test(location.search)){document.documentElement.classList.add("drb");var dl=document.createElement("link");dl.rel="stylesheet";dl.href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=Rubik:wght@400;500;600;700&display=swap";document.head.appendChild(dl);}}catch(e){}</script>
+<script>try{document.documentElement.classList.add("drb","nx");var dl=document.createElement("link");dl.rel="stylesheet";dl.href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&display=swap";document.head.appendChild(dl);var dn=document.createElement("link");dn.rel="stylesheet";dn.href="css/next.css?v=132";document.head.appendChild(dn);var dr=document.createElement("link");dr.rel="stylesheet";dr.href="css/ref.css?v=64";document.head.appendChild(dr);var du=document.createElement("link");du.rel="stylesheet";du.href="css/daghdagh-ui.css?v=10";document.head.appendChild(du);}catch(e){}</script><script>try{var _t=localStorage.getItem('dd_theme');document.documentElement.setAttribute('data-theme',(_t==='blaze'||_t==='cyber'||_t==='lime'||_t==='light')?_t:'lime');}catch(e){document.documentElement.setAttribute('data-theme','lime');}</script>
+<script>try{if(/[?&]theme=drb/.test(location.search)){document.documentElement.classList.add("drb");var dl=document.createElement("link");dl.rel="stylesheet";dl.href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&display=swap";document.head.appendChild(dl);}}catch(e){}</script>
 <script>try{if(JSON.parse(localStorage.getItem("lo3ba_arcade"))!==false)document.documentElement.classList.add("arc")}catch(e){document.documentElement.classList.add("arc")}</script><script>try{localStorage.removeItem("lo3ba_dark");document.documentElement.classList.remove("dk")}catch(e){}</script>
 <style>
 /* pre-paint: ink, whatever sheet or palette is loaded first (beats html,body and html.arc body) */
@@ -115,11 +115,11 @@ t=setTimeout(close,700)}catch(e){clearTimeout(hard);try{el.remove()}catch(_){}}}
 <script src="js/lib/qr.js?v=1"></script>
 <script src="js/lib/qr-img.js?v=1"></script>
 <script src="js/ui/emblems.js?v=1"></script>
-<script src="js/online/online.js?v=182"></script>
+<script src="js/online/online.js?v=183"></script>
 <script src="js/online/friends.js?v=139"></script>
 <script src="js/modes/modes.js?v=139"></script>
 <script src="js/auth/auth.js?v=134"></script>
-<script src="js/app/app.js?v=188"></script>
+<script src="js/app/app.js?v=189"></script>
 <script>(function(){var f=["js/data/flags1.js?v=132","js/data/flags2.js?v=132","js/data/flags3.js?v=132","js/modes/rank-lists.js?v=132","js/modes/rank-lists4.js?v=1","js/modes/rank-lists2.js?v=2","js/modes/rank-lists3.js?v=1","js/modes/rank-clues.js?v=19"];window.__lazyHeavy=false;function run(){var i=0;function next(){if(i>=f.length){window.__lazyHeavy=true;try{window.__lazyHeavyCb&&window.__lazyHeavyCb()}catch(e){}return}var sc=document.createElement("script");sc.src=f[i++];sc.async=false;sc.onload=next;sc.onerror=next;document.head.appendChild(sc)}next()}function start(){if("requestIdleCallback" in window)requestIdleCallback(run,{timeout:1500});else setTimeout(run,80)}if(document.readyState==="complete")requestAnimationFrame(start);else addEventListener("load",function(){requestAnimationFrame(start)});})();</script>
 <script src="js/main.js?v=135"></script>
 <script src="js/ui/icons.js?v=132"></script>
