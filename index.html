@@ -70,14 +70,16 @@ html:root,html:root body{background:#0B1405!important}
 <body>
 <div id="dd-intro" class="dd-intro hidden" aria-hidden="true"><div class="dd-wipe-stripe"></div><div class="dd-st-stage"><span class="dd-st st-1">⚡</span><span class="dd-st st-2">🎲</span><span class="dd-st st-3">★</span><span class="dd-st st-4">يلا!</span><div class="dd-wipe-logo">دغدغ</div></div></div>
 <script>(function(){var el=document.getElementById('dd-intro');if(!el)return;
-var hard=setTimeout(function(){try{el.remove()}catch(e){}},1500);
+/* DD_INTRO_HOLD: how long the opening logo rests before the wipe-out starts. Tune here only. */
+var DD_INTRO_HOLD=1100;
+var hard=setTimeout(function(){try{el.remove()}catch(e){}},DD_INTRO_HOLD+800);
 try{if(sessionStorage.getItem('dd_intro')==='1'){clearTimeout(hard);el.remove();return}sessionStorage.setItem('dd_intro','1')}catch(e){}
 try{var closed=false,t=null;
 function close(){if(closed)return;closed=true;clearTimeout(t);el.classList.add('is-done');setTimeout(function(){try{el.remove()}catch(e){}},380)}
 el.classList.remove('hidden');
 el.addEventListener('click',close,{passive:true});
 el.addEventListener('touchstart',close,{passive:true});
-t=setTimeout(close,700)}catch(e){clearTimeout(hard);try{el.remove()}catch(_){}}})();</script>
+t=setTimeout(close,DD_INTRO_HOLD)}catch(e){clearTimeout(hard);try{el.remove()}catch(_){}}})();</script>
 <noscript>
 <div dir="rtl" style="min-height:100vh;background:#0B1405;color:#EAFED6;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;padding:28px 20px;line-height:1.9">
   <h1 style="color:#A6F03B;font-size:24px;margin:0 0 10px">دغدغ | لعبة الأسئلة الجماعية</h1>
