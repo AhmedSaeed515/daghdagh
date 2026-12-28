@@ -14,13 +14,13 @@ const tapfx=()=>{try{window.__sfx&&window.__sfx.tap()}catch(e){}};
 let J=null;const TIERS=[[100,1],[200,1],[300,2],[400,2],[500,3],[600,3]];
 const DEFLL=['dbl','hint','chg'];
 const LLS=[['dbl','✖️2','دبلها','يضاعف نقط السؤال الجاي'],['two','🗣️','إجابتين','الفريق ياخد محاولتين'],['block','⛔','حظر','يمنع فريق من الإجابة'],['call','📞','اتصال بصديق','دقيقة للاتصال'],['chg','🔄','غيّر السؤال','سؤال جديد نفس الفئة'],['opts','🔢','اختيارات','4 اختيارات فيهم الصح'],['bomb','💣','القنبلة','الإجابة للفريق التاني'],['hint','💡','تلميح','من غير ما يكشف الإجابة']];
-const cname=k=>(window.CATS&&window.CATS[k])||k;
-const cemoji=k=>{const n=cname(k);const m=/^(\S+)\s+(.*)$/.exec(n);return m?[m[1],m[2]]:['',n];};
+const cname=k=>window.catName?catName(k):String((window.CATS&&window.CATS[k])||k).replace(/^[^\p{L}\p{N}]+/u,'');
+const cemoji=k=>[window.catIcon?catIcon(k):'',cname(k)];
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function stopTm(){if(J&&J.tm){clearInterval(J.tm);J.tm=null;}if(J&&J.fr){clearInterval(J.fr);J.fr=null;}}
 function jSetup_(){
   const st=J&&J.setup?J.setup:(J={setup:{names:['فريق 1','فريق 2'],cats:(window.__CFG&&window.__CFG.cats||[]).slice(0,6),time:90,tmOn:1,rnd:0,lls:[DEFLL.slice(),DEFLL.slice()]}}).setup;
-  const chips=st.cats.length?st.cats.map(k=>`<span class="mdchip">${E(cname(k))}</span>`).join(''):'<span class="mdmut">لسه ما اخترتش فئات</span>';
+  const chips=st.cats.length?st.cats.map(k=>`<span class="mdchip">${window.catIcon?catIcon(k):''}${E(cname(k))}</span>`).join(''):'<span class="mdmut">لسه ما اخترتش فئات</span>';
   const n=st.names.length;if(!st.lls)st.lls=st.names.map(()=>DEFLL.slice());
   sh(`<div class="panel mdp"><h2>🎯 تحدي الفرق</h2>
   <div class="mdnames g">${st.names.map((v,i)=>`<div class="mdnm" style="--tc:${TC[i]}"><input class="mdin" id="jn${i}" maxlength="12" value="${E(v)}" placeholder="فريق ${i+1}">${n>2?`<button class="mdx" data-jx="trm" data-i="${i}">✕</button>`:''}</div>`).join('')}${n<4?'<button class="btn ghost mdadd" data-jx="tadd">+ فريق</button>':''}</div>
@@ -79,7 +79,7 @@ function jQ_(){
   else if(stage===1)mid=`<div class="jans">✅ الإجابة: <b>${E(x.it.right)}</b></div><button class="btn big" data-jx="nxt">التالي ⬅</button>`;
   else if(cu.bomb!==null)mid=`<div class="mdlab center">${E(J.names[cu.bomb])} جاوب؟ (${pts})</div><div class="jaw"><button class="btn" style="--tc:#2c7a4b" data-jx="aw" data-w="bok">✅ صح +${pts}</button><button class="btn" style="--tc:#a33" data-jx="aw" data-w="bno">❌ غلط -${pts}</button></div>`;
   else mid=`<div class="mdlab center">مين خد النقط (${pts})؟</div><div class="jaw">${J.names.map((n,i)=>`<button class="btn" style="--tc:${TC[i]}" data-jx="aw" data-w="${i+1}" ${cu.blocked.includes(i)?'disabled':''}>${E(n)}</button>`).join('')}</div><button class="btn big ghost" data-jx="aw" data-w="9">ولا حد</button>`;
-  sh(`${teams()}<div class="qmeta"><span>${E(cname(c))}</span><span class="dp d${x.d}">${pts} نقطة${cu.mult>1?' ✖️2':''}</span></div>${window.qbox(x.it.text)}${stage===0&&J.time?`<div class="jtm ${cu.left<=10?'low':''} ${cu.left?'':'end'}" id="jtm">${fmt(cu.left)}</div>`:''}${mid}`);
+  sh(`${teams()}<div class="qmeta"><span>${window.catIcon?catIcon(c):''}${E(cname(c))}</span><span class="dp d${x.d}">${pts} نقطة${cu.mult>1?' ✖️2':''}</span></div>${window.qbox(x.it.text)}${stage===0&&J.time?`<div class="jtm ${cu.left<=10?'low':''} ${cu.left?'':'end'}" id="jtm">${fmt(cu.left)}</div>`:''}${mid}`);
 }
 function jLL(k){
   const cu=J.cur;if(!cu||cu.stage||J.ll[J.turn][k])return;
@@ -117,7 +117,7 @@ function pickList(){const all=LISTS();let seen=[];try{seen=JSON.parse(localStora
 function rList_(){
   R=R||{n:2,names:['لاعب 1','لاعب 2','لاعب 3','لاعب 4']};
   sh(`<div class="panel mdp"><h2>🔟 رتّب القايمة</h2><p class="mdmut">هتطلعلكم قايمة عشوائية (من 5 لـ 20 عنصر). كل لاعب يكتب عنصر منها. كل ما العنصر ترتيبه أبعد في القايمة بياخد نقط أكتر، والأول بياخد نقطة واحدة. مفيش قلوب: اللعبة بتخلص لما القايمة تتكمل، ولو الكل غلط مرتين ورا بعض بيظهر تلميح.</p>
-  <div class="mdlab">الفئة</div><div class="rcats">${RCATS.map(([k,n])=>`<button class="rcb ${(R.cat||'all')===k?'on':''}" data-jx="rcat" data-k="${k}">${n}</button>`).join('')}</div><div class="mdlab">عدد اللاعبين</div><div class="mdrow">${[1,2,3,4].map(n=>`<button class="btn ${R.n===n?'':'ghost'}" data-jx="rn" data-n="${n}">${n}</button>`).join('')}</div>
+  <div class="mdlab">الفئة</div><div class="rcats">${RCATS.map(([k,n])=>`<button class="rcb ${(R.cat||'all')===k?'on':''}" data-jx="rcat" data-k="${k}">${window.catLabel?catLabel(n):n}</button>`).join('')}</div><div class="mdlab">عدد اللاعبين</div><div class="mdrow">${[1,2,3,4].map(n=>`<button class="btn ${R.n===n?'':'ghost'}" data-jx="rn" data-n="${n}">${n}</button>`).join('')}</div>
   <div class="mdnames">${[...Array(R.n).keys()].map(k=>`<input class="mdin rn" data-k="${k}" maxlength="12" value="${E(R.names[k])}">`).join('')}</div>
   <button class="btn big" data-jx="rgo">ابدأ</button></div>`);
 }

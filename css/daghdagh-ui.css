@@ -2999,3 +2999,8 @@ html[data-theme="light"] .dd-big-icon{background:#FFFFFF;color:#4A7C0E;border-co
 html[data-theme="light"] .dd-howto-game{background:#FFFFFF;color:#0B1405;border-color:#0B1405}
 html[data-theme="light"] .dd-howto-game .dd-howto-body{color:#0B1405}
 html[data-theme="light"] .dd-howto-game summary .dd-howto-players{color:#4A7C0E;border-color:#0B1405}
+
+/* category SVG chip (replaces data-file emoji in every category render) */
+.cati{width:16px;height:16px;vertical-align:-3px;margin-inline-end:5px;flex:none}
+.catc .em .cati{width:20px;height:20px;margin:0;vertical-align:middle}
+.jh .cati{width:22px;height:22px;margin:0}
