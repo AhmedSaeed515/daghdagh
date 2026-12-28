@@ -818,6 +818,7 @@ document.addEventListener('input',e=>{const b=e.target.closest&&e.target.closest
 try{document.body.setAttribute('data-theme',document.documentElement.getAttribute('data-theme')||'green');}catch(e){}
 /* ===== اختار لعبتك: his picker, markup and values copied verbatim from his reference ===== */
 var PICK_ORDER=["classic","qr","rk","ld","cl","kd","ab","mn"];
+var DD_HIDE_CARDS=["mn"];   /* his call: مين أنا has no mode yet, so its card is left out at render; PICK_ORDER stays as he wrote it */
 var FILLED={classic:1,cl:1};
 var PICK_GAMES=[
 {id:"classic",name:"سباق إجابات",desc:"سرعة + أدرينالين",badge:"مولّعة",min:2,max:16},
@@ -833,7 +834,7 @@ function logoSVG(id){
   return '<img class="emblem-img" src="assets/emblem-'+id+'.png" alt="شعار اللعبة">';
 }
 function pickerHTML(){
-  var cards=PICK_ORDER.map(function(id){
+  var cards=PICK_ORDER.filter(function(id){return DD_HIDE_CARDS.indexOf(id)<0;}).map(function(id){
     var g=PICK_GAMES.filter(function(x){return x.id===id;})[0];
     var badge=id==="mn"?"برا السرب":g.badge;
     return '<button class="pick-card'+(FILLED[g.id]?" filled":"")+'" data-act="pick" data-val="'+g.id+'"'
