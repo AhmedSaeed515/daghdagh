@@ -60,3 +60,9 @@ html.art.drb.nx .app-shell:not(#v3root) .art-round>div.opts>button.opt:active{tr
 html.art.drb.nx .app-shell:not(#v3root) #qcount.sticker{display:inline-flex!important;align-items:center;gap:8px!important;font-size:12px!important;font-weight:900!important;line-height:1.35!important;padding:4px 11px!important;white-space:nowrap!important;letter-spacing:0}
 html.art.drb.nx .app-shell:not(#v3root) #qcount.sticker .qfig{display:inline-block;white-space:nowrap}
 html.art.drb.nx .app-shell:not(#v3root) #qcount.sticker .qsep{font-style:normal;font-size:9px;line-height:1;opacity:.5;transform:translateY(-1px)}
+
+/* no visible scrollbar anywhere: the thin custom one on desktop and the browser default.
+   Scrolling itself is untouched - wheel, touch and keyboard all still work. */
+html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important;background:transparent!important}
+html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,*::-webkit-scrollbar-thumb{background:transparent!important;border:0!important}
