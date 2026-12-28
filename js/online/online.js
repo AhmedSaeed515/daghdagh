@@ -37,7 +37,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ME={id:(()=>{try{let v=localStorage.getItem('lo3ba_pid');if(!/^[A-Z2-9]{8}$/.test(v||'')){v=rid(8);localStorage.setItem('lo3ba_pid',v);}return v;}catch(e){return rid(8);}})(),name:'',av:'',g:''};
 const LIM={q:20,wr:45,vt:30,rv:7};
 let hpOpen=false;let NET=null,S=null,H=null,room=null,off=0,uiTimer=null,hostTimer=null,mine={},msg='',lobbyCfg={mode:'classic',rcs:[],cats:(JSON.parse(localStorage.getItem('lo3ba_cats')||'[]')||[]).filter(k=>CATS[k]).slice(0,6),diff:0,n:10,maxP:8,lt:30,dt:60,appr:false,abPlant:false};
-let IW=null;let joinTries=0,joinT=null,lastSt=0,qrOn=false;let lastSig='';
+let IW=null;let joinTries=0,joinT=null,lastSt=0,qrOn=false;let lastSig='';let roomCatsOpen=false;
 
 // ---------- transport ----------
 // Rooms run only on the authenticated Supabase backend. There is deliberately no public-relay
@@ -187,7 +187,7 @@ function openSB(code){
           if(room&&r.hid)room.hid=r.hid;
           r.ms.forEach(x=>{after=Math.max(after,x.id);try{onNet(x.b)}catch(e){console.error(e)}});
           if(r.st){sq=r.seq;try{onNet(r.st)}catch(e){console.error(e)}}
-          if(r.age>180000&&S&&room&&!room.tv&&Date.now()-claiming>6000){claiming=Date.now();sbRpc('claim_host',{c:code}).then(x=>{if(x&&x.hs&&room&&!room.host)becomeHost(x.hs)}).catch(()=>{});}
+          if(r.age>12000&&S&&room&&!room.tv&&Date.now()-claiming>6000){claiming=Date.now();sbRpc('claim_host',{c:code}).then(x=>{if(x&&x.hs&&room&&!room.host)becomeHost(x.hs)}).catch(()=>{});}
           // The host left on purpose: the room is free now, take it without waiting out the long absence window.
           if(S&&S.hf&&room&&!room.host&&!freeClaim){freeClaim=1;setTimeout(()=>{if(room&&!room.host)reclaim('take');},700+Math.random()*1200);}
           if(S&&S.gt&&S.gt===ME.id&&room&&!room.host&&!gtClaim){gtClaim=1;takeGiven();}
@@ -1616,7 +1616,7 @@ function view(){
     d.innerHTML=`<span style="flex:1">${esc(p.name)} عايز يدخل اللعبة</span><button class="btn sm" data-o="ok" data-v="${esc(p.id)}">قبول</button><button class="btn sm ghost" data-o="no" data-v="${esc(p.id)}">رفض</button>`;
     document.body.appendChild(d);
   }
-  if((H&&H.ph)===_ph){const _sw2=document.querySelector('.screens-wrap');if(_sw2&&_sy)_sw2.scrollTop=_sy;if(_wy)window.scrollTo(0,_wy);}else{const _sw3=document.querySelector('.screens-wrap');if(_sw3)_sw3.scrollTop=0;if(_wy)window.scrollTo(0,0);}
+  if((H&&H.ph)===_ph&&_ph!=='lobby'){const _sw2=document.querySelector('.screens-wrap');if(_sw2&&_sy)_sw2.scrollTop=_sy;if(_wy)window.scrollTo(0,_wy);}else{const _sw3=document.querySelector('.screens-wrap');if(_sw3)_sw3.scrollTop=0;const _sc=document.getElementById('scr');if(_sc)_sc.scrollTop=0;if(_wy)window.scrollTo(0,0);}
   hostPop();
   const rb=document.getElementById('reclaim');if(rb)rb.remove();
   if(room&&!room.host&&!gaveAway&&S&&S.hid&&S.hid===ME.id&&room.hid&&room.hid!==ME.id){
@@ -1917,6 +1917,15 @@ function startUi(){
 }
 
 
+// the back arrow while a room view is open must land back in the room, never on the home screen
+window.__roomBack=function(){
+  if(!room||!S||!roomCatsOpen)return false;
+  try{if(window.__navPopSilent)window.__navPopSilent();}catch(e){}
+  roomCatsOpen=false;
+  view();startUi();
+  return true;
+};
+
 // ---------- events ----------
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t||!t.dataset.o)return;
@@ -1998,7 +2007,7 @@ document.addEventListener('click',e=>{
     case 'tosettings':{const e=document.getElementById('rsettings');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});return;}
     case 'mp':{H.cfg.maxP=Math.max(H.cfg.mode==='ld'?Math.max(2,H.players.length):2,Math.min(H.cfg.mode==='ld'?LDMAX:H.cfg.crowd?20:16,H.cfg.maxP+(+v)));const _s=t&&t.closest?t.closest('.stepper'):null;const _b=_s?_s.querySelector('b'):null;if(_b)_b.textContent=H.cfg.maxP;return hostBroadcast(1)}
     case 'appr':H.cfg.appr=v==='1';return hostBroadcast();
-    case 'cats':return X.catsBrowser({get:()=>H.cfg.cats,set:c=>{H.cfg.cats=c;try{localStorage.setItem('lo3ba_cats',JSON.stringify(c))}catch(e){}},onDone:()=>hostBroadcast()});
+    case 'cats':{roomCatsOpen=true;return X.catsBrowser({get:()=>H.cfg.cats,set:c=>{H.cfg.cats=c;try{localStorage.setItem('lo3ba_cats',JSON.stringify(c))}catch(e){}},onDone:()=>{roomCatsOpen=false;hostBroadcast()}});}
     case 'hp':hpOpen=true;return view();
     case 'hp0':hpOpen=false;return view();
     case 'hpin':return;

@@ -45,3 +45,9 @@ html.art.drb.nx .app-shell:not(#v3root) .art-board.clbd .ldcard.clcard button.bt
 html.art.drb.nx .app-shell:not(#v3root) .art-board.clbd .ldp{display:flex!important;align-items:center!important;gap:6px!important;background:var(--forest)!important;color:var(--mint)!important;border:2px solid var(--ink)!important;border-radius:999px!important;padding:5px 12px!important;font-size:12px!important;font-weight:900!important;box-shadow:0 3px 0 var(--ink)!important;min-width:0}
 html.art.drb.nx .app-shell:not(#v3root) .art-board.clbd .ldp b{font-weight:900!important;letter-spacing:1px}
 html.art.drb.nx .app-shell:not(#v3root) .art-board.clbd .ldp.on{background:var(--lime)!important;color:var(--ink)!important}
+
+/* player names on the pill row keep their letters instead of turning into «أحـ..» */
+html.art.drb.nx .app-shell:not(#v3root) .lg .art-board .ldp span,
+html.art.drb.nx .app-shell:not(#v3root) .lg .art-board.clbd .ldp span{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;max-width:none!important;display:inline-block!important}
+html.art.drb.nx .app-shell:not(#v3root) .lg .art-board .ldpills{flex-wrap:wrap!important;row-gap:6px!important}
+html.art.drb.nx .app-shell:not(#v3root) .lg .art-board .ldp{flex:0 1 auto!important;min-width:0!important;padding:4px 9px!important;font-size:12.5px!important}

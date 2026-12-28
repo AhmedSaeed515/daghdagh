@@ -336,7 +336,7 @@ function tryBack(fromPop){
   if(VH.length)return goBack();
   if(CURV&&CURV.n!=='home')return home();
 }
-function doBack(){if(HD>0){try{history.back();return;}catch(e){}}tryBack(false);}
+function doBack(){if(window.__roomBack&&window.__roomBack())return;if(HD>0){try{history.back();return;}catch(e){}}tryBack(false);}
 // A room is not a tracked view: it draws itself. Register one history entry so both the in-app
 // back arrow and the phone's own back return home instead of leaving the document or doing nothing.
 function enterRoomNav(fn){
