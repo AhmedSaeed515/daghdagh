@@ -2664,3 +2664,131 @@ html[data-theme="light"].art.drb.nx .lg .app-shell:not(#v3root) .dd-players-sec 
 html[data-theme="light"].art.drb.nx .lg .app-shell:not(#v3root) .dd-players-sec .plist>.pl>.kx{
   background:#FFFFFF!important;color:#0B1405!important;border:1.5px solid #0B1405!important;
 }
+
+/* ==========================================================================
+   11. UI/UX audit fixes (2026-12-28) — contrast, touch, type, focus, safe-area
+   Root cause of unreadable muted text: legacy paper-theme tokens scoped on
+   .lg (theme.css --mut:#5c5a52, --tx:#151515) were never remapped per
+   data-theme, so inline var(--mut) how-to/empty text sat at ~2.3:1 on dark
+   cards. Remap every legacy token on .lg itself (closer scope wins), alias
+   --drb-*/--art-* to the dd tokens, then sweep the audit findings.
+   ========================================================================== */
+html[data-theme="lime"] .lg,html:not([data-theme]) .lg{
+  --mut:rgba(234,254,214,.74);--tx:#F2FBE4;--bg:#060B03;--card:#101E08;
+  --card2:#16280C;--card3:#1F3D0D;--line:rgba(166,240,59,.55);--ink:#0B1405;
+  --y:#A6F03B;--y2:#73B824;--ac:#A6F03B;--ac2:#73B824;--ok:#A6F03B;--bad:#FF7A66;
+  color:var(--tx);
+}
+html[data-theme="cyber"] .lg,html[data-theme="blue"] .lg{
+  --mut:rgba(224,242,254,.74);--tx:#EFF8FF;--bg:#02060C;--card:#081A2E;
+  --card2:#0B2338;--card3:#12304A;--line:rgba(56,189,248,.55);--ink:#040B14;
+  --y:#38BDF8;--y2:#0284C7;--ac:#38BDF8;--ac2:#0284C7;--ok:#38BDF8;--bad:#FF7A66;
+  color:var(--tx);
+}
+html[data-theme="blaze"] .lg{
+  --mut:rgba(255,241,230,.74);--tx:#FFF4E8;--bg:#0B0402;--card:#211006;
+  --card2:#2B1608;--card3:#3D1E0B;--line:rgba(255,122,24,.55);--ink:#160904;
+  --y:#FF7A18;--y2:#EA580C;--ac:#FF7A18;--ac2:#EA580C;--ok:#FF7A18;--bad:#FF7A66;
+  color:var(--tx);
+}
+html[data-theme="light"] .lg{
+  --mut:rgba(11,20,5,.7);--tx:#0B1405;--bg:#F4FBE6;--card:#FFFFFF;
+  --card2:#F7FDEE;--card3:#EAF7CE;--line:#0B1405;--ink:#0B1405;
+  --y:#8FD728;--y2:#73B824;--ac:#4A7C0E;--ac2:#73B824;--ok:#4A7C0E;--bad:#B91C1C;
+  color:var(--tx);
+  --dd-danger:#C2410C;
+}
+/* --drb-*/--art-* aliases so paper-era layers follow the active theme */
+:root{
+  --drb-ink:var(--dd-text);--drb-mut:var(--dd-muted);--drb-accent:var(--dd-accent);
+  --drb-mid:var(--dd-accent2);--drb-surface:var(--dd-card2);--drb-ground:var(--dd-bg);
+  --drb-panel:var(--dd-card);--drb-coral:var(--dd-danger);--drb-display:var(--dd-sans);
+  --art-ink:var(--dd-text);--art-white:var(--dd-card2);--art-paper:var(--dd-card);
+  --art-red:var(--dd-danger);
+}
+/* bare paragraphs inherit themed text instead of paper #3b3a34 */
+.lg p{color:inherit}
+/* filled-accent secondary text: solid on-accent (alpha failed cyber/blaze) */
+.game-card.lime-card .card-desc,.dd-hero.filled .desc,.opt.right small,
+.dd-helper.used small{color:var(--dd-on-accent)!important;opacity:.92}
+/* danger button text readable in every theme */
+.ldbtns .btn.ch{color:#0B1405!important}
+html[data-theme="light"] .opt.wrong,html[data-theme="light"] .res.bad{color:#B91C1C!important}
+/* placeholders: full opacity, themed (Safari dims by default) */
+html.art.drb.nx .app-shell:not(#v3root) input::placeholder,
+html.art.drb.nx .app-shell:not(#v3root) textarea::placeholder,
+.lga-box input::placeholder,.ddc input::placeholder{
+  color:var(--dd-muted)!important;opacity:1!important;
+}
+/* inputs: 16px everywhere (iOS zoom guard), incl. dialogs/friends/selects */
+.f2 .fadd input,.catsel,.lga-box input,.ddc input,select{
+  font-size:16px!important;
+}
+/* disabled: readable dashed treatment instead of 45% opacity */
+html.art.drb.nx .app-shell:not(#v3root) .btn:disabled,
+html.art.drb.nx .app-shell:not(#v3root) .mfl-start:disabled{
+  opacity:1!important;background:var(--dd-card2)!important;color:var(--dd-muted)!important;
+  border:1.5px dashed var(--dd-line)!important;box-shadow:none!important;
+}
+.ldp.out,.ldb .ldp.out{opacity:.68!important}
+.dd-helper.locked{opacity:.72!important}
+/* touch targets: grow hit areas, keep visuals */
+html.art.drb.nx .app-shell:not(#v3root) .chip,
+html.art.drb.nx .app-shell:not(#v3root) .btn.sm,
+html.art.drb.nx .app-shell:not(#v3root) .mfl-picks button,
+html.art.drb.nx .app-shell:not(#v3root) .ll{
+  min-height:44px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .seg>button{min-height:44px!important}
+.stepper button,.theme-sw,.lga-x,.rep,.kx,.toggle-btn{position:relative}
+.stepper button::after,.theme-sw::after,.lga-x::after,.rep::after,.kx::after{
+  content:"";position:absolute;inset:-10px;
+}
+html.art.drb.nx .app-shell:not(#v3root) .stepper button{
+  width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) .abmkb{
+  min-width:44px!important;min-height:40px!important;
+}
+/* type floor: informational text >=12px, Arabic line-height */
+html.art.drb.nx .app-shell:not(#v3root) .qmeta,
+html.art.drb.nx .app-shell:not(#v3root) .opt small,
+html.art.drb.nx .app-shell:not(#v3root) .pl em,
+html.art.drb.nx .app-shell:not(#v3root) .dd-helper small,
+html.art.drb.nx .app-shell:not(#v3root) .nav-item span{
+  font-size:12px!important;line-height:1.4!important;
+}
+html.art.drb.nx .app-shell:not(#v3root) p{line-height:1.55}
+/* focus-visible: global ring, visible on accent surfaces too */
+:focus-visible{outline:3px solid var(--dd-accent);outline-offset:2px}
+html.art.drb.nx .app-shell:not(#v3root) .btn:focus-visible,
+html.art.drb.nx .app-shell:not(#v3root) .chip.on:focus-visible,
+html.art.drb.nx .app-shell:not(#v3root) .seg .on:focus-visible{
+  outline:3px solid var(--dd-text)!important;outline-offset:2px!important;
+}
+.coderow:focus-within{box-shadow:0 0 0 3px var(--dd-line)!important}
+/* safe areas + scroll clearance under ticker/nav stack */
+.bottom-nav-wrap{bottom:calc(12px + env(safe-area-inset-bottom))!important}
+html.art.drb.nx .screens-wrap{
+  scroll-padding-bottom:calc(140px + env(safe-area-inset-bottom));
+  scroll-padding-top:120px;overscroll-behavior:contain;
+}
+.footbar{background:linear-gradient(transparent,var(--dd-bg) 55%)!important}
+/* long names/answers: wrap or ellipsis, never push layout */
+.abans b,.abans small,.rk .rp,.pod b,.qrow .who,.mpb b{
+  overflow-wrap:anywhere;min-width:0;
+}
+html.art.drb.nx .app-shell:not(#v3root) .sb .sp{max-width:100%}
+/* hover feedback on desktop pointers */
+@media (hover:hover) and (pointer:fine){
+  html.art.drb.nx .app-shell:not(#v3root) .btn:hover,
+  html.art.drb.nx .app-shell:not(#v3root) .chip:hover,
+  html.art.drb.nx .app-shell:not(#v3root) .opt:hover,
+  html.art.drb.nx .app-shell:not(#v3root) .nav-item:hover{
+    filter:brightness(1.08);
+  }
+}
+/* stronger card border separation on page bg */
+:root,html[data-theme="lime"]{--dd-line:rgba(166,240,59,.68)}
+html[data-theme="cyber"]{--dd-line:rgba(56,189,248,.68)}
+html[data-theme="blaze"]{--dd-line:rgba(255,122,24,.68)}
