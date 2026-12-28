@@ -601,10 +601,10 @@ function hostReveal(){
   h.sk=h.players.map(p=>!!(h.ans[p.id]&&h.ans[p.id].skip));h.rscore=null;h.ph='rv';h.lim=LIM.rv+(h.cfg.mode==='bluff'?3:0);h.ends=Date.now()+h.lim*1000;hostBroadcast();
 }
 function hostPresence(h,now){
-  const pr=h.pr;const ok=p=>p.bot||p.id===ME.id||pr.indexOf(p.id)>=0||(p.seen&&now-p.seen<45000);
-  if(h.ph==='lobby'){h.lowSince=0;const n=h.players.length;if(now-(h.prT||0)>3000){h.prT=now;const keep=h.players.filter(ok);if(keep.length<n&&(h.gone=(h.gone||0)+1)>=15){h.gone=0;h.players=keep;hostBroadcast();}else if(keep.length===n)h.gone=0;}return;}
+  const pr=h.pr;const ok=p=>p.bot||p.id===ME.id||pr.indexOf(p.id)>=0||(p.seen&&now-p.seen<90000);
+  if(h.ph==='lobby'){h.lowSince=0;const n=h.players.length;if(now-(h.prT||0)>3000){h.prT=now;const keep=h.players.filter(ok);if(keep.length<n&&(h.gone=(h.gone||0)+1)>=40){h.gone=0;h.players=keep;hostBroadcast();}else if(keep.length===n)h.gone=0;}return;}
   const cnt=h.players.filter(ok).length;
-  if(cnt<2){if(!h.lowSince)h.lowSince=now;else if(now-h.lowSince>20000){H.lowSince=0;NET.send({t:'close',why:'few'});hostClosed('few');}}else h.lowSince=0;
+  if(cnt<2){if(!h.lowSince)h.lowSince=now;else if(now-h.lowSince>60000){H.lowSince=0;NET.send({t:'close',why:'few'});hostClosed('few');}}else h.lowSince=0;
 }
 function hostTick(){
   const h=H;if(!h)return;const now=Date.now();
