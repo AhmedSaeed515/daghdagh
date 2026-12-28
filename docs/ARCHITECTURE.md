@@ -5,14 +5,14 @@
 ```
 index.html          HTML shell only
 manifest.json       PWA manifest
-sw.js               service worker (cache daghdagh-v33)
+sw.js               service worker (full-shell precache, cache dd-cache-v15+)
 assets/             icon.svg, logo.svg
 css/base.css        layout and components
 css/theme.css       palette B (paper, ink, red) and the animated logo
 js/data/            question banks, categories, flags, avatars (plain data)
 js/lib/             Util, Store, Sound (small helper classes)
 js/online/online.js online rooms (Supabase), host and guest logic
-js/app/app.js       views, Classic and Bluff modes, events
+js/app/app.js       views, picker, profile, events
 js/main.js          boot and service worker registration
 ```
 
@@ -27,7 +27,7 @@ data files, then `js/lib/*`, then `online.js`, then `app.js`, then `main.js`.
 Online rooms run only on the authenticated Supabase room functions (`create_room`, `send_host`, `host_poll`, `client_poll`, `host_state`, `claim_host`, `host_close`, `leave_room`). There is no public-relay path: a room on a public topic could be read and written by anyone holding the code.
 
 ## Rules baked into the game
-Points: easy 5, medium 10, hard 20. At least 6 categories per game. 10 to 30 questions. Classic and Bluff are online only. Default max players 8, host can raise it to 16.
+Points: easy 5, medium 10, hard 20. Classic: 1-6 categories, 10-30 questions. Eight online modes: classic, qr, rk, ld, cl, kd, ab, mia. Player caps: classic/ab 16 (20 crowd), others 8.
 
 ## Next
 `app.js` and `online.js` are still closures. They will be split into classes (router, game engine, room client, views) with no behavior change.
@@ -39,7 +39,7 @@ Points: easy 5, medium 10, hard 20. At least 6 categories per game. 10 to 30 que
 
 ## Online modes (js/online/online.js)
 
-The host's phone is authoritative (state `H`) and broadcasts `pubState()` through Supabase; clients render `S`. Phases: lobby, q/wr/vt/rv (classic, bluff), id/iv/ir (imposter), fin.
+The host's phone is authoritative (state `H`) and broadcasts `pubState()` through Supabase; clients render `S`. Phases: lobby, q/wr/vt/rv (classic), plus per-mode phases for rk/ld/cl/kd/qr/mia/ab, fin. Lobby config (rt/rcs/kdh/lt/appr/qn/crowd) travels in pubState so chip changes re-render and guests stay in sync.
 - Teams: `cfg.teams` (0, 2-4) and `p.tm`; `tmTotals` sums member scores. Default off.
 - Imposter: the host picks theme, word and imposter from `js/data/imposter-words.js`, then sends the word privately to each non-imposter (`iw` messages, resent while discussing). Votes (`iv`) are tallied at reveal.
 - Filter: `lgzBad` in `js/data/badwords.js` checks names (host replaces a bad name with "لاعب N") and bluff answers (rejected).

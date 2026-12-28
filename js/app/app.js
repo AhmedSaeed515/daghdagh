@@ -979,7 +979,9 @@ document.addEventListener('keydown',e=>{
   const hid=document.getElementById('ocode');if(hid)hid.value=v;
   const jb=box.parentElement&&box.parentElement.querySelector('[data-act="joincode"]');if(jb)jb.disabled=(v.length!==5);
 });
+document.addEventListener('paste',e=>{const b=e.target.closest&&e.target.closest('[data-code]');if(!b)return;const txt=((e.clipboardData||window.clipboardData).getData('text')||'').replace(/[^a-z0-9]/gi,'').toUpperCase().slice(0,5);if(!txt)return;e.preventDefault();const box=b.closest('.code-inputs');const boxes=[...box.querySelectorAll('[data-code]')];boxes.forEach((x,i)=>x.value=txt[i]||'');const hid=document.getElementById('ocode');if(hid)hid.value=txt;const jb=box.parentElement&&box.parentElement.querySelector('[data-act="joincode"]');if(jb)jb.disabled=(txt.length!==5);const nx=boxes[Math.min(txt.length,4)];if(nx)nx.focus();});
 document.addEventListener('input',e=>{const b=e.target.closest&&e.target.closest('[data-code]');if(!b)return;
+  if(b.value&&b.value.length>1){const txt=b.value.replace(/[^a-z0-9]/gi,'').toUpperCase().slice(0,5);const box0=b.closest('.code-inputs');[...box0.querySelectorAll('[data-code]')].forEach((x,i)=>x.value=txt[i]||'');}
   const box=b.closest('.code-inputs');const v=[...box.querySelectorAll('[data-code]')].map(i=>i.value.toUpperCase()).join('');
   const hid=document.getElementById('ocode');if(hid)hid.value=v;const jb=box.parentElement&&box.parentElement.querySelector('[data-act="joincode"]');if(jb)jb.disabled=(v.length!==5);
   if(b.value){const nx=b.nextElementSibling;if(nx&&nx.dataset&&nx.dataset.code!==undefined)nx.focus();}});

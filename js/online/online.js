@@ -314,6 +314,8 @@ function codeCands(raw){
   return out;
 }
 function joinCode(code){
+  const _want=String(code||'').trim().toUpperCase();
+  if(room&&S&&room.code===_want){view();return;}
   if(!readName())return warn('اكتب اسمك الأول');if(window.lgzBad&&window.lgzBad(ME.name))return warn('الاسم ده مش مناسب، غيّره.');
   const cands=codeCands(code);
   if(!cands.length){const ci=document.getElementById('ocode');if(ci&&window.ddFieldError)return ddFieldError(ci,'الكود شكله مش صح: 5 خانات وأول خانة رقم، زي 4K7Q2. اتأكد منه وحاول تاني.');return warn('الكود شكله مش صح: 5 خانات وأول خانة رقم، زي 4K7Q2. اتأكد منه وحاول تاني.');}
@@ -2186,7 +2188,7 @@ document.addEventListener('click',e=>{
     case 'hend':if(H&&H.ph!=='lobby'&&H.ph!=='fin'){H.ph='fin';H.ends=0;hostBroadcast();}return;
     case 'qr':qrOn=!qrOn;return view();
     case 'tosettings':{const e=document.getElementById('rsettings');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});return;}
-    case 'mp':{H.cfg.maxP=Math.max(H.cfg.mode==='ld'?Math.max(2,H.players.length):2,Math.min(H.cfg.mode==='ld'?LDMAX:(H.cfg.mode==='classic'||H.cfg.mode==='ab')?(H.cfg.crowd?20:16):8,H.cfg.maxP+(+v)));const _s=t&&t.closest?t.closest('.stepper'):null;const _b=_s?_s.querySelector('b'):null;if(_b)_b.textContent=H.cfg.maxP;return hostBroadcast()}
+    case 'mp':{H.cfg.maxP=Math.min(H.cfg.maxP,H.cfg.mode==='ld'?LDMAX:(H.cfg.mode==='classic'||H.cfg.mode==='ab')?20:8);H.cfg.maxP=Math.max(H.cfg.mode==='ld'?Math.max(2,H.players.length):2,Math.min(H.cfg.mode==='ld'?LDMAX:(H.cfg.mode==='classic'||H.cfg.mode==='ab')?(H.cfg.crowd?20:16):8,H.cfg.maxP+(+v)));const _s=t&&t.closest?t.closest('.stepper'):null;const _b=_s?_s.querySelector('b'):null;if(_b)_b.textContent=H.cfg.maxP;return hostBroadcast()}
     case 'appr':H.cfg.appr=v==='1';return hostBroadcast();
     case 'cats':return X.catsBrowser({get:()=>H.cfg.cats,set:c=>{H.cfg.cats=c;try{localStorage.setItem('lo3ba_cats',JSON.stringify(c))}catch(e){}},onDone:()=>hostBroadcast()});
     case 'hp':{hpOpen=true;view();const c=document.querySelector('#hpp [data-o="hp0"]');if(c)c.focus();return;}

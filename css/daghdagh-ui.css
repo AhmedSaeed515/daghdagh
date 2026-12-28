@@ -3060,3 +3060,6 @@ html[data-theme="light"] .top-bar{background:rgba(234,254,214,.92)}
 html[data-theme="light"] .mfl-start-why{color:rgba(11,20,5,.72)}
 .mfl-chgame{width:100%;margin-top:10px}
 .rc-code{background:transparent;border:0;font:inherit;color:inherit;cursor:pointer}
+
+/* 15. Single font family */
+body,.app-shell,button,input,select,textarea{font-family:Alexandria,system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif!important}

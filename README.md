@@ -2,7 +2,7 @@
 
 # دغدغ (Daghdagh)
 
-Arabic-first (Egyptian dialect) party game for friends: «العب، اتحدّى، دغدغ». Seven online mini-games, one player per phone, rooms joined by code, link or QR. Shipped as an installable, offline-capable Progressive Web App. Single page, no build step, no backend of our own.
+Arabic-first (Egyptian dialect) party game for friends: «العب، اتحدّى، دغدغ». Eight online mini-games, one player per phone, rooms joined by code, link or QR. Shipped as an installable, offline-capable Progressive Web App. Single page, no build step, no backend of our own.
 
 **Live app:** https://daghdagh.pages.dev/
 
@@ -10,31 +10,32 @@ Arabic-first (Egyptian dialect) party game for friends: «العب، اتحدّ�
 
 One phone per player. The host creates a room on their phone and shares the code, the link or the QR; everyone else joins from their own phone. The host's phone runs the room, so the host keeps the tab open for the whole game. Every player needs a name and an avatar; a guest can play without an account, and an account only exists to keep the name, avatar and score history across devices.
 
-The seven games, in the order they appear in the picker:
+The eight games, in the order they appear in the picker:
 
 | Game | What it is |
 | --- | --- |
 | سباق إجابات | Four answers, 20 seconds, fastest correct answer scores most |
 | قرّب | Guess the number; the closest guess wins the round |
-| مين أنا | Guess the name from the hints the other players get |
 | رتّب القايمة | Players take turns naming items; each item scores by its real rank in the list |
 | كذّاب الزهر | Secret dice and rising bids; call the bluff to knock a die off |
 | حروف الدول | Build a country name letter by letter, then name its capital; four hearts each |
 | كولدر | One secret country, and every guess comes back as near or far |
+| أتوبيس كومبليت | One letter, eight boxes, five rounds; first to shout stops everyone, host grades 5/10 |
+| مين أنا | Guess the name from the one-word hints the other players give |
 
 ## Features
 
-- 6,800+ questions across 50 categories, all in Egyptian Arabic, with a live count on the home screen
+- 9,100+ questions across 51 categories, all in Egyptian Arabic, with a live count on the home screen
 - Rooms by code, link or QR; host controls for starting, skipping and closing the room
 - Optional accounts (email or Google) to carry your name, avatar and score history between devices; guest play needs nothing
 - Player profile with a pixel avatar set; scores are kept per account, never shared without it
 - Installable (Add to Home Screen) and offline after the first load
-- Settings for sound, dark mode and the animated background, saved on the device
+- Settings for sound, four themes (lime, cyber, blaze, light) and the animated background, saved on the device
 - Arabic (Egyptian dialect), right-to-left layout, built for a 360px-wide phone and checked down to 320x568
 
 ## Look
 
-The current design is the mint-and-ink arcade look: a pale mint field (`#EAFED6`), near-black ink (`#0B1405`), and green accents (`#8FD728`, `#C7F45B`, `#4A7C0E`). Type is Alexandria, with pixel-art avatars, pixel icons and a small animated background of pixel rockets on a canvas. Cards are white with soft radii, the bottom bar is a black pill, and every screen is built to fit without scrolling past the bottom.
+Dark arcade look by default (ink `#0B1405`, greens `#8FD728`/`#C7F45B`/`#4A7C0E`, mint `#EAFED6`), with cyber, blaze and light themes. Type is Alexandria. Illustrated game emblems, mascot avatars, tickers, sparkles and a floating pill nav.
 
 ## Quick start
 
@@ -53,9 +54,9 @@ python3 -m http.server 8080
 | --- | --- |
 | `index.html` | The shell: loads the styles and scripts and mounts the app |
 | `manifest.json` | PWA manifest (name, RTL, theme colour, icons) |
-| `sw.js` | Service worker: precaches the shell, serves code network-first so a deploy lands on the next load |
+| `sw.js` | Service worker: precaches the shell, precaches the full shell and question banks for offline play; navigations are network-first so a deploy lands on the next load |
 | `js/app/` | Views and the screen shell (home, profile, settings, game screens) |
-| `js/online/` | Rooms, the host loop, and the seven mini-games |
+| `js/online/` | Rooms, the host loop, and the eight mini-games |
 | `js/auth/` | Optional accounts (email or Google) and the guest path |
 | `js/data/` | Question banks (`questions/`), categories, countries, flags, avatars, word filters |
 | `js/lib/` | Storage, sound and small utilities |
