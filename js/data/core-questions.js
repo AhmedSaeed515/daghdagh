@@ -9,7 +9,41 @@ art:'<svg class="cati" viewBox="0 0 16 16" fill="currentColor" shape-rendering="
 gen:'<svg class="cati" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="6" y="2" width="4" height="4"/><rect x="5" y="6" width="6" height="3"/><rect x="6" y="9" width="4" height="1"/><rect x="6" y="11" width="4" height="2"/></svg>'
 };
 window.CATI=CATI;
-window.catHtml=k=>(CATI[k]||'')+(CATS[k]||'');
+/* Category names in the data files carry a leading emoji. Rendering never shows it:
+   catName strips it, catIcon draws an arcade SVG chip instead, catHtml is icon+name. */
+const CATP={
+ball:'<circle cx="12" cy="12" r="9.5"/><path d="M12 8l3.8 2.8-1.4 4.4H9.6l-1.4-4.4zM12 8V2.6M15.8 10.8l5.4-1.6M14.4 15.2l3.4 4.4M9.6 15.2l-3.4 4.4M8.2 10.8L2.8 9.2"/>',
+cup:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3.5c0 3 1.5 4.5 3.5 4.8M17 6h3.5c0 3-1.5 4.5-3.5 4.8M12 14v4M8 21h8M9.5 18h5"/>',
+film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7.5 4v16M16.5 4v16M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/>',
+note:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+globe:'<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19"/>',
+city:'<path d="M3 21V9h7v12M10 21V3h8v18M18 21V11h3v10M13 7h2M13 11h2M13 15h2M6 12.5h1M6 16.5h1M3 21h18"/>',
+coin:'<circle cx="12" cy="12" r="9.5"/><path d="M14.8 9c-.6-1-1.6-1.5-2.8-1.5-1.7 0-2.8.9-2.8 2.1 0 3 5.8 1.3 5.8 4.3 0 1.2-1.2 2.1-3 2.1-1.3 0-2.4-.6-3-1.6M12 6v1.5M12 16.5V18"/>',
+flag:'<path d="M5 21V3M5 4h14l-2.5 4.5L19 13H5"/>',
+cam:'<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/>',
+cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+temple:'<path d="M3 9l9-6 9 6zM5.5 9.5v8M10 9.5v8M14 9.5v8M18.5 9.5v8M3 20.5h18M4 17.5h16"/>',
+rocket:'<path d="M12 2.5c3.5 2.5 5 6 4.5 10l-2 2.5h-5l-2-2.5c-.5-4 1-7.5 4.5-10zM9.5 15l-3.5 3.5M14.5 15l3.5 3.5M12 15v6"/><circle cx="12" cy="9.5" r="1.6"/>',
+paw:'<circle cx="6.5" cy="10" r="1.8"/><circle cx="10" cy="6" r="1.8"/><circle cx="14" cy="6" r="1.8"/><circle cx="17.5" cy="10" r="1.8"/><path d="M12 11.5c-3 0-5.5 3.5-5.5 6 0 2 2 2.5 3.5 2.2.8-.2 1.3-.4 2-.4s1.2.2 2 .4c1.5.3 3.5-.2 3.5-2.2 0-2.5-2.5-6-5.5-6z"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+calc:'<rect x="4.5" y="3" width="15" height="18" rx="2"/><path d="M8 7.5h8M8 12h2M14 12h2M8 16h2M14 16h2"/>',
+heart:'<path d="M12 20.5S3 14.5 3 8.8A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 9 2.3c0 5.7-9 11.7-9 11.7z"/>',
+bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.8.7 1 1.4 1 2.1h5c0-.7.2-1.4 1-2.1A6 6 0 0 0 12 3z"/>',
+food:'<path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v6M9 3v6M17 21V3c-2.5 1.5-3.5 4.5-3.5 8H17"/>',
+tag:'<path d="M3 3h8.5L21 12.5 12.5 21 3 11.5z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
+car:'<path d="M3 15v-3.5L5.5 6h13L21 11.5V15zM3 15v2.5h3V15M18 15v2.5h3V15M3.5 11.5h17"/><circle cx="7.5" cy="13.5" r=".6"/><circle cx="16.5" cy="13.5" r=".6"/>',
+phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
+tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
+book:'<path d="M4 5.5C7 4 10 4.5 12 6.5c2-2 5-2.5 8-1V19c-3-1.5-6-1-8 1-2-2-5-2.5-8-1z"/><path d="M12 6.5V20"/>',
+person:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/>',
+talk:'<path d="M4 5h16v11H11l-4 4v-4H4z"/>',
+pin:'<path d="M12 21.5s7-6 7-11.5a7 7 0 0 0-14 0c0 5.5 7 11.5 7 11.5z"/><circle cx="12" cy="10" r="2.5"/>',
+face:'<circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10" r=".9"/><circle cx="15" cy="10" r=".9"/><path d="M8.5 15q3.5 3 7 0"/>'};
+const CATK={fb:'ball',wcp:'cup',w26:'cup',epl:'ball',egl:'ball',lli:'ball',rmh:'ball',bch:'ball',ahl:'ball',zmh:'ball',pcr:'ball',std:'ball',gtc:'ball',ol:'cup',spo:'cup',mv:'film',emv:'film',emo:'film',ms:'note',cn:'globe',cap:'city',cu:'coin',flg:'flag',fl:'flag',lmk:'cam',lm:'pin',dt:'cal',is:'temple',my:'temple',sp:'rocket',an:'paw',wt:'sun',mt:'calc',hl:'heart',inv:'bulb',fd:'food',ct:'tag',car:'car',soc:'phone',md:'tv',tn:'face',la:'book',pp:'person',am:'talk'};
+window.catName=k=>String(CATS[k]||k||'').replace(/^[^\p{L}\p{N}]+/u,'');
+window.catLabel=s=>String(s||'').replace(/^[^\p{L}\p{N}]+/u,'');
+window.catIcon=k=>CATI[k]||('<svg class="cati" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(CATP[CATK[k]]||CATP.tag)+'</svg>');
+window.catHtml=k=>window.catIcon(k)+window.catName(k);
 // [cat, difficulty 1-3, question, right, wrong1, wrong2, wrong3]
 const Q=[
 ['eg',1,'ما هي عاصمة مصر؟','القاهرة','الإسكندرية','الجيزة','أسوان'],
