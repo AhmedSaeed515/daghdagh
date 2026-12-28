@@ -93,6 +93,10 @@ const dpill=d=>`<span class="dp d${d}">${['','سهل','متوسط','صعب'][d]|
   window.ddDialog=function(el,opts){
     opts=opts||{};
     var opener=document.activeElement;
+    /* A dialog takes over the screen: clear anything the toast stack is still
+       showing, so no toast outlives the dialog that replaced its state. */
+    var live=document.getElementById('dd-toasts');
+    if(live){while(live.firstChild){if(live.firstChild.__ddT)clearTimeout(live.firstChild.__ddT);live.removeChild(live.firstChild);}}
     el.setAttribute('aria-modal','true');
     var head=el.querySelector('h3,h2');
     if(head){if(!head.id)head.id='dd-dlg-title-'+Math.random().toString(36).slice(2,8);

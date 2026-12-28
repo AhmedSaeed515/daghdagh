@@ -2,11 +2,10 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
-## [3.3.28] - 2026-12-28
+## [3.3.31] - 2026-12-29
 
-### Added
-- Two deep links, so the install shortcuts have somewhere to land: `/?new=1` opens straight into a new room, and `/?game=<key>` opens a new room already set to that game (`ld` كذّاب الزهر, `ab` أتوبيس كومبليت, and the rest of the keys in `MODE_TILES`). Both sit behind the normal boot: a plain visit, an unknown game key, or a device with no profile saved yet leaves the home screen exactly as it is, and the query is dropped from the URL once the room starts so a refresh does not open a second one.
-- `manifest.json` now carries install shortcuts (غرفة جديدة, كذّاب الزهر, أتوبيس كومبليت) and a phone screenshot taken from the build itself, in the lime theme, at 1236x2745.
+### Fixed
+- A toast raised while a dialog was open stayed on screen after the dialog closed, so the message and the dialog could disagree about what had just happened. Opening a dialog now clears the toast stack (and its timers); the toast itself is unchanged otherwise - same place, same dismiss button, same Esc handling - and a toast raised after the dialog closes shows normally.
 
 ## [3.3.30] - 2026-12-29
 
@@ -22,6 +21,12 @@ All notable changes to this project are documented here. Format based on [Keep a
 - كذّاب الزهر (liar's dice) and مين أنا (who am I) are gone entirely, at his request («شيلهم خالص»). Six games remain: سباق إجابات، قرّب، رتّب القايمة، حروف الدول، كولدر، أتوبيس كومبليت.
 - What went: both entries in `MODE_TILES`, `DD_META` and `DD_STICKER`; both tiles and their art in `js/app/app.js` and both entries in the «إزاي ألعب؟» list; both cards on `about.html`; the whole كذّاب block in `js/online/online.js` (dice, bids, challenges, the `ld`/`lr` phases, `ldView`, `mfLobby`, `LD`/`LDSEL`/`LDF`/`LDMAX`, and its lobby settings panel) and the whole مين أنا block (`mia*` functions, `MIA`, `miaView`, its messages); the `lb`/`lc`/`ldr`/`miac`/`miag`/`ld`/`mian` messages; the `ldt`/`lddice`/`ldjk`/`ldcnt`/`ldf`/`ldb`/`ldc`/`ldnx`/`mian` actions; the `ld`/`mia` branches in the join guard, the bot guards, the host tick, `pubState`, `switchMode`, `again`, the game picker order, the lobby subtitle, the start guard and the max-players clamps; `js/data/names.js`; the كذّاب shortcut in `manifest.json`; and both rows in `README.md`.
 - Kept because it is shared: the CSS injector the dice view used also styles the حروف الدول and كولدر boards (`.ldcard`, `.ldlast`, `.ldpills`), so it stays as `boardCss()` with the dice-only rules dropped. The stylesheets in `css/` were not touched.
+
+## [3.3.28] - 2026-12-28
+
+### Added
+- Two deep links, so the install shortcuts have somewhere to land: `/?new=1` opens straight into a new room, and `/?game=<key>` opens a new room already set to that game (`ld` كذّاب الزهر, `ab` أتوبيس كومبليت, and the rest of the keys in `MODE_TILES`). Both sit behind the normal boot: a plain visit, an unknown game key, or a device with no profile saved yet leaves the home screen exactly as it is, and the query is dropped from the URL once the room starts so a refresh does not open a second one.
+- `manifest.json` now carries install shortcuts (غرفة جديدة, كذّاب الزهر, أتوبيس كومبليت) and a phone screenshot taken from the build itself, in the lime theme, at 1236x2745.
 
 ## [3.3.24] - 2026-12-28
 
@@ -336,3 +341,4 @@ All notable changes to this project are documented here. Format based on [Keep a
 - Online rooms for playing with friends from separate devices.
 - Offline support through a service worker (`logz-plus-v2` cache).
 - SVG app icon and web app manifest (RTL, Arabic).
+
