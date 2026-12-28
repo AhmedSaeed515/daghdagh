@@ -40,6 +40,21 @@ function ddCrew(){
       +'</span>').join('')
     +'</div><div class="dd-crew-floor"></div></section>';
 }
+/* audit2: one waiting / result / timer component for every mode */
+const ddWait=txt=>'<div class="dd-wait res wait" role="status"><span class="dd-wait-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>'+txt+'</span></div>';
+const ddResult=(kind,html)=>'<div class="dd-result res '+kind+'" role="status">'+html+'</div>';
+const ddTimerBar=()=>'<div class="bar dd-timer" aria-hidden="true"><i id="obar"></i></div>';
+const ddIc=(path,size)=>'<span class="dd-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="'+(size||18)+'" height="'+(size||18)+'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg></span>';
+const DD_IC={
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
+  pad:'<path d="M6 8h12a4 4 0 0 1 4 4v3a3 3 0 0 1-5.2 2L15 15H9l-1.8 2A3 3 0 0 1 2 15v-3a4 4 0 0 1 4-4z"/><path d="M8 11v4M6 13h4"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18" cy="13.5" r=".6" fill="currentColor"/>',
+  tv:'<rect x="3" y="7" width="18" height="12" rx="2.5"/><path d="M8 3.5 12 7l4-3.5M9 21.5h6"/>',
+  trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3.2 5M17 5h3a3 3 0 0 1-3.2 5M12 14v3M8.5 20.5h7M10 17h4l.7 3.5H9.3z"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+  skip:'<path d="M5.5 5.5v13l9-6.5z"/><path d="M18 5v14"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'
+};
 function initOnline(X){
 const {esc,shuffle,norm,Q,CATS,shell:shellRaw,sfx,app,avh,avOK}=X;
 // Re-render guard: the host heartbeat and every state tick call view(). Skip the DOM swap when the markup is
@@ -64,7 +79,7 @@ const rid=n=>Array.from({length:n},()=>ALPH[Math.floor(Math.random()*ALPH.length
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ME={id:(()=>{try{let v=localStorage.getItem('lo3ba_pid');if(!/^[A-Z2-9]{8}$/.test(v||'')){v=rid(8);localStorage.setItem('lo3ba_pid',v);}return v;}catch(e){return rid(8);}})(),name:'',av:'',g:''};
 const LIM={q:20,wr:45,vt:30,rv:7};
-let hpOpen=false;let NET=null,S=null,H=null,room=null,off=0,uiTimer=null,hostTimer=null,mine={},msg='',lobbyCfg={mode:'classic',rcs:[],cats:(JSON.parse(localStorage.getItem('lo3ba_cats')||'[]')||[]).filter(k=>CATS[k]).slice(0,6),diff:0,n:10,maxP:8,lt:30,dt:60,appr:false,abPlant:false};
+let hpOpen=false;let NET=null,S=null,H=null,room=null,off=0,uiTimer=null,hostTimer=null,mine={},msg='',lobbyCfg={mode:'classic',rcs:[],cats:(JSON.parse(localStorage.getItem('lo3ba_cats')||'[]')||[]).filter(k=>CATS[k]).slice(0,6),diff:0,n:10,qn:5,maxP:8,lt:30,dt:60,appr:false,abPlant:false};
 let IW=null;let joinTries=0,joinT=null,lastSt=0,qrOn=false;let lastSig='';
 
 // ---------- transport ----------
@@ -75,14 +90,15 @@ let IW=null;let joinTries=0,joinT=null,lastSt=0,qrOn=false;let lastSig='';
 function relayDown(){
   ddStyle();
   const old=document.getElementById('ddrelay');if(old)old.remove();
-  const d=document.createElement('div');d.className='ddc';d.id='ddrelay';d.setAttribute('role','alertdialog');
+  const d=document.createElement('dialog');d.className='ddc';d.id='ddrelay';d.setAttribute('role','alertdialog');
   d.innerHTML='<div><h3>الغرفة مش راضية تفتح</h3><p>مقدرتش أوصل لخدمة الاتصال. اتأكد من النت وجرّب تاني بعد دقيقة.</p><button type="button" class="y">جرّب تاني</button><button type="button" class="n">رجوع</button></div>';
-  d.querySelector('.n').onclick=()=>{d.remove();if(X.games)X.games();};
-  d.querySelector('.y').onclick=()=>{d.remove();create();};
   document.body.appendChild(d);
+  const close=window.ddDialog?ddDialog(d,{initial:d.querySelector('.y'),onEsc:c=>{c();if(X.games)X.games();}}):()=>d.remove();
+  d.querySelector('.n').onclick=()=>{close();if(X.games)X.games();};
+  d.querySelector('.y').onclick=()=>{close();create();};
 }
-function ddStyle(){if(document.getElementById('ddcs'))return;const st=document.createElement('style');st.id='ddcs';st.textContent='.ddc{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px}.ddc>div{max-width:300px;width:100%;background:var(--forest);color:var(--mint);border:4px solid var(--olive);box-shadow:6px 6px 0 var(--ink);padding:20px 16px;text-align:center;font-family:Cairo,sans-serif}.ddc h3{margin:0 0 8px;font-size:22px;font-weight:900;color:var(--lime)}.ddc p{margin:0 0 14px;font-size:14px}.ddc button{font:inherit;font-weight:900;background:var(--lime);color:var(--ink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:9px 22px;margin:0 4px;cursor:pointer}.ddc button.n{background:var(--olive);color:var(--mint)}.ddc input{font:inherit;width:100%;box-sizing:border-box;padding:8px;border:3px solid var(--olive);background:var(--ink);color:var(--mint);margin:0 0 8px;text-align:center;font-weight:700}.ddc .epg{grid-template-columns:repeat(6,1fr);gap:4px;margin:0 0 6px}.ddc .epg .avb{padding:3px;border-radius:10px;border:3px solid transparent;box-shadow:none;margin:0;background:var(--ink)}.ddc .epg .avb.on{border-color:var(--lime);background:var(--forest)}.ddc .epg .avb .av,.ddc .epg .avb .avimg,.ddc .epg .avb svg{width:100%;height:auto;display:block;border-radius:7px}.ddc .epm{color:var(--lime);min-height:16px;font-size:12px;margin:0 0 6px;font-weight:800}';document.head.appendChild(st);}
-function ddAsk(t,p,yes){ddStyle();const d=document.createElement('div');d.className='ddc';d.setAttribute('role','alertdialog');d.innerHTML='<div><h3>'+t+'</h3><p>'+p+'</p><button type="button" class="y">أيوه</button><button type="button" class="n">لأ</button></div>';d.querySelector('.n').onclick=()=>d.remove();d.querySelector('.y').onclick=()=>{d.remove();yes()};document.body.appendChild(d);}
+function ddStyle(){if(document.getElementById('ddcs'))return;const st=document.createElement('style');st.id='ddcs';st.textContent='.ddc{position:fixed;inset:0;z-index:var(--dd-z-dialog,1100);background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px}.ddc>div{max-width:300px;width:100%;background:var(--forest);color:var(--mint);border:4px solid var(--olive);box-shadow:6px 6px 0 var(--ink);padding:20px 16px;text-align:center;font-family:Cairo,sans-serif}.ddc h3{margin:0 0 8px;font-size:22px;font-weight:900;color:var(--lime)}.ddc p{margin:0 0 14px;font-size:14px}.ddc button{font:inherit;font-weight:900;background:var(--lime);color:var(--ink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:9px 22px;margin:0 4px;cursor:pointer}.ddc button.n{background:var(--olive);color:var(--mint)}.ddc input{font:inherit;width:100%;box-sizing:border-box;padding:8px;border:3px solid var(--olive);background:var(--ink);color:var(--mint);margin:0 0 8px;text-align:center;font-weight:700}.ddc .epg{grid-template-columns:repeat(6,1fr);gap:4px;margin:0 0 6px}.ddc .epg .avb{padding:3px;border-radius:10px;border:3px solid transparent;box-shadow:none;margin:0;background:var(--ink)}.ddc .epg .avb.on{border-color:var(--lime);background:var(--forest)}.ddc .epg .avb .av,.ddc .epg .avb .avimg,.ddc .epg .avb svg{width:100%;height:auto;display:block;border-radius:7px}.ddc .epm{color:var(--lime);min-height:16px;font-size:12px;margin:0 0 6px;font-weight:800}';document.head.appendChild(st);}
+function ddAsk(t,p,yes){ddStyle();const d=document.createElement('dialog');d.className='ddc';d.setAttribute('role','alertdialog');d.innerHTML='<div><h3>'+t+'</h3><p>'+p+'</p><button type="button" class="y">أيوه</button><button type="button" class="n">لأ</button></div>';document.body.appendChild(d);const close=window.ddDialog?ddDialog(d,{initial:d.querySelector('.n')}):()=>d.remove();d.querySelector('.n').onclick=()=>close();d.querySelector('.y').onclick=()=>{close();yes()};}
 
 function hostPf(id,name,av){
   const h=H;if(!h||h.ph!=='lobby')return;const p=h.players.find(x=>x.id===id&&!x.bot);if(!p)return;
@@ -93,32 +109,35 @@ function hostPf(id,name,av){
 function editMe(){
   if(!room||!S||S.ph!=='lobby')return;ddStyle();
   const AV=(window.DD_AV20_IDS||window.DD_AV25_IDS||[]).slice();let cur=avOK(ME.av);
-  const d=document.createElement('div');d.className='ddc';d.setAttribute('role','dialog');
-  const draw=()=>{d.innerHTML='<div class="epf"><h3>تعديل بروفايلي</h3><input id="epn" maxlength="14" autocomplete="off" placeholder="اسمك" value="'+esc(ME.name)+'"><div class="avgrid epg">'+AV.map(a=>'<button type="button" class="avb '+(a===cur?'on':'')+'" data-a="'+esc(a)+'" aria-label="'+esc(((window.DD_AV20_BY_ID||{})[a]||{}).name||(window.AVNAME||{})[a]||'')+'"><img class="avimg" alt="" src="'+window.avSrc(a)+'"></button>').join('')+'</div><p class="epm" id="epm"></p><button type="button" class="y">حفظ</button><button type="button" class="n">إلغاء</button></div>';};
+  const d=document.createElement('dialog');d.className='ddc';d.setAttribute('role','dialog');
+  const draw=()=>{d.innerHTML='<div class="epf"><h3>تعديل بروفايلي</h3><input id="epn" maxlength="14" autocomplete="nickname" placeholder="اسمك" aria-label="اسمك" value="'+esc(ME.name)+'"><div class="avgrid epg">'+AV.map(a=>'<button type="button" class="avb '+(a===cur?'on':'')+'" data-a="'+esc(a)+'" aria-label="'+esc(((window.DD_AV20_BY_ID||{})[a]||{}).name||(window.AVNAME||{})[a]||'')+'" aria-pressed="'+(a===cur)+'"><img class="avimg" alt="" src="'+window.avSrc(a)+'"></button>').join('')+'</div><p class="epm" id="epm" role="alert"></p><button type="button" class="y">حفظ</button><button type="button" class="n">إلغاء</button></div>';};
   draw();
   d.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
-    if(b.classList.contains('avb')){const v=d.querySelector('#epn').value;cur=b.dataset.a;draw();d.querySelector('#epn').value=v;return;}
-    if(b.classList.contains('n'))return d.remove();
+    if(b.classList.contains('avb')){const v=d.querySelector('#epn').value;cur=b.dataset.a;draw();d.querySelector('#epn').value=v;const nb=d.querySelector('.avb[data-a="'+cur+'"]');if(nb)nb.focus();return;}
+    if(b.classList.contains('n'))return closeEdit();
     if(b.classList.contains('y')){
       const nm=d.querySelector('#epn').value.trim().slice(0,14),m=d.querySelector('#epm');
-      if(!nm){m.textContent='اكتب اسمك الأول';return;}
-      if(window.lgzBad&&window.lgzBad(nm)){m.textContent='الاسم ده مش مناسب، غيّره.';return;}
+      if(!nm){m.textContent='اكتب اسمك الأول';if(window.ddFieldError)ddFieldError(d.querySelector('#epn'),'اكتب اسمك الأول');return;}
+      if(window.lgzBad&&window.lgzBad(nm)){m.textContent='الاسم ده مش مناسب، غيّره.';if(window.ddFieldError)ddFieldError(d.querySelector('#epn'),'الاسم ده مش مناسب، غيّره.');return;}
       X.store.set('myname',nm);X.store.set('myav',cur);ME.name=nm;ME.av=cur;
       try{if(window.LGAuth&&LGAuth.push)LGAuth.push();if(window.FR&&FR.sync)FR.sync();}catch(x){}
-      d.remove();
+      closeEdit();
       if(room.host)hostPf(ME.id,nm,cur);else NET.send({t:'pf',id:ME.id,name:nm,av:cur});
     }
   });
   document.body.appendChild(d);
+  const closeEdit=window.ddDialog?ddDialog(d,{initial:d.querySelector('#epn')}):()=>d.remove();
 }
 function hostClosedLocal(){hostClosed('host');}
 function hostPid(){if(room&&room.host)return ME.id;if(room&&room.hid)return room.hid;return S&&S.pl&&S.pl[0]?S.pl[0].i:''}
 function hostClosed(why){
   const few=why==='few'||why==='gone';leave(true);msg='';
-  try{if(!document.getElementById('ddcs')){const st=document.createElement('style');st.id='ddcs';st.textContent='.ddc{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px}.ddc>div{max-width:300px;width:100%;background:#fff3cf;color:#1b1b1b;border:4px solid #1b1b1b;box-shadow:6px 6px 0 #1b1b1b;padding:20px 16px;text-align:center;font-family:Cairo,sans-serif}.ddc h3{margin:0 0 8px;font-size:22px;font-weight:900}.ddc p{margin:0 0 14px;font-size:14px}.ddc button{font:inherit;font-weight:900;background:#ffd23f;color:#1b1b1b;border:3px solid #1b1b1b;box-shadow:3px 3px 0 #1b1b1b;padding:9px 26px;cursor:pointer}';document.head.appendChild(st);}}catch(e){}
-  const d=document.createElement('div');d.className='ddc';d.setAttribute('role','alertdialog');d.innerHTML='<div><h3>'+(few?'الغرفة اتقفلت':'صاحب الغرفة قفلها')+'</h3><p>'+(few?'لأن مفيش لاعبين كفاية. هنرجعك للرئيسية.':'اللعبة خلصت. هنرجعك للرئيسية.')+'</p><button type="button">تمام</button></div>';
-  d.querySelector('button').onclick=()=>{d.remove()};document.body.appendChild(d);
+  try{if(!document.getElementById('ddcs')){const st=document.createElement('style');st.id='ddcs';st.textContent='.ddc{position:fixed;inset:0;z-index:var(--dd-z-dialog,1100);background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px}.ddc>div{max-width:300px;width:100%;background:#fff3cf;color:#1b1b1b;border:4px solid #1b1b1b;box-shadow:6px 6px 0 #1b1b1b;padding:20px 16px;text-align:center;font-family:Cairo,sans-serif}.ddc h3{margin:0 0 8px;font-size:22px;font-weight:900}.ddc p{margin:0 0 14px;font-size:14px}.ddc button{font:inherit;font-weight:900;background:#ffd23f;color:#1b1b1b;border:3px solid #1b1b1b;box-shadow:3px 3px 0 #1b1b1b;padding:9px 26px;cursor:pointer}';document.head.appendChild(st);}}catch(e){}
+  const d=document.createElement('dialog');d.className='ddc';d.setAttribute('role','alertdialog');d.innerHTML='<div><h3>'+(few?'الغرفة اتقفلت':'صاحب الغرفة قفلها')+'</h3><p>'+(few?'لأن مفيش لاعبين كفاية. هنرجعك للرئيسية.':'اللعبة خلصت. هنرجعك للرئيسية.')+'</p><button type="button">تمام</button></div>';
+  document.body.appendChild(d);
+  const close=window.ddDialog?ddDialog(d,{}):()=>d.remove();
+  d.querySelector('button').onclick=()=>close();
   try{X.home()}catch(e){}
 }
 // ---------- Supabase transport (authenticated, server-stamped senders, host migration) ----------
@@ -133,7 +152,7 @@ function handover(id){
   const h=H;if(!h||!room||!room.host)return false;
   if(!id||id===ME.id||!h.players.some(p=>p.id===id))return false;
   h.giveTo=id;h.holdUntil=Date.now()+28000;gaveAway=1;
-  msg='بسلّم الغرفة...';hostBroadcast(1);view();
+  warn('بسلّم الغرفة...','info');hostBroadcast(1);view();
   setTimeout(()=>{if(room&&room.host&&H&&H.giveTo){H.giveTo='';H.holdUntil=0;msg='';hostBroadcast();}},32000);
   return true;
 }
@@ -160,13 +179,14 @@ function givePicker(){
     st.textContent='.mpg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}.mpb{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:right;background:#fff;color:#151515;border:2px solid #151515;border-radius:12px;padding:8px 10px;font:inherit;box-shadow:2px 2px 0 #151515}.mpb b{font-size:13.5px;font-weight:900}.mpb small{font-size:10.5px;opacity:.65;font-weight:700}.mpb.on{background:#A6F03B}';
     document.head.appendChild(st);
   }
-  const d=document.createElement('div');d.className='ddc';d.id='gpick';d.setAttribute('role','dialog');
+  const d=document.createElement('dialog');d.className='ddc';d.id='gpick';d.setAttribute('role','dialog');
   d.innerHTML='<div><h3>سلّم الغرفة لمين؟</h3><p>هيبقى هو اللي بيبدأ اللعبة وبيغيّر الإعدادات، وانت تبقى لاعب عادي.</p><div class="mpg">'+
     others.map(p=>`<button type="button" class="mpb" data-gid="${esc(p.i)}"><b>${esc(p.n)}</b><small>لاعب</small></button>`).join('')+
     '</div><button type="button" class="n">رجوع</button></div>';
-  d.querySelector('.n').onclick=()=>d.remove();
-  d.addEventListener('click',e=>{const b=e.target.closest('.mpb');if(!b)return;const id=b.dataset.gid;d.remove();handover(id);});
   document.body.appendChild(d);
+  const close=window.ddDialog?ddDialog(d,{}):()=>d.remove();
+  d.querySelector('.n').onclick=()=>close();
+  d.addEventListener('click',e=>{const b=e.target.closest('.mpb');if(!b)return;const id=b.dataset.gid;close();handover(id);});
 }
 function reclaim(why){
   if(!room||room.host)return;
@@ -227,7 +247,7 @@ function openSB(code){
   }
   loop();return api;
 }
-function sbClosed(why){if(!room)return;if(why==='gone'&&!S&&!room.host){leave();msg='مفيش غرفة بالكود ده. اتأكد من الكود.';return lobbyView();}hostClosed(why);}
+function sbClosed(why){if(!room)return;if(why==='gone'&&!S&&!room.host){leave();warn('مفيش غرفة بالكود ده. اتأكد من الكود.');return lobbyView();}hostClosed(why);}
 function connect(code){room.sb=true;return openSB(code);}
 
 // ---------- entry ----------
@@ -240,19 +260,20 @@ function leave(quiet){
 }
 function lobbyView(){
   X.setTab&&X.setTab('online');
-  shell(`<div class="panel center"><div class="big-emoji">🌐</div><h2>لعب أونلاين</h2><p>كل واحد بموبايله. واحد يعمل غرفة ويدّي الكود لصحابه، وهما يدخلوا بنفس الكود.</p>
-  <div id="omsg" class="warn">${esc(msg)}</div>
-  <button class="btn big" data-o="create">🎮 اعمل غرفة جديدة</button>
-  <h3>أو ادخل غرفة صاحبك</h3><input id="ocode" maxlength="5" placeholder="كود الغرفة" style="text-align:center;letter-spacing:6px;text-transform:uppercase">
+  shell(`<div class="panel center"><div class="dd-big-icon">${ddIc(DD_IC.globe,36)}</div><h2>لعب أونلاين</h2><p>كل واحد بموبايله. واحد يعمل غرفة ويدّي الكود لصحابه، وهما يدخلوا بنفس الكود.</p>
+  <div id="omsg" class="warn" role="alert">${esc(msg)}</div>
+  <button class="btn big" data-o="create">${ddIc(DD_IC.pad,20)} اعمل غرفة جديدة</button>
+  <h3>أو ادخل غرفة صاحبك</h3><input id="ocode" maxlength="5" placeholder="كود الغرفة" aria-label="كود الغرفة" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-align:center;letter-spacing:6px;text-transform:uppercase">
   <button class="btn ghost" data-o="join">ادخل الغرفة</button></div>`,{title:'أونلاين',nav:true});
 }
 function joinUrl(){return location.origin+location.pathname+'?r='+S.code;}
 function readName(){try{const pv=localStorage.getItem('lo3ba_pid');if(/^[A-Z2-9]{8}$/.test(pv||''))ME.id=pv;}catch(e){}ME.name=String(X.store.get('myname','')).trim().slice(0,14);ME.av=avOK(X.store.get('myav',''));ME.g=X.store.get('mygender','');return ME.name;}
-function warn(t){msg=t;const e=document.getElementById('omsg');if(e)e.textContent=t;}
+function warn(t,kind){msg=t;const e=document.getElementById('omsg');if(e)e.textContent=t;
+  if(t&&window.ddToast)ddToast(t,kind||(/^(بجهّز|اتنسخ)/.test(t)?'info':'error'));}
 
 async function create(){
   if(!readName())return warn('اكتب اسمك الأول');if(window.lgzBad&&window.lgzBad(ME.name))return warn('الاسم ده مش مناسب، غيّره.');
-  warn('بجهّز الغرفة...');
+  warn('بجهّز الغرفة...','info');
   let code=null;
   for(let a=0;a<3&&!code;a++){const c='4'+rid(4);try{const r=await sbRpc('create_room',{c,p:ME.id});if(r==='ok')code=c;}catch(e){}}
   if(!code)return relayDown();
@@ -293,11 +314,11 @@ function codeCands(raw){
 function joinCode(code){
   if(!readName())return warn('اكتب اسمك الأول');if(window.lgzBad&&window.lgzBad(ME.name))return warn('الاسم ده مش مناسب، غيّره.');
   const cands=codeCands(code);
-  if(!cands.length)return warn('الكود لازم يكون 5 حروف وأرقام زي 4K7QZ');
-  if(cands[0][0]!=='4')return warn('الكود ده قديم ومش شغال. خلي صاحب الغرفة يعمل غرفة جديدة ويديك الكود.');
+  if(!cands.length){const ci=document.getElementById('ocode');if(ci&&window.ddFieldError)return ddFieldError(ci,'الكود لازم يكون 5 حروف وأرقام زي 4K7QZ');return warn('الكود لازم يكون 5 حروف وأرقام زي 4K7QZ');}
+  if(cands[0][0]!=='4'){const ci=document.getElementById('ocode');if(ci&&window.ddFieldError)return ddFieldError(ci,'الكود ده قديم ومش شغال. خلي صاحب الغرفة يعمل غرفة جديدة ويديك الكود.');return warn('الكود ده قديم ومش شغال. خلي صاحب الغرفة يعمل غرفة جديدة ويديك الكود.');}
   code=cands[0];
   leave(true);room={code,cands,candI:0,host:false,t0:Date.now()};NET=connect(code);joinTries=0;lastSt=0;
-  shell(`<div class="panel center"><div class="big-emoji">⏳</div><h2>بدخّلك الغرفة ${esc(code)}...</h2><p>لو اتأخر، يمكن صاحب الغرفة بيراجع طلبات الانضمام، أو اتأكد من الكود وإنه فاتح اللعبة.</p><button class="btn ghost" data-o="leave">رجوع</button></div>`);
+  shell(`<div class="panel center"><div class="dd-wait-dots" aria-hidden="true"><i></i><i></i><i></i></div><h2>بدخّلك الغرفة ${esc(code)}...</h2><p>لو اتأخر، يمكن صاحب الغرفة بيراجع طلبات الانضمام، أو اتأكد من الكود وإنه فاتح اللعبة.</p><button class="btn ghost" data-o="leave">رجوع</button></div>`);
   sendJoin();
 }
 function sendJoin(){
@@ -308,7 +329,7 @@ function sendJoin(){
     const h=document.querySelector('.panel.center h2');if(h)h.textContent='بدخّلك الغرفة '+room.code+'...';
     NET.send({t:'join',id:ME.id,name:ME.name,av:ME.av});joinT=setTimeout(sendJoin,4000);return;
   }
-  if(joinTries++>=40){leave();msg='الغرفة مردتش. اتأكد من الكود وإن صاحبها لسه فاتح اللعبة.';return lobbyView();}
+  if(joinTries++>=40){leave();warn('الغرفة مردتش. اتأكد من الكود وإن صاحبها لسه فاتح اللعبة.');return lobbyView();}
   NET.send({t:'join',id:ME.id,name:ME.name,av:ME.av});
   joinT=setTimeout(sendJoin,4000);
 }
@@ -345,7 +366,7 @@ function onNet(m){
     if(m.t==='miac'){if(H&&H.ph==='mia')miaClue(m.id,m.v);return;}
     if(m.t==='miag'){if(H&&H.ph==='mia')miaGuess(m.id,m.v);return;}
     if(m.t==='kdg'){if(KD.secret)kdHandleGuess(m.id,m.c);return;}
-    if(m.t==='givehost'){const h=H;if(!h||!h.hid||m.id!==h.hid)return;h.holdUntil=Date.now()+20000;msg='صاحب الغرفة طلب يرجعها، بسلّمهاله.';view();return;}
+    if(m.t==='givehost'){const h=H;if(!h||!h.hid||m.id!==h.hid)return;h.holdUntil=Date.now()+20000;warn('صاحب الغرفة طلب يرجعها، بسلّمهاله.','info');view();return;}
     if(m.t==='aba'){abAns(m.id,m.k,m.v);return;}
     if(m.t==='abx'){const _ai=H&&H.players?H.players.findIndex(x=>x.id===m.id):-1;if(_ai>=0){const _a=m.ans||{};Object.keys(_a).forEach(k=>abAns(m.id,k,_a[k]));abStop(_ai);}return;}
     if(m.t==='kdw'){if(H&&H.ph==='kd')kdHintVoteStart(m.id);return;}
@@ -364,7 +385,7 @@ function onNet(m){
   if(m.t==='mian'&&m.to===ME.id){MIA={r:m.r,nm:m.nm};if(S&&S.mode==='mia')view();}
       if(m.t==='fh'&&m.to===ME.id&&S&&m.r===S.r){mine.hide=m.hide;view();}
   if(m.t==='rj'&&m.to===ME.id&&S&&m.r===S.r){mine.rej=true;if(S.ph==='wr'){mine.fk=null;view();}}
-  if(m.t==='kick'&&m.to===ME.id){leave();msg=m.why||'خرجت من الغرفة';lobbyView();}
+  if(m.t==='kick'&&m.to===ME.id){leave();warn(m.why||'خرجت من الغرفة');lobbyView();}
 }
 function applyState(s,now,seq){
   if(room&&!room.sb&&!room.hid&&s.pl&&s.pl[0])room.hid=s.pl[0].i;
@@ -378,7 +399,7 @@ function applyState(s,now,seq){
   if(!s.rk||!s.rk.v)mine.vv=0;
   if(room&&room.tv){clearInterval(tvT);view();startUi();return;}
   if(!s.pl.some(p=>p.i===ME.id)){ // not a member: game running, wait for the host to approve
-    if(s.ph!=='lobby'){S=null;clearTimeout(joinT);joinTries=0;joinT=setTimeout(sendJoin,3000);shell(`<div class="panel center"><div class="big-emoji">⏳</div><h2>اللعبة شغالة</h2><p>مستني صاحب الغرفة يوافق على دخولك...</p><button class="btn ghost" data-o="leave">رجوع</button></div>`);return;}
+    if(s.ph!=='lobby'){S=null;clearTimeout(joinT);joinTries=0;joinT=setTimeout(sendJoin,3000);shell(`<div class="panel center"><div class="dd-wait-dots" aria-hidden="true"><i></i><i></i><i></i></div><h2>اللعبة شغالة</h2><p>مستني صاحب الغرفة يوافق على دخولك...</p><button class="btn ghost" data-o="leave">رجوع</button></div>`);return;}
   }
   if(prev&&s.ph==='rv'&&prev.ph!=='rv'){setTimeout(()=>sfx.round(),900);const k=s.pl.findIndex(p=>p.i===ME.id);if(s.pt&&s.pt[k]>0)sfx.ok();else sfx.bad();}
   view();startUi();
@@ -387,7 +408,7 @@ function applyState(s,now,seq){
 // ---------- host engine ----------
 function pubState(extra){
   const h=H;
-  const s={code:room.code,mp:h.cfg.maxP,ph:h.ph,r:h.r,n:(h.ph!=='lobby'&&h.items&&h.items.length?h.items.length:h.cfg.n),mode:h.cfg.mode,cats:h.cfg.cats,diff:h.cfg.diff,tn:h.cfg.teams|0,pl:h.players.map(p=>({i:p.id,b:p.bot?1:0,o:p.own||'',n:(p.bot?'🤖 ':'')+p.name,s:p.score,a:p.av||'',h:hpMask(p),tm:p.tm})),ends:h.ends,lim:h.lim||0,hid:h.hid||'',hf:h.hostFree||0,gt:h.giveTo||''};
+  const s={code:room.code,mp:h.cfg.maxP,ph:h.ph,r:h.r,n:(h.ph!=='lobby'&&h.items&&h.items.length?h.items.length:h.cfg.n),mode:h.cfg.mode,cats:h.cfg.cats,diff:h.cfg.diff,tn:h.cfg.teams|0,pl:h.players.map(p=>({i:p.id,b:p.bot?1:0,o:p.own||'',n:p.name,s:p.score,a:p.av||'',h:hpMask(p),tm:p.tm})),ends:h.ends,lim:h.lim||0,hid:h.hid||'',hf:h.hostFree||0,gt:h.giveTo||''};
   if(h.cfg.mode==='imp'){s.th=h.iw?h.iw.theme:'';s.rn=h.rounds;if(h.ph==='ir'){s.imp=h.players.findIndex(p=>p.id===h.iw.imp);s.word=h.iw.word;s.iv=h.players.map(p=>{const k=h.iv[p.id];return k===undefined?-1:k});s.gain=h.gain;}return Object.assign(s,extra||{});}
   if(h.cfg.mode==='rk'&&h.rk){const k=h.rk,L=rkL();s.rt=h.cfg.rt||30;s.rcs=(h.cfg.rcs||[]).slice();
     s.rk={id:L.id,t:L.t,n:L.items.length,f:L.items.map((_,i)=>(k.found[i]||k.over)?L.disp[i]:''),x:k.found.slice(),o:k.own.slice(),tu:k.turn,m:k.msg,mk:k.mk,mo:k.mo||-1,ov:k.over?1:0,h:k.hint||'',hp:k.hp||0,hu:k.hu||0,hb:(!k.over&&k.fail>=2*h.players.length)?1:0,v:k.vote?{by:(h.players[k.vote.by]||{}).name||'',y:Object.values(k.vote.v).filter(x=>x).length}:null};return Object.assign(s,extra||{});}
@@ -692,7 +713,8 @@ function rkHintReq(id){
   k.fail=0;hostBroadcast();
 }
 function rkSend(x,sk){
-  if(!S||S.ph!=='rk'||!S.rk||S.rk.ov||myIndex()!==S.rk.tu||mine.sent===S.r)return;if(!sk&&!String(x).trim())return;
+  if(!S||S.ph!=='rk'||!S.rk||S.rk.ov||myIndex()!==S.rk.tu||mine.sent===S.r)return;
+  if(!sk&&!String(x).trim()){const el=document.getElementById('orans');if(el&&window.ddFieldError)return ddFieldError(el,'اكتب اسم عنصر الأول، أو دوس تخطي.');return;}
   mine.sent=S.r;if(room.host)rkAns(ME.id,S.r,x,sk?1:0);else NET.send({t:'ra',id:ME.id,r:S.r,x,sk:sk?1:0});
 }
 function rkSug(){
@@ -704,7 +726,7 @@ let rkHT=0;
 function hintPop(k){
   const rem=k.hu?k.hu-(Date.now()+off):0;if(!(rem>0)||k.ov)return '';
   const bulb='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>';
-  return `<div class="hntp" style="position:fixed;inset:0;z-index:90;background:rgba(21,21,21,.62);display:flex;align-items:center;justify-content:center;padding:14px"><style>.hntp .hc{width:100%;max-width:330px;background:#fff;color:#151515;border:3px solid #151515;border-radius:16px;box-shadow:5px 5px 0 #151515;overflow:hidden;text-align:center}html.dk .hntp .hc{background:#25252d;color:#f1ede2;border-color:#f1ede2;box-shadow:5px 5px 0 #f1ede2}.hntp .hh{background:#ffd23f;color:#151515;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:18px;padding:8px;border-bottom:3px solid #151515}.hntp .hn{display:inline-block;margin:12px 0 6px;background:#151515;color:#fff;border-radius:10px;padding:2px 12px;font-weight:800;font-size:14px}.hntp .ht{font-weight:900;font-size:21px;line-height:1.45;padding:4px 14px 14px}</style><div class="hc"><div class="hh">${bulb}<span>تلميح للكل</span></div>${k.hp?`<span class="hn">العنصر رقم ${k.hp|0}</span>`:''}<div class="ht">${esc(k.h)}</div></div></div>`;
+  return `<div class="hntp" role="status" aria-live="polite" style="position:fixed;inset:0;background:rgba(21,21,21,.62);display:flex;align-items:center;justify-content:center;padding:14px"><style>.hntp .hc{width:100%;max-width:330px;background:#fff;color:#151515;border:3px solid #151515;border-radius:16px;box-shadow:5px 5px 0 #151515;overflow:hidden;text-align:center}html.dk .hntp .hc{background:#25252d;color:#f1ede2;border-color:#f1ede2;box-shadow:5px 5px 0 #f1ede2}.hntp .hh{background:#ffd23f;color:#151515;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:18px;padding:8px;border-bottom:3px solid #151515}.hntp .hn{display:inline-block;margin:12px 0 6px;background:#151515;color:#fff;border-radius:10px;padding:2px 12px;font-weight:800;font-size:14px}.hntp .ht{font-weight:900;font-size:21px;line-height:1.45;padding:4px 14px 14px}</style><div class="hc"><div class="hh">${bulb}<span>تلميح للكل</span></div>${k.hp?`<span class="hn">العنصر رقم ${k.hp|0}</span>`:''}<div class="ht">${esc(k.h)}</div></div></div>`;
 }
 const rkT=t=>String(t||'').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u,'');
 function rkFit(){
@@ -725,11 +747,11 @@ function rkView(host,tv){
     return `<div class="rs ${k.x[i]?'f ow':''} ${over&&!k.x[i]?'miss':''} ${nm.length>9?'ln':''}" style="--tc:${on?pc(ow):'#1fa34a'}"><em>${i+1}</em><span class="${nm.length>12?'l3':nm.length>9?'l2':nm.length>6?'l1':''}">${esc(nm)}</span><b class="rsw">${on?esc(S.pl[ow].n):''}</b></div>`}).join('');
   const links=`<div class="rlk">${k.hb&&!over?'<button class="link" data-o="rh">تلميح</button>':''}<button class="link" data-o="rvq">غيّر السؤال</button>${meT?'<button class="link" data-o="rsk">تخطي</button>':''}</div>`;
   let foot='';
-  if(over)foot=`<div class="res good">خلصت القايمة</div>${host?'<button class="btn big" data-o="rkfin">شوف النتيجة</button>':'<p class="warn">مستني صاحب الغرفة...</p>'}`;
+  if(over)foot=`${ddResult('good','خلصت القايمة')}${host?'<button class="btn big" data-o="rkfin">شوف النتيجة</button>':ddWait('مستني صاحب الغرفة...')}`;
   else if(k.v)foot=`<div class="rvcard"><b>${esc(k.v.by)} عايز يغيّر السؤال</b><span>${k.v.y} من ${cnt} موافقين، ولازم أكتر من النص</span>${mine.vv?'<span>صوتك اتسجل، مستنيين الباقي</span>':'<div class="rvb"><button class="btn" data-o="rvy" data-v="1">موافق ✓</button><button class="btn ghost" data-o="rvy" data-v="0">لا ✗</button></div>'}</div>`;
-  else if(meT)foot=`${k.h?`<div class="rhint">${esc(k.h)}</div>`:''}<div class="rmsg"${k.mo>=0?` style="background:${pc(k.mo)};color:#fff"`:''}>${esc(k.m||'دورك!')}</div><div class="rin"><input class="mdin" id="orans" autocomplete="off" placeholder="اكتب اسم عنصر"><button class="btn" data-o="rans">تمام</button></div><div class="rsg" id="orsg"></div>${links}`;
-  else foot=`${k.h?`<div class="rhint">${esc(k.h)}</div>`:''}<div class="rmsg"${k.mo>=0?` style="background:${pc(k.mo)};color:#fff"`:''}>${esc(k.m||'')}</div><div class="res wait">دور ${esc(S.pl[k.tu].n)}...</div>${links}`;
-  shell(`${ddGameHead('rk','رتّب العناصر بالدور','اتوجد',nf+'/'+n)}<div class="art-board tight rkbd">${over?'':'<div class="bar dd-timer"><i id="obar"></i></div>'}<div class="rsb ${cls}">${cards}</div><div class="rhd"><div class="rt">${esc(rkT(k.t))}</div><div class="rc"><span class="rbar"><i style="width:${Math.round(100*nf/n)}%"></i></span><b>${nf}/${n}</b></div></div><div class="rgrid ${n>12?'dense':n>8?'mid':''}">${slots}</div>${foot}${hintPop(k)}</div>`);
+  else if(meT)foot=`${k.h?`<div class="rhint">${esc(k.h)}</div>`:''}<div class="rmsg"${k.mo>=0?` style="background:${pc(k.mo)};color:#fff"`:''}>${esc(k.m||'دورك!')}</div><div class="rin"><input class="mdin" id="orans" autocomplete="off" placeholder="اكتب اسم عنصر" aria-label="اسم العنصر"><button class="btn" data-o="rans">تمام</button></div><div class="rsg" id="orsg"></div>${links}`;
+  else foot=`${k.h?`<div class="rhint">${esc(k.h)}</div>`:''}<div class="rmsg"${k.mo>=0?` style="background:${pc(k.mo)};color:#fff"`:''}>${esc(k.m||'')}</div>${ddWait('دور '+esc(S.pl[k.tu].n)+'...')}${links}`;
+  shell(`${ddGameHead('rk','رتّب العناصر بالدور','اتوجد',nf+'/'+n)}<div class="art-board tight rkbd">${over?'':ddTimerBar()}<div class="rsb ${cls}">${cards}</div><div class="rhd"><div class="rt">${esc(rkT(k.t))}</div><div class="rc"><span class="rbar" aria-hidden="true"><i style="transform:scaleX(${n?nf/n:0})"></i></span><b>${nf}/${n}</b></div></div><div class="rgrid ${n>12?'dense':n>8?'mid':''}">${slots}</div>${foot}${hintPop(k)}</div>`);
   if(k.hu&&k.hu>Date.now()+off){clearTimeout(rkHT);rkHT=setTimeout(()=>{try{view()}catch(e){}},k.hu-(Date.now()+off)+80);}
   if(!over&&typeof turnWatch==='function')turnWatch(k.tu);
   rkFit();
@@ -864,10 +886,11 @@ function abView(host,tv){
   let body='';
   if(k.st==='play'){
     const stk={girl:'GG!',plant:'قرّيب!',thing:'100% EGY',animal:'يلا!'};
-    const rows=cats.map(([key,lab])=>`<div class="abrow">${stk[key]?'<span class="dd-sticker">'+stk[key]+'</span>':''}<span class="ablab">${(window.ddCatIcon&&ddCatIcon(key))||''}${lab}</span><input class="mdin abin" id="ab_${key}" data-abk="${key}" autocomplete="off" value="${esc((ABME.v||{})[key]||'')}" placeholder="اكتب هنا..."></div>`).join('');
+    const rows=cats.map(([key,lab])=>`<div class="abrow">${stk[key]?'<span class="dd-sticker">'+stk[key]+'</span>':''}<span class="ablab">${(window.ddCatIcon&&ddCatIcon(key))||''}${lab}</span><input class="mdin abin" id="ab_${key}" data-abk="${key}" autocomplete="off" aria-label="${lab} بحرف ${esc(k.l)}" value="${esc((ABME.v||{})[key]||'')}" placeholder="اكتب هنا..."></div>`).join('');
     body=`<div class="ldcard abcard">
       <div class="abtop"><span class="ablt">الحرف</span><span class="abbig">${esc(k.l)}</span><span class="abrd">الجولة ${mfLobbyNum((k.rd|0)+1)} من ${mfLobbyNum(AB_ROUNDS)} · <b id="abt" data-sig="${esc(sig)}">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b><span id="abs">${abCountText(k)}</span></span></div>
       <div class="abrows">${rows}</div>
+      <p class="dd-field-hint ab-live-hint" id="ab-live-hint" role="alert"></p>
       <button class="dd-ticket abb" data-o="abgo"><span class="dd-ticket-stub">${(window.ddEmblem&&ddEmblem('ab','dd-ticket-bus'))||''}</span><span>أتوبيس كومبليت!</span></button>
       ${host?`<button class="btn ghost abb abhold dd-stop" data-o="abstop">وقّف واعرض الإجابات</button>`:''}
     </div>`;
@@ -885,7 +908,7 @@ function abView(host,tv){
         const bad=first&&n.slice(0,1)!==first;
         const pts=(st===5||st===10)?('+'+st):(st===0?'0':'—');
         const cls=(st===5||st===10)?(st===10?'p10':'p5'):(st===0?'p0':'pwait');
-        const mkB=(y,lab,cls2,aria)=>`<button class="abmkb ${cls2}${st===y?' on':''}" data-o="abmk" data-k="${key}" data-v="${esc(n)}" data-y="${y}" aria-label="${aria}">${lab}</button>`;
+        const mkB=(y,lab,cls2,aria)=>`<button class="abmkb ${cls2}${st===y?' on':''}" data-o="abmk" data-k="${key}" data-v="${esc(n)}" data-y="${y}" aria-pressed="${st===y}" aria-label="${aria} لإجابة ${esc(n)}">${lab}</button>`;
         return `<div class="abans${st===0?' rej':''}">
           <b>${esc(n)}</b>${bad?'<span class="abwarn" title="مش بادئة بالحرف">!</span>':''}
           <span class="pts ${cls}">${pts}</span><small>${esc(who)}</small>
@@ -898,7 +921,7 @@ function abView(host,tv){
     body=`<div class="ldcard abcard"><div class="abtop"><span class="ablt">الحرف</span><span class="abbig">${esc(k.l)}</span><span class="abrd">${k.by>=0?'وقّفها '+esc((S.pl[k.by]||{}).n||''):'خلص الوقت'}</span></div>
       ${host?'<div class="abhint">علّم كل إجابة: 5 ولا 10، و✕ تتصفّر. اللي مش متعلّم مش بيتحسب.</div>':''}
       <div class="abscore">${lines}</div><div class="ldpills abtot">${tot}</div>
-      ${host?`<button class="btn big abb" data-o="abnext">${(k.rd|0)+1>=AB_ROUNDS?'النتيجة':'الجولة الجاية'}</button>`:'<div class="res wait">مستنيين صاحب الغرفة يعلّم الإجابات...</div>'}</div>`;
+      ${host?`<button class="btn big abb" data-o="abnext">${(k.rd|0)+1>=AB_ROUNDS?'النتيجة':'الجولة الجاية'}</button>`:ddWait('مستنيين صاحب الغرفة يعلّم الإجابات...')}</div>`;
   }
   shell(`<style>
     .abcard{display:flex;flex-direction:column;gap:8px;padding:10px}
@@ -950,6 +973,10 @@ function abSend(el){
   const key=el.dataset.abk,v=el.value;
   if(ABME.rd!==(S.ab.rd|0))ABME={rd:S.ab.rd|0,v:{}};
   ABME.v[key]=v;
+  try{const L=abN(S.ab.l).slice(0,1),nv=abN(v),bad=!!nv&&!!L&&nv.slice(0,1)!==L;
+    el.classList.toggle('dd-invalid',bad);el.setAttribute('aria-invalid',bad?'true':'false');
+    const hint=document.getElementById('ab-live-hint');
+    if(hint)hint.textContent=bad?'خلي بالك: في إجابة مش بادئة بحرف '+S.ab.l+' — صاحب الغرفة ممكن يصفّرها.':'';}catch(e){}
   clearTimeout(abT[key]);
   abT[key]=setTimeout(()=>{
     delete abT[key];
@@ -960,6 +987,11 @@ function abSend(el){
 // Stop the round from my own screen: flush anything still waiting on the debounce, then stop.
 function abStopMine(){
   if(!S||S.ph!=='ab'||!S.ab||S.ab.st!=='play')return;
+  const filled=AB_CATS.filter(([key])=>String((ABME.v||{})[key]||'').trim()).length;
+  if(!filled){const first=document.querySelector('.abin');
+    if(first&&window.ddFieldError)return ddFieldError(first,'اكتب إجابة واحدة على الأقل قبل ما تصيح أتوبيس كومبليت!');
+    if(window.ddToast)ddToast('اكتب إجابة واحدة على الأقل قبل ما تصيح أتوبيس كومبليت!');return;}
+  if(filled<AB_CATS.length&&window.ddToast)ddToast('لسه في '+(AB_CATS.length-filled)+' خانات فاضية — هتقف الجولة على كده.','info');
   Object.keys(abT).forEach(k=>clearTimeout(abT[k]));
   Object.keys(abT).forEach(k=>delete abT[k]);
   const ans=Object.assign({},ABME.v||{});
@@ -1003,7 +1035,8 @@ function myIndex(){return S?S.pl.findIndex(p=>p.i===ME.id):-1;}
 function doAnswer(k){if(mine.k!==undefined)return;mine.k=k;if(room.host)hostAns(ME.id,S.r,k);else NET.send({t:'ans',id:ME.id,r:S.r,k});view();}
 function doHelp(k){if(!S||S.ph!=='q'||mine.k!==undefined)return;const i=myIndex();if(i<0||!((S.pl[i].h||0)&({f:1,s:2,x:4}[k])))return;if(mine.used&&mine.used[k])return;mine.used=Object.assign(mine.used||{},{[k]:1});if(k==='x')mine.x=true;if(k==='s')mine.k=-1;if(room.host)hostHelp(ME.id,S.r,k);else NET.send({t:'hp',id:ME.id,r:S.r,k});view();}
 function doIdk(){if(!S||S.ph!=='q'||mine.k!==undefined)return;mine.k=-1;if(room.host)hostHelp(ME.id,S.r,'k');else NET.send({t:'hp',id:ME.id,r:S.r,k:'k'});view();}
-function doFake(){const el=document.getElementById('ofake');const x=el?el.value.trim():'';if(!x){return;}mine.fk=x;mine.rej=false;if(room.host)hostFake(ME.id,S.r,x);else NET.send({t:'fk',id:ME.id,r:S.r,x});view();}
+function doFake(){const el=document.getElementById('ofake');const x=el?el.value.trim():'';
+  if(!x){if(el&&window.ddFieldError)return ddFieldError(el,'اكتب إجابة مزيفة الأول.');return;}mine.fk=x;mine.rej=false;if(room.host)hostFake(ME.id,S.r,x);else NET.send({t:'fk',id:ME.id,r:S.r,x});view();}
 function doVote(k){if(mine.k!==undefined)return;mine.k=k;if(room.host)hostVote(ME.id,S.r,k);else NET.send({t:'vt',id:ME.id,r:S.r,k});view();}
 
 // ---------- كذّاب الزهر (liar's dice): each phone holds its own secret dice ----------
@@ -1136,7 +1169,7 @@ function ldSync(){
   if(m)m.disabled=!(sel.n>minN);
   if(p)p.disabled=!(sel.n<tot);
   (S.jk===false?[1,2,3,4,5,6]:[2,3,4,5,6]).forEach(f=>{const el=document.getElementById('ldf'+f);if(!el)return;
-    const ok=!b||sel.n>b.n||f>b.f;el.disabled=!ok;el.classList.toggle('on',sel.f===f);});
+    const ok=!b||sel.n>b.n||f>b.f;el.disabled=!ok;el.classList.toggle('on',sel.f===f);el.setAttribute('aria-pressed',sel.f===f?'true':'false');});
   const bb=document.getElementById('ldb');
   if(bb){bb.disabled=!!(b&&b.n>=tot&&b.f>=6);bb.textContent='زايدة '+ldTxt(sel.n,sel.f);}
 }
@@ -1154,10 +1187,10 @@ function ldView(host,tv){
   const dz=i=>{const n=Math.max(0,Math.min(maxD,dl[i]|0));let h='';for(let j=0;j<maxD;j++)h+=`<i class="dd${j<n?'':' off'}"></i>`;return `<span class="dz">${h}</span>`};
   const pills=S.pl.map((p,i)=>`<div class="ldp ${i===k.t&&dl[i]>0?'on':''} ${dl[i]<=0?'out':''}" style="--tc:${pc(i)}"><span class="nm">${esc(p.n)}</span>${dz(i)}</div>`).join('');
   const head=`<div class="ldpills">${S.pl.length===2?S.pl.map((p,i)=>`<div class="ldp"><span>${esc(p.n)}</span><b>${(p.s|0)}</b></div>`).join('<span class="dd-vs">VS</span>'):pills}</div>`;
-  const bar=S.ph==='ld'?'<div class="bar"><i id="obar"></i></div>':'';
+  const bar=S.ph==='ld'?ddTimerBar():'';
   if(tv){
     let body;
-    if(k.rv)body=`<div class="qbox big">الزايدة كانت ${esc(ldTxt(k.rv.n,k.rv.f))}</div><div class="res ${k.rv.g?'good':'bad'}">${k.rv.a|0} ${LDFN[k.rv.f]} على الترابيزة — ${k.rv.g?'الزايدة صح':'الزايدة غلط'}<br>${esc((S.pl[k.rv.l]||{}).n||'')} خسر زهرة</div>`;
+    if(k.rv)body=`<div class="qbox big">الزايدة كانت ${esc(ldTxt(k.rv.n,k.rv.f))}</div><div class="dd-result res ${k.rv.g?'good':'bad'}" role="status">${k.rv.a|0} ${LDFN[k.rv.f]} على الترابيزة — ${k.rv.g?'الزايدة صح':'الزايدة غلط'}<br>${esc((S.pl[k.rv.l]||{}).n||'')} خسر زهرة</div>`;
     else body=`<div class="qbox big">${k.b?esc(ldTxt(k.b.n,k.b.f)):'لسه مفيش زايدة'}</div><p class="center">دور ${esc((S.pl[k.t]||{}).n||'')}...</p>`;
     return shell(`${bar}${head}${body}`,);
   }
@@ -1168,11 +1201,11 @@ function ldView(host,tv){
     if(meT){
       ldSel(ldDefault(tot),tot);
       const noBid=!!(b&&b.n>=tot&&b.f>=6);
-      const faces=(S.jk===false?[1,2,3,4,5,6]:[2,3,4,5,6]).map(f=>`<button class="ldf" id="ldf${f}" data-o="ldf" data-v="${f}">${ldDie(f,'sm')}</button>`).join('');
+      const faces=(S.jk===false?[1,2,3,4,5,6]:[2,3,4,5,6]).map(f=>`<button class="ldf" id="ldf${f}" data-o="ldf" data-v="${f}" aria-label="وش ${f}" aria-pressed="false">${ldDie(f,'sm')}</button>`).join('');
       body=`<div class="ldhead">الجولة ${mfLobbyNum(S.r)} · دورك</div>
       <div class="ldbid">${b?`<span class="ldchip">${ldDie(b.f,'sm')}<i>×</i><b>${mfLobbyNum(b.n)}</b><em>على الترابيزة ${mfLobbyNum(tot)}</em></span><span class="ldwho">${esc((S.pl[b.by]||{}).n||'')}</span>`:'<span class="ldchip none">لسه مفيش زايدة<em>على الترابيزة '+mfLobbyNum(tot)+'</em></span>'}</div>
       <div class="ldfaces">${faces}</div>
-      <div class="ldacts"><button class="ldstep" id="ldm" data-o="ldcnt" data-v="-1">−</button><button class="btn big" id="ldb" data-o="ldb">زايدة</button><button class="ldstep" id="ldp" data-o="ldcnt" data-v="1">+</button><b id="ldcn" hidden></b></div>
+      <div class="ldacts"><button class="ldstep" id="ldm" data-o="ldcnt" data-v="-1" aria-label="قلّل عدد الزهر في الزايدة">−</button><button class="btn big" id="ldb" data-o="ldb">زايدة</button><button class="ldstep" id="ldp" data-o="ldcnt" data-v="1" aria-label="زوّد عدد الزهر في الزايدة">+</button><b id="ldcn" hidden></b></div>
       ${noBid?'<div class="ldhint">مفيش زايدة ممكنة، لازم تقول كذّاب</div>':''}
       ${b?'<button class="ldchal" data-o="ldc">كذّاب!</button>':''}`;
     }else{
@@ -1190,8 +1223,8 @@ function ldView(host,tv){
     body=`<div class="ldhead">الجولة ${mfLobbyNum(S.r)} · ${esc((S.pl[r.ch]||{}).n||'')} شكّك في ${esc((S.pl[r.bd]||{}).n||'')}</div>
     <div class="ldrev">${rows}</div>
     <div class="ldsum">على الترابيزة <b>${esc(ldTxt(r.a,r.f))}</b>، والزايدة كانت <b>${esc(ldTxt(r.n,r.f))}</b></div>
-    <div class="ldres ${r.g?'good':'bad'}">${r.g?'الزايدة كانت صح':'الزايدة كانت غلط'} — <b>${esc((S.pl[r.l]||{}).n||'')}</b> خسر زهرة</div>
-    ${host?'<button class="btn big ldnx" data-o="ldnx">الجولة الجاية</button>':'<p class="warn">مستني صاحب الغرفة...</p>'}`;
+    <div class="dd-result ldres ${r.g?'good':'bad'}" role="status">${r.g?'الزايدة كانت صح':'الزايدة كانت غلط'} — <b>${esc((S.pl[r.l]||{}).n||'')}</b> خسر زهرة</div>
+    ${host?'<button class="btn big ldnx" data-o="ldnx">الجولة الجاية</button>':ddWait('مستني صاحب الغرفة...')}`;
   }
   shell(`${ddGameHead('ld','زايد أو اكشف الكذّاب')}<div class="art-board ldb">${bar}${head}${body}</div>`);
   if(S.ph==='ld'&&my>=0&&dl[my]>0&&k.t===my)ldSync();
@@ -1292,13 +1325,14 @@ function clCapital(id,txt){
 }
 function clSend(ch){if(!S||S.mode!=='cl'||S.ph!=='cl'||!S.cl)return;if(room.host)clLetter(ME.id,ch);else NET.send({t:'cll',id:ME.id,ch});}
 function clChal(){if(!S||S.mode!=='cl'||S.ph!=='cl'||!S.cl)return;if(room.host)clChallenge(ME.id);else NET.send({t:'clc',id:ME.id});}
-function clCapSend(txt){if(!S||S.mode!=='cl'||S.ph!=='cl'||!S.cl)return;const x=String(txt||'').trim();if(!x)return;mine.cap=x;if(room.host)clCapital(ME.id,x);else NET.send({t:'clk',id:ME.id,x});view();}
+function clCapSend(txt){if(!S||S.mode!=='cl'||S.ph!=='cl'||!S.cl)return;const x=String(txt||'').trim();
+  if(!x){const el=document.getElementById('clcap');if(el&&window.ddFieldError)return ddFieldError(el,'اكتب العاصمة الأول.');return;}mine.cap=x;if(room.host)clCapital(ME.id,x);else NET.send({t:'clk',id:ME.id,x});view();}
 function clView(host,tv){
   ldCss();
   const k=S.cl,my=myIndex(),pc=i=>RKC[i%RKC.length];
   const pills=S.pl.map((p,i)=>`<div class="ldp ${k.t===i&&k.al[i]?'on':''} ${k.al?'' :''}" style="--tc:${pc(i)}"><span>${esc(p.n)}</span><b>${clHp(k.hp[i],4)}</b></div>`).join('');
   const head=`<div class="ldpills">${S.pl.length===2?S.pl.map((p,i)=>`<div class="ldp"><span>${esc(p.n)}</span><b>${(p.s|0)}</b></div>`).join('<span class="dd-vs">VS</span>'):pills}</div>`;
-  const bar=k.st==='res'?'':'<div class="bar dd-timer"><i id="obar"></i></div>';
+  const bar=k.st==='res'?'':ddTimerBar();
   if(tv){
     const body=k.st==='letter'?`<div class="qbox big">${esc(k.px||'')||'—'}</div><p class="center">دور ${esc((S.pl[k.t]||{}).n||'')}</p>`:`<div class="qbox big">${esc((k.last||{}).why||'')}</div>`;
     return shell(`${bar}${head}${body}`,);
@@ -1308,21 +1342,21 @@ function clView(host,tv){
     const meT=k.t===my&&k.al[my];
     body=`<div class="ldcard clcard"><div class="ldlast">الحروف اللي اتكتبت</div>
       <div class="clword dd-letter-chain">${k.px?[...k.px].map(c=>'<span class="dd-letter-tile">'+esc(c)+'</span>').join('')+'<span class="dd-letter-tile empty">؟</span>':'<span class="ph">ابدأ بحرف</span>'}</div>
-      ${meT?`<div class="ldlast">دورك: ضيف حرف، أو قول «مش دولة» لو الحروف مش بداية دولة</div>`:(k.al[my]?`<div class="clwait"><span class="dots"><i></i><i></i><i></i></span><b>مستني ${esc((S.pl[k.t]||{}).n||'')} يكتب حرف</b></div>`:`<div class="clwait"><b>إنت خرجت من اللعبة</b><span>بتتفرج على الباقي</span></div>`)}
-      ${meT?`<div class="clgrid">${CL_LET.split('').map(c=>`<button class="clk" data-o="clk" data-v="${c}">${c}</button>`).join('')}</div>
+      ${meT?`<div class="ldlast">دورك: ضيف حرف، أو قول «مش دولة» لو الحروف مش بداية دولة</div>`:(k.al[my]?`${ddWait('مستني '+esc((S.pl[k.t]||{}).n||'')+' يكتب حرف')}`:`${ddWait('إنت خرجت من اللعبة — بتتفرج على الباقي')}`)}
+      ${meT?`<div class="clgrid">${CL_LET.split('').map(c=>`<button class="clk" data-o="clk" data-v="${c}" aria-label="ضيف حرف ${c}">${c}</button>`).join('')}</div>
       <button class="btn ch" data-o="clc" ${k.px?'':'disabled'}>مش دولة</button>`:''}
       ${k.last?`<div class="ldlast">${esc(k.last.why)}</div>`:''}</div>`;
   }else if(k.st==='capital'){
     const meT=k.t===my&&k.al[my];
     body=`<div class="ldcard clcard"><div class="ldlast">الدولة اتكملت</div><div class="clword"><span class="cflw">${cflag(k.capName)}${esc(k.capName||'')}</span></div>
-      ${meT?`<div class="ldlast">اكتب عاصمتها</div>`:(k.al[my]?`<div class="clwait"><span class="dots"><i></i><i></i><i></i></span><b>مستني ${esc((S.pl[k.t]||{}).n||'')} يكتب العاصمة</b></div>`:`<div class="clwait"><b>إنت خرجت من اللعبة</b><span>بتتفرج على الباقي</span></div>`)}
-      ${meT?`<div class="rin"><input class="mdin" id="clcap" maxlength="24" placeholder="العاصمة" autocomplete="off"><button class="btn" data-o="clsend">ابعت</button></div>`:''}</div>`;
+      ${meT?`<div class="ldlast">اكتب عاصمتها</div>`:(k.al[my]?`${ddWait('مستني '+esc((S.pl[k.t]||{}).n||'')+' يكتب العاصمة')}`:`${ddWait('إنت خرجت من اللعبة — بتتفرج على الباقي')}`)}
+      ${meT?`<div class="rin"><input class="mdin" id="clcap" maxlength="24" placeholder="العاصمة" aria-label="عاصمة الدولة" autocomplete="off"><button class="btn" data-o="clsend">ابعت</button></div>`:''}</div>`;
   }else if(k.st==='res'){
     const L=k.last||{};
-    body=`<div class="ldcard clcard"><div class="res ${L.why==='عاصمة صح'?'good':'bad'}">${esc((S.pl[L.i]||{}).n||'')} ${esc(L.why||'')}${L.cap?' — العاصمة: '+esc(L.cap):''}</div>
+    body=`<div class="ldcard clcard"><div class="dd-result res ${L.why==='عاصمة صح'?'good':'bad'}" role="status">${esc((S.pl[L.i]||{}).n||'')} ${esc(L.why||'')}${L.cap?' — العاصمة: '+esc(L.cap):''}</div>
       ${L.ex?`<div class="ldlast">دول بالحروف دي: ${L.ex.map(esc).join('، ')}</div>`:''}
       ${L.out?'<div class="ldlast">وخرج من اللعبة</div>':''}
-      ${host?'<button class="btn big" data-o="cln">الجولة الجاية</button>':`<div class="clwait"><span class="dots"><i></i><i></i><i></i></span><b>مستني صاحب الغرفة يبدأ الجولة الجاية</b></div>`}</div>`;
+      ${host?'<button class="btn big" data-o="cln">الجولة الجاية</button>':ddWait('مستني صاحب الغرفة يبدأ الجولة الجاية')}</div>`;
   }
   shell(`${ddGameHead('cl','حرف بحرف وعواصم')}<div class="art-board clbd">${bar}${head}${body}</div>`);
 }
@@ -1338,7 +1372,7 @@ const KD_REG={Africa:'افريقيا',Asia:'اسيا',Europe:'اوروبا',Amer
 function qrPickQ(){const L=window.NUMQ||[];if(!L.length)return null;return L[Math.floor(Math.random()*L.length)];}
 function qrStart(){
   const h=H;h.players.forEach(p=>{p.score=0;});
-  h.qr={round:0,n:Math.max(3,Math.min(8,(h.cfg.n|0)||5)),g:{},pts:{},q:null,last:null,step:'guess'};
+  h.qr={round:0,n:Math.max(3,Math.min(8,(h.cfg.qn|0)||5)),g:{},pts:{},q:null,last:null,step:'guess'};
   h.ph='qr';qrBegin();
 }
 function qrBegin(){
@@ -1373,7 +1407,9 @@ function qrNext(){const h=H,k=h.qr;if(!k)return;k.round++;qrBegin();}
 function qrFinish(){const h=H;if(!h.qr)return;h.qr.step='done';h.ph='fin';hostBroadcast();}
 function qrSend(v){
   if(!S||S.mode!=='qr'||S.ph!=='qr'||!S.qr||S.qr.st!=='guess')return;
-  const x=String(v==null?'':v).trim();if(!x)return;
+  const x=String(v==null?'':v).trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.');
+  if(!x||!/^-?\d+(\.\d+)?$/.test(x)){const el=document.getElementById('qrg');
+    if(el&&window.ddFieldError)return ddFieldError(el,'اكتب رقم صحيح، زي 50 أو 12.5');return;}
   if(room.host)qrGuess(ME.id,x);else NET.send({t:'qrg',id:ME.id,v:x});
   mine.qg={rd:S.qr.rd,v:x};view();
 }
@@ -1381,7 +1417,7 @@ function qrView(host){
   const k=S.qr||{st:'guess',rd:0,n:5,q:null,gs:[]};
   const my=myIndex();
   const answered=k.st==='guess'&&!!mine.qg&&mine.qg.rd===k.rd;
-  const hd=ddGameHead('qr','خمّن الرقم، الأقرب يكسب','السؤال',(k.rd+1)+' / '+k.n)+(k.st==='guess'&&S.ends?'<div class="dd-timer-num"><i id="qrt">—</i></div>':'');
+  const hd=ddGameHead('qr','خمّن الرقم، الأقرب يكسب','السؤال',(k.rd+1)+' / '+k.n)+(k.st==='guess'&&S.ends?'<div class="dd-timer-num" role="timer" aria-label="الثواني المتبقية"><i id="qrt">—</i></div>':'');
   const qq=`<div class="qq">${esc(k.q?k.q.t:'')}</div>`;
   if(k.st==='res'){
     const rows=(k.gs||[]).slice().sort((a,b)=>b.pt-a.pt);
@@ -1389,13 +1425,13 @@ function qrView(host){
     shell(`<section class="qrs">${hd}${qq}
       <div class="qans"><small>الإجابة</small><b>${mfLobbyNum(k.a!=null?k.a:((k.last&&k.last.a)||0))}</b><span>${esc(k.q?k.q.u:'')}</span></div>
       <div class="qlist">${list||'<div class="qrow"><span class="who">محدش خمّن</span></div>'}</div>
-      ${host?'<button class="btn big" data-o="qrn">السؤال الجاي</button>':`<div class="qwait">مستني صاحب الغرفة...</div>`}</section>`);
+      ${host?'<button class="btn big" data-o="qrn">السؤال الجاي</button>':ddWait('مستني صاحب الغرفة...')}</section>`);
     return;
   }
   shell(`<section class="qrs">${hd}${qq}
     <div class="qunit">اكتب رقم بـ${esc(k.q?k.q.u:'')}</div>
     ${answered?`<div class="qdone">تخمينك <b>${esc(mine.qg.v)}</b><span>مستني الباقي...</span></div>`
-    :`<div class="qin"><input id="qrg" inputmode="decimal" autocomplete="off" placeholder="0"><button class="btn" data-o="qrs">ابعت</button></div>`}
+    :`<div class="qin"><input id="qrg" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="تخمينك الرقمي"><button class="btn" data-o="qrs">ابعت</button></div>`}
   </section>`);
   qrTick();
 }
@@ -1453,13 +1489,15 @@ function miaNext(){const h=H,k=h.mia;if(!k)return;k.round++;miaBegin();}
 function miaFinish(){const h=H;if(!h.mia)return;h.mia.step='done';h.ph='fin';hostBroadcast();}
 function miaSendClue(v){
   if(!S||S.mode!=='mia'||S.ph!=='mia'||!S.mia||S.mia.st!=='clue')return;
-  const x=String(v==null?'':v).trim();if(!x)return;
+  const x=String(v==null?'':v).trim();
+  if(!x){const el=document.getElementById('miain');if(el&&window.ddFieldError)return ddFieldError(el,'اكتب تلميح الأول.');return;}
   if(room.host)miaClue(ME.id,x);else NET.send({t:'miac',id:ME.id,v:x});
   mine.clue={rd:S.mia.rd,w:x};view();
 }
 function miaSendGuess(v){
   if(!S||S.mode!=='mia'||S.ph!=='mia'||!S.mia||S.mia.st!=='clue')return;
-  const x=String(v==null?'':v).trim();if(!x)return;
+  const x=String(v==null?'':v).trim();
+  if(!x){const el=document.getElementById('miain');if(el&&window.ddFieldError)return ddFieldError(el,'اكتب الاسم اللي بتخمّنه الأول.');return;}
   if(room.host)miaGuess(ME.id,x);else NET.send({t:'miag',id:ME.id,v:x});
   mine.guess={rd:S.mia.rd,v:x};view();
 }
@@ -1473,9 +1511,9 @@ function miaView(host){
     const L=k.last||{};const by=(S.pl[L.by|0]||{}).n||'';
     shell(`<section class="qrs mia">${hd}
       <div class="mname"><small>الاسم كان</small><b>${esc(k.reveal||'')}</b></div>
-      <div class="mres ${L.r?'ok':'no'}">${L.r?'<b>صح ✓</b>':'<b>مش هو ✗</b>'}<span>${esc(by)}${L.g?' خمّن '+esc(L.g):' ما خمّنش'}</span></div>
+      <div class="dd-result mres ${L.r?'ok':'no'}" role="status">${L.r?'<b>صح ✓</b>':'<b>مش هو ✗</b>'}<span>${esc(by)}${L.g?' خمّن '+esc(L.g):' ما خمّنش'}</span></div>
       <div class="qlist">${clues||'<div class="qrow"><span class="who">مفيش تلميحات</span></div>'}</div>
-      ${host?'<button class="btn big" data-o="mian">الدور الجاي</button>':'<div class="qwait">مستني صاحب الغرفة...</div>'}</section>`);
+      ${host?'<button class="btn big" data-o="mian">الدور الجاي</button>':ddWait('مستني صاحب الغرفة...')}</section>`);
     return;
   }
   if(isG){
@@ -1483,7 +1521,7 @@ function miaView(host){
     shell(`<section class="qrs mia">${hd}
       <div class="qlist big">${clues||'<div class="qrow"><span class="who">مستني التلميحات...</span></div>'}</div>
       ${sent?`<div class="qdone">تخمينك <b>${esc(mine.guess.v)}</b><span>مستني الباقي...</span></div>`
-      :`<div class="qin"><input id="miain" autocomplete="off" placeholder="الاسم؟"><button class="btn" data-o="miag">خمّن</button></div>`}
+      :`<div class="qin"><input id="miain" autocomplete="off" placeholder="الاسم؟" aria-label="الاسم اللي بتخمّنه"><button class="btn" data-o="miag">خمّن</button></div>`}
     </section>`);
     return;
   }
@@ -1491,7 +1529,7 @@ function miaView(host){
   shell(`<section class="qrs mia">${hd}
     <div class="mname"><small>الاسم اللي بتوصفه</small><b>${esc(nm||'...')}</b></div>
     ${sentC?`<div class="qdone">تلميحك <b>${esc(mine.clue.w)}</b><span>مستني التخمين...</span></div>`
-    :`<div class="qin"><input id="miain" autocomplete="off" placeholder="اكتب تلميح واحد"><button class="btn" data-o="miac">ابعت</button></div>`}
+    :`<div class="qin"><input id="miain" autocomplete="off" placeholder="اكتب تلميح واحد" aria-label="تلميحك"><button class="btn" data-o="miac">ابعت</button></div>`}
     <div class="qlist">${clues||''}</div>
   </section>`);
 }
@@ -1644,7 +1682,12 @@ function kdHandleHint(which){
   if(room.host){kdAddHint(which,t);return;}
   NET.send({t:'kdh2',w:which,t});
 }
-function kdSendGuess(c){if(!S||S.mode!=='kd'||S.ph!=='kd'||!S.kd)return;const x=String(c||'').trim();if(!x)return;if(room.host){kdHandleGuess(ME.id,x);return;}NET.send({t:'kdg',id:ME.id,c:x});}
+function kdSendGuess(c){if(!S||S.mode!=='kd'||S.ph!=='kd'||!S.kd)return;const x=String(c||'').trim();
+  const el=document.getElementById('kdq');
+  if(!x){if(el&&window.ddFieldError)return ddFieldError(el,'اكتب اسم دولة الأول.');return;}
+  if(!kdGeo()[CL_NORM(x)]){if(el&&window.ddFieldError)return ddFieldError(el,'الدولة دي مش في القايمة، اختار اسم من الاقتراحات.');return;}
+  if((S.kd.gs||[]).some(g=>CL_NORM(g.n)===CL_NORM(x))){if(el&&window.ddFieldError)return ddFieldError(el,'الدولة دي اتقالت قبل كده في الجولة دي.');return;}
+  if(room.host){kdHandleGuess(ME.id,x);return;}NET.send({t:'kdg',id:ME.id,c:x});}
 function kdSendHint(){if(!S||S.mode!=='kd'||S.ph!=='kd'||!S.kd)return;if(room.host){kdOpenHint();return;}NET.send({t:'kdw',id:ME.id});}
 function kdView(host,tv){
   ldCss();
@@ -1652,7 +1695,7 @@ function kdView(host,tv){
   const isPicker=false;
   const pills=S.pl.map((p,i)=>`<div class="ldp ${k.t===i?'on':''}" style="--tc:${pc(i)}"><span>${esc(p.n)}</span><b>${(p.s|0)}</b></div>`).join('');
   const head=`<div class="ldpills">${S.pl.length===2?S.pl.map((p,i)=>`<div class="ldp"><span>${esc(p.n)}</span><b>${(p.s|0)}</b></div>`).join('<span class="dd-vs">VS</span>'):pills}</div>`;
-  const bar=k.st==='res'?'':'<div class="bar dd-timer"><i id="obar"></i></div>';
+  const bar=k.st==='res'?'':ddTimerBar();
   const hintsHtml=(k.hs&&k.hs.length)?`<div class="kdhints">${k.hs.map(x=>`<div class="kdh"><b>${esc(x.w)}</b> ${esc(x.t)}</div>`).join('')}</div>`:'';
   const guesses=(k.gs||[]).slice(-4).map(g=>`<div class="kdg ${g.r?'good':''}"><span class="cflw">${cflag(g.n)}${esc(g.n)}</span><b>${g.r?'صح':kdBandHtml(g.b,g.km)}</b></div>`).join('');
   if(tv){
@@ -1666,7 +1709,7 @@ function kdView(host,tv){
       ${guesses?`<div class="kdgs">${guesses}</div>`:''}
       <div class="dd-helpers">${KD_HINTS.map((h,i)=>{const used=(k.hinted||[]).length;const st=i<used?'used':i===used?'next':'locked';return '<div class="dd-helper '+st+'"><b>'+esc(h.w||h[0]||('تلميح '+(i+1)))+'</b><small>'+(st==='used'?'اتفتح':st==='next'?'اللي جاي':'مقفول')+'</small></div>';}).join('')}</div>
       ${hintsHtml}
-      ${my===k.t?`<div class="kdrow"><input class="mdin" id="kdq" placeholder="اسم الدولة" autocomplete="off" list="kdls"><datalist id="kdls">${(window.COUNTRIES_AR||[]).map(c=>`<option value="${esc(c[0])}">`).join('')}</datalist><button class="btn" data-o="kdgo">خمّن</button></div>`:`<div class="kdwait">دور ${esc((S.pl[k.t]||{}).n||'')}... مستنيين تخمينه</div>`}
+      ${my===k.t?`<div class="kdrow"><input class="mdin" id="kdq" placeholder="اسم الدولة" aria-label="اسم الدولة اللي بتخمّنها" autocomplete="off" list="kdls"><datalist id="kdls">${(window.COUNTRIES_AR||[]).map(c=>`<option value="${esc(c[0])}">`).join('')}</datalist><button class="btn" data-o="kdgo">خمّن</button></div>`:ddWait('دور '+esc((S.pl[k.t]||{}).n||'')+'... مستنيين تخمينه')}
       ${(()=>{const left=Math.max(0,Math.round(((k.hat||0)-(Date.now()+off))/1000));
         if(k.hv)return `<div class="kdhvote"><b>${esc(k.hv.by)} طلب تلميح</b><span>${k.hv.y} من ${S.pl.length} موافقين، ولازم أكتر من النص</span>${(k.hv.vl||[]).indexOf(ME.id)>=0?'<span>صوتك اتسجل، مستنيين الباقي</span>':'<div class="rvb"><button class="btn" data-o="kdhy" data-v="1">موافق ✓</button><button class="btn ghost" data-o="kdhy" data-v="0">لا ✗</button></div>'}</div>`;
         if(left>0)return `<div class="kdhlock">التلميح بيتفتح بعد <b id="kdhl"></b></div>`;
@@ -1675,9 +1718,9 @@ function kdView(host,tv){
         return `${k.hvm?`<div class="kdhn">${esc(k.hvm)}</div>`:''}<div class="kdhb"><button class="btn ghost kdhbtn" data-o="kdhint">اطلب تلميح</button><small class="kdhn">${KD_HINTS.length-used} متاحين</small></div>`;})()}</div>`;
   }else if(k.st==='res'){
     const L=k.last||{};
-    body=`<div class="ldcard clcard"><div class="res ${L.r?'good':'bad'}">${L.r?`${esc((S.pl[L.by]||{}).n||'')} خمّن صح: ${esc(L.n)}`:`<span class="cflw">${cflag(L.n)}${esc(L.n||'محدش خمّن')}</span>${L.b?(' — '+kdBandHtml(L.b,L.km)):''}`}</div>
+    body=`<div class="ldcard clcard"><div class="dd-result res ${L.r?'good':'bad'}" role="status">${L.r?`${esc((S.pl[L.by]||{}).n||'')} خمّن صح: ${esc(L.n)}`:`<span class="cflw">${cflag(L.n)}${esc(L.n||'محدش خمّن')}</span>${L.b?(' — '+kdBandHtml(L.b,L.km)):''}`}</div>
       ${L.r?`<div class="ldlast">الدولة كانت <span class="cflw">${cflag(k.rev)}${esc(k.rev||'')}</span></div>`:''}
-      ${host?'<div class="kdend"><button class="btn big" data-o="kdn">الجولة الجاية</button><button class="btn ghost" data-o="kdfin">نهاية اللعبة</button></div>':`<div class="clwait"><span class="dots"><i></i><i></i><i></i></span><b>مستني صاحب الغرفة يبدأ الجولة الجاية</b></div>`}</div>`;
+      ${host?'<div class="kdend"><button class="btn big" data-o="kdn">الجولة الجاية</button><button class="btn ghost" data-o="kdfin">نهاية اللعبة</button></div>':ddWait('مستني صاحب الغرفة يبدأ الجولة الجاية')}</div>`;
   }
   shell(`${ddGameHead('kd','خمّن الدولة السرية','الجولة',(k.rd|0)+1)}<div class="art-board">${bar}${head}${body}</div>`);
 }
@@ -1692,7 +1735,7 @@ function view(){
   const h=H;const old=document.getElementById('jreq');if(old)old.remove();
   if(room&&room.host&&h&&h.ph!=='lobby'&&h.pending&&h.pending.length){
     const p=h.pending[0];const d=document.createElement('div');d.id='jreq';
-    d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:50;background:#fff;color:#151515;border:3px solid #151515;border-radius:12px;padding:8px;display:flex;gap:8px;align-items:center;font-weight:800;font-size:14px;box-shadow:3px 3px 0 #151515';
+    d.setAttribute('role','status');d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:var(--dd-z-banner,800);background:#fff;color:#151515;border:3px solid #151515;border-radius:12px;padding:8px;display:flex;gap:8px;align-items:center;font-weight:800;font-size:14px;box-shadow:3px 3px 0 #151515';
     d.innerHTML=`<span style="flex:1">${esc(p.name)} عايز يدخل اللعبة</span><button class="btn sm" data-o="ok" data-v="${esc(p.id)}">قبول</button><button class="btn sm ghost" data-o="no" data-v="${esc(p.id)}">رفض</button>`;
     document.body.appendChild(d);
   }
@@ -1701,7 +1744,7 @@ function view(){
   const rb=document.getElementById('reclaim');if(rb)rb.remove();
   if(room&&!room.host&&!gaveAway&&S&&S.hid&&S.hid===ME.id&&room.hid&&room.hid!==ME.id){
     const d=document.createElement('div');d.id='reclaim';
-    d.style.cssText='position:fixed;top:8px;left:8px;right:8px;z-index:60;display:flex;gap:8px;align-items:center;background:#fff3cf;color:#151515;border:3px solid #151515;border-radius:12px;padding:7px 9px;font-weight:800;font-size:13px;box-shadow:3px 3px 0 #151515';
+    d.setAttribute('role','status');d.style.cssText='position:fixed;top:8px;left:8px;right:8px;z-index:var(--dd-z-banner,800);display:flex;gap:8px;align-items:center;background:#fff3cf;color:#151515;border:3px solid #151515;border-radius:12px;padding:7px 9px;font-weight:800;font-size:13px;box-shadow:3px 3px 0 #151515';
     d.innerHTML='<span style="flex:1">الغرفة دي بتاعتك، بس صاحب الغرفة اتنقل. ترجّعها؟</span><button class="btn sm" data-o="reclaim">رجّعلي الغرفة</button>';
     document.body.appendChild(d);
   }
@@ -1729,13 +1772,14 @@ function modePicker(){
     st.textContent='.mpg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}.mpb{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:right;background:#fff;color:#151515;border:2px solid #151515;border-radius:12px;padding:8px 10px;font:inherit;box-shadow:2px 2px 0 #151515}.mpb b{font-size:13.5px;font-weight:900}.mpb small{font-size:10.5px;opacity:.65;font-weight:700}.mpb.on{background:#A6F03B}';
     document.head.appendChild(st);
   }
-  const d=document.createElement('div');d.className='ddc';d.id='mpick';d.setAttribute('role','dialog');
+  const d=document.createElement('dialog');d.className='ddc';d.id='mpick';d.setAttribute('role','dialog');
   d.innerHTML='<div><h3>غيّر اللعبة</h3><p>نفس الغرفة ونفس الكود ونفس اللاعبين.</p><div class="mpg">'+
-    order.filter(k=>T[k]).map(k=>`<button type="button" class="mpb${k===cur?' on':''}" data-m="${k}">${(window.ddEmblem&&ddEmblem(k,'dd-mp-emblem'))||''}<b>${esc(T[k].name)}</b><small>${esc(T[k].tag)}</small></button>`).join('')+
+    order.filter(k=>T[k]).map(k=>`<button type="button" class="mpb${k===cur?' on':''}" data-m="${k}" aria-pressed="${k===cur}">${(window.ddEmblem&&ddEmblem(k,'dd-mp-emblem'))||''}<b>${esc(T[k].name)}</b><small>${esc(T[k].tag)}</small></button>`).join('')+
     '</div><button type="button" class="n">رجوع</button></div>';
-  d.querySelector('.n').onclick=()=>d.remove();
-  d.addEventListener('click',e=>{const b=e.target.closest('.mpb');if(!b)return;const m=b.dataset.m;d.remove();switchMode(m);});
   document.body.appendChild(d);
+  const close=window.ddDialog?ddDialog(d,{initial:d.querySelector('.mpb.on')||d.querySelector('.mpb')}):()=>d.remove();
+  d.querySelector('.n').onclick=()=>close();
+  d.addEventListener('click',e=>{const b=e.target.closest('.mpb');if(!b)return;const m=b.dataset.m;close();switchMode(m);});
 }
 function view0(){
   if(!S||!room)return;
@@ -1756,23 +1800,23 @@ function view0(){
   if(S.mode==='rk')return rkView(host);
   const q=S.q,cat=(CATS[q.c]||'').replace(/^[^\p{L}\p{N}]+/u,'');
   const meta=`<div class="qmeta"><span>${cat}</span>${dpO(q.d)}<bdi dir="ltr">${S.r+1}/${S.n}</bdi></div>`;
-  const bar=(S.ph==='rv')?'':`<div class="art-time" role="timer" aria-label="الثواني المتبقية"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><b id="art-time-value"></b><span>ث</span></div><div class="bar"><i id="obar"></i></div>`;
+  const bar=(S.ph==='rv')?'':`<div class="art-time" role="timer" aria-label="الثواني المتبقية"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><b id="art-time-value"></b><span>ث</span></div>${ddTimerBar()}`;
   let body='';
   if(S.ph==='q'){
     const my0=myIndex(),hm=my0>=0?(S.pl[my0].h||0):0,hd=mine.hide||[],U=mine.used||{};
-    const hbar=mine.k===undefined?`<div class="llbox"><div class="llt">🛟 وسائل مساعدة</div><div class="llr"><button class="ll" data-o="help" data-v="f" ${(hm&1)&&!U.f?'':'disabled'}><b class="llc">${(hm&1)&&!U.f?1:0}</b>🎯 50/50</button><button class="ll" data-o="help" data-v="s" ${(hm&2)&&!U.s?'':'disabled'}><b class="llc">${(hm&2)&&!U.s?1:0}</b>⏭️ تخطي</button><button class="ll" data-o="help" data-v="x" ${(hm&4)&&!U.x?'':'disabled'}><b class="llc">×2</b>✖️ نقط مضاعفة</button></div></div>`:'';
-    body=`${qbox(q.t)}<div class="opts">${S.o.map((o,k)=>`<button class="opt ${mine.k===k?'picked':''} ${hd.includes(k)?'gone':''}" data-o="ans" data-k="${k}" ${mine.k!==undefined||hd.includes(k)?'disabled':''}><span class="dd-ltr">${'أبجد'[k]||''}</span>${esc(o)}</button>`).join('')}</div>${hbar}${mine.k!==undefined?'<div class="res wait">اتسجلت إجابتك. مستني الباقي...</div>':'<button class="btn ghost big" data-o="idk" style="margin-top:10px">مش عارف</button>'}`;
+    const hbar=mine.k===undefined?`<div class="llbox"><div class="llt">وسائل مساعدة</div><div class="llr"><button class="ll" data-o="help" data-v="f" aria-label="مساعدة 50/50: احذف اختيارين غلط" ${(hm&1)&&!U.f?'':'disabled'}><b class="llc">${(hm&1)&&!U.f?1:0}</b>${ddIc(DD_IC.target,18)} 50/50</button><button class="ll" data-o="help" data-v="s" aria-label="مساعدة تخطي السؤال" ${(hm&2)&&!U.s?'':'disabled'}><b class="llc">${(hm&2)&&!U.s?1:0}</b>${ddIc(DD_IC.skip,18)} تخطي</button><button class="ll" data-o="help" data-v="x" aria-label="مساعدة نقط مضاعفة" ${(hm&4)&&!U.x?'':'disabled'}><b class="llc">×2</b><span class="dd-chip-tag">×2</span> نقط مضاعفة</button></div></div>`:'';
+    body=`${qbox(q.t)}<div class="opts">${S.o.map((o,k)=>`<button class="opt ${mine.k===k?'picked':''} ${hd.includes(k)?'gone':''}" data-o="ans" data-k="${k}" aria-pressed="${mine.k===k}" ${mine.k!==undefined||hd.includes(k)?'disabled':''}><span class="dd-ltr">${'أبجد'[k]||''}</span>${esc(o)}</button>`).join('')}</div>${hbar}${mine.k!==undefined?ddWait('اتسجلت إجابتك. مستني الباقي...'):'<button class="btn ghost big" data-o="idk" style="margin-top:10px">مش عارف</button>'}`;
   }else if(S.ph==='wr'){
-    body=`${qbox(q.t)}${mine.fk?`<div class="res wait">إجابتك المضروبة: <b>${esc(mine.fk)}</b><br>مستني الباقي...</div>`:`<div class="panel center"><p>اكتب إجابة مزيفة مقنعة. الباقي هيشوفوها وسط الإجابة الصح.</p><div class="ans"><input id="ofake" maxlength="40" placeholder="إجابتك المضروبة" autocomplete="off"><button class="btn" data-o="fake">ابعت</button></div><div class="warn">${mine.rej?'دي قريبة أوي من الإجابة الصح أو فاضية. اكتب حاجة تانية.':''}</div></div>`}`;
+    body=`${qbox(q.t)}${mine.fk?ddWait('إجابتك المضروبة: <b>'+esc(mine.fk)+'</b> — مستني الباقي...'):`<div class="panel center"><p>اكتب إجابة مزيفة مقنعة. الباقي هيشوفوها وسط الإجابة الصح.</p><div class="ans"><input id="ofake" maxlength="40" placeholder="إجابتك المضروبة" aria-label="إجابتك المضروبة" autocomplete="off"><button class="btn" data-o="fake">ابعت</button></div><div class="warn" role="alert">${mine.rej?'دي قريبة أوي من الإجابة الصح أو فاضية. اكتب حاجة تانية.':''}</div></div>`}`;
   }else if(S.ph==='vt'){
     const own=mine.fk||'';
-    body=`${qbox(q.t)}<p class="center" style="color:var(--mut)">اختار الإجابة اللي شايفها صح</p><div class="opts">${S.o.map((o,k)=>{const isMine=own&&norm(o)===norm(own);return `<button class="opt ${mine.k===k?'picked':''}" data-o="vote" data-k="${k}" ${(mine.k!==undefined||isMine)?'disabled':''}><span class="dd-ltr">${'أبجد'[k]||''}</span>${esc(o)}${isMine?'<small>(إجابتك)</small>':''}</button>`}).join('')}</div>${mine.k!==undefined?'<div class="res wait">اتسجل اختيارك. مستني الباقي...</div>':''}`;
+    body=`${qbox(q.t)}<p class="center" style="color:var(--mut)">اختار الإجابة اللي شايفها صح</p><div class="opts">${S.o.map((o,k)=>{const isMine=own&&norm(o)===norm(own);return `<button class="opt ${mine.k===k?'picked':''}" data-o="vote" data-k="${k}" aria-pressed="${mine.k===k}" ${(mine.k!==undefined||isMine)?'disabled':''}><span class="dd-ltr">${'أبجد'[k]||''}</span>${esc(o)}${isMine?'<small>(إجابتك)</small>':''}</button>`}).join('')}</div>${mine.k!==undefined?ddWait('اتسجل اختيارك. مستني الباقي...'):''}`;
   }else if(S.ph==='rv'){
     const my=myIndex();
     const rows=S.pl.map((p,i)=>({p,i,pt:S.pt[i],pk:S.pk[i]})).sort((a,b)=>b.pt-a.pt);
     const opts=S.o.map((o,k)=>{let cls='opt';if(k===S.right)cls+=' right';else if(S.pk[my]===k)cls+=' wrong';const by=S.by&&S.by[k]&&S.by[k].length?`<small>كتبها: ${S.by[k].map(j=>esc(S.pl[j].n)).join('، ')}</small>`:(S.by&&k!==S.right?'<small>إجابة جاهزة من اللعبة</small>':'');const vs=S.pl.filter((p,i)=>S.pk[i]===k).map(p=>esc(p.n));return `<div class="${cls}" style="cursor:default">${esc(o)}${k===S.right?'<small class="art-reveal-icon">الإجابة الصح</small>':S.pk[my]===k?'<small class="art-reveal-icon">إجابتك</small>':''}${by}${vs.length?`<small>اختارها: ${vs.join('، ')}</small>`:''}</div>`}).join('');
     const ok=S.pt[my]>0;
-    body=`${qbox(q.t)}<div class="opts">${opts}</div><div class="res ${ok?'good':'bad'}">${S.pk[my]<0?(S.sk&&S.sk[my]?'استخدمت تخطي. ':'ملحقتش تجاوب. '):''}${ok?`صح! +${mfLobbyNum(S.pt[my])} نقطة${S.ps&&S.ps[my]?` (أساسي ${mfLobbyNum(S.pb[my])} + سرعة ${mfLobbyNum(S.ps[my])})`:''}${S.dx&&S.dx[my]?' (×2)':''}`:'مفيش نقط الجولة دي'}</div>
+    body=`${qbox(q.t)}<div class="opts">${opts}</div><div class="dd-result res ${ok?'good':'bad'}" role="status">${S.pk[my]<0?(S.sk&&S.sk[my]?'استخدمت تخطي. ':'ملحقتش تجاوب. '):''}${ok?`صح! +${mfLobbyNum(S.pt[my])} نقطة${S.ps&&S.ps[my]?` (أساسي ${mfLobbyNum(S.pb[my])} + سرعة ${mfLobbyNum(S.ps[my])})`:''}${S.dx&&S.dx[my]?' (×2)':''}`:'مفيش نقط الجولة دي'}</div>
     <div class="rank" ${rows.length>2?'tabindex="0" role="region" aria-label="ترتيب الجولة"':''}>${rows.map(x=>`<div class="rk"><span class="who">${avh(x.p.a)}${esc(x.p.n)}</span><span>+${x.pt|0}</span></div>`).join('')}</div>${room.host?'<button class="btn big" data-o="skip">التالي</button>':'<div class="center" style="color:var(--mut)">الجولة الجاية بعد ثواني...</div>'}`;
   }
   const hb=host?hostBoard():'';
@@ -1780,8 +1824,8 @@ function view0(){
   updateBar();
 }
 function hostBoard(){
-  if(!mine.hb)return `<div class="hbw"><button class="btn sm ghost" data-o="hb">لوحة المضيف</button></div>`;
-  return `<div class="hbw hbo"><button class="btn sm ghost" data-o="hb">إخفاء اللوحة ▲</button><div class="hbr"><button class="btn sm" data-o="hskip">تخطي السؤال</button><button class="btn sm ghost" data-o="hend">إنهاء اللعبة</button><button class="btn sm ghost" data-o="closeall">اقفل الغرفة</button></div>${S.pl.filter(p=>p.i!==ME.id).map(p=>`<div class="rk"><span class="who">${avh(p.a)}${esc(p.n)}</span><button class="btn sm ghost" data-o="kick" data-v="${esc(p.i)}">طرد ✖</button></div>`).join('')||'<small>مفيش لاعبين تانيين</small>'}</div>`;
+  if(!mine.hb)return `<div class="hbw"><button class="btn sm ghost" data-o="hb" aria-expanded="false">لوحة المضيف</button></div>`;
+  return `<div class="hbw hbo"><button class="btn sm ghost" data-o="hb" aria-expanded="true">إخفاء اللوحة ▲</button><div class="hbr"><button class="btn sm" data-o="hskip">تخطي السؤال</button><button class="btn sm ghost" data-o="hend">إنهاء اللعبة</button><button class="btn sm ghost" data-o="closeall">اقفل الغرفة</button></div>${S.pl.filter(p=>p.i!==ME.id).map(p=>`<div class="rk"><span class="who">${avh(p.a)}${esc(p.n)}</span><button class="btn sm ghost" data-o="kick" data-v="${esc(p.i)}" aria-label="طرد ${esc(p.n)}">طرد ${ddIc(DD_IC.x,14)}</button></div>`).join('')||'<small>مفيش لاعبين تانيين</small>'}</div>`;
 }
 function hostKick(id){const h=H,i=h.players.findIndex(p=>p.id===id);if(i<=0)return;h.players.splice(i,1);delete h.ans[id];if(h.fakes)delete h.fakes[id];if(h.votes)delete h.votes[id];
   if(h.rk){const r=h.rk;if(r.own)r.own=r.own.map(o=>o===i?-1:(o>i?o-1:o));if(r.turn>i)r.turn--;if(r.turn>=h.players.length)r.turn=0;}
@@ -1803,24 +1847,30 @@ function hostPop(){
   const ab=hostAbsent(),abIds=ab.map(p=>p.id);
   const ic='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.8c1.7.7 3 2.4 3 5.2"/></svg>';
   const b=document.createElement('button');b.id='hpb';b.setAttribute('data-o','hp');b.setAttribute('aria-label','اللاعبين');
-  b.style.cssText='position:fixed;top:66px;right:6px;z-index:60;width:36px;height:36px;border:3px solid #151515;border-radius:10px;background:#fff;color:#151515;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:2px 2px 0 #151515';
+  b.setAttribute('aria-expanded',hpOpen?'true':'false');b.style.cssText='position:fixed;top:66px;right:6px;z-index:var(--dd-z-banner,800);width:36px;height:36px;border:3px solid #151515;border-radius:10px;background:#fff;color:#151515;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:2px 2px 0 #151515';
   b.innerHTML=ic+((h.pending.length||ab.length)?`<i style="position:absolute;top:-7px;left:-7px;min-width:16px;height:16px;border-radius:8px;background:${h.pending.length?'#e8402c':'#ffd23f'};color:${h.pending.length?'#fff':'#151515'};border:2px solid #151515;font:800 10px/12px inherit;font-style:normal;text-align:center">${h.pending.length||ab.length}</i>`:'');
   let d=null;
   if(hpOpen){
   const x='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const pend=h.pending.map(q=>`<div class="hpr hpq"><span class="hpn">${esc(q.name)} <small>عايز يدخل</small></span><span class="hpa"><button class="btn sm" data-o="ok" data-v="${esc(q.id)}">قبول</button><button class="btn sm ghost" data-o="no" data-v="${esc(q.id)}">رفض</button></span>${ab.map(a=>`<button class="btn sm ghost hps" data-o="same" data-v="${esc(q.id)}" data-w="${esc(a.id)}">نفس ${esc(a.name)} (${a.score|0} نقطة)</button>`).join('')}</div>`).join('');
-  const rows=h.players.map(p=>{const away=abIds.indexOf(p.id)>=0;return `<div class="hpr"><span class="hpn">${avh(p.av||'','avl')}<b>${esc(p.name)}</b>${p.id===ME.id?' <small>(انت)</small>':''}${away?' <em>مش متصل</em>':''}</span>${p.id===ME.id||p.bot&&false?'':`<button class="btn sm ghost hpk" data-o="kick" data-v="${esc(p.id)}" aria-label="طرد">${x}</button>`}</div>`}).join('');
-  d=document.createElement('div');d.id='hpp';d.onclick=e=>{if(e.target===d){hpOpen=false;view();}};
-  d.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(21,21,21,.55);display:flex;align-items:center;justify-content:center;padding:12px';
+  const rows=h.players.map(p=>{const away=abIds.indexOf(p.id)>=0;return `<div class="hpr"><span class="hpn">${avh(p.av||'','avl')}<b>${esc(p.name)}</b>${p.id===ME.id?' <small>(انت)</small>':''}${away?' <em>مش متصل</em>':''}</span>${p.id===ME.id||p.bot&&false?'':`<button class="btn sm ghost hpk" data-o="kick" data-v="${esc(p.id)}" aria-label="طرد ${esc(p.name)}">${x}</button>`}</div>`}).join('');
+  d=document.createElement('div');d.id='hpp';d.onclick=e=>{if(e.target===d){hpOpen=false;view();const b=document.getElementById('hpb');if(b)b.focus();}};
+  d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','اللاعبين');d.style.cssText='position:fixed;inset:0;z-index:var(--dd-z-dialog,1100);background:rgba(21,21,21,.55);display:flex;align-items:center;justify-content:center;padding:12px';
   d.innerHTML=`<style>#hpp .hpc{background:#fff;color:#151515;border:3px solid #151515;border-radius:14px;box-shadow:4px 4px 0 #151515;width:100%;max-width:340px;max-height:78vh;overflow:auto;padding:10px}html.dk #hpp .hpc{background:#25252d;color:#f1ede2;border-color:#f1ede2;box-shadow:4px 4px 0 #f1ede2}#hpp h3{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between;align-items:center}#hpp .hpr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:6px 0;border-top:2px dashed rgba(128,128,128,.4)}#hpp .hpn{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;min-width:0}#hpp .hpn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}#hpp .hpn em{font-style:normal;font-size:11px;background:#ffd23f;color:#151515;border:2px solid #151515;border-radius:8px;padding:0 5px}#hpp .hpa{display:flex;gap:6px}#hpp .hps{flex:1 1 100%;font-size:12px}#hpp .hpn .avl{width:28px;height:28px}#hpp .hpk{padding:4px 8px}</style><div class="hpc" data-o="hpin"><h3><span>اللاعبين</span><button class="btn sm ghost" data-o="hp0" aria-label="قفل">${x}</button></h3>${pend}${rows}</div>`;
   }
   const sig=b.outerHTML+(d?d.innerHTML:'');
   if(window.__hpsig===sig&&document.getElementById('hpb')&&!!document.getElementById('hpp')===!!d)return;
   window.__hpsig=sig;
+  const ae=document.activeElement,oldPanel=document.getElementById('hpp');
+  const focusKey=(hpOpen&&oldPanel&&ae&&oldPanel.contains(ae)&&ae.dataset&&ae.dataset.o)
+    ?ae.dataset.o+'|'+(ae.dataset.v||''):'';
   ['hpb','hpp'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});
   const hostBar=document.querySelector('html.art .art-round .hbw');
   if(hostBar)hostBar.appendChild(b);else document.body.appendChild(b);
   if(d)document.body.appendChild(d);
+  if(focusKey&&d){const [fo,fv]=focusKey.split('|');
+    const n=d.querySelector('[data-o="'+fo+'"]'+(fv?'[data-v="'+fv+'"]':''));
+    if(n)try{n.focus({preventScroll:true});}catch(e){}}
 }
 // The night-city scene is the Mafia lobby only. Room controls reuse the existing actions.
 const mfLobbySvg=(path,size=16)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">${path}</svg>`;
@@ -1874,11 +1924,21 @@ function mfLobby(host){
     }
   }
   const sheet=document.getElementById('mfl-dialog');
-  if(!panel){if(sheet){sheet.close();sheet.remove();}return;}
+  if(!panel){if(sheet){const back=sheet.__ddReturn;sheet.close();sheet.remove();
+    const target=(back&&back.isConnected)?back:document.querySelector('[data-o="mflpanel"]');
+    if(target)try{target.focus({preventScroll:true});}catch(e){}}return;}
   if(sheet&&sheet.dataset.content===panel)return;
   const dlg=sheet||document.createElement('dialog');dlg.id='mfl-dialog';dlg.className='mfl-dialog';dlg.dataset.content=panel;
+  const ae=document.activeElement;
+  const focusKey=(sheet&&ae&&sheet.contains(ae)&&ae.dataset&&ae.dataset.o)
+    ?ae.dataset.o+'|'+(ae.dataset.v||''):'';
   dlg.innerHTML=`<div class="mfl-dialog-head"><b>${mfLobbyPanel==='settings'?'إعدادات '+modeTitle:mfLobbyPanel==='players'?'اللاعبين':'دعوة للغرفة'}</b><button data-o="mflpanel" data-v="${mfLobbyPanel}" aria-label="قفل">×</button></div>${panel}`;
-  if(!sheet){document.body.appendChild(dlg);dlg.addEventListener('cancel',e=>{e.preventDefault();mfLobbyPanel='';qrOn=false;view();});dlg.showModal();}
+  if(!sheet){dlg.__ddReturn=document.activeElement;document.body.appendChild(dlg);
+    dlg.addEventListener('cancel',e=>{e.preventDefault();mfLobbyPanel='';qrOn=false;view();});dlg.showModal();
+    const first=dlg.querySelector('.mfl-dialog-head button');if(first)first.focus();}
+  else if(focusKey){const [fo,fv]=focusKey.split('|');
+    const n=dlg.querySelector('[data-o="'+fo+'"]'+(fv?'[data-v="'+fv+'"]':''));
+    if(n)try{n.focus({preventScroll:true});}catch(e){}}
   if(mfLobbyPanel==='invite'&&window.FR&&FR.fill)FR.fill();
 }
 let lobbySig='';
@@ -1889,19 +1949,19 @@ function lobbyRoom(host){
   if(sig!==lobbySig){animCls=lobbySig?' anjoin':' anin';lobbySig=sig;}
   const cfgHtml=host?`<h3 id="rsettings">اللعبة</h3><div class="mlabel"><b>${((window.MODE_TILES||{})[hc.mode]||{}).name||''}</b>${host?'<button class="link" data-o="chgame">تغيير اللعبة</button>':''}</div>
   ${host?`<div class="mlabel" style="margin-top:6px"><b>صاحب الغرفة</b><button class="link" data-o="givelist">سلّم الغرفة</button></div>`:''}
-  ${hc.mode==='ab'?`<h3>الفورمات ثابت</h3><div class="dd-fixed"><span>5 جولات</span><span>90 ثانية</span><span>8 خانات</span><span>تعليم 5 / 10</span></div><p class="center" style="color:var(--mut);font-size:13px">حرف واحد و8 خانات: ولد، بنت، جماد، نبات، أكلة، حيوان، دولة، وظيفة. اللي يخلّص يدوس «أتوبيس كومبليت!» والكل يقف، وصاحب الغرفة يعلّم كل إجابة 5 ولا 10.</p>`:hc.mode==='qr'?`<h3>عدد الأسئلة</h3><div class="srow slider"><span class="lb"><span class="e"></span>عدد الأسئلة</span><span class="stepper"><button data-o="orngstep" data-v="-1" aria-label="قلّل عدد الأسئلة">−</button><b id="orv">${mfLobbyNum(hc.n)}</b><button data-o="orngstep" data-v="1" aria-label="زوّد عدد الأسئلة">+</button></span></div><input type="range" id="orng" min="10" max="30" step="1" value="${hc.n|0}" style="display:none"><p class="center" style="color:var(--mut);font-size:13px">سؤال برقم، وكل واحد يخمّن، والأقرب للرقم الصح يكسب.</p>`:hc.mode==='mia'?`<h3>إزاي بتتلعب</h3><p class="center" style="color:var(--mut);font-size:13px">واحد فيكم مش عارف الاسم، والباقي شايفينه ويلمّحوا بكلمة واحدة بالدور لحد ما يخمّنه. كل جولة حد تاني بيبقى هو اللي بيخمّن.</p>`:hc.mode==='rk'?`<h3>الفئات <small style="font-weight:700">(من فئة لـ ${((window.__rk||{}).RCATS||[]).filter(c=>c[0]!=='all').length})</small></h3><div class="chips"><button class="chip ${(hc.rcs||[]).length?'':'on'}" data-o="rkc" data-v="all">عشوائي</button>${((window.__rk||{}).RCATS||[]).filter(c=>c[0]!=='all').map(([k,n])=>`<button class="chip ${(hc.rcs||[]).indexOf(k)>=0?'on':''}" data-o="rkc" data-v="${k}">${n}</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">${(hc.rcs||[]).length?(hc.rcs||[]).length+' فئة مختارة، والقايمة بتطلع من الفئات دي':'عشوائي من كل الفئات'}</p><h3>وقت دور كل لاعب</h3><div class="chips">${[15,30,45,60,90].map(t=>`<button class="chip ${(hc.rt||30)===t?'on':''}" data-o="rkt" data-v="${t}">${t} ثانية</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">قايمة عشوائية، كل لاعب بالدور يكتب عنصر. الترتيب الأبعد بياخد نقط أكتر. مفيش قلوب، واللعبة بتخلص لما القايمة تتكمل.</p>`:hc.mode==='kd'?`<h3>التلميح بيتفتح بعد</h3><div class="chips">${[5,10,15].map(t=>`<button class="chip ${(hc.kdh||5)===t?'on':''}" data-o="kdh" data-v="${t}">${t} دقايق</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">التلميح مش بيبان في الأول. العدّاد بيبدأ مع بداية اللعبة وبيكمل بين الجولات، وبعد الوقت ده أي حد في الروم يطلب تلميح، والروم كلها بتصوّت موافق ولا لا، والأغلبية اللي بتقرر، والتلميح بيبان للكل.</p><h3>إزاي بتتلعب</h3><p class="center" style="color:var(--mut);font-size:13px">اللعبة بتختار دولة سرية، وكل اللاعبين بيخمنوا أسماء دول عليها. كل تخمين بيرجع بمسافة: قريب جدا، قريب، بعيد، بعيد خالص. في 4 مساعدات تقدر تطلبها (الموقع، القارة، كأس العالم، جغرافيا) وكل واحدة مرة واحدة في الجولة. أول واحد يخمن صح بياخد نقط أكتر كل ما خمن قبل كده أقل. الدولة مبتظهرش على تليفونات حد غير في آخر الجولة. من 2 لـ 8 لاعبين.</p>`:hc.mode==='cl'?`<h3>إزاي بتتلعب</h3><p class="center" style="color:var(--mut);font-size:13px">بالدور كل لاعب بيضيف حرف على اسم دولة. أي حد في دوره يقدر يقول «مش دولة» لو شايف إن الحروف دي مش بداية أي دولة: لو معاه حق اللي قبله بيخسر قلب، ولو الحروف ليها دول هو بيخسر قلب. لما اسم الدولة يكتمل، اللي بعده لازم يكتب عاصمتها. كل واحد معاه 4 قلوب، واللي قلوبه تخلص يخرج، وآخر واحد بيفضل هو اللي يكسب. من 3 لـ 8 لاعبين.</p>`:hc.mode==='ld'?`<div class="srow"><span class="lb">وقت الدور</span></div><div class="chips">${[20,30,45].map(t=>`<button class="chip ${(hc.lt||30)===t?'on':''}" data-o="ldt" data-v="${t}">${t} ثانية</button>`).join('')}</div><div class="srow"><span class="lb">زهر لكل لاعب</span></div><div class="chips">${[3,5].map(v=>`<button class="chip ${((hc.ld===3)?3:5)===v?'on':''}" data-o="lddice" data-v="${v}">${v} زهر</button>`).join('')}</div><div class="srow"><span class="lb">الواحد جوكر</span></div><div class="chips"><button class="chip ${hc.joker!==false?'on':''}" data-o="ldjk" data-v="1">شغال</button><button class="chip ${hc.joker===false?'on':''}" data-o="ldjk" data-v="0">مقفول</button></div><p class="center" style="color:var(--mut);font-size:13px">كل لاعب معاه 3 أو 5 زهر سري على تليفونه، حسب إعداد الغرفة. بالدور كل واحد يزايد على عدد وش معيّن على الترابيزة كلها، أو يقول «كذّاب!». اللي يخسر بيشيل زهرة، واللي يخلص زهره يخرج. لو «الواحد جوكر» شغال، الواحات بتحسب أي وش ومينفعش تزايد عليها؛ ولو مقفول، الواحد وش عادي والزايدة عليه مسموحة. من 2 لـ 8 لاعبين.</p>`:`<h3>وضع الجمهور </h3><div class="seg" style="width:100%"><button class="${hc.crowd?'':'on'}" data-o="crowd" data-v="0" style="flex:1">عادي (16)</button><button class="${hc.crowd?'on':''}" data-o="crowd" data-v="1" style="flex:1">جمهور (20)</button></div>
+  ${hc.mode==='ab'?`<h3>الفورمات ثابت</h3><div class="dd-fixed"><span>5 جولات</span><span>90 ثانية</span><span>8 خانات</span><span>تعليم 5 / 10</span></div><p class="center" style="color:var(--mut);font-size:13px">حرف واحد و8 خانات: ولد، بنت، جماد، نبات، أكلة، حيوان، دولة، وظيفة. اللي يخلّص يدوس «أتوبيس كومبليت!» والكل يقف، وصاحب الغرفة يعلّم كل إجابة 5 ولا 10.</p>`:hc.mode==='qr'?`<h3>عدد الأسئلة</h3><div class="srow slider"><span class="lb"><span class="e"></span>عدد الأسئلة</span><span class="stepper"><button data-o="orngstep" data-v="-1" aria-label="قلّل عدد الأسئلة">−</button><b id="orv" role="status">${mfLobbyNum(Math.max(3,Math.min(8,(hc.qn|0)||5)))}</b><button data-o="orngstep" data-v="1" aria-label="زوّد عدد الأسئلة">+</button></span></div><input type="range" id="orng" data-cfg="qn" min="3" max="8" step="1" value="${Math.max(3,Math.min(8,(hc.qn|0)||5))}" aria-hidden="true" tabindex="-1" style="display:none"><p class="center" style="color:var(--mut);font-size:13px">من 3 لـ 8 أسئلة، كل سؤال 45 ثانية. سؤال برقم، وكل واحد يخمّن، والأقرب للرقم الصح يكسب نقط أكتر.</p>`:hc.mode==='mia'?`<h3>إزاي بتتلعب</h3><p class="center" style="color:var(--mut);font-size:13px">واحد فيكم مش عارف الاسم، والباقي شايفينه ويلمّحوا بكلمة واحدة بالدور لحد ما يخمّنه. كل جولة حد تاني بيبقى هو اللي بيخمّن.</p>`:hc.mode==='rk'?`<h3>الفئات <small style="font-weight:700">(من فئة لـ ${((window.__rk||{}).RCATS||[]).filter(c=>c[0]!=='all').length})</small></h3><div class="chips"><button class="chip ${(hc.rcs||[]).length?'':'on'}" data-o="rkc" data-v="all" aria-pressed="${!(hc.rcs||[]).length}">عشوائي</button>${((window.__rk||{}).RCATS||[]).filter(c=>c[0]!=='all').map(([k,n])=>`<button class="chip ${(hc.rcs||[]).indexOf(k)>=0?'on':''}" data-o="rkc" data-v="${k}" aria-pressed="${(hc.rcs||[]).indexOf(k)>=0}">${n}</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">${(hc.rcs||[]).length?(hc.rcs||[]).length+' فئة مختارة، والقايمة بتطلع من الفئات دي':'عشوائي من كل الفئات'}</p><h3>وقت دور كل لاعب</h3><div class="chips">${[15,30,45,60,90].map(t=>`<button class="chip ${(hc.rt||30)===t?'on':''}" data-o="rkt" data-v="${t}" aria-pressed="${(hc.rt||30)===t}">${t} ثانية</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">قايمة عشوائية، كل لاعب بالدور يكتب عنصر. الترتيب الأبعد بياخد نقط أكتر. مفيش قلوب، واللعبة بتخلص لما القايمة تتكمل.</p>`:hc.mode==='kd'?`<h3>التلميح بيتفتح بعد</h3><div class="chips">${[5,10,15].map(t=>`<button class="chip ${(hc.kdh||5)===t?'on':''}" data-o="kdh" data-v="${t}" aria-pressed="${(hc.kdh||5)===t}">${t} دقايق</button>`).join('')}</div><p class="center" style="color:var(--mut);font-size:13px">التلميح مش بيبان في الأول. العدّاد بيبدأ مع بداية اللعبة وبيكمل بين الجولات، وبعد الوقت ده أي حد في الروم يطلب تلميح، والروم كلها بتصوّت موافق ولا لا، والأغلبية اللي بتقرر، والتلميح بيبان للكل.</p><h3>إزاي بتتلعب</h3><p class="center" style="color:var(--mut);font-size:13px">اللعبة بتختار دولة سرية، وكل اللاعبين بيخمنوا أسماء دول عليها. كل تخمين بيرجع بمسافة: قريب جدا، قريب، بعيد، بعيد خالص. في 4 مساعدات تقدر تطلبها (الموقع، القارة، كأس العالم، جغرافيا) وكل واحدة مرة واحدة في الجولة. أول واحد يخمن صح بياخد نقط أكتر كل ما خمن قبل كده أقل. الدولة مبتظهرش على تليفونات حد غير في آخر الجولة. من 2 لـ 8 لاعبين.</p>`:hc.mode==='cl'?`<h3>إزاي بتتلعب</h3><p class="center" style="color:var(--mut);font-size:13px">بالدور كل لاعب بيضيف حرف على اسم دولة. أي حد في دوره يقدر يقول «مش دولة» لو شايف إن الحروف دي مش بداية أي دولة: لو معاه حق اللي قبله بيخسر قلب، ولو الحروف ليها دول هو بيخسر قلب. لما اسم الدولة يكتمل، اللي بعده لازم يكتب عاصمتها. كل واحد معاه 4 قلوب، واللي قلوبه تخلص يخرج، وآخر واحد بيفضل هو اللي يكسب. من 3 لـ 8 لاعبين.</p>`:hc.mode==='ld'?`<div class="srow"><span class="lb">وقت الدور</span></div><div class="chips">${[20,30,45].map(t=>`<button class="chip ${(hc.lt||30)===t?'on':''}" data-o="ldt" data-v="${t}" aria-pressed="${(hc.lt||30)===t}">${t} ثانية</button>`).join('')}</div><div class="srow"><span class="lb">زهر لكل لاعب</span></div><div class="chips">${[3,5].map(v=>`<button class="chip ${((hc.ld===3)?3:5)===v?'on':''}" data-o="lddice" data-v="${v}" aria-pressed="${((hc.ld===3)?3:5)===v}">${v} زهر</button>`).join('')}</div><div class="srow"><span class="lb">الواحد جوكر</span></div><div class="chips"><button class="chip ${hc.joker!==false?'on':''}" data-o="ldjk" data-v="1" aria-pressed="${hc.joker!==false}">شغال</button><button class="chip ${hc.joker===false?'on':''}" data-o="ldjk" data-v="0" aria-pressed="${hc.joker===false}">مقفول</button></div><p class="center" style="color:var(--mut);font-size:13px">كل لاعب معاه 3 أو 5 زهر سري على تليفونه، حسب إعداد الغرفة. بالدور كل واحد يزايد على عدد وش معيّن على الترابيزة كلها، أو يقول «كذّاب!». اللي يخسر بيشيل زهرة، واللي يخلص زهره يخرج. لو «الواحد جوكر» شغال، الواحات بتحسب أي وش ومينفعش تزايد عليها؛ ولو مقفول، الواحد وش عادي والزايدة عليه مسموحة. من 2 لـ 8 لاعبين.</p>`:`<h3>وضع الجمهور </h3><div class="seg" style="width:100%"><button class="${hc.crowd?'':'on'}" data-o="crowd" data-v="0" aria-pressed="${!hc.crowd}" style="flex:1">عادي (16)</button><button class="${hc.crowd?'on':''}" data-o="crowd" data-v="1" aria-pressed="${!!hc.crowd}" style="flex:1">جمهور (20)</button></div>
   <h3>الفئات</h3><div class="srow"><span class="lb"><span class="e"></span>${hc.cats.length?mfLobbyNum(hc.cats.length)+' من 6 فئات مختارة':'ماختارتش فئات لسه'}</span><button class="btn sm ghost" data-o="cats">${hc.cats.length?'تعديل':'اختار'}</button></div>
-  <h3>عدد الأسئلة</h3><div class="srow slider"><span class="lb"><span class="e"></span>عدد الأسئلة</span><span class="stepper"><button data-o="orngstep" data-v="-1" aria-label="قلّل عدد الأسئلة">−</button><b id="orv">${mfLobbyNum(hc.n)}</b><button data-o="orngstep" data-v="1" aria-label="زوّد عدد الأسئلة">+</button></span></div><input type="range" id="orng" min="10" max="30" step="1" value="${hc.n|0}" style="display:none">
-  `}<div class="srow"><span class="lb"><span class="e"></span>الحد الأقصى للاعبين</span><span class="stepper"><button data-o="mp" data-v="-1">−</button><b>${hc.maxP|0}</b><button data-o="mp" data-v="1">+</button></span></div>
-  <h3>مين يقدر ينضم؟</h3><div class="seg" style="width:100%"><button class="${hc.appr?'':'on'}" data-o="appr" data-v="0" style="flex:1">أي حد معاه الكود</button><button class="${hc.appr?'on':''}" data-o="appr" data-v="1" style="flex:1">بموافقتي</button></div>`
+  <h3>عدد الأسئلة</h3><div class="srow slider"><span class="lb"><span class="e"></span>عدد الأسئلة</span><span class="stepper"><button data-o="orngstep" data-v="-1" aria-label="قلّل عدد الأسئلة">−</button><b id="orv" role="status">${mfLobbyNum(hc.n)}</b><button data-o="orngstep" data-v="1" aria-label="زوّد عدد الأسئلة">+</button></span></div><input type="range" id="orng" min="10" max="30" step="1" value="${hc.n|0}" aria-hidden="true" tabindex="-1" style="display:none">
+  `}<div class="srow"><span class="lb"><span class="e"></span>الحد الأقصى للاعبين</span><span class="stepper"><button data-o="mp" data-v="-1" aria-label="قلّل الحد الأقصى للاعبين">−</button><b role="status">${hc.maxP|0}</b><button data-o="mp" data-v="1" aria-label="زوّد الحد الأقصى للاعبين">+</button></span></div>
+  <h3>مين يقدر ينضم؟</h3><div class="seg" style="width:100%"><button class="${hc.appr?'':'on'}" data-o="appr" data-v="0" aria-pressed="${!hc.appr}" style="flex:1">أي حد معاه الكود</button><button class="${hc.appr?'on':''}" data-o="appr" data-v="1" aria-pressed="${!!hc.appr}" style="flex:1">بموافقتي</button></div>`
   :`<p class="center">${S.mode==='kd'?'كولدر • '+mfLobbyNum(S.pl.length)+' لاعبين • أول جولة':S.mode==='cl'?'حروف الدول • '+mfLobbyNum(S.pl.length)+' لاعبين • 4 قلوب':S.mode==='ld'?'كذّاب الزهر • '+mfLobbyNum(S.lt||30)+' ثانية للدور • 5 زهر لكل لاعب':S.mode==='rk'?'رتّب القايمة • '+((S.rcs||[]).map(k=>(((window.__rk||{}).RCATS||[]).find(c=>c[0]===k)||[0,''])[1]).filter(Boolean).join(' • ')||'عشوائي')+' • '+mfLobbyNum(S.rt||30)+' ثانية للدور':S.mode==='ab'?'أتوبيس كومبليت • 5 جولات • 8 خانات':S.mode==='mia'?'مين أنا • '+mfLobbyNum(S.pl.length)+' لاعبين':(S.mode==='imp'?'برا السرب':S.mode==='bluff'?'بلوف':'سباق إجابات')+' • '+mfLobbyNum(S.n)+' سؤال • '+mfLobbyNum(S.cats.length)+' فئة'+(S.tn?' • '+mfLobbyNum(S.tn)+' فرق':'')}</p>`;
   const mp=S.mp||16;const seats=Math.max(0,mp-S.pl.length);
-  shell(`${ddHero(S.mode)}<section class="dd-sec dd-code-card"><div class="roomc${animCls}"><div class="rc-label">كود الغرفة — ابعته للشلّة</div><b class="rc-code" data-o="copycode" role="button" aria-label="كود الغرفة، دوس للنسخ">${esc(S.code)}</b><div class="rb3"><button class="rbb lime" data-o="invite"><span class="ic"></span><b>دعوة</b></button><button class="rbb" data-o="qr"><span class="ic"></span><b>QR</b></button></div>${qrOn?`<div class="qr">${qrHtml(joinUrl(),168)}<small>صوّر الكود بالكاميرا عشان تدخل</small></div>`:''}</div>
-  </section><section class="dd-sec dd-players-sec"><h3 class="hrow">اللاعيبة <i>${mfLobbyNum(S.pl.length)} من ${mfLobbyNum(mp)}</i></h3><div class="plist">${S.pl.map((p,i)=>`<div class="pl" style="--i:${i}">${avh(p.a,'avl')}<b>${esc(p.n)}</b>${S.tn&&p.tm!==undefined?`<button class="tmb" style="background:${TM[p.tm][1]}" ${host?`data-o="tm" data-v="${esc(p.i)}"`:''}>${TM[p.tm][0]}</button>`:''}${p.i===hostPid()?'<em>صاحب الغرفة</em>':p.b?'<em class="rd">بوت</em>':p.i===ME.id?'<em class="you">إنت</em>':'<em class="rd">جاهز</em>'}${p.i===ME.id?'<button class="kx pe" data-o="editme" aria-label="تعديل اسمي وصورتي"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>':''}${host&&i>0?`<button class="kx" data-o="kick" data-v="${esc(p.i)}" aria-label="طرد">✖</button>`:(p.b&&p.o===ME.id?`<button class="kx" data-o="botx" data-v="${esc(p.i)}" aria-label="شيل البوت">✖</button>`:'')}</div>`).join('')}${seats>0?`<div class="empty">+ ${seats} أماكن فاضية</div>`:''}</div>
+  shell(`${ddHero(S.mode)}<section class="dd-sec dd-code-card"><div class="roomc${animCls}"><div class="rc-label">كود الغرفة — ابعته للشلّة</div><b class="rc-code" data-o="copycode" role="button" tabindex="0" aria-label="كود الغرفة ${esc(S.code)}، دوس للنسخ">${esc(S.code)}</b><div class="rb3"><button class="rbb lime" data-o="invite"><span class="ic"></span><b>دعوة</b></button><button class="rbb" data-o="qr" aria-expanded="${qrOn}"><span class="ic"></span><b>QR</b></button></div>${qrOn?`<div class="qr">${qrHtml(joinUrl(),168)}<small>صوّر الكود بالكاميرا عشان تدخل</small></div>`:''}</div>
+  </section><section class="dd-sec dd-players-sec"><h3 class="hrow">اللاعيبة <i>${mfLobbyNum(S.pl.length)} من ${mfLobbyNum(mp)}</i></h3><div class="plist">${S.pl.map((p,i)=>`<div class="pl" style="--i:${i}">${avh(p.a,'avl')}<b>${esc(p.n)}</b>${S.tn&&p.tm!==undefined?`<button class="tmb" style="background:${TM[p.tm][1]}" ${host?`data-o="tm" data-v="${esc(p.i)}" aria-label="غيّر فريق ${esc(p.n)}، حاليا ${TM[p.tm][0]}"`:`disabled aria-label="فريق ${esc(p.n)}: ${TM[p.tm][0]}"`}>${TM[p.tm][0]}</button>`:''}${p.i===hostPid()?'<em>صاحب الغرفة</em>':p.b?'<em class="rd">بوت</em>':p.i===ME.id?'<em class="you">إنت</em>':'<em class="rd">جاهز</em>'}${p.i===ME.id?'<button class="kx pe" data-o="editme" aria-label="تعديل اسمي وصورتي"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>':''}${host&&i>0?`<button class="kx" data-o="kick" data-v="${esc(p.i)}" aria-label="طرد ${esc(p.n)}">${ddIc(DD_IC.x,14)}</button>`:(p.b&&p.o===ME.id?`<button class="kx" data-o="botx" data-v="${esc(p.i)}" aria-label="شيل ${esc(p.n)}">${ddIc(DD_IC.x,14)}</button>`:'')}</div>`).join('')}${seats>0?`<div class="empty">+ ${seats} أماكن فاضية</div>`:''}</div>
   ${host&&H.pending.length?`<h3>طلبات انضمام </h3><div class="rank">${H.pending.map(p=>`<div class="rk pend"><span class="who">${avh(p.av)}${esc(p.name)}</span><span style="display:flex;gap:6px"><button class="btn sm" data-o="ok" data-v="${esc(p.id)}">قبول</button><button class="btn sm ghost" data-o="no" data-v="${esc(p.id)}">رفض</button></span></div>`).join('')}</div>`:''}
   ${window.FR&&FR.box?FR.box():''}
   </section>${ddCrew()}${host?`<section class="dd-sec dd-settings-sec"><h3 class="hrow">إعدادات اللعبة والغرفة</h3>${cfgHtml}</section>`:`<section class="dd-sec dd-waiting"><div class="dd-wait-dots"><span></span><span></span><span></span></div><h3>مستني صاحب الغرفة يبدأ...</h3>${cfgHtml}</section>`}
-  ${host?`<section class="dd-sec dd-start-sec"><div class="warn">${S.mode==='cl'&&S.pl.length<3?'حروف الدول محتاجة 3 لاعبين على الأقل':S.mode==='imp'&&S.pl.length<3?'اللعبة دي محتاجة 3 لاعبين على الأقل':S.pl.length<2?'استنى لاعب واحد على الأقل يدخل':S.tn&&new Set(S.pl.map(p=>p.tm)).size<2?'لازم فريقين فيهم لاعبين':!['imp','rk','ld','qr','mia','ab'].includes(S.mode)&&S.cats.length<1?'اختار فئة واحدة على الأقل':''}</div><button class="btn big" data-o="start" ${S.pl.length<2||(S.mode==='imp'&&S.pl.length<3)||(S.mode==='cl'&&S.pl.length<3)||(!['imp','rk','ld','cl','kd','qr','mia','ab'].includes(S.mode)&&S.cats.length<1)||(S.tn&&new Set(S.pl.map(p=>p.tm)).size<2)?'disabled':''}>ابدأ اللعبة</button><p style="color:var(--mut);font-size:13px">خلّي شاشتك مفتوحة طول اللعبة، لأن موبايلك هو اللي بيدير الغرفة.</p>`:'<p class="warn">مستني صاحب الغرفة يبدأ...</p>'}
+  ${host?`<section class="dd-sec dd-start-sec"><div class="warn">${S.mode==='cl'&&S.pl.length<3?'حروف الدول محتاجة 3 لاعبين على الأقل':S.mode==='imp'&&S.pl.length<3?'اللعبة دي محتاجة 3 لاعبين على الأقل':S.pl.length<2?'استنى لاعب واحد على الأقل يدخل':S.tn&&new Set(S.pl.map(p=>p.tm)).size<2?'لازم فريقين فيهم لاعبين':!['imp','rk','ld','qr','mia','ab'].includes(S.mode)&&S.cats.length<1?'اختار فئة واحدة على الأقل':''}</div><button class="btn big" data-o="start" ${S.pl.length<2||(S.mode==='imp'&&S.pl.length<3)||(S.mode==='cl'&&S.pl.length<3)||(!['imp','rk','ld','cl','kd','qr','mia','ab'].includes(S.mode)&&S.cats.length<1)||(S.tn&&new Set(S.pl.map(p=>p.tm)).size<2)?'disabled':''}>ابدأ اللعبة</button><p style="color:var(--mut);font-size:13px">خلّي شاشتك مفتوحة طول اللعبة، لأن موبايلك هو اللي بيدير الغرفة.</p>`:ddWait('مستني صاحب الغرفة يبدأ...')}
   ${host?'</section>':''}<section class="dd-sec dd-secondary">${host?'<button class="btn ghost" data-o="closeall">اقفل الغرفة</button>':''}<button class="btn ghost" data-o="leave">خروج</button></section>`);
   if(window.FR&&FR.fill)setTimeout(FR.fill,0);
 }
@@ -1909,17 +1969,17 @@ let tvT=null;
 function tvCode(code){
   code=String(code||'').trim().toUpperCase();if(!/^[1-4][A-Z2-9]{4}$/.test(code))return false;
   leave(true);room={code,host:false,tv:true,t0:Date.now()};S=null;NET=connect(code);
-  shell(`<div class="panel center"><div class="big-emoji">📺</div><h2>شاشة التلفزيون</h2><p>بدور على الغرفة ${esc(code)}...</p></div>`,);
+  shell(`<div class="panel center"><div class="dd-big-icon">${ddIc(DD_IC.tv,36)}</div><h2>شاشة التلفزيون</h2><p>بدور على الغرفة ${esc(code)}...</p></div>`,);
   const ask=()=>{if(S||!room||!room.tv||room.sb)return;NET.send({t:'tv'});};ask();clearInterval(tvT);tvT=setInterval(ask,3000);return true;
 }
 function tvView(){
   const sb=`<div class="sb">${S.pl.slice().sort((a,b)=>b.s-a.s).slice(0,8).map(p=>`<div class="sp"><span class="who">${avh(p.a)}${esc(p.n)}</span><b>${p.s|0}</b></div>`).join('')}</div>`;
   const tmb=S.tn?tmBar():'';
   if(S.ph==='lobby'){return shell(`<div class="panel center tv"><h2>ادخل من موبايلك</h2><div class="roomc"><small>كود الغرفة</small><div class="code">${esc(S.code)}</div><div class="qr">${qrHtml(location.origin+location.pathname+'?r='+S.code,220)}</div></div><div class="plist">${S.pl.map((p,i)=>`<div class="pl">${avh(p.a,'avl')}<b>${esc(p.n)}</b></div>`).join('')}</div></div>`,);}
-  if(S.ph==='fin'){const rows=S.pl.map(p=>p).sort((a,b)=>b.s-a.s);return shell(`<div class="panel center tv"><div class="big-emoji trophy">🏆</div><h2>الفائز: ${esc(rows[0].n)}</h2><div class="rank">${rows.map((p,k)=>`<div class="rk"><span class="who">${k+1}. ${avh(p.a)}${esc(p.n)}</span><span>${p.s|0} نقطة</span></div>`).join('')}</div></div>`,);}
-  const bar=`<div class="bar"><i id="obar"></i></div>`;
+  if(S.ph==='fin'){const rows=S.pl.map(p=>p).sort((a,b)=>b.s-a.s);return shell(`<div class="panel center tv"><div class="dd-big-icon">${ddIc(DD_IC.trophy,36)}</div><h2>الفائز: ${esc(rows[0].n)}</h2><div class="rank">${rows.map((p,k)=>`<div class="rk"><span class="who">${k+1}. ${avh(p.a)}${esc(p.n)}</span><span>${p.s|0} نقطة</span></div>`).join('')}</div></div>`,);}
+  const bar=ddTimerBar();
   if(S.mode==='imp'){
-    const inner=S.ph==='id'?`<div class="qbox big">الموضوع: ${esc(S.th)}</div><p class="center">كل واحد يلمّح بكلمة واحدة بالدور... وبعدين التصويت</p>`:S.ph==='iv'?`<div class="qbox big">صوّتوا من موبايلاتكم: مين برا السرب؟</div>`:`<div class="qbox big">الكلمة كانت: <b>${esc(S.word)}</b></div><div class="res">${esc(S.pl[S.imp].n)} كان برا السرب! 🕵️</div>`;
+    const inner=S.ph==='id'?`<div class="qbox big">الموضوع: ${esc(S.th)}</div><p class="center">كل واحد يلمّح بكلمة واحدة بالدور... وبعدين التصويت</p>`:S.ph==='iv'?`<div class="qbox big">صوّتوا من موبايلاتكم: مين برا السرب؟</div>`:`<div class="qbox big">الكلمة كانت: <b>${esc(S.word)}</b></div><div class="dd-result res" role="status">${esc(S.pl[S.imp].n)} كان برا السرب! <span class="dd-chip-tag">برا السرب</span></div>`;
     return shell(`${S.ph==='ir'?'':bar}${tmb}${sb}${inner}`,);
   }
   const q=S.q;if(!q)return;
@@ -1930,18 +1990,18 @@ function tvView(){
   shell(`<div class="tvboard">${S.ph==='rv'?'':bar}${tmb}${sb}${meta}${qbox(q.t)}${opts}</div>`,);
 }
 function impView(host){
-  const my=myIndex(),isI=IW&&IW.r===S.r;const bar=`<div class="bar"><i id="obar"></i></div>`;
+  const my=myIndex(),isI=IW&&IW.r===S.r;const bar=ddTimerBar();
   const meta=`<div class="qmeta"><span>برا السرب</span><span>${esc(S.th||'')}</span><span>${(S.r|0)+1}/${S.rn|0}</span></div>`;
   let body='';
   if(S.ph==='id'){
-    const w=isI?(IW.w?`<div class="qbox big">الكلمة السرية: <b>${esc(IW.w)}</b></div><p class="center">قول كلمة تلمّح بيها من غير ما تقولها صريح. خلّي بالك لا حد برا السرب يعرفها.</p>`:`<div class="qbox big">إنت اللي برا السرب! 🕵️</div><p class="center">مش عارف الكلمة. اعرف الموضوع (${esc(IW.th||S.th)}) وحاول تتخفى بينهم.</p>`):'<p class="center">بيوصلك دورك...</p>';
-    body=`${w}<p class="center" style="color:var(--mut)">كل واحد يلمّح بكلمة واحدة بالدور (بصوت عالي)، وبعدين صوّتوا مين برا السرب.</p>${host?'<button class="btn big" data-o="ivs">ابدأ التصويت ⏭️</button>':''}`;
+    const w=isI?(IW.w?`<div class="qbox big">الكلمة السرية: <b>${esc(IW.w)}</b></div><p class="center">قول كلمة تلمّح بيها من غير ما تقولها صريح. خلّي بالك لا حد برا السرب يعرفها.</p>`:`<div class="qbox big">إنت اللي برا السرب! <span class="dd-chip-tag">برا السرب</span></div><p class="center">مش عارف الكلمة. اعرف الموضوع (${esc(IW.th||S.th)}) وحاول تتخفى بينهم.</p>`):'<p class="center">بيوصلك دورك...</p>';
+    body=`${w}<p class="center" style="color:var(--mut)">كل واحد يلمّح بكلمة واحدة بالدور (بصوت عالي)، وبعدين صوّتوا مين برا السرب.</p>${host?'<button class="btn big" data-o="ivs">ابدأ التصويت</button>':''}`;
   }else if(S.ph==='iv'){
     const done=S.iv?S.iv:[];const mine1=mine.k;
-    body=`<p class="center">مين برا السرب في رأيك؟</p><div class="opts">${S.pl.map((p,k)=>`<button class="opt ${mine1===k?'picked':''}" data-o="ivote" data-k="${k}" ${mine1!==undefined||k===my?'disabled':''}>${avh(p.a)}${esc(p.n)}</button>`).join('')}</div>${mine1!==undefined?'<div class="res wait">مستني الباقي...</div>':''}`;
+    body=`<p class="center">مين برا السرب في رأيك؟</p><div class="opts">${S.pl.map((p,k)=>`<button class="opt ${mine1===k?'picked':''}" data-o="ivote" data-k="${k}" aria-pressed="${mine1===k}" ${mine1!==undefined||k===my?'disabled':''}>${avh(p.a)}${esc(p.n)}</button>`).join('')}</div>${mine1!==undefined?ddWait('مستني الباقي...'):''}`;
   }else{
     const imp=S.pl[S.imp];const caught=S.iv.filter(k=>k===S.imp).length;
-    body=`<div class="qbox big">الكلمة كانت: <b>${esc(S.word)}</b></div><div class="res ${S.gain[S.imp]>0?'bad':'good'}">${esc(imp.n)} كان برا السرب! ${S.gain[S.imp]>0?'ونجح يتخفى 😎':'واتكشف 🎯'}</div><div class="rank">${S.pl.map((p,i)=>`<div class="rk"><span class="who">${avh(p.a)}${esc(p.n)}${i===S.imp?' 🕵️':''}${S.iv[i]>=0?' ← '+esc(S.pl[S.iv[i]].n):''}</span><span>+${S.gain[i]|0}</span></div>`).join('')}</div>${host?'<button class="btn big" data-o="inx">التالي ⏭️</button>':''}`;
+    body=`<div class="qbox big">الكلمة كانت: <b>${esc(S.word)}</b></div><div class="dd-result res ${S.gain[S.imp]>0?'bad':'good'}" role="status">${esc(imp.n)} كان برا السرب! ${S.gain[S.imp]>0?'ونجح يتخفى':'واتكشف'}</div><div class="rank">${S.pl.map((p,i)=>`<div class="rk"><span class="who">${avh(p.a)}${esc(p.n)}${i===S.imp?' <span class="dd-chip-tag">برا السرب</span>':''}${S.iv[i]>=0?' ← '+esc(S.pl[S.iv[i]].n):''}</span><span>+${S.gain[i]|0}</span></div>`).join('')}</div>${host?'<button class="btn big" data-o="inx">التالي</button>':''}`;
   }
   shell(`${S.ph==='ir'?'':bar}${sbHtml()}${meta}${body}`);
 }
@@ -1951,7 +2011,7 @@ if(me.s===best&&uniq)st.w++;else if(me.s<best)st.l++;else st.d++;
 S.pl.forEach(p=>{if(p.i===ME.id)return;const v=st.vs[p.n]||(st.vs[p.n]={w:0,l:0,d:0});if(me.s>p.s)v.w++;else if(me.s<p.s)v.l++;else v.d++;});X.store.set('stats',st);}catch(e){}}
 
 function finArtPage(title,sub,rankRows){
-  return `<div class="art-result-page"><svg aria-hidden="true" class="art-pixel" viewBox="0 0 96 77" shape-rendering="crispEdges"><path fill="#080808" d="M21 5h55v10h15v25H77v8H60v13h12v11H26V61h12V48H20v-8H7V15h14z"/><path fill="#fff" d="M26 10h44v22H59v11H37V32H26zM12 21h10v13H12zm64 0h10v13H76zM43 48h12v17h12v3H31v-3h12z"/><path fill="#080808" d="M47 12h4v8h8v5h-8v8h-4v-8h-8v-5h8z"/></svg><h1>${title}</h1>${sub?`<h2>${sub}</h2>`:''}<div class="rank">${rankRows}</div>${room.host?'<button class="btn big" data-o="again">العب تاني بنفس الغرفة</button>':'<p class="warn">صاحب الغرفة ممكن يبدأ جولة جديدة...</p>'}<button class="btn ghost" data-o="leave">خروج</button></div>`;
+  return `<div class="art-result-page"><svg aria-hidden="true" class="art-pixel" viewBox="0 0 96 77" shape-rendering="crispEdges"><path fill="#080808" d="M21 5h55v10h15v25H77v8H60v13h12v11H26V61h12V48H20v-8H7V15h14z"/><path fill="#fff" d="M26 10h44v22H59v11H37V32H26zM12 21h10v13H12zm64 0h10v13H76zM43 48h12v17h12v3H31v-3h12z"/><path fill="#080808" d="M47 12h4v8h8v5h-8v8h-4v-8h-8v-5h8z"/></svg><h1>${title}</h1>${sub?`<h2>${sub}</h2>`:''}<div class="rank">${rankRows}</div>${room.host?'<button class="btn big" data-o="again">العب تاني بنفس الغرفة</button>':ddWait('صاحب الغرفة ممكن يبدأ جولة جديدة...')}<button class="btn ghost" data-o="leave">خروج</button></div>`;
 }
 
 function finView(){
@@ -1984,11 +2044,11 @@ function finView(){
   ${teamHtml}
   <div class="pod3">${pods}</div>
   ${restHtml}
-  ${room.host?'<button class="btn big" data-o="again">العب تاني بنفس الغرفة</button>':'<p class="warn">صاحب الغرفة ممكن يبدأ جولة جديدة...</p>'}<button class="btn ghost" data-o="leave">خروج</button></div>`);
+  ${room.host?'<button class="btn big" data-o="again">العب تاني بنفس الغرفة</button>':ddWait('صاحب الغرفة ممكن يبدأ جولة جديدة...')}<button class="btn ghost" data-o="leave">خروج</button></div>`);
 }
 function updateBar(){
   const b=document.getElementById('obar');if(!b||!S)return;
-  const r=remain(),tot=S.lim||20;b.style.width=Math.min(100,r/tot*100)+'%';b.className=r<6?'low':'';const seconds=Math.ceil(r),value=document.getElementById('art-time-value');if(value){if(value.textContent!==String(seconds))value.textContent=seconds;value.parentNode.classList.toggle('low',r<6);}else b.setAttribute('data-s',seconds);
+  const r=remain(),tot=S.lim||20;b.style.transform='scaleX('+Math.max(0,Math.min(1,r/tot))+')';b.className=r<6?'low':'';const seconds=Math.ceil(r),value=document.getElementById('art-time-value');if(value){if(value.textContent!==String(seconds))value.textContent=seconds;value.parentNode.classList.toggle('low',r<6);}else b.setAttribute('data-s',seconds);
 }
 function startUi(){
   if(uiTimer)return;
@@ -2037,7 +2097,7 @@ document.addEventListener('click',e=>{
     case 'idk':return doIdk();
     case 'vote':return doVote(+t.dataset.k);
     case 'fake':return doFake();
-    case 'copycode':{const sm=document.querySelector('.roomc .rc-label')||document.querySelector('.roomc small');const done=()=>{if(!sm)return;const t=sm.textContent;sm.textContent='اتنسخ ✓';setTimeout(()=>{sm.textContent=t},1300)};if(navigator.clipboard)navigator.clipboard.writeText(S.code).then(done).catch(done);else prompt('الكود',S.code);return;}
+    case 'copycode':{const sm=document.querySelector('.roomc .rc-label')||document.querySelector('.roomc small');const done=()=>{if(window.ddToast)ddToast('اتنسخ كود الغرفة','success');if(!sm)return;const t=sm.textContent;sm.textContent='اتنسخ';setTimeout(()=>{sm.textContent=t},1300)};if(navigator.clipboard)navigator.clipboard.writeText(S.code).then(done).catch(done);else prompt('الكود',S.code);return;}
     case 'tvlink':{const u=location.origin+location.pathname+'?tv='+S.code;if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>warn('اتنسخ لينك شاشة التلفزيون. افتحه على الشاشة.')).catch(()=>prompt('افتح اللينك ده على التلفزيون',u));else prompt('افتح اللينك ده على التلفزيون',u);return;}
     case 'qrs':{const el=document.getElementById('qrg');qrSend(el?el.value:'');return;}
     case 'qrn':if(H&&H.ph==='qr')qrNext();return;
@@ -2055,7 +2115,7 @@ document.addEventListener('click',e=>{
     case 'rh':if(room.host)rkHintReq(ME.id);else NET.send({t:'rh',id:ME.id});return;
     case 'rsug':{const el=document.getElementById('orans');if(el){el.value=t.dataset.t;rkSug();try{el.focus()}catch(e){}}return;}
     case 'rkfin':if(H&&H.ph==='rk'){H.ph='fin';H.ends=0;hostBroadcast();}return;
-    case 'rkc':{const c=H.cfg;c.rcs=c.rcs||[];if(v==='all')c.rcs=[];else{const i=c.rcs.indexOf(v);if(i>=0)c.rcs.splice(i,1);else{const mx=((window.__rk||{}).RCATS||[]).filter(c=>c[0]!=='all').length;if(c.rcs.length>=mx)return;c.rcs.push(v)}}return hostBroadcast();}
+    case 'rkc':{const c=H.cfg;c.rcs=c.rcs||[];if(v==='all')c.rcs=[];else{const i=c.rcs.indexOf(v);if(i>=0)c.rcs.splice(i,1);else{const mx=((window.__rk||{}).RCATS||[]).filter(c=>c[0]!=='all').length;if(c.rcs.length>=mx){warn('دي كل الفئات المتاحة، شيل فئة الأول لو عايز تبدّل.','info');return;}c.rcs.push(v)}}return hostBroadcast();}
     case 'rkt':H.cfg.rt=+v;return hostBroadcast();
     case 'ldt':H.cfg.lt=+v;return hostBroadcast();
     case 'lddice':H.cfg.ld=(+v===3?3:5);return hostBroadcast();
@@ -2091,9 +2151,11 @@ document.addEventListener('click',e=>{
     case 'teams':H.cfg.teams=+v;tmAssign();return hostBroadcast();
     case 'tm':{const p=H.players.find(x=>x.id===v),n=H.cfg.teams|0;if(!p||!n)return;p.tm=((p.tm|0)+1)%n;return hostBroadcast();}
     case 'rminus':case 'rplus':{const st=[5,10,15,20];let i=st.indexOf(H.cfg.n);i+=a==='rplus'?1:-1;i=Math.max(0,Math.min(st.length-1,i));H.cfg.n=st[i];return hostBroadcast();}
-    case 'invite':{const txt='تعالى العب دغدغ معايا! ادخل من اللينك واكتب اسمك بس: '+joinUrl()+' (الكود: '+S.code+')';if(navigator.share){navigator.share({text:txt}).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>{msg='';const o=t.innerHTML;t.innerHTML='<b>اتنسخ ✓</b>';setTimeout(()=>{t.innerHTML=o},1500);});}return;}
+    case 'invite':{const txt='تعالى العب دغدغ معايا! ادخل من اللينك واكتب اسمك بس: '+joinUrl()+' (الكود: '+S.code+')';if(navigator.share){navigator.share({text:txt}).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>{msg='';if(window.ddToast)ddToast('اتنسخ لينك الدعوة','success');const o=t.innerHTML;t.innerHTML='<b>اتنسخ</b>';setTimeout(()=>{t.innerHTML=o},1500);}).catch(()=>warn('مقدرتش أنسخ اللينك، انسخ الكود بنفسك: '+S.code));}return;}
     case 'hb':mine.hb=!mine.hb;return view();
-    case 'kick':return hostKick(v);
+    case 'kick':{const kp=(S&&S.pl||[]).find(x=>x.i===v)||(H&&H.players||[]).find(x=>x.id===v);
+      const kn=kp?(kp.n||kp.name||'اللاعب ده'):'اللاعب ده';
+      ddAsk('تطرد '+esc(kn)+'؟','هيخرج من الغرفة على طول، ومش هيرجع إلا لو دخل من جديد بالكود.',()=>hostKick(v));return;}
     case 'addbot':if(room.host)return hostAddBot(ME.id);NET.send({t:'bot',id:ME.id});return;
     case 'botx':if(room.host)return hostDelBot(v,ME.id);NET.send({t:'botx',id:ME.id,v:v});return;
     case 'hskip':if(H&&['q','wr','vt'].includes(H.ph)){if(H.ph==='q')hostReveal();else if(H.ph==='wr')hostVoteStart();else hostReveal();}return;
@@ -2103,8 +2165,8 @@ document.addEventListener('click',e=>{
     case 'mp':{H.cfg.maxP=Math.max(H.cfg.mode==='ld'?Math.max(2,H.players.length):2,Math.min(H.cfg.mode==='ld'?LDMAX:H.cfg.crowd?20:16,H.cfg.maxP+(+v)));const _s=t&&t.closest?t.closest('.stepper'):null;const _b=_s?_s.querySelector('b'):null;if(_b)_b.textContent=H.cfg.maxP;return hostBroadcast(1)}
     case 'appr':H.cfg.appr=v==='1';return hostBroadcast();
     case 'cats':return X.catsBrowser({get:()=>H.cfg.cats,set:c=>{H.cfg.cats=c;try{localStorage.setItem('lo3ba_cats',JSON.stringify(c))}catch(e){}},onDone:()=>hostBroadcast()});
-    case 'hp':hpOpen=true;return view();
-    case 'hp0':hpOpen=false;return view();
+    case 'hp':{hpOpen=true;view();const c=document.querySelector('#hpp [data-o="hp0"]');if(c)c.focus();return;}
+    case 'hp0':{hpOpen=false;view();const b2=document.getElementById('hpb');if(b2)b2.focus();return;}
     case 'hpin':return;
     case 'same':return hostTakeover(t.dataset.w,v);
     case 'ok':{const i=H.pending.findIndex(x=>x.id===v);if(i<0)return;const pj=H.pending.splice(i,1)[0];let nm=pj.name,k=2;while(H.players.some(x=>x.name===nm))nm=pj.name.slice(0,12)+' '+k++;{const np={id:pj.id,name:nm,av:pj.av,score:0,right:0};H.players.push(np);tmPlace(np);}return hostBroadcast();}
@@ -2116,9 +2178,20 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('input',e=>{if(e.target.id==='orans')rkSug();});
-document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='orans'){e.preventDefault();rkSend(e.target.value);return;}if(e.target.id==='ofake')doFake();if(e.target.id==='clcap'){e.preventDefault();clCapSend(e.target.value);}if(e.target.id==='kdq'){e.preventDefault();kdSendGuess(e.target.value);}if(e.target.id==='kdpick'){e.preventDefault();kdPickLocal(e.target.value);}if(e.target.id==='oname'||e.target.id==='ocode'){const c=(document.getElementById('ocode')||{}).value;c?join():create();}});
-document.addEventListener('input',e=>{if(e.target.id==='orng'){e.target.style.setProperty('--p',Math.max(0,Math.min(100,((+e.target.value-10)/20)*100))+'%')}});
-document.addEventListener('change',e=>{if(e.target.id==='orng'&&H&&H.ph==='lobby'){H.cfg.n=Math.max(10,Math.min(30,+e.target.value||10));hostBroadcast(1);}});
+document.addEventListener('keydown',e=>{
+  if(!hpOpen)return;const panel=document.getElementById('hpp');if(!panel)return;
+  if(e.key==='Escape'){e.preventDefault();hpOpen=false;view();const b=document.getElementById('hpb');if(b)b.focus();return;}
+  if(e.key!=='Tab')return;
+  const f=Array.prototype.slice.call(panel.querySelectorAll('button:not([disabled])'));
+  if(!f.length)return;const first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&(document.activeElement===first||!panel.contains(document.activeElement))){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&(document.activeElement===last||!panel.contains(document.activeElement))){e.preventDefault();first.focus();}
+},true);
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.dataset&&e.target.dataset.o==='copycode'){e.preventDefault();e.target.click();return;}
+  if(e.key!=='Enter')return;if(e.target.id==='orans'){e.preventDefault();rkSend(e.target.value);return;}if(e.target.id==='ofake')doFake();if(e.target.id==='clcap'){e.preventDefault();clCapSend(e.target.value);}if(e.target.id==='kdq'){e.preventDefault();kdSendGuess(e.target.value);}if(e.target.id==='kdpick'){e.preventDefault();kdPickLocal(e.target.value);}if(e.target.id==='oname'||e.target.id==='ocode'){const c=(document.getElementById('ocode')||{}).value;c?join():create();}});
+document.addEventListener('input',e=>{if(e.target.id==='orng'){const mn=+e.target.min||10,mx=+e.target.max||30;e.target.style.setProperty('--p',Math.max(0,Math.min(100,((+e.target.value-mn)/Math.max(1,mx-mn))*100))+'%')}});
+document.addEventListener('change',e=>{if(e.target.id==='orng'&&H&&H.ph==='lobby'){const mn=+e.target.min||10,mx=+e.target.max||30,key=e.target.dataset.cfg||'n';H.cfg[key]=Math.max(mn,Math.min(mx,+e.target.value||mn));hostBroadcast(1);}});
 (function(){const m=/[?&]tv=([A-Za-z0-9]{5})/.exec(location.search);if(m)setTimeout(()=>tvCode(m[1]),400);})();
 return {open,leave,joinCode,create,join,hostClosed,hostStart:()=>hostStart(),meta:()=>({code:(room&&room.code)||'',ph:(S&&S.ph)||''}),createGame:(m)=>{lobbyCfg.mode=m||'classic';if(lobbyCfg.mode==='ld'&&lobbyCfg.maxP>LDMAX)lobbyCfg.maxP=LDMAX;return create();}};
 }
@@ -2129,6 +2202,6 @@ return {open,leave,joinCode,create,join,hostClosed,hostStart:()=>hostStart(),met
 /* question count uses the same stepper as the player cap; the range stays in the DOM for the existing handlers */
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-o=orngstep]'):null;if(!b)return;
   var r=document.getElementById('orng');if(!r)return;
-  var v=Math.max(10,Math.min(30,(+r.value||10)+(+b.dataset.v)));r.value=v;
+  var mn=+r.min||10,mx=+r.max||30;var v=Math.max(mn,Math.min(mx,(+r.value||mn)+(+b.dataset.v)));r.value=v;
   r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new Event('change',{bubbles:true}));
   var o=document.getElementById('orv');if(o)o.textContent=v;});

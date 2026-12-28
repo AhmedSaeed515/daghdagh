@@ -1,4 +1,130 @@
 const dpill=d=>`<span class="dp d${d}">${['','سهل','متوسط','صعب'][d]||''} <i>+${(window.PTS||{})[d]||10}</i></span>`;
+
+/* ===== audit round 2: global toast, field feedback, dialog focus =====
+   Defined at top level (before boot) so every screen — picker, home, lobby,
+   in-game, TV — can surface a warning. The toast stack lives on <body>,
+   outside #app, so shell() re-renders never wipe it. */
+(function(){
+  var ICON={error:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v9M12 18.5v.5"/></svg>',
+    success:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>',
+    info:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 11v7M12 6.5v.5"/></svg>'};
+  function stack(){
+    var el=document.getElementById('dd-toasts');
+    if(!el){el=document.createElement('div');el.id='dd-toasts';el.className='dd-toasts';
+      el.setAttribute('aria-live','polite');el.setAttribute('aria-atomic','false');
+      document.body.appendChild(el);}
+    return el;
+  }
+  window.ddToast=function(text,kind){
+    text=String(text==null?'':text).trim();if(!text)return null;
+    kind=(kind==='success'||kind==='info')?kind:'error';
+    var box=stack();
+    try{if(JSON.parse(localStorage.getItem('lo3ba_arcade'))===false)box.classList.add('dd-no-motion');}catch(e){}
+    var old=null;
+    for(var i=0;i<box.children.length;i++)if(box.children[i].dataset.ddText===text)old=box.children[i];
+    if(old){clearTimeout(old.__ddT);old.remove();}
+    while(box.children.length>=3)box.firstElementChild.remove();
+    var el=document.createElement('div');
+    el.className='dd-toast dd-toast-'+kind;el.dataset.ddText=text;
+    el.setAttribute('role',kind==='error'?'alert':'status');
+    var ic=document.createElement('span');ic.className='dd-toast-ic';ic.innerHTML=ICON[kind];
+    var tx=document.createElement('span');tx.className='dd-toast-tx';tx.textContent=text;
+    var x=document.createElement('button');x.type='button';x.className='dd-toast-x';
+    x.setAttribute('aria-label','قفل التنبيه');x.textContent='×';
+    x.onclick=function(){clearTimeout(el.__ddT);el.remove();};
+    el.appendChild(ic);el.appendChild(tx);el.appendChild(x);box.appendChild(el);
+    el.__ddT=setTimeout(function(){el.classList.add('dd-toast-out');
+      setTimeout(function(){el.remove();},220);},kind==='error'?6000:4200);
+    return el;
+  };
+  /* Empty/invalid submit: shake the field (or its row), inline hint under it,
+     aria-invalid + aria-describedby, focus back to the field. Clears on input. */
+  window.ddFieldError=function(input,message){
+    if(!input){window.ddToast(message,'error');return false;}
+    var wrap=input.closest?input.closest('.code-inputs,.rin,.qin,.kdrow,.ans,.coderow,.abrows'):null;
+    var anchor=wrap||input;
+    var hintId=(input.id||'dd-field')+'-hint';
+    var hint=document.getElementById(hintId);
+    if(!hint){hint=document.createElement('p');hint.id=hintId;hint.className='dd-field-hint';
+      hint.setAttribute('role','alert');
+      if(anchor.parentNode)anchor.parentNode.insertBefore(hint,anchor.nextSibling);}
+    hint.textContent=message;
+    input.setAttribute('aria-invalid','true');
+    var desc=(input.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean);
+    if(desc.indexOf(hintId)<0){desc.push(hintId);input.setAttribute('aria-describedby',desc.join(' '));}
+    [input,wrap].forEach(function(el){if(!el)return;el.classList.remove('dd-shake');
+      void el.offsetWidth;el.classList.add('dd-shake','dd-invalid');
+      setTimeout(function(){el.classList.remove('dd-shake');},450);});
+    try{input.focus({preventScroll:false});}catch(e){try{input.focus();}catch(_){}}
+    if(input.select&&input.value)try{input.select();}catch(e){}
+    return false;
+  };
+  document.addEventListener('input',function(e){
+    var el=e.target;if(!el||!el.getAttribute||el.getAttribute('aria-invalid')!=='true')return;
+    el.removeAttribute('aria-invalid');el.classList.remove('dd-invalid');
+    var wrap=el.closest?el.closest('.code-inputs,.rin,.qin,.kdrow,.ans,.coderow,.abrows'):null;
+    if(wrap)wrap.classList.remove('dd-invalid');
+    var hint=el.id&&document.getElementById(el.id+'-hint');if(hint)hint.remove();
+  },true);
+  /* Dialog focus management for the .ddc overlays (and any role=dialog):
+     initial focus, Tab trap, Esc closes, focus returns to the opener
+     (or its re-rendered twin with the same data-o/data-act + data-v). */
+  var dlgStack=[];
+  function focusables(el){
+    return Array.prototype.slice.call(el.querySelectorAll(
+      'button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])'))
+      .filter(function(n){return n.offsetParent!==null||n===document.activeElement;});
+  }
+  function restoreFocus(opener){
+    var target=null;
+    if(opener&&opener.isConnected)target=opener;
+    if(!target&&opener&&opener.dataset){
+      var sel='';
+      if(opener.dataset.o)sel='[data-o="'+opener.dataset.o+'"]'+(opener.dataset.v?'[data-v="'+opener.dataset.v+'"]':'');
+      else if(opener.dataset.act)sel='[data-act="'+opener.dataset.act+'"]'+(opener.dataset.v?'[data-v="'+opener.dataset.v+'"]':'');
+      else if(opener.id)sel='#'+opener.id;
+      if(sel)try{target=document.querySelector(sel);}catch(e){}
+    }
+    if(!target){var open=document.querySelector('dialog[open]');if(open)target=focusables(open)[0];}
+    if(!target)target=document.querySelector('.nav-item.active,[data-act="back"],.lg-app button');
+    if(target)try{target.focus({preventScroll:true});}catch(e){try{target.focus();}catch(_){}}
+  }
+  window.ddDialog=function(el,opts){
+    opts=opts||{};
+    var opener=document.activeElement;
+    el.setAttribute('aria-modal','true');
+    var head=el.querySelector('h3,h2');
+    if(head){if(!head.id)head.id='dd-dlg-title-'+Math.random().toString(36).slice(2,8);
+      el.setAttribute('aria-labelledby',head.id);}
+    var closed=false;
+    function close(){
+      if(closed)return;closed=true;
+      dlgStack=dlgStack.filter(function(d){return d.el!==el;});
+      document.removeEventListener('keydown',onKey,true);
+      try{if(el.tagName==='DIALOG'&&el.open)el.close();}catch(e){}
+      el.remove();restoreFocus(opener);
+    }
+    function onKey(e){
+      if(dlgStack.length&&dlgStack[dlgStack.length-1].el!==el)return;
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();
+        if(opts.onEsc)opts.onEsc(close);else close();}
+      else if(e.key==='Tab'){
+        var f=focusables(el);if(!f.length)return;
+        var first=f[0],last=f[f.length-1];
+        if(e.shiftKey&&(document.activeElement===first||!el.contains(document.activeElement))){
+          e.preventDefault();last.focus();}
+        else if(!e.shiftKey&&(document.activeElement===last||!el.contains(document.activeElement))){
+          e.preventDefault();first.focus();}
+      }
+    }
+    document.addEventListener('keydown',onKey,true);
+    dlgStack.push({el:el,close:close});
+    if(el.tagName==='DIALOG'&&!el.open){try{el.showModal();}catch(e){}}
+    var initial=opts.initial||el.querySelector('[data-autofocus]')||focusables(el)[0];
+    if(initial)setTimeout(function(){try{initial.focus();if(initial.select&&initial.value)initial.select();}catch(e){}},30);
+    return close;
+  };
+})();
 // Game shell: views, classic and bluff modes, navigation, events.
 let booted=false;
 function boot(){
@@ -19,7 +145,7 @@ function pickQuestions(n){return picker.pick(CFG.cats,CFG.diff,n);}
 let TAB='home';
 function tabsHtml(){
   const I={home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/>',cats:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',online:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',friends:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4 3.2-5.8 6.5-5.8s5.7 1.8 6.5 5.8"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14.5c2.6 0 4.2 1.5 4.7 4.5"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/>'};
-  const t=(k,l)=>`<button class="tab ${TAB===k?'on':''}" data-tab="${k}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg><span>${l}</span></button>`;
+  const t=(k,l)=>`<button class="tab ${TAB===k?'on':''}" data-tab="${k}" ${TAB===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg><span>${l}</span></button>`;
   return `<div class="tabs">${t('home','الرئيسية')}${t('friends','صحابي')}${t('me','حسابي')}</div>`;
 }
 
@@ -45,7 +171,7 @@ function nxEnter(a){
 function shell(inner,{back=true,nav=false,title='',scrollKey='',toggles=false}={}){
   const _a=app();_a.className='lg-app app-shell';
   const snd=store.get('sound',true);
-  const _tgl='<div class="top-actions"><button class="toggle-btn active" data-act="themecycle" type="button" aria-label="غيّر ثيم اللعبة"><i class="theme-wheel" aria-hidden="true"></i><span>ثيم</span></button><button class="toggle-btn'+(store.get('arcade',true)?' active':'')+'" data-act="arcade" type="button" aria-label="تشغيل أو إيقاف الحركة"><span>حركة</span></button><button class="toggle-btn'+(snd?' active':'')+'" data-act="sound" type="button" aria-label="تشغيل أو إيقاف الصوت"><span>صوت</span></button></div>';
+  const _tgl='<div class="top-actions"><button class="toggle-btn active" data-act="themecycle" type="button" aria-label="غيّر ثيم اللعبة"><i class="theme-wheel" aria-hidden="true"></i><span>ثيم</span></button><button class="toggle-btn'+(store.get('arcade',true)?' active':'')+'" data-act="arcade" type="button" aria-pressed="'+!!store.get('arcade',true)+'" aria-label="الحركة"><span>حركة</span></button><button class="toggle-btn'+(snd?' active':'')+'" data-act="sound" type="button" aria-pressed="'+!!snd+'" aria-label="الصوت"><span>صوت</span></button></div>';
   const head=back
     ? '<button class="toggle-btn" data-act="back" aria-label="رجوع">→</button><div class="brand-badge">'+(title||'دغدغ')+'</div>'+(toggles?_tgl:'<div class="topbar-gap"></div>')
     : '<div class="brand-badge">'+(title||'دغدغ')+'</div>'+_tgl;
@@ -58,7 +184,7 @@ function shell(inner,{back=true,nav=false,title='',scrollKey='',toggles=false}={
   sparkle();
   _a.classList.toggle('motion-off',!store.get('arcade',true));
   const _arc=_a.querySelector('[data-act=arcade]');
-  if(_arc&&!_arc.__wired){_arc.__wired=1;_arc.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const on=!store.get('arcade',true);store.set('arcade',on);if(window.ARC)ARC.set(on);_a.classList.toggle('motion-off',!on);_arc.classList.toggle('active',on);});}
+  if(_arc&&!_arc.__wired){_arc.__wired=1;_arc.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const on=!store.get('arcade',true);store.set('arcade',on);if(window.ARC)ARC.set(on);_a.classList.toggle('motion-off',!on);_arc.classList.toggle('active',on);_arc.setAttribute('aria-pressed',on?'true':'false');});}
   nxEnter(_a);
   const _st=(scrollKey&&scrollKey===LASTSCR)?LASTSCR:null;LASTSCR=scrollKey;
 }
@@ -81,13 +207,13 @@ const pfValid=()=>!!(PF&&PF.name&&PF.av);
 function profileOk(){return !!(store.get('myname','')&&store.get('myav',''));}
 const DD_THEMES=['lime','cyber','blaze','light'];
 function ddTheme(){try{return document.documentElement.getAttribute('data-theme')||'lime'}catch(e){return 'lime'}}
-function setTheme(v){if(DD_THEMES.indexOf(v)<0)v='lime';try{document.documentElement.setAttribute('data-theme',v);localStorage.setItem('dd_theme',v)}catch(e){}try{void document.documentElement.offsetWidth}catch(e){}document.querySelectorAll('.theme-sw').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});}
+function setTheme(v){if(DD_THEMES.indexOf(v)<0)v='lime';try{document.documentElement.setAttribute('data-theme',v);localStorage.setItem('dd_theme',v)}catch(e){}try{void document.documentElement.offsetWidth}catch(e){}document.querySelectorAll('.theme-sw').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false')});}
 function statsBox(){const st=store.get('stats',{gp:0,w:0,l:0,d:0,vs:{}});const vs=Object.entries(st.vs||{}).sort((x,y)=>(y[1].w+y[1].l+y[1].d)-(x[1].w+x[1].l+x[1].d)).slice(0,30);
-return `<div class="sbox"><h3>📊 سجل نتايجي</h3><div class="sg"><div><b>${st.gp}</b><small>لعبت</small></div><div class="w"><b>${st.w}</b><small>فزت</small></div><div class="l"><b>${st.l}</b><small>خسرت</small></div><div><b>${st.d||0}</b><small>تعادل</small></div></div>${vs.length?`<div class="svs">${vs.map(([n,v])=>`<div class="rk"><span class="who">${esc(n)}</span><span>فزت ${v.w} • خسرت ${v.l}${v.d?' • تعادل '+v.d:''}</span></div>`).join('')}</div>`:'<p style="color:var(--mut);font-size:13px">العب أونلاين مع صحابك وهتظهر هنا نتايجك ضد كل واحد. بتتحفظ على جهازك بس.</p>'}</div>`;}
+return `<div class="sbox"><h3>سجل نتايجي</h3><div class="sg"><div><b>${st.gp}</b><small>لعبت</small></div><div class="w"><b>${st.w}</b><small>فزت</small></div><div class="l"><b>${st.l}</b><small>خسرت</small></div><div><b>${st.d||0}</b><small>تعادل</small></div></div>${vs.length?`<div class="svs">${vs.map(([n,v])=>`<div class="rk"><span class="who">${esc(n)}</span><span>فزت ${v.w} • خسرت ${v.l}${v.d?' • تعادل '+v.d:''}</span></div>`).join('')}</div>`:'<p style="color:var(--mut);font-size:13px">العب أونلاين مع صحابك وهتظهر هنا نتايجك ضد كل واحد. بتتحفظ على جهازك بس.</p>'}</div>`;}
 function welcome(){
   TAB='';clearTimer();
   shell(`<div class="panel pf center wl art-welcome"><div class="art-hero">${artPixel}<div><small>دغدغ</small><h1>أهلاً بيك!</h1></div></div><p>سجّل دخول عشان اسمك وأفاتارك وكرسيك في اللعب يتحفظوا على حسابك.</p>
-  <button class="btn big" data-lga="google">ادخل بحساب جوجل</button><div id="lgaMsg" class="lga-msg"></div>
+  <button class="btn big" data-lga="google">ادخل بحساب جوجل</button><div id="lgaMsg" class="lga-msg" role="alert"></div>
   <button class="btn ghost" data-lga="open">ادخل بالإيميل</button>
   <button class="link" data-act="guest">كمّل من غير حساب</button></div>`);
 }
@@ -107,8 +233,8 @@ const ICL={half:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
    <button class="mode" data-act="howto"><span class="ic">${IC.q}</span><span class="tx"><b>إزاي ألعب؟</b><small>قواعد اللعب.</small></span><span class="ch">‹</span></button>
    <button class="mode" data-act="sound"><span class="ic">${store.get('sound',true)?IC.on:IC.off}</span><span class="tx"><b>الصوت</b><small>${store.get('sound',true)?'شغال - دوس للكتم':'مكتوم - دوس للتشغيل'}</small></span><span class="ch">‹</span></button></div>`;
   shell(`<div class="panel pf center">${first?`<h2>أهلاً بيك في دغدغ!</h2><p>${localStorage.getItem("lo3ba_acct")?"اكتب اسمك واختار أفاتار. بيتحفظوا على حسابك.":"اعمل بروفايلك الأول. بيتحفظ على موبايلك بس."}</p>`:`<div class="pfhero"><div class="big-av">${avh(PF.av,'avxl')}</div><div class="pfi"><small>بروفايلي</small><h2>${esc(PF.name||'لاعب')}</h2></div></div>`}
-  <h3>اسمك</h3><input id="pfname" maxlength="14" value="${esc(PF.name)}" placeholder="اكتب اسمك" autocomplete="off">
-  <h3>اختار أفاتار</h3><div class="avgrid">${AVS.map(a=>`<button class="avb ${PF.av===a?'on':''}" data-pf="av" data-v="${a}" aria-label="${(AVBY[a]||{}).name||''}">${(AVBY[a]||{}).svg||''}</button>`).join('')}</div>
+  <h3>اسمك</h3><input id="pfname" maxlength="14" value="${esc(PF.name)}" placeholder="اكتب اسمك" aria-label="اسمك" autocomplete="nickname">
+  <h3>اختار أفاتار</h3><div class="avgrid">${AVS.map(a=>`<button class="avb ${PF.av===a?'on':''}" data-pf="av" data-v="${a}" aria-pressed="${PF.av===a}" aria-label="${(AVBY[a]||{}).name||''}">${(AVBY[a]||{}).svg||''}</button>`).join('')}</div>
   <button class="btn big" id="pfsave" data-pf="save" ${pfValid()?'':'disabled'}>${first?'يلا نبدأ':'حفظ'}</button>
   ${first?'':statsBox()}${first?'':'<p style="color:var(--mut);font-size:12px">بعض الأسئلة مقتبسة ومترجمة من قاعدة <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a>. الترخيص: <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. البيانات: data/opentdb-derived.json</p>'}${first?'':'<div style="color:var(--mut);font-size:12px;margin:8px 0"><a href="https://www.themoviedb.org" target="_blank" rel="noopener"><img src="assets/tmdb.svg" alt="TMDB" style="height:12px;display:block;margin-bottom:4px"></a>صور وبيانات الأفلام من TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</div>'}<p style="color:var(--mut);font-size:13px">من غير حساب ولا جوجل. الاسم والأفاتار بس بيتحفظوا، والنقط بتخلص بمجرد ما اللعبة تخلص.</p></div>${extra}${first?'':'<div class="navgap" aria-hidden="true"></div>'}`,first?{back:false,title:'بروفايل'}:{title:'حسابي',nav:true,back:false});
 }
@@ -118,7 +244,7 @@ function pfClick(t){
   if(k==='g'){PF.g=v;return profileForm(PF.first);}
   if(k==='av'){PF.av=v;
     const box=t.closest('.avgrid,.avatar-grid')||document;
-    box.querySelectorAll('[data-pf="av"]').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);b.classList.toggle('selected',b.dataset.v===v);});
+    box.querySelectorAll('[data-pf="av"]').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);b.classList.toggle('selected',b.dataset.v===v);b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false');});
     const pv=document.querySelector('.profile-preview .preview-avatar');
     if(pv&&typeof avh==='function')pv.innerHTML=avh(v,'avt');
     const sv=document.getElementById('pfsave');if(sv)sv.disabled=!(PF.name&&PF.av);
@@ -134,7 +260,7 @@ const JR=(()=>{const m=/[?&#]r=([1-4][A-Za-z2-9]{4})(?![A-Za-z0-9])/.exec(locati
 function linkJoin(){
   try{history.replaceState(null,'',location.pathname)}catch(e){}
   if(profileOk()){enterRoomNav(()=>ONL.joinCode(JR));return;}
-  shell(`<div class="panel center"><div class="big-emoji">🎮</div><h2>اتدعيت للعب!</h2><p>اكتب اسمك بس وادخل الغرفة ${esc(JR)}.</p><input id="ljname" maxlength="14" placeholder="اسمك" autocomplete="off"><button class="btn big" data-act="lj">ادخل الغرفة</button><button class="btn ghost" data-act="back2home">لأ، رجوع</button></div>`,{back:false,title:'دعوة'});
+  shell(`<div class="panel center"><div class="dd-big-icon"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12a4 4 0 0 1 4 4v3a3 3 0 0 1-5.2 2L15 15H9l-1.8 2A3 3 0 0 1 2 15v-3a4 4 0 0 1 4-4z"/><path d="M8 11v4M6 13h4"/></svg></div><h2>اتدعيت للعب!</h2><p>اكتب اسمك بس وادخل الغرفة ${esc(JR)}.</p><input id="ljname" maxlength="14" placeholder="اسمك" aria-label="اسمك" autocomplete="nickname"><button class="btn big" data-act="lj">ادخل الغرفة</button><button class="btn ghost" data-act="back2home">لأ، رجوع</button></div>`,{back:false,title:'دعوة'});
 }
 function games(){
   clearTimer();G=null;if(typeof ONL!=='undefined'&&ONL)ONL.leave();TAB='games';
@@ -148,9 +274,9 @@ function home(){
   TAB='home';
   const nc=Object.keys(CATS).length;
   shell(`<div class="art-hero art-home">${artPixel}<div><small>أهلاً ${esc(store.get('myname',''))}</small><h1>العب مع صحابك</h1><p>${SLOGAN}</p></div></div>
-  <div class="hometabs"><button class="ht on" data-act="games" data-v="room">${IC.plus}اعمل غرفة</button><button class="ht" data-act="htab" data-v="code">${IC.hash}ادخل الكود</button></div>
+  <div class="hometabs"><button class="ht on" data-act="games" data-v="room">${IC.plus}اعمل غرفة</button><button class="ht" data-act="htab" data-v="code" aria-pressed="false">${IC.hash}ادخل الكود</button></div>
   <div class="htp on" id="htp-room"><p class="hthint">الغرفة بتتفتح على طول، وابعت الكود لأصحابك عشان يدخلوا معاك.</p></div>
-  <div class="htp" id="htp-code"><div class="coderow"><span class="cic">${IC.hash}</span><input id="ocode" maxlength="5" placeholder="اكتب كود الغرفة" autocomplete="off" spellcheck="false"></div><button class="cta" data-act="joincode">ادخل الغرفة</button></div>
+  <div class="htp" id="htp-code"><div class="coderow"><span class="cic">${IC.hash}</span><input id="ocode" maxlength="5" placeholder="اكتب كود الغرفة" aria-label="كود الغرفة" autocomplete="off" autocapitalize="characters" spellcheck="false"></div><button class="cta" data-act="joincode">ادخل الغرفة</button></div>
   <div id="frstrip"></div>
   <p class="slg hstat" style="text-align:center;color:var(--mut);font-size:13px">${Q.length} سؤال • ${nc} فئة • سباق إجابات ورتّب القايمة مع صحابك أونلاين</p>
   <div class="foot"><button class="link" data-act="howto">إزاي ألعب؟</button>${INST_OFF?'':' · <button class="link" data-act="install">ثبّتها كتطبيق</button>'}</div>`,{back:false,nav:true});
@@ -163,16 +289,26 @@ function frStrip(){
   el.innerHTML=`<div class="frsec"><div class="frhead"><b>تحدي أصدقاءك</b><button class="link" data-act="friends">صحابي ‹</button></div><div class="frrow">${list.slice(0,8).map(f=>`<button class="frc" data-act="chalfr" data-v="${esc(f.oid||'')}">${avh(f.av,'fav')}<b>${esc(f.name||'')}</b><small>تحدي</small></button>`).join('')}</div></div>`;
 }
 function htab(k){
-  document.querySelectorAll('.hometabs .ht').forEach(b=>b.classList.toggle('on',b.dataset.v===k));
+  document.querySelectorAll('.hometabs .ht').forEach(b=>{b.classList.toggle('on',b.dataset.v===k);if(b.dataset.act==='htab')b.setAttribute('aria-pressed',b.dataset.v===k?'true':'false');});
   const r=document.getElementById('htp-room'),c=document.getElementById('htp-code');
   if(r)r.classList.toggle('on',k==='room');if(c)c.classList.toggle('on',k==='code');
   fitScr();
 }
-function howto(){shell(`<div class="panel"><h2>إزاي ألعب؟</h2>
-<p><b>🌐 فردي:</b> واحد يعمل غرفة ويبعت الكود لصحابه، وكل واحد يدخل بموبايله. صاحب الغرفة يختار نوع اللعب (سباق إجابات أو رتّب القايمة) والفئات (من فئة لـ 6) وعدد الأسئلة من 10 لـ 30. صاحب الغرفة لازم يسيب شاشته مفتوحة.</p>
-<p><b>🏆 تحدي الفرق:</b> فريقين على نفس الجهاز، لوحة فئات 6×6 وكل خلية بنقط من 100 لـ 600.</p>
-<p><b>🎯 سباق إجابات:</b> كل سؤال ليه 4 اختيارات و20 ثانية. الأسئلة سهلة ومتوسطة وصعبة بالعشوائي: سهل 5 نقط، متوسط 10، صعب 20.</p>
-<p>النقط بتفضل طول اللعبة بس. أول ما تقفل اللعبة بتتمسح، ومفيش حاجة بتتحفظ غير اسمك وأفاتارك.</p><button class="btn" data-act="home">تمام</button></div>`)}
+function howto(){
+  const G=(title,players,body,open)=>`<details class="dd-howto-game"${open?' open':''}><summary>${title}<span class="dd-howto-players">${players}</span></summary><div class="dd-howto-body">${body}</div></details>`;
+  shell(`<div class="panel"><h2>إزاي ألعب؟</h2>
+<p>واحد يعمل غرفة ويبعت الكود أو اللينك أو الـ QR لصحابه، وكل واحد يدخل من موبايله. صاحب الغرفة بيختار اللعبة وإعداداتها وبيبدأ، ولازم يسيب شاشته مفتوحة طول اللعبة لأن موبايله هو اللي بيدير الغرفة. النقط بتفضل طول اللعبة بس، واللي بيتحفظ على جهازك هو اسمك وأفاتارك وسجل نتايجك.</p>
+<div class="dd-howto">
+${G('سباق إجابات','2-16',`<p>سؤال و4 اختيارات و20 ثانية. صاحب الغرفة بيختار من فئة لـ 6 فئات وعدد الأسئلة من 10 لـ 30.</p><p>النقط على حسب صعوبة السؤال: سهل 5، متوسط 10، صعب 20، وفوقها نقط سرعة على قد ما تجاوب بدري. عندك 3 وسائل مساعدة، كل واحدة مرة واحدة في اللعبة: 50/50 تحذف اختيارين غلط، تخطي، ونقط مضاعفة للسؤال اللي تفعّلها فيه. ولو مش عارف دوس «مش عارف» بدل ما تستنى الوقت يخلص.</p>`,true)}
+${G('قرّب','2-8',`<p>سؤال إجابته رقم، وكل واحد يخمّن الرقم في 45 ثانية. صاحب الغرفة بيختار عدد الأسئلة من 3 لـ 8.</p><p>الأقرب للرقم الصح بياخد نقط أكتر، لحد 10 نقط في السؤال، واللي ما يخمّنش ما بياخدش حاجة. بعد كل سؤال بتظهر الإجابة وتخمينات الكل، وصاحب الغرفة بيعدّي للسؤال اللي بعده.</p>`)}
+${G('رتّب القايمة','2-8',`<p>قايمة عناصر مترتبة، وكل لاعب بالدور يكتب عنصر منها قبل ما وقته يخلص. صاحب الغرفة بيختار الفئات ووقت الدور من 15 لـ 90 ثانية.</p><p>نقطك على حسب ترتيب العنصر اللي لقيته: العنصر رقم 1 بنقطة، ورقم 10 بعشر نقط، فالعناصر اللي في آخر القايمة أغلى. الغلط أو تكرار عنصر اتقال أو التخطي بيعدّي الدور للي بعدك. لو الكل علق، بيظهر زرار تلميح، وأي حد يقدر يقترح تغيير السؤال والتصويت بالأغلبية بيبدّل القايمة وبيصفّر النقط. اللعبة بتخلص لما القايمة تتكمل.</p>`)}
+${G('كذّاب الزهر','2-8',`<p>كل لاعب معاه زهر سري على موبايله، 3 أو 5 زهر حسب إعداد الغرفة، ووقت الدور من 20 لـ 45 ثانية.</p><p>بالدور كل واحد يزايد: يقول عدد ووش، زي «أربع ستات»، على الترابيزة كلها، ولازم زايدته تبقى أعلى من اللي قبلها، أو يقول «كذّاب!» ويشكك في آخر زايدة. ساعتها الزهر كله بيتكشف: لو الزايدة صح المشكك بيخسر زهرة، ولو غلط صاحب الزايدة بيخسر زهرة. اللي زهره يخلص بيخرج، وآخر واحد واقف هو اللي بيكسب. لو «الواحد جوكر» شغال، الواحات بتحسب مع أي وش ومينفعش تزايد عليها.</p>`)}
+${G('حروف الدول','3-8',`<p>بالدور كل لاعب يضيف حرف واحد على اسم دولة بيتبني حرف حرف، وكل دور 35 ثانية. كل واحد معاه 4 قلوب.</p><p>لو شايف إن الحروف اللي اتكتبت مش بداية أي دولة، قول في دورك «مش دولة»: لو معاك حق اللي كتب آخر حرف بيخسر قلب، ولو الحروف ليها دول فعلا إنت اللي بتخسر قلب. ولما اسم الدولة يكتمل، اللي بعده لازم يكتب عاصمتها في 30 ثانية، والغلط أو التأخير بيخسره قلب. اللي قلوبه تخلص بيخرج، وآخر واحد بيفضل هو اللي بيكسب.</p>`)}
+${G('كولدر','2-8',`<p>في دولة سرية، وبالدور كل لاعب يخمّن اسم دولة في 60 ثانية، والرد بيقولك التخمين ده قريب ولا بعيد من الدولة السرية: قريب جدا، قريب، بعيد، أو بعيد خالص، ومع البعيد بيظهر البعد بالكيلومتر تقريبا.</p><p>اللي يخمّن صح بدري بياخد نقط أكتر، لحد 10 نقط، وكل تخمين غلط قبله بينقّص النقط. في 4 تلميحات: الموقع، القارة، كأس العالم، وجغرافيا، ودي بتتفتح بعد وقت بيحدده صاحب الغرفة من 5 لـ 15 دقيقة من بداية اللعبة، وأي حد يقدر يطلب تلميح والغرفة كلها بتصوّت، والأغلبية بتقرر، والتلميح بيبان للكل. صاحب الغرفة بيعدّي للجولة اللي بعدها أو بينهي اللعبة.</p>`)}
+${G('أتوبيس كومبليت','2-16',`<p>5 جولات، وكل جولة حرف واحد و8 خانات: اسم ولد، اسم بنت، جماد، نبات، أكلة، حيوان، دولة، وظيفة. معاك 90 ثانية بالكتير في الجولة، وإجاباتك بتتبعت لصاحب الغرفة أول بأول ومحدش بيشوفها.</p><p>اللي يخلّص يدوس «أتوبيس كومبليت!» فالكل يقف، وصاحب الغرفة يعلّم كل إجابة: 10 لو صح ومميزة، 5 لو صح بس مكررة أو أضعف، وصفر لو غلط أو مش بادئة بالحرف، واللي مش متعلّم ما بيتحسبش. اكتب إجابة واحدة على الأقل قبل ما تصيح، لأن الصيحة بخانات فاضية كلها مش هتقف الجولة.</p>`)}
+${G('مين أنا','2-8',`<p>كل جولة واحد فيكم هو اللي بيخمّن، والباقي شايفين الاسم على موبايلاتهم وكل واحد فيهم بيكتب تلميح من كلمة واحدة، وكل جولة 60 ثانية.</p><p>اللي بيخمّن بيقرأ التلميحات ويكتب الاسم، ولو صح بياخد 10 نقط، ولو غلط أو الوقت خلص الاسم بيظهر من غير نقط. كل جولة حد تاني بيبقى هو اللي بيخمّن، وصاحب الغرفة بيعدّي للدور اللي بعده.</p>`)}
+</div>
+<button class="btn" data-act="home">تمام</button></div>`)}
 function installView(){
   const ua=navigator.userAgent||'';const ios=/iPhone|iPad|iPod/.test(ua);
   shell(`<div class="panel"><h2>ثبّت اللعبة على موبايلك</h2>
@@ -181,7 +317,7 @@ function installView(){
   <p><b>على أندرويد:</b><br>1. افتح اللينك في <b>كروم</b><br>2. دوس على قائمة ⋮ فوق<br>3. اختار <b>"إضافة إلى الشاشة الرئيسية"</b>.</p>`
   :`<p><b>على أندرويد (كروم):</b><br>1. افتح اللينك في <b>كروم</b><br>2. دوس على قائمة ⋮ فوق<br>3. اختار <b>"إضافة إلى الشاشة الرئيسية"</b> أو "تثبيت التطبيق"، وهتلاقي الأيقونة على الشاشة.</p>
   <p><b>على الآيفون (سفاري):</b><br>1. افتح اللينك في <b>سفاري</b><br>2. زرار المشاركة (مربع فيه سهم)<br>3. <b>"إضافة إلى الشاشة الرئيسية"</b> ثم "إضافة".</p>`}
-  <p>⚠️ اللعبة محتاجة نت عشان تفتح، ومفيش نسخة على متاجر التطبيقات لسه.</p>
+  <p><span class="dd-chip-tag">تنبيه</span> اللعبة محتاجة نت عشان تفتح، ومفيش نسخة على متاجر التطبيقات لسه.</p>
   <button class="btn big" data-act="home">تمام</button></div>`);
 }
 function setup(){return openOnline();}
@@ -192,10 +328,10 @@ let catBr=null,catQ='',catF='all',catG='';
 function catsBrowser(o){catBr=o;catQ='';catF='all';catG='';catsView();}
 function catGroupsList(){const used=new Set();const g=CAT_GROUPS.map(x=>({...x,keys:x.keys.filter(k=>CATS[k]&&!used.has(k)&&used.add(k))}));const rest=Object.keys(CATS).filter(k=>!used.has(k));if(rest.length)g.push({id:'ot',name:'أخرى',keys:rest});return g.filter(x=>x.keys.length);}
 function catsSync(){if(!catBr)return;const sel=catBr.get();const all=Object.keys(CATS);const allOn=sel.length>=all.length;
-document.querySelectorAll('.catc').forEach(c=>{const on=sel.includes(c.dataset.catt);c.classList.toggle('on',on);c.style.animation='none';if(catF==='sel'&&!on)c.remove();});
+document.querySelectorAll('.catc').forEach(c=>{const on=sel.includes(c.dataset.catt);c.classList.toggle('on',on);c.setAttribute('aria-pressed',on?'true':'false');c.style.animation='none';if(catF==='sel'&&!on)c.remove();});
 document.querySelectorAll('.catsec').forEach(s=>{if(!s.querySelector('.catc')){s.remove();return;}const g=catGroupsList().find(x=>x.name===s.querySelector('h3').textContent);const n=s.querySelector('.cathd span');if(g&&n)n.textContent=g.keys.filter(k=>sel.includes(k)).length+'/'+g.keys.length;});
 const cs=document.querySelector('[data-catf="sel"]');if(cs)cs.textContent='المختارة ('+sel.length+')';
-const an=document.querySelector('[data-act="catsall2"]');if(an)an.textContent=sel.length?'إلغاء الكل':'🎲 اختار 6 عشوائي';
+const an=document.querySelector('[data-act="catsall2"]');if(an)an.textContent=sel.length?'إلغاء الكل':'اختار 6 عشوائي';
 const sc=document.getElementById('catcount');if(sc)sc.textContent=arNum(sel.length)+' من '+arNum(MAXCATS)+' مختارة';
 const d=document.querySelector('[data-act="catsdone"]');if(d){d.disabled=sel.length<MINCATS;d.textContent=sel.length<MINCATS?'اختار فئة واحدة على الأقل':`اعتمد ${arNum(sel.length)} فئة`;}}
 function catsView(){
@@ -203,7 +339,7 @@ function catsView(){
   const sel=catBr.get();const allOn=sel.length>=Object.keys(CATS).length;
   const counts={};Q.forEach(q=>{counts[q[0]]=(counts[q[0]]||0)+1});
   const normq=norm(catQ);const groups=catGroupsList();
-  const card=k=>`<button class="catc ${sel.includes(k)?'on':''}" data-catt="${k}"><span class="ck">✓</span><span class="em">${(window.CATI||{})[k]||''}</span><b>${CATS[k]}</b><small>${counts[k]||0} سؤال</small></button>`;
+  const card=k=>`<button class="catc ${sel.includes(k)?'on':''}" data-catt="${k}" aria-pressed="${sel.includes(k)}"><span class="ck" aria-hidden="true">✓</span><span class="em" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/><path d="M14 7h6.5M7 14v6.5"/></svg></span><b>${CATS[k]}</b><small>${counts[k]||0} سؤال</small></button>`;
   const secs=groups.filter(g=>!catG||g.id===catG).map(g=>{
     let ks=g.keys;
     if(catF==='sel')ks=ks.filter(k=>sel.includes(k));
@@ -212,8 +348,8 @@ function catsView(){
     const n=g.keys.filter(k=>sel.includes(k)).length;
     return `<section class="catsec"><div class="cathd"><h3>${g.name}</h3><span>${n}/${g.keys.length}</span></div><div class="catgrid">${ks.map(card).join('')}</div></section>`;}).join('');
   const opts=`<option value="">كل المجموعات</option>`+groups.map(g=>`<option value="${g.id}"${catG===g.id?' selected':''}>${g.name}</option>`).join('');
-  shell(`<div class="search"><input id="catq" placeholder="ابحث عن فئة..." value="${esc(catQ)}" autocomplete="off"></div>
-  <div class="chips"><button class="chip ${catF==='all'?'on':''}" data-catf="all">تصفح (${Object.keys(CATS).length})</button><button class="chip ${catF==='sel'?'on':''}" data-catf="sel">المختارة (${sel.length})</button><select id="catg" class="catsel" aria-label="المجموعة">${opts}</select><button class="chip alln" data-act="catsall2">${sel.length?'إلغاء الكل':'🎲 اختار 6 عشوائي'}</button></div>
+  shell(`<div class="search"><input id="catq" placeholder="ابحث عن فئة..." aria-label="ابحث عن فئة" value="${esc(catQ)}" autocomplete="off"></div>
+  <div class="chips"><button class="chip ${catF==='all'?'on':''}" data-catf="all" aria-pressed="${catF==='all'}">تصفح (${Object.keys(CATS).length})</button><button class="chip ${catF==='sel'?'on':''}" data-catf="sel" aria-pressed="${catF==='sel'}">المختارة (${sel.length})</button><select id="catg" class="catsel" aria-label="المجموعة">${opts}</select><button class="chip alln" data-act="catsall2">${sel.length?'إلغاء الكل':'اختار 6 عشوائي'}</button></div>
   <div class="catlist">${secs||'<p class="center" style="color:var(--mut);margin-top:24px">مفيش فئات مطابقة</p>'}</div>
   <div class="footbar catbar"${catBr.tab?' style="bottom:66px"':''}><div class="catinfo"><b id="catcount">${arNum(sel.length)} من ${arNum(MAXCATS)} مختارة</b><button class="catrev" data-catf="sel">راجع اختياراتك</button></div><button class="btn big" data-act="catsdone" ${sel.length<MINCATS?'disabled':''}>${sel.length<MINCATS?'اختار فئة واحدة على الأقل':`اعتمد ${sel.length} فئة`}</button></div>`,{title:'الفئات',nav:!!catBr.tab});
 }
@@ -227,7 +363,7 @@ function next(){
   G.turn=G.i%G.players.length;
   const p=G.players[G.turn];
   if(G.players.length>1){
-    shell(`<div class="panel center"><div class="big-emoji">📱</div><h2>دور ${esc(p.name)}</h2><p>ادّي الموبايل لـ ${esc(p.name)} واضغط جاهز.</p><button class="btn big" data-act="ready">جاهز</button></div>${scoreboard()}`);
+    shell(`<div class="panel center"><div class="dd-big-icon"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></div><h2>دور ${esc(p.name)}</h2><p>ادّي الموبايل لـ ${esc(p.name)} واضغط جاهز.</p><button class="btn big" data-act="ready">جاهز</button></div>${scoreboard()}`);
   } else ready();
 }
 function ready(){classicView();}
@@ -244,13 +380,13 @@ function renderClassic(res){
   const it=G.items[G.i],p=G.players[G.turn];
   const L=p.lifes;
   const opts=it.opts.map((o,k)=>{let cls='opt';if(it.removed.includes(k))cls+=' gone';if(res){if(o===it.right)cls+=' right';else if(k===res.pick)cls+=' wrong';}return `<button class="${cls}" data-pick="${k}" ${res||it.removed.includes(k)?'disabled':''}>${esc(o)}</button>`}).join('');
-  shell(`<section class="art-round">${scoreboard()}<div class="qmeta"><span>${window.catHtml(it.cat)}</span>${dpill(it.diff)}<span>${G.i+1}/${G.n}</span></div><div class="barw"><div class="bar"><i id="bar"></i></div><span class="spdl" id="spdl">سرعة +${PTS[it.diff]||10}</span></div>
+  shell(`<section class="art-round">${scoreboard()}<div class="qmeta"><span>${window.catHtml(it.cat)}</span>${dpill(it.diff)}<span>${G.i+1}/${G.n}</span></div><div class="barw"><div class="bar dd-timer" aria-hidden="true"><i id="bar"></i></div><span class="spdl" id="spdl">سرعة +${PTS[it.diff]||10}</span></div>
   ${qbox(it.text)}<div class="opts">${opts}</div>
-  ${res?`<div class="res ${res.ok?'good':'bad'}">${res.msg}</div>${res.ok?`<div class="sbrk"><span>أساسي <b>${an(res.base)}</b></span><span>سرعة <b>${an(res.spd)}</b></span><span class="tot">النقط <b>${an(res.base+res.spd)}</b></span></div>`:''}<button class="btn big" data-act="nextq">${G.i+1>=G.n?'النتيجة':'السؤال الجاي'}</button>`:`<div class="llbox"><div class="llt">🛟 وسائل مساعدة</div><div class="llr"><button class="ll" data-life="half" ${L.half?'':'disabled'}><b class="llc">${L.half?1:0}</b>${ICL.half}<span>50/50</span></button><button class="ll" data-life="skip" ${L.skip?'':'disabled'}><b class="llc">${L.skip?1:0}</b>${ICL.skip}<span>تخطي</span></button><button class="ll" data-life="time" ${L.time?'':'disabled'}><b class="llc">${L.time?1:0}</b>${ICL.time}<span>+10ث</span></button></div></div><button class="btn ghost big idk" data-act="idk">مش عارف</button>`}</section>`);
+  ${res?`<div class="dd-result res ${res.ok?'good':'bad'}" role="status">${res.msg}</div>${res.ok?`<div class="sbrk"><span>أساسي <b>${an(res.base)}</b></span><span>سرعة <b>${an(res.spd)}</b></span><span class="tot">النقط <b>${an(res.base+res.spd)}</b></span></div>`:''}<button class="btn big" data-act="nextq">${G.i+1>=G.n?'النتيجة':'السؤال الجاي'}</button>`:`<div class="llbox"><div class="llt">وسائل مساعدة</div><div class="llr"><button class="ll" data-life="half" ${L.half?'':'disabled'}><b class="llc">${L.half?1:0}</b>${ICL.half}<span>50/50</span></button><button class="ll" data-life="skip" ${L.skip?'':'disabled'}><b class="llc">${L.skip?1:0}</b>${ICL.skip}<span>تخطي</span></button><button class="ll" data-life="time" ${L.time?'':'disabled'}><b class="llc">${L.time?1:0}</b>${ICL.time}<span>+10ث</span></button></div></div><button class="btn ghost big idk" data-act="idk">مش عارف</button>`}</section>`);
   updateBar();
 }
 function remaining(){const it=G.items[G.i];return Math.max(0,it.limit-(Date.now()-it.t0)/1000);}
-function updateBar(){const b=$('#bar');if(!b)return;const it=G.items[G.i];const r=remaining();b.style.width=(r/it.limit*100)+'%';b.className=r<6?'low':'';b.setAttribute('data-s',Math.ceil(r));const sp=$('#spdl');if(sp)sp.textContent='سرعة +'+Math.round((PTS[it.diff]||10)*Math.max(0,r)/it.limit);}
+function updateBar(){const b=$('#bar');if(!b)return;const it=G.items[G.i];const r=remaining();b.style.transform='scaleX('+Math.max(0,Math.min(1,r/it.limit))+')';b.className=r<6?'low':'';b.setAttribute('data-s',Math.ceil(r));const sp=$('#spdl');if(sp)sp.textContent='سرعة +'+Math.round((PTS[it.diff]||10)*Math.max(0,r)/it.limit);}
 function tickClassic(){const it=G.items[G.i];if(!it||it.locked){clearTimer();return;}updateBar();const r=remaining();if(r<=5&&Math.abs(r-Math.round(r))<0.06&&r>0.2)sfx.tick();if(r<=0){answerClassic(-1,'time');}}
 function answerClassic(k,why){
   const it=G.items[G.i];if(it.locked)return;it.locked=true;clearTimer();
@@ -278,25 +414,26 @@ function bluffRound(){
 }
 function bluffPass(){
   const it=G.items[G.i],p=G.players[it.who];
-  shell(`<div class="panel center"><div class="big-emoji">🤫</div><h2>${esc(p.name)}</h2><p>جولة ${G.i+1}/${G.n}. ادّي الموبايل لـ ${esc(p.name)} من غير ما حد يبص.</p><button class="btn big" data-act="bwrite">جاهز</button></div>${scoreboard()}`);
+  shell(`<div class="panel center"><div class="dd-big-icon"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h2>${esc(p.name)}</h2><p>جولة ${G.i+1}/${G.n}. ادّي الموبايل لـ ${esc(p.name)} من غير ما حد يبص.</p><button class="btn big" data-act="bwrite">جاهز</button></div>${scoreboard()}`);
 }
 function bluffWrite(msg){
   const it=G.items[G.i],p=G.players[it.who];
   shell(`${scoreboard()}<div class="qmeta"><span>${window.catHtml(it.cat)}</span><span>جولة ${G.i+1}/${G.n}</span></div>${qbox(it.text)}<p class="center">اكتب إجابة مزيفة تخلّي غيرك يصدّقها، يا ${esc(p.name)}</p>
-  <div class="ans"><input id="fake" maxlength="40" placeholder="إجابتك المزيفة" autocomplete="off" aria-label="إجابة مزيفة"><button class="btn" data-act="bsend">تمام</button></div><div id="msg" class="warn">${msg||''}</div>`);
+  <div class="ans"><input id="fake" maxlength="40" placeholder="إجابتك المزيفة" autocomplete="off" aria-label="إجابة مزيفة"><button class="btn" data-act="bsend">تمام</button></div><div id="msg" class="warn" role="alert">${msg||''}</div>`);
   $('#fake').focus();
 }
 function bluffSend(){
-  const it=G.items[G.i],v=$('#fake').value.trim();if(!v)return;
-  if(norm(v)===norm(it.right))return bluffWrite('😅 دي الإجابة الصح فعلًا! اكتب حاجة تانية.');
-  if(it.fakes.some(f=>norm(f.text)===norm(v)))return bluffWrite('حد كتب نفس الإجابة دي. غيّرها شوية.');
+  const it=G.items[G.i],el=$('#fake'),v=el.value.trim();
+  if(!v){if(window.ddFieldError)return ddFieldError(el,'اكتب إجابة مزيفة الأول.');return;}
+  if(norm(v)===norm(it.right)){if(window.ddFieldError)return ddFieldError(el,'دي الإجابة الصح فعلًا! اكتب حاجة تانية.');return;}
+  if(it.fakes.some(f=>norm(f.text)===norm(v))){if(window.ddFieldError)return ddFieldError(el,'حد كتب نفس الإجابة دي. غيّرها شوية.');return;}
   it.fakes.push({text:v,by:it.who});it.who++;
   if(it.who>=G.players.length){it.who=0;it.options=shuffle([{text:it.right,by:-1},...it.fakes,...shuffle(it.wrong).slice(0,2).map(t=>({text:t,by:-2}))]);return bluffVotePass();}
   bluffPass();
 }
 function bluffVotePass(){
   const it=G.items[G.i],p=G.players[it.who];
-  shell(`<div class="panel center"><div class="big-emoji">🗳️</div><h2>التصويت: ${esc(p.name)}</h2><p>اختار الإجابة اللي شايفها صح.</p><button class="btn big" data-act="bvote">جاهز</button></div>${scoreboard()}`);
+  shell(`<div class="panel center"><div class="dd-big-icon"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></div><h2>التصويت: ${esc(p.name)}</h2><p>اختار الإجابة اللي شايفها صح.</p><button class="btn big" data-act="bvote">جاهز</button></div>${scoreboard()}`);
 }
 function bluffVote(){
   const it=G.items[G.i],p=G.players[it.who];
@@ -311,7 +448,7 @@ function bluffReveal(){
   const it=G.items[G.i];const gains=G.players.map(()=>0);
   it.votes.forEach(v=>{const o=it.options[v.opt];if(o.by===-1){gains[v.voter]+=2;G.players[v.voter].right++;}else if(o.by>=0){gains[o.by]+=1;}});
   G.players.forEach((p,i)=>p.score+=gains[i]);
-  const rows=it.options.map((o,k)=>{const voters=it.votes.filter(v=>v.opt===k).map(v=>esc(G.players[v.voter].name));const author=o.by===-1?'✅ الإجابة الصح':o.by===-2?'🏠 إجابة البيت':'✍️ '+esc(G.players[o.by].name);return `<div class="opt ${o.by===-1?'right':''}" style="cursor:default"><b>${esc(o.text)}</b><small>${author}${voters.length?' | اختارها: '+voters.join('، '):''}</small></div>`}).join('');
+  const rows=it.options.map((o,k)=>{const voters=it.votes.filter(v=>v.opt===k).map(v=>esc(G.players[v.voter].name));const author=o.by===-1?'الإجابة الصح':o.by===-2?'إجابة البيت':'كتبها '+esc(G.players[o.by].name);return `<div class="opt ${o.by===-1?'right':''}" style="cursor:default"><b>${esc(o.text)}</b><small>${author}${voters.length?' | اختارها: '+voters.join('، '):''}</small></div>`}).join('');
   shell(`${scoreboard()}${qbox(it.text)}<div class="opts">${rows}</div><div class="res good">${G.players.map((p,i)=>`${esc(p.name)} +${gains[i]}`).join(' • ')}</div><button class="btn big" data-act="bnext">${G.i+1>=G.n?'النتيجة':'الجولة الجاية'}</button>`);
   sfx.ok();
 }
@@ -364,7 +501,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.squad!==undefined)return squadSay(t);
   if(t.dataset.tab){const k=t.dataset.tab;if(k==='home')return home();if(k==='cats')return catsBrowser({get:()=>CFG.cats,set:c=>{CFG.cats=c;store.set('cats',c);},onDone:()=>home(),tab:'cats'});if(k==='online')return openOnline();if(k==='friends')return FR.open();if(k==='me')return profileView();if(k==='games')return games();return;}
   if(t.dataset.catf!==undefined){catF=t.dataset.catf;return catsView();}
-  if(t.dataset.catt){const c=t.dataset.catt,sel=catBr.get();const i=sel.indexOf(c);if(i>=0){sel.splice(i,1);}else{if(sel.length>=MAXCATS){const sc=document.getElementById('catcount');if(sc){sc.textContent='الحد الأقصى '+MAXCATS+' فئات';setTimeout(()=>catsSync(),1400);}return;}sel.push(c);}catBr.set(sel);return catsSync();}
+  if(t.dataset.catt){const c=t.dataset.catt,sel=catBr.get();const i=sel.indexOf(c);if(i>=0){sel.splice(i,1);}else{if(sel.length>=MAXCATS){const sc=document.getElementById('catcount');if(sc){sc.textContent='الحد الأقصى '+MAXCATS+' فئات';setTimeout(()=>catsSync(),1400);}if(window.ddToast)ddToast('الحد الأقصى '+MAXCATS+' فئات، شيل فئة الأول لو عايز تبدّل.','info');return;}sel.push(c);}catBr.set(sel);return catsSync();}
   if(t.dataset.mode)return setup(t.dataset.mode);
   if(t.dataset.cat){const c=t.dataset.cat;const i=CFG.cats.indexOf(c);if(i>=0){if(CFG.cats.length>1)CFG.cats.splice(i,1);}else CFG.cats.push(c);return setup(CFG.mode);}
   if(t.dataset.diff!==undefined){CFG.diff=+t.dataset.diff;return setup(CFG.mode);}
@@ -379,7 +516,13 @@ document.addEventListener('click',e=>{
     case 'games':return games();
     case 'pickmode':return enterRoomNav(()=>ONL.createGame(t.dataset.v));
     case 'newroom':return enterRoomNav(()=>ONL.create());
-    case 'joincode':{const cv=document.getElementById('ocode');if(!cv||String(cv.value||'').trim().length!==5)return;return enterRoomNav(()=>ONL.join());}
+    case 'joincode':{const cv=document.getElementById('ocode');
+      if(!cv||String(cv.value||'').trim().length!==5){
+        const boxes=document.querySelectorAll('[data-code]');
+        const target=boxes.length?([].find.call(boxes,b=>!b.value)||boxes[0]):cv;
+        if(target&&window.ddFieldError)return ddFieldError(target,'الكود 5 خانات، كمّله الأول.');
+        if(window.ddToast)ddToast('الكود 5 خانات، كمّله الأول.');return;}
+      return enterRoomNav(()=>ONL.join());}
     case 'gotsolo':return enterRoomNav(()=>ONL.create());
     case 'chalfr':{const oid=t.dataset.v;enterRoomNav(()=>ONL.create().then(()=>{try{window.FR&&FR.invite&&FR.invite(oid)}catch(e){}}).catch(()=>{}));return;}
     case 'friends':return FR.open();
@@ -394,12 +537,12 @@ document.addEventListener('click',e=>{
     case 'catsdone':{const o=catBr;catBr=null;if(o&&o.onDone)return o.onDone();return home();}
     case 'rminus':case 'rplus':{const st=RSTEP[CFG.mode];let i=st.indexOf(CFG.rounds);i+=t.dataset.act==='rplus'?1:-1;i=Math.max(0,Math.min(st.length-1,i));CFG.rounds=st[i];return setup(CFG.mode);}
     case 'back':return doBack();case 'home':return home();case 'howto':return howto();
-    case 'lj':{const el=document.getElementById('ljname');const nm=el?el.value.trim().slice(0,14):'';if(!nm){if(el)el.focus();return;}store.set('myname',nm);if(!store.get('myav',''))store.set('myav',AVS[Math.floor(Math.random()*AVS.length)]);return enterRoomNav(()=>ONL.joinCode(JR));}
+    case 'lj':{const el=document.getElementById('ljname');const nm=el?el.value.trim().slice(0,14):'';if(!nm){if(el&&window.ddFieldError)return ddFieldError(el,'اكتب اسمك الأول عشان تدخل الغرفة.');return;}store.set('myname',nm);if(!store.get('myav',''))store.set('myav',AVS[Math.floor(Math.random()*AVS.length)]);return enterRoomNav(()=>ONL.joinCode(JR));}
     case 'back2home':return home();
     case 'arcade':{const on=!store.get('arcade',true);store.set('arcade',on);if(window.ARC)ARC.set(on);return profileView();}
     case 'theme':return setTheme(t.dataset.v);
     case 'themecycle':{const _i=DD_THEMES.indexOf(ddTheme());return setTheme(DD_THEMES[(_i+1)%DD_THEMES.length]);}
-    case 'sound':store.set('sound',!store.get('sound',true));if(TAB==='me')return profileView();t.classList.toggle('active',store.get('sound',true));return;
+    case 'sound':store.set('sound',!store.get('sound',true));if(TAB==='me')return profileView();t.classList.toggle('active',store.get('sound',true));t.setAttribute('aria-pressed',store.get('sound',true)?'true':'false');return;
     case 'padd':CFG.players.push('لاعب '+(CFG.players.length+1));return setup(CFG.mode);
     case 'pdel':CFG.players.pop();return setup(CFG.mode);
     case 'start':return startGame();
@@ -622,7 +765,7 @@ function v3nav(active){
   var _inRoom=false;try{_inRoom=!!(typeof ONL!=='undefined'&&ONL&&ONL.meta&&ONL.meta().code)}catch(e){}
   if(active!=='games'&&!_inRoom)items=items.filter(function(it){return it[0]!=='games'});
   return '<div class="bottom-nav-wrap" data-n="'+items.length+'"><nav class="bottom-nav" aria-label="التنقل الرئيسي">'+items.map(([k,label,p])=>
-    '<button class="nav-item'+(k===active?' active':'')+'" data-tab="'+k+'" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">'+p+'</svg><span>'+label+'</span></button>').join('')+'</nav></div>';
+    '<button class="nav-item'+(k===active?' active':'')+'" data-tab="'+k+'" type="button"'+(k===active?' aria-current="page"':'')+'><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">'+p+'</svg><span>'+label+'</span></button>').join('')+'</nav></div>';
 }
 function refShell(inner,{screen='home'}={}){
   const _a=app();_a.className='lg-app app-shell';
@@ -631,8 +774,8 @@ function refShell(inner,{screen='home'}={}){
    +'<div class="ticker-wrap" aria-hidden="true">'+v3track('ticker-track',V3_TOP)+'</div>'
    +'<header class="top-bar"><div class="brand-badge">دغدغ</div><div class="top-actions">'
    +'<button class="toggle-btn active" data-act="themecycle" type="button" aria-label="غيّر ثيم اللعبة"><i class="theme-wheel" aria-hidden="true"></i><span>ثيم</span></button>'
-   +'<button class="toggle-btn active" data-act="arcade" type="button" aria-label="تشغيل أو إيقاف الحركة"><span>حركة</span></button>'
-   +'<button class="toggle-btn'+(snd?' active':'')+'" data-act="sound" type="button" aria-label="تشغيل أو إيقاف الصوت"><span>صوت</span></button>'
+   +'<button class="toggle-btn'+(store.get('arcade',true)?' active':'')+'" data-act="arcade" type="button" aria-pressed="'+!!store.get('arcade',true)+'" aria-label="الحركة"><span>حركة</span></button>'
+   +'<button class="toggle-btn'+(snd?' active':'')+'" data-act="sound" type="button" aria-pressed="'+!!snd+'" aria-label="الصوت"><span>صوت</span></button>'
    +'</div></header>'
    +'<main class="screens-wrap"><section class="screen active" id="screen-'+screen+'">'+inner+'</section></main>'
    +'<div class="ticker-bottom" aria-hidden="true">'+v3track('ticker-track-rev',V3_BOT)+'</div>'
@@ -641,7 +784,7 @@ function refShell(inner,{screen='home'}={}){
   nxEnter(_a);
   _a.classList.toggle('motion-off',!store.get('arcade',true));
   const _arc=_a.querySelector('[data-act=arcade]');
-  if(_arc&&!_arc.__wired){_arc.__wired=1;_arc.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const on=!store.get('arcade',true);store.set('arcade',on);_a.classList.toggle('motion-off',!on);_arc.classList.toggle('active',on);});}
+  if(_arc&&!_arc.__wired){_arc.__wired=1;_arc.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const on=!store.get('arcade',true);store.set('arcade',on);_a.classList.toggle('motion-off',!on);_arc.classList.toggle('active',on);_arc.setAttribute('aria-pressed',on?'true':'false');});}
 }
 function sparkle(){
   const el=document.querySelector('.bg-sparkles');if(!el||el.childElementCount)return;
@@ -664,7 +807,7 @@ function welcome(){
   <p class="login-sub">سجّل دخول عشان اسمك وأفاتارك يفضلوا محفوظين وسط الشلّة.</p>
   <div class="login-stack">
     <button class="arcade-btn shimmer-fx" data-lga="google" type="button">ادخل بحساب جوجل</button>
-    <div id="lgaMsg" class="lga-msg"></div>
+    <div id="lgaMsg" class="lga-msg" role="alert"></div>
     <button class="arcade-btn secondary" data-lga="open" type="button">ادخل بالإيميل</button>
     <button class="guest-link" data-act="guest" type="button">كمّل من غير حساب</button>
   </div></div>`,{screen:'login'});
@@ -756,11 +899,11 @@ function home(){
   <div class="join-card">
     <div class="join-label"><span>ادخل بكود الغرفة</span><span class="sticker alt" style="font-size:10px;">5 خانات</span></div>
     <div class="code-inputs" id="homeCodeInputs">
-      <input class="code-box" type="text" maxlength="1" data-code="0" aria-label="الخانة الأولى" />
-      <input class="code-box" type="text" maxlength="1" data-code="1" aria-label="الخانة الثانية" />
-      <input class="code-box" type="text" maxlength="1" data-code="2" aria-label="الخانة الثالثة" />
-      <input class="code-box" type="text" maxlength="1" data-code="3" aria-label="الخانة الرابعة" />
-      <input class="code-box" type="text" maxlength="1" data-code="4" aria-label="الخانة الخامسة" />
+      <input class="code-box" type="text" maxlength="1" data-code="0" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="الخانة الأولى" />
+      <input class="code-box" type="text" maxlength="1" data-code="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="الخانة الثانية" />
+      <input class="code-box" type="text" maxlength="1" data-code="2" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="الخانة الثالثة" />
+      <input class="code-box" type="text" maxlength="1" data-code="3" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="الخانة الرابعة" />
+      <input class="code-box" type="text" maxlength="1" data-code="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="الخانة الخامسة" />
     </div>
     <input id="ocode" type="hidden" maxlength="5" />
     <button class="arcade-btn secondary" data-act="joincode" type="button" disabled>ادخل الغرفة</button>
@@ -789,15 +932,15 @@ function profileForm(first){
   if(!PF||PF.first!==first)PF={first,name:String(store.get('myname','')),av:store.get('myav','')};
   TAB=first?'':'me';
   const av=PF.av||AVS[0];if(!PF.av)PF.av=av;
-  const tiles=AVS.map(a=>'<button type="button" class="avatar-tile'+(a===av?' selected':'')+'" data-pf="av" data-v="'+a+'" aria-label="'+((AVBY[a]||{}).name||'أفاتار')+'"><img class="avimg av-anim av-'+a+'" alt="" width="56" height="56" decoding="sync" src="'+avSrc(a)+'"></button>').join('');
+  const tiles=AVS.map(a=>'<button type="button" class="avatar-tile'+(a===av?' selected':'')+'" data-pf="av" data-v="'+a+'" aria-pressed="'+(a===av)+'" aria-label="'+((AVBY[a]||{}).name||'أفاتار')+'"><img class="avimg av-anim av-'+a+'" alt="" width="56" height="56" decoding="sync" src="'+avSrc(a)+'"></button>').join('');
   const _th=ddTheme();
-  const extra=first?'':`<div class="theme-row"><div class="terminal-label">لونك في اللعبة</div><div class="theme-swatches">${DD_THEMES.map(k=>`<button class="theme-sw sw-${k}${_th===k?' on':''}" data-act="theme" data-v="${k}" type="button" aria-label="${k==='lime'?'أخضر':k==='blaze'?'برتقالي':k==='light'?'فاتح':'أزرق'}"></button>`).join('')}</div></div>
+  const extra=first?'':`<div class="theme-row"><div class="terminal-label">لونك في اللعبة</div><div class="theme-swatches">${DD_THEMES.map(k=>`<button class="theme-sw sw-${k}${_th===k?' on':''}" data-act="theme" data-v="${k}" type="button" aria-pressed="${_th===k}" aria-label="ثيم ${k==='lime'?'أخضر':k==='blaze'?'برتقالي':k==='light'?'فاتح':'أزرق'}"></button>`).join('')}</div></div>
   <div class="mode-switch" style="margin-top:18px">
     <button class="mode-btn" data-act="friends" type="button">صحابي</button>
     ${INST_OFF?'':'<button class="mode-btn" data-act="install" type="button">ثبّت التطبيق</button>'}
     <button class="mode-btn" data-act="howto" type="button">إزاي ألعب؟</button>
-    <button class="mode-btn" data-act="arcade" type="button">الخلفية المتحركة</button>
-    <button class="mode-btn" data-act="sound" type="button">الصوت</button>
+    <button class="mode-btn" data-act="arcade" type="button" aria-pressed="${!!store.get('arcade',true)}">الخلفية المتحركة</button>
+    <button class="mode-btn" data-act="sound" type="button" aria-pressed="${!!store.get('sound',true)}">الصوت</button>
   </div>${window.LGAuth?LGAuth.card():''}`;
   refShell(`<div class="section-head"><h2 class="section-title">اختار <span>شخصيتك</span></h2>
   <p class="section-sub">${first?'اعمل بروفايلك السريع.. بيتحفظ على موبايلك بس.':'بروفايلك.. اسمك وأفاتارك في اللعب.'}</p></div>

@@ -40,7 +40,7 @@
 <link rel="stylesheet" href="css/modes.css?v=133"><link rel="stylesheet" href="css/arcade.css?v=13"><link rel="stylesheet" href="css/anim.css?v=15">
 <link rel="stylesheet" href="css/art-shell.css?v=67">
 <link rel="stylesheet" href="css/drb.css?v=20"><link rel="stylesheet" href="css/fix-purple.css?v=1">
-<script>try{document.documentElement.classList.add("drb","nx");var dl=document.createElement("link");dl.rel="stylesheet";dl.href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=Rubik:wght@400;500;600;700&display=swap";document.head.appendChild(dl);var dn=document.createElement("link");dn.rel="stylesheet";dn.href="css/next.css?v=132";document.head.appendChild(dn);var dr=document.createElement("link");dr.rel="stylesheet";dr.href="css/ref.css?v=64";document.head.appendChild(dr);var du=document.createElement("link");du.rel="stylesheet";du.href="css/daghdagh-ui.css?v=6";document.head.appendChild(du);}catch(e){}</script><script>try{var _t=localStorage.getItem('dd_theme');document.documentElement.setAttribute('data-theme',(_t==='blaze'||_t==='cyber'||_t==='lime'||_t==='light')?_t:'lime');}catch(e){document.documentElement.setAttribute('data-theme','lime');}</script>
+<script>try{document.documentElement.classList.add("drb","nx");var dl=document.createElement("link");dl.rel="stylesheet";dl.href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=Rubik:wght@400;500;600;700&display=swap";document.head.appendChild(dl);var dn=document.createElement("link");dn.rel="stylesheet";dn.href="css/next.css?v=132";document.head.appendChild(dn);var dr=document.createElement("link");dr.rel="stylesheet";dr.href="css/ref.css?v=64";document.head.appendChild(dr);var du=document.createElement("link");du.rel="stylesheet";du.href="css/daghdagh-ui.css?v=7";document.head.appendChild(du);}catch(e){}</script><script>try{var _t=localStorage.getItem('dd_theme');document.documentElement.setAttribute('data-theme',(_t==='blaze'||_t==='cyber'||_t==='lime'||_t==='light')?_t:'lime');}catch(e){document.documentElement.setAttribute('data-theme','lime');}</script>
 <script>try{if(/[?&]theme=drb/.test(location.search)){document.documentElement.classList.add("drb");var dl=document.createElement("link");dl.rel="stylesheet";dl.href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=Rubik:wght@400;500;600;700&display=swap";document.head.appendChild(dl);}}catch(e){}</script>
 <script>try{if(JSON.parse(localStorage.getItem("lo3ba_arcade"))!==false)document.documentElement.classList.add("arc")}catch(e){document.documentElement.classList.add("arc")}</script><script>try{localStorage.removeItem("lo3ba_dark");document.documentElement.classList.remove("dk")}catch(e){}</script>
 <style>
@@ -68,7 +68,7 @@ html:root,html:root body{background:#0B1405!important}
 </style>
 </head>
 <body>
-<div id="dd-intro" class="dd-intro hidden" aria-hidden="true"><div class="dd-wipe-stripe"></div><div class="dd-st-stage"><span class="dd-st st-1">⚡</span><span class="dd-st st-2">🎲</span><span class="dd-st st-3">★</span><span class="dd-st st-4">يلا!</span><div class="dd-wipe-logo">دغدغ</div></div></div>
+<div id="dd-intro" class="dd-intro hidden" aria-hidden="true"><div class="dd-wipe-stripe"></div><div class="dd-st-stage"><span class="dd-st st-1"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span class="dd-st st-2"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.6" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.6" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.6" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg></span><span class="dd-st st-3">★</span><span class="dd-st st-4">يلا!</span><div class="dd-wipe-logo">دغدغ</div></div></div>
 <script>(function(){var el=document.getElementById('dd-intro');if(!el)return;
 var hard=setTimeout(function(){try{el.remove()}catch(e){}},1500);
 try{if(sessionStorage.getItem('dd_intro')==='1'){clearTimeout(hard);el.remove();return}sessionStorage.setItem('dd_intro','1')}catch(e){}
@@ -87,6 +87,7 @@ t=setTimeout(close,700)}catch(e){clearTimeout(hard);try{el.remove()}catch(_){}}}
 </div>
 </noscript>
 <div class="lg" dir="rtl"><div id="app" class="lg-app"></div></div>
+<div id="dd-toasts" class="dd-toasts" aria-live="polite" aria-atomic="false"></div>
 
 <script src="js/data/numq.js?v=2"></script>
 <script src="js/data/ctry-alias.js?v=2"></script>
@@ -117,16 +118,16 @@ t=setTimeout(close,700)}catch(e){clearTimeout(hard);try{el.remove()}catch(_){}}}
 <script src="js/lib/qr.js?v=1"></script>
 <script src="js/lib/qr-img.js?v=1"></script>
 <script src="js/ui/emblems.js?v=1"></script>
-<script src="js/online/online.js?v=179"></script>
-<script src="js/online/friends.js?v=138"></script>
+<script src="js/online/online.js?v=180"></script>
+<script src="js/online/friends.js?v=139"></script>
 <script src="js/modes/rank-lists.js?v=132"></script>
 <script src="js/modes/rank-lists4.js?v=1"></script>
 <script src="js/modes/modes.js?v=138"></script>
 <script src="js/modes/rank-lists2.js?v=2"></script>
 <script src="js/modes/rank-lists3.js?v=1"></script>
 <script src="js/modes/rank-clues.js?v=19"></script>
-<script src="js/auth/auth.js?v=133"></script>
-<script src="js/app/app.js?v=185"></script>
+<script src="js/auth/auth.js?v=134"></script>
+<script src="js/app/app.js?v=186"></script>
 <script src="js/main.js?v=134"></script>
 <script src="js/ui/icons.js?v=132"></script>
 <script src="js/ui/arcade.js?v=3"></script><script src="js/ui/ptr.js?v=2"></script><script src="js/ui/arcade-timer.js?v=9"></script><script src="js/ui/roomchip.js?v=1"></script>

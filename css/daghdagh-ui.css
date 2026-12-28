@@ -2836,3 +2836,166 @@ html.art.drb.nx[data-theme="light"] .lg .f2 .fempty span,
 html.art.drb.nx[data-theme="light"] .lg .f2 .fnote{
   color:rgba(11,20,5,.72)!important;
 }
+
+/* ==========================================================================
+   13. Audit round 2 — global toast, field feedback, unified wait/result,
+   timer transform, z-index scale, dialog + how-to surfaces.
+   Z scale: banners 800 < hint popup 900 < dialogs 1100 < toasts 1200.
+   (Native <dialog> top layer still sits above z-index; toasts raised while a
+   modal is open appear when it closes — field hints cover in-dialog errors.
+   The 700ms cold-start intro at 99999 stays above everything by design.)
+   ========================================================================== */
+:root{
+  --dd-z-banner:800;
+  --dd-z-hint:900;
+  --dd-z-dialog:1100;
+  --dd-z-toast:1200;
+}
+/* --- global toast stack (body-level, survives shell re-renders) --- */
+.dd-toasts{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(92px + env(safe-area-inset-bottom));
+  z-index:var(--dd-z-toast);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  width:min(430px,calc(100vw - 24px));pointer-events:none;
+}
+.dd-toast{
+  pointer-events:auto;display:flex;align-items:center;gap:9px;
+  max-width:100%;padding:10px 12px;border-radius:16px;
+  background:linear-gradient(155deg,var(--dd-card2),var(--dd-card));
+  border:2.5px solid var(--dd-line);color:var(--dd-text);
+  box-shadow:var(--dd-hard);font-weight:800;font-size:14px;line-height:1.45;
+  animation:dd-toast-in .22s cubic-bezier(.22,.9,.24,1);
+}
+.dd-toast-error{border-color:var(--dd-danger)}
+.dd-toast-error .dd-toast-ic{background:var(--dd-danger);color:#0B1405}
+.dd-toast-success{border-color:var(--dd-accent)}
+.dd-toast-success .dd-toast-ic{background:var(--dd-accent);color:var(--dd-on-accent)}
+.dd-toast-info .dd-toast-ic{background:var(--dd-accent2);color:var(--dd-on-accent)}
+.dd-toast-ic{
+  flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+  border:2px solid var(--dd-ink);
+}
+.dd-toast-tx{min-width:0;overflow-wrap:anywhere}
+.dd-toast-x{
+  flex:none;width:30px;height:30px;border-radius:9px;border:2px solid var(--dd-line);
+  background:transparent;color:var(--dd-text);font:900 16px/1 inherit;cursor:pointer;
+}
+.dd-toast-out{opacity:0;transform:translateY(6px);transition:opacity .2s ease,transform .2s ease}
+@keyframes dd-toast-in{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.dd-toasts.dd-no-motion .dd-toast{animation:none}
+@media (prefers-reduced-motion:reduce){.dd-toast{animation:none}.dd-toast-out{transition:none}}
+html[data-theme="light"] .dd-toast{background:#FFFFFF;color:#0B1405;border-color:#0B1405;box-shadow:3px 3px 0 #0B1405}
+html[data-theme="light"] .dd-toast-error{border-color:#B91C1C}
+html[data-theme="light"] .dd-toast-x{color:#0B1405;border-color:#0B1405}
+
+/* --- empty/invalid submit: shake + inline hint --- */
+@keyframes dd-shake{
+  0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}
+  40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}
+}
+.dd-shake{animation:dd-shake .4s ease}
+.motion-off .dd-shake{animation:none}
+@media (prefers-reduced-motion:reduce){.dd-shake{animation:none}}
+html.art.drb.nx .app-shell:not(#v3root) input.dd-invalid,
+html.art.drb.nx .app-shell:not(#v3root) .code-inputs.dd-invalid .code-box,
+input.dd-invalid{
+  border-color:var(--dd-danger)!important;
+  box-shadow:0 0 0 2px var(--dd-danger)!important;
+}
+.dd-field-hint{
+  margin:6px 2px 0;color:var(--dd-danger)!important;
+  font-size:13px;font-weight:900;line-height:1.5;text-align:start;
+}
+html[data-theme="light"] .dd-field-hint{color:#B91C1C!important}
+.ab-live-hint{min-height:0}
+.ab-live-hint:not(:empty){margin-top:2px}
+
+/* --- unified waiting + result components --- */
+html.art.drb.nx .app-shell:not(#v3root) .dd-wait,
+html.art.drb.nx .app-shell:not(#v3root) .qwait,
+html.art.drb.nx .app-shell:not(#v3root) .clwait,
+html.art.drb.nx .app-shell:not(#v3root) .kdwait{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  padding:12px 14px;margin:10px 0;border-radius:16px;text-align:center;
+  background:transparent;border:2px dashed var(--dd-line);
+  color:var(--dd-muted);font-weight:800;font-size:14px;line-height:1.5;
+}
+.dd-wait-dots{display:inline-flex;gap:4px;flex:none}
+.dd-wait-dots i{
+  width:7px;height:7px;border-radius:2px;background:var(--dd-accent);
+  animation:dd-wait-bounce 1s ease-in-out infinite;
+}
+.dd-wait-dots i:nth-child(2){animation-delay:.15s}
+.dd-wait-dots i:nth-child(3){animation-delay:.3s}
+@keyframes dd-wait-bounce{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(-4px);opacity:1}}
+.motion-off .dd-wait-dots i{animation:none}
+@media (prefers-reduced-motion:reduce){.dd-wait-dots i{animation:none}}
+html.art.drb.nx .app-shell:not(#v3root) .dd-result{
+  border-radius:16px;padding:12px 14px;margin:10px 0;text-align:center;
+  font-weight:900;line-height:1.55;
+}
+
+/* --- timer bar: transform scaleX (JS sets transform, not width) --- */
+html.art.drb.nx .app-shell:not(#v3root) .bar>i,
+html.art.drb.nx .lg .app-shell:not(#v3root) .bar>i{
+  width:100%!important;transform-origin:right center;
+  transition:transform .18s linear;
+}
+.motion-off .bar>i{transition:none!important}
+@media (prefers-reduced-motion:reduce){.bar>i{transition:none!important}}
+html.art.drb.nx .app-shell:not(#v3root) .rbar i{
+  display:block;height:100%;width:100%;transform-origin:right center;
+}
+
+/* --- dialogs (.ddc may be a native <dialog> now) --- */
+dialog.ddc{
+  border:0;padding:0;background:transparent;max-width:none;max-height:none;
+  width:100%;height:100%;margin:0;
+}
+dialog.ddc::backdrop{background:rgba(0,0,0,.72)}
+.ddc{z-index:var(--dd-z-dialog)}
+#hpp{z-index:var(--dd-z-dialog)!important}
+#jreq,#reclaim{z-index:var(--dd-z-banner)!important}
+.hntp{z-index:var(--dd-z-hint)!important}
+
+/* --- icon chips replacing generic emoji (helpers / TV / bot / states) --- */
+.dd-ic{display:inline-grid;place-items:center;flex:none;vertical-align:-4px}
+.dd-ic svg{display:block}
+.dd-chip-tag{
+  display:inline-block;padding:1px 8px;border-radius:999px;
+  background:var(--dd-accent);color:var(--dd-on-accent);
+  border:2px solid var(--dd-ink);font-size:11.5px;font-weight:900;line-height:1.5;
+}
+.dd-big-icon{
+  width:72px;height:72px;margin:0 auto 8px;display:grid;place-items:center;
+  border-radius:20px;background:linear-gradient(155deg,var(--dd-card2),var(--dd-card));
+  border:2.5px solid var(--dd-line);color:var(--dd-accent);box-shadow:var(--dd-glow);
+}
+html[data-theme="light"] .dd-big-icon{background:#FFFFFF;color:#4A7C0E;border-color:#0B1405;box-shadow:3px 3px 0 #0B1405}
+
+/* --- «إزاي ألعب» accordion --- */
+.dd-howto{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.dd-howto-game{
+  border:var(--dd-bw) solid var(--dd-line);border-radius:16px;
+  background:linear-gradient(165deg,var(--dd-card2),var(--dd-card));
+  color:var(--dd-text);overflow:hidden;
+}
+.dd-howto-game summary{
+  display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;
+  padding:12px 14px;font-weight:900;font-size:16px;min-height:44px;
+}
+.dd-howto-game summary::-webkit-details-marker{display:none}
+.dd-howto-game summary .dd-howto-players{
+  margin-inline-start:auto;font-family:var(--dd-mono);font-size:12px;font-weight:900;
+  color:var(--dd-accent);border:2px solid var(--dd-line);border-radius:999px;padding:1px 9px;
+  direction:ltr;unicode-bidi:isolate;
+}
+.dd-howto-game summary::after{content:"+";font-weight:900;color:var(--dd-accent);font-size:20px;line-height:1}
+.dd-howto-game[open ] summary::after{content:"−"}
+.dd-howto-game .dd-howto-body{padding:0 14px 13px;font-size:14px;line-height:1.75;color:var(--dd-text)}
+.dd-howto-game .dd-howto-body p{margin:0 0 7px}
+.dd-howto-game .dd-howto-body p:last-child{margin-bottom:0}
+html[data-theme="light"] .dd-howto-game{background:#FFFFFF;color:#0B1405;border-color:#0B1405}
+html[data-theme="light"] .dd-howto-game .dd-howto-body{color:#0B1405}
+html[data-theme="light"] .dd-howto-game summary .dd-howto-players{color:#4A7C0E;border-color:#0B1405}

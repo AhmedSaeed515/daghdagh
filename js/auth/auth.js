@@ -48,20 +48,22 @@ function push(){
 }
 var ERR={'auth/invalid-email':'الإيميل مش مظبوط','auth/missing-password':'اكتب الباسورد','auth/weak-password':'الباسورد ضعيف، خليه 6 حروف على الأقل','auth/email-already-in-use':'الإيميل ده عليه حساب، جرّب تسجيل الدخول','auth/invalid-credential':'الإيميل أو الباسورد غلط','auth/wrong-password':'الإيميل أو الباسورد غلط','auth/user-not-found':'مفيش حساب بالإيميل ده','auth/too-many-requests':'محاولات كتير، استنى شوية وجرّب','auth/network-request-failed':'مفيش نت، جرّب تاني','auth/popup-closed-by-user':'اتقفلت نافذة جوجل','auth/cancelled-popup-request':'','auth/user-disabled':'الحساب ده متوقف'};
 function msg(e){return (e&&ERR[e.code]!==undefined?ERR[e.code]:'حصلت مشكلة، جرّب تاني')||'';}
-function say(t,ok){var e=document.getElementById('lgaMsg');if(e){e.textContent=t;e.className='lga-msg'+(ok?' ok':'');}}
+function say(t,ok){var e=document.getElementById('lgaMsg');if(e){e.textContent=t;e.className='lga-msg'+(ok?' ok':'');e.setAttribute('role',ok?'status':'alert');}else if(t&&window.ddToast)ddToast(t,ok?'success':'error');}
 function busy(b){var m=document.getElementById('lga');if(m)m.classList.toggle('busy',!!b);}
-function close(){var m=document.getElementById('lga');if(m)m.remove();}
+var dlgClose=null;
+function close(){if(dlgClose){var c=dlgClose;dlgClose=null;c();return;}var m=document.getElementById('lga');if(m)m.remove();}
 function open(mode){
   close();mode=mode||'in';
   var m=document.createElement('div');m.id='lga';m.className='lga';
   m.innerHTML='<div class="lga-box" role="dialog" aria-modal="true"><button class="lga-x" data-lga="close" aria-label="قفل">×</button><h3>'+(mode==='up'?'حساب جديد':'تسجيل الدخول')+'</h3>'
   +'<button class="btn big lga-g" data-lga="google">ادخل بحساب جوجل</button><div class="lga-or">أو بالإيميل</div>'
-  +'<input id="lgaE" type="email" inputmode="email" autocomplete="email" placeholder="الإيميل" dir="ltr">'
-  +'<input id="lgaP" type="password" autocomplete="'+(mode==='up'?'new-password':'current-password')+'" placeholder="الباسورد" dir="ltr">'
-  +'<div id="lgaMsg" class="lga-msg"></div>'
+   +'<input id="lgaE" type="email" inputmode="email" autocomplete="email" placeholder="الإيميل" aria-label="الإيميل" dir="ltr">'
+  +'<input id="lgaP" type="password" autocomplete="'+(mode==='up'?'new-password':'current-password')+'" placeholder="الباسورد" aria-label="الباسورد" dir="ltr">'
+  +'<div id="lgaMsg" class="lga-msg" role="alert"></div>'
   +'<button class="btn" data-lga="'+(mode==='up'?'signup':'signin')+'">'+(mode==='up'?'اعمل الحساب':'دخول')+'</button>'
   +'<div class="lga-l"><button class="link" data-lga="'+(mode==='up'?'tin':'tup')+'">'+(mode==='up'?'عندي حساب':'مفيش حساب؟ اعمل واحد')+'</button>'+(mode==='up'?'':'<button class="link" data-lga="reset">نسيت الباسورد</button>')+'</div></div>';
   document.body.appendChild(m);
+  dlgClose=window.ddDialog?ddDialog(m,{initial:document.getElementById('lgaE')}):null;
   if(gErr){say(gErr);gErr='';}
   load();
 }
@@ -99,9 +101,9 @@ document.addEventListener('click',function(ev){
   if(a==='close')return close();
   if(a==='google')return google();
   if(a==='tup')return open('up');if(a==='tin')return open('in');
-  if(a==='signin'){v=vals();if(!v.e||!v.p)return say('اكتب الإيميل والباسورد');return run(function(){return A.signInWithEmailAndPassword(v.e,v.p);});}
-  if(a==='signup'){v=vals();if(!v.e||!v.p)return say('اكتب الإيميل والباسورد');return run(function(){return A.createUserWithEmailAndPassword(v.e,v.p).then(function(c){user=c.user;return push();});});}
-  if(a==='reset'){v=vals();if(!v.e)return say('اكتب إيميلك الأول');busy(1);load().then(function(){return A.sendPasswordResetEmail(v.e);}).then(function(){busy(0);say('بعتنالك رابط تغيير الباسورد على الإيميل',1);},function(e){busy(0);say(msg(e));});return;}
+  if(a==='signin'){v=vals();if(!v.e||!v.p){say('اكتب الإيميل والباسورد');var f=document.getElementById(!v.e?'lgaE':'lgaP');if(f&&window.ddFieldError)ddFieldError(f,!v.e?'اكتب إيميلك الأول':'اكتب الباسورد');return;}return run(function(){return A.signInWithEmailAndPassword(v.e,v.p);});}
+  if(a==='signup'){v=vals();if(!v.e||!v.p){say('اكتب الإيميل والباسورد');var f=document.getElementById(!v.e?'lgaE':'lgaP');if(f&&window.ddFieldError)ddFieldError(f,!v.e?'اكتب إيميلك الأول':'اكتب الباسورد');return;}return run(function(){return A.createUserWithEmailAndPassword(v.e,v.p).then(function(c){user=c.user;return push();});});}
+  if(a==='reset'){v=vals();if(!v.e){say('اكتب إيميلك الأول');var f=document.getElementById('lgaE');if(f&&window.ddFieldError)ddFieldError(f,'اكتب إيميلك الأول');return;}busy(1);load().then(function(){return A.sendPasswordResetEmail(v.e);}).then(function(){busy(0);say('بعتنالك رابط تغيير الباسورد على الإيميل',1);},function(e){busy(0);say(msg(e));});return;}
   if(a==='out'){load().then(function(){return A?A.signOut():null;}).then(function(){ls('lo3ba_pid',null);ls('lo3ba_acct',null);location.reload();});return;}
 },true);
 function card(){
