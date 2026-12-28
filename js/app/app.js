@@ -442,6 +442,25 @@ const V3GAMES = [
             <path class="anim-bolt" d="M68 8L34 44H56L50 62L88 28H64L68 8Z" fill="${onLime ? '#0B1405' : '#A6F03B'}" stroke="${onLime ? '#EAFED6' : '#0B1405'}" stroke-width="3"/>
           </svg>`
       },
+{
+        id: 'qarrab',
+        k: 'qr',
+        title: 'قرّب',
+        desc: 'خمّنها بالحبّ',
+        badge: 'بالـ vibes',
+        players: '2-8',
+        lime: false,
+        svg: () => `
+          <svg viewBox="0 0 120 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 68 A42 42 0 0 1 102 68" stroke="#3D5F1A" stroke-width="14"/>
+            <path d="M18 68 A42 42 0 0 1 46 28" stroke="#73B824" stroke-width="14"/>
+            <path d="M52 26 A42 42 0 0 1 82 32" stroke="#A6F03B" stroke-width="14"/>
+            <g class="anim-needle">
+              <polygon points="60,68 55,68 60,22 65,68" fill="#EAFED6" stroke="#0B1405" stroke-width="2"/>
+            </g>
+            <rect x="52" y="60" width="16" height="16" rx="4" fill="#A6F03B" stroke="#0B1405" stroke-width="3"/>
+          </svg>`
+      },
       {
         id: 'rank-list',
         k: 'rk',
