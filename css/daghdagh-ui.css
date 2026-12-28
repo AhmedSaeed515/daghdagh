@@ -2792,3 +2792,47 @@ html.art.drb.nx .app-shell:not(#v3root) .sb .sp{max-width:100%}
 :root,html[data-theme="lime"]{--dd-line:rgba(166,240,59,.68)}
 html[data-theme="cyber"]{--dd-line:rgba(56,189,248,.68)}
 html[data-theme="blaze"]{--dd-line:rgba(255,122,24,.68)}
+
+/* ==========================================================================
+   12. Lobby muted-text re-fix (2026-12-28) — §11 token remap alone did not
+   reach the lobby how-to / friends-empty paragraphs live. Winning legacy
+   chain: art-shell.css `html.art .lg{--mut:var(--art-raised)}` with
+   drb.css `--art-raised:var(--drb-ink)` and `--drb-ink:var(--ink)` (#0B1405),
+   so inline `color:var(--mut)` rendered near-black on dark cards. §11 tied
+   that selector's specificity (0,2,1) and relied on sheet order. Fix at the
+   winning level: higher-specificity !important token scope per theme, plus
+   explicit !important colour on every element that uses inline var(--mut)
+   or the same muted pattern (how-to, empty states, friends, dice captions).
+   ========================================================================== */
+html.art.drb.nx[data-theme="lime"] .lg,html.art.drb.nx:not([data-theme]) .lg{
+  --mut:rgba(234,254,214,.78)!important;--tx:#F2FBE4!important;
+}
+html.art.drb.nx[data-theme="cyber"] .lg,html.art.drb.nx[data-theme="blue"] .lg{
+  --mut:rgba(224,242,254,.78)!important;--tx:#EFF8FF!important;
+}
+html.art.drb.nx[data-theme="blaze"] .lg{
+  --mut:rgba(255,241,230,.78)!important;--tx:#FFF4E8!important;
+}
+html.art.drb.nx[data-theme="light"] .lg{
+  --mut:rgba(11,20,5,.72)!important;--tx:#0B1405!important;
+}
+/* explicit colour: inline var(--mut) paragraphs everywhere (lobby how-to for
+   ab/qr/mia/rk/kd/cl/ld, start hint, classic/mia in-game hints, about/home
+   muted lines, empty categories, friends-empty) */
+html.art.drb.nx .lg p[style*="var(--mut)"],
+html.art.drb.nx .lg .dd-sec p,
+html.art.drb.nx .lg #frinv p,
+html.art.drb.nx .lg .f2 .fempty span,
+html.art.drb.nx .lg .f2 .fnote,
+html.art.drb.nx .lg .ldlast,
+html.art.drb.nx .lg .ldrow .lb2,
+html.art.drb.nx .lg .ldmine .cap{
+  color:var(--dd-muted)!important;
+}
+html.art.drb.nx[data-theme="light"] .lg p[style*="var(--mut)"],
+html.art.drb.nx[data-theme="light"] .lg .dd-sec p,
+html.art.drb.nx[data-theme="light"] .lg #frinv p,
+html.art.drb.nx[data-theme="light"] .lg .f2 .fempty span,
+html.art.drb.nx[data-theme="light"] .lg .f2 .fnote{
+  color:rgba(11,20,5,.72)!important;
+}
