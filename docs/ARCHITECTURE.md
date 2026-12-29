@@ -27,7 +27,7 @@ data files, then `js/lib/*`, then `online.js`, then `app.js`, then `main.js`.
 Online rooms run only on the authenticated Supabase room functions (`create_room`, `send_host`, `host_poll`, `client_poll`, `host_state`, `claim_host`, `host_close`, `leave_room`). There is no public-relay path: a room on a public topic could be read and written by anyone holding the code.
 
 ## Rules baked into the game
-Points: easy 5, medium 10, hard 20. Classic: 1-6 categories, 10-30 questions. Eight online modes: classic, qr, rk, ld, cl, kd, ab, mia. Player caps: classic/ab 16 (20 crowd), others 8.
+Points: easy 5, medium 10, hard 20. Classic: 1-6 categories, 10-30 questions. Six online modes: classic, qr, rk, cl, kd, ab. Player caps: classic/ab 16 (20 crowd), others 8.
 
 ## Next
 `app.js` and `online.js` are still closures. They will be split into classes (router, game engine, room client, views) with no behavior change.
