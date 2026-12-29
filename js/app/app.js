@@ -275,6 +275,22 @@ function games(){
   setTimeout(()=>{const sc=document.getElementById('scr');if(sc)sc.scrollTop=0;try{window.scrollTo(0,0)}catch(e){}},0);
   shell(`<div class="ghead art-games-head"><small>دغدغ مع صحابك</small><h1>اختار لعبتك</h1><p class="gsub">كل لعبة ليها كود غرفة تبعته لصحابك.</p></div><div class="ggrid">${tiles}</div><div class="navgap"></div><p class="ghint">دوس على اللعبة وهتفتحلك الغرفة على طول.</p>`,{title:'الألعاب',nav:true});
 }
+/* One squad stage for the home screen and the room lobby: the lobby used to draw its own
+   smaller copy (.dd-crew) and the two drifted. Both now render this exact markup. */
+function ddSquadStage(){
+  return `  <div class="dd-squad-wrap"><section class="dd-squad-stage" aria-label="الشلّة جاهزة">
+    <div class="dd-squad-pill">الشلّة جاهزة...</div>
+    <span class="dd-stage-sticker left">100% EGY</span>
+    <span class="dd-stage-sticker right">GG!</span>
+    <svg class="dd-deco s1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg>
+    <svg class="dd-deco s2" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+    <svg class="dd-deco s3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2 7h7l-5.5 4 2 7L12 16l-5.5 4 2-7L3 9h7z"/></svg>
+    <svg class="dd-deco s4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2 7h7l-5.5 4 2 7L12 16l-5.5 4 2-7L3 9h7z"/></svg>
+    <div class="dd-squad-row" id="ddSquadRow">${SQUAD.map(([id,nm,say],i)=>`<button class="dd-av-slot${i===0||i===3?' talk':''}" type="button" data-squad="${i}" data-say="${say}" aria-label="${nm}"><span class="dd-bubble" role="status">${say}</span><img class="avimg dd-av av-anim av-${id}" alt="${nm}" width="66" height="66" decoding="async" src="${avSrc(id)}"><span class="dd-av-shadow"></span></button>`).join('')}</div>
+    <div class="dd-stage-floor" aria-hidden="true"></div>
+  </section></div>`;
+}
+window.ddSquadStage=ddSquadStage;
 function home(){
   clearTimer();G=null;if(typeof ONL!=='undefined'&&ONL)ONL.leave();
   TAB='home';
@@ -842,17 +858,7 @@ function home(){
     ${INST_OFF?'':'<button class="pill-sticker" data-act="install" type="button">ثبّتها كتطبيق</button>'}
     <a class="pill-sticker" href="/about">عن اللعبة</a>
   </div>
-  <div class="dd-squad-wrap"><section class="dd-squad-stage" aria-label="الشلّة جاهزة">
-    <div class="dd-squad-pill">الشلّة جاهزة...</div>
-    <span class="dd-stage-sticker left">100% EGY</span>
-    <span class="dd-stage-sticker right">GG!</span>
-    <svg class="dd-deco s1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg>
-    <svg class="dd-deco s2" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
-    <svg class="dd-deco s3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2 7h7l-5.5 4 2 7L12 16l-5.5 4 2-7L3 9h7z"/></svg>
-    <svg class="dd-deco s4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2 7h7l-5.5 4 2 7L12 16l-5.5 4 2-7L3 9h7z"/></svg>
-    <div class="dd-squad-row" id="ddSquadRow">${SQUAD.map(([id,nm,say],i)=>`<button class="dd-av-slot${i===0||i===3?' talk':''}" type="button" data-squad="${i}" data-say="${say}" aria-label="${nm}"><span class="dd-bubble" role="status">${say}</span><img class="avimg dd-av av-anim av-${id}" alt="${nm}" width="66" height="66" decoding="async" src="${avSrc(id)}"><span class="dd-av-shadow"></span></button>`).join('')}</div>
-    <div class="dd-stage-floor" aria-hidden="true"></div>
-  </section></div>`,{screen:'home'});
+  ${ddSquadStage()}`,{screen:'home'});
   frStrip();squadCycle();
 }
 function profileForm(first){

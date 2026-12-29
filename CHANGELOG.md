@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.35] - 2026-12-29
+
+### Changed
+- The room lobby shows the same squad stage as the home screen: full height, the checkered floor, the «100% EGY» and «GG!» stickers, and one speech bubble at a time. The lobby drew its own smaller copy (`.dd-crew`), which is why it came out squeezed between two cards, clipped at the bottom, with no floor and a bubble stuck open. Both screens now render one builder (`ddSquadStage` in `js/app/app.js`), so the two cannot drift apart again; the old `.dd-crew` styles stay in `css/daghdagh-ui.css` untouched.
+- The lobby's last card now clears the bottom ticker: with the taller stage the settings and start cards scroll fully clear of it instead of running under it.
+
 ## [3.3.34] - 2026-12-29
 
 ### Fixed

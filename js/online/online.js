@@ -29,15 +29,9 @@ function ddGameHead(mode,sub,roundLbl,roundVal){
     +'<div class="dd-gh-txt"><h1>'+(t.name||'')+'</h1><div class="dd-gh-sub">'+(sub||m.desc||t.tag||'')+'</div></div>'
     +(roundVal!==undefined&&roundVal!==''?'<div class="dd-gh-round">'+(roundLbl||'الجولة')+'<b>'+roundVal+'</b></div>':'')+'</section>';
 }
-function ddCrew(){
-  const ids=['king','ninja','chef','dj','astro'];
-  const say=['مين هيصيح؟','يلا بينا!','بلاش غش!','شد حيلك','كله تمام'];
-  return '<section class="dd-crew" aria-hidden="true"><div class="dd-crew-row">'
-    +ids.map((id,i)=>'<span class="dd-crew-slot'+(i===1?' talk':'')+'"><span class="dd-bubble">'+say[i]+'</span>'
-      +(window.avSrc?'<img class="dd-crew-av" alt="" width="54" height="54" decoding="async" src="'+avSrc(id)+'">':'')
-      +'</span>').join('')
-    +'</div><div class="dd-crew-floor"></div></section>';
-}
+/* The lobby shows the same squad stage as the home screen. It is built in one place
+   (ddSquadStage in app.js) so the two cannot drift apart again. */
+function ddCrew(){return (window.ddSquadStage&&window.ddSquadStage())||'';}
 /* audit2: one waiting / result / timer component for every mode */
 const ddWait=txt=>'<div class="dd-wait res wait" role="status"><span class="dd-wait-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>'+txt+'</span></div>';
 const ddResult=(kind,html)=>'<div class="dd-result res '+kind+'" role="status">'+html+'</div>';
@@ -1643,6 +1637,7 @@ function lobbyRoom(host){
   ${host?`<section class="dd-sec dd-start-sec"><div class="warn">${S.mode==='cl'&&S.pl.length<3?'حروف الدول محتاجة 3 لاعبين على الأقل':S.mode==='imp'&&S.pl.length<3?'اللعبة دي محتاجة 3 لاعبين على الأقل':S.pl.length<2?'استنى لاعب واحد على الأقل يدخل':S.tn&&new Set(S.pl.map(p=>p.tm)).size<2?'لازم فريقين فيهم لاعبين':!['imp','rk','qr','ab'].includes(S.mode)&&S.cats.length<1?'اختار فئة واحدة على الأقل':''}</div><button class="btn big" data-o="start" ${S.pl.length<2||(S.mode==='imp'&&S.pl.length<3)||(S.mode==='cl'&&S.pl.length<3)||(!['imp','rk','cl','kd','qr','ab'].includes(S.mode)&&S.cats.length<1)||(S.tn&&new Set(S.pl.map(p=>p.tm)).size<2)?'disabled':''}>ابدأ اللعبة</button><p style="color:var(--mut);font-size:13px">خلّي شاشتك مفتوحة طول اللعبة، لأن موبايلك هو اللي بيدير الغرفة.</p>`:ddWait('مستني صاحب الغرفة يبدأ...')}
   ${host?'</section>':''}<section class="dd-sec dd-secondary">${host?'<button class="btn ghost" data-o="closeall">اقفل الغرفة</button>':''}<button class="btn ghost" data-o="leave">خروج</button></section>`);
   if(window.FR&&FR.fill)setTimeout(FR.fill,0);
+  if(window.squadCycle)try{squadCycle()}catch(e){}
 }
 let tvT=null;
 function tvCode(code){
