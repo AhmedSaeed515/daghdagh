@@ -40,8 +40,8 @@ const qbox0=function(t){
   return media+'<div class="q sm">'+withFlag(txt)+'</div>';
 };
 window.qbox=t=>qbox0(t)+(window.QuestionReport?QuestionReport.button(t):'');
-const colors=['#ffd23f','#ff5c8a','#2ee6a6','#4d9dff','#a78bfa','#ff9f43'];
 window.burst=function(n){
+  const colors=(window.ddFxPalette?window.ddFxPalette():['#A6F03B','#73B824','#EAFED6','#3D5F1A']);
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   n=n||14;const box=document.createElement('div');box.className='confetti';
   for(let i=0;i<n;i++){const p=document.createElement('i');const a=Math.random()*Math.PI*2,d=90+Math.random()*170;

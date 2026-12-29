@@ -924,12 +924,24 @@ JR?linkJoin():(profileOk()?home():((window.LGAuth&&!localStorage.getItem('lo3ba_
 
 }
 
+/* Effects take their colour from the theme accent, never a fixed hex, so a new theme
+   gets the right burst and confetti without this code being touched. */
+var fxPal={key:'',pal:null};
+function ddFxPalette(){
+  var de=document.documentElement,key=(de.getAttribute('data-theme')||'lime')+'|'+de.className;
+  if(fxPal.key===key&&fxPal.pal)return fxPal.pal;
+  var cs=getComputedStyle(de),g=function(n,fb){var v=(cs.getPropertyValue(n)||'').trim();return v||fb;};
+  fxPal={key:key,pal:[g('--dd-accent','#A6F03B'),g('--dd-accent2','#73B824'),g('--dd-text','#EAFED6'),g('--dd-deep','#3D5F1A')]};
+  return fxPal.pal;
+}
+window.ddFxPalette=ddFxPalette;
+
 /* tap pixel burst and win confetti, ported from the file */
 (function(){
   var motionOn=function(){try{return store.get('arcade',true)}catch(e){return true}};
   document.addEventListener('pointerdown',function(e){
     if(!motionOn())return;
-    var colors=['#A6F03B','#73B824','#EAFED6'];
+    var colors=ddFxPalette().slice(0,3);
     for(let i=0;i<7;i++){
       const b=document.createElement('div');b.className='px-burst';
       b.style.left=e.clientX+'px';b.style.top=e.clientY+'px';b.style.background=colors[i%colors.length];
@@ -942,7 +954,7 @@ JR?linkJoin():(profileOk()?home():((window.LGAuth&&!localStorage.getItem('lo3ba_
     if(!motionOn())return;
     var sh=document.querySelector('.app-shell');
     if(sh){sh.classList.remove('micro-shake');void sh.offsetWidth;sh.classList.add('micro-shake');setTimeout(function(){sh.classList.remove('micro-shake')},400);}
-    var colors=['#A6F03B','#73B824','#EAFED6','#3D5F1A'];
+    var colors=ddFxPalette();
     for(let i=0;i<18;i++){
       const c=document.createElement('div');c.className='px-confetti';
       c.style.left=(Math.random()*100)+'vw';c.style.background=colors[i%colors.length];

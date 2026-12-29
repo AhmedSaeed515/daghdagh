@@ -8,6 +8,12 @@ All notable changes to this project are documented here. Format based on [Keep a
 - The room lobby shows the same squad stage as the home screen: full height, the checkered floor, the «100% EGY» and «GG!» stickers, and one speech bubble at a time. The lobby drew its own smaller copy (`.dd-crew`), which is why it came out squeezed between two cards, clipped at the bottom, with no floor and a bubble stuck open. Both screens now render one builder (`ddSquadStage` in `js/app/app.js`), so the two cannot drift apart again; the old `.dd-crew` styles stay in `css/daghdagh-ui.css` untouched.
 - The lobby's last card now clears the bottom ticker: with the taller stage the settings and start cards scroll fully clear of it instead of running under it.
 
+## [3.3.36] - 2026-12-29
+
+### Changed
+- The tap burst and the win confetti take their colour from the theme accent instead of a fixed green. One helper (`ddFxPalette` in `js/app/app.js`) reads `--dd-accent`, `--dd-accent2`, `--dd-text` and `--dd-deep` from the live theme at tap time and caches them until the theme changes, so green gives green, blue gives blue, orange gives orange, and a theme added later needs no change here. The celebration burst in `js/data/qx.js` uses the same palette. Toast accents already used the theme variables; the arcade background keeps its own retro palette on purpose.
+
+
 ## [3.3.34] - 2026-12-29
 
 ### Fixed
