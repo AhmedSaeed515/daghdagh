@@ -173,6 +173,7 @@ html.art.drb.nx .app-shell:not(#v3root) .game-card{
   cursor:pointer;
   overflow:hidden;
   opacity:1!important;
+  transform:none;
   transition:transform .12s ease;
   font-family:inherit;
 }
@@ -185,7 +186,10 @@ html.art.drb.nx .app-shell:not(#v3root) .game-card.dd-pop,
   animation-name:dd-pop!important;
   animation-duration:.45s!important;
   animation-timing-function:cubic-bezier(.2,1.4,.4,1)!important;
-  animation-fill-mode:backwards!important;
+  /* both, not backwards: ref.css rests cards at opacity:0 / translateY(16px) scale(.96),
+     so a backwards-only fill made every card snap 16px down and 4% smaller the moment
+     its pop-in finished - the "they pop up and then come back" he saw. */
+  animation-fill-mode:both!important;
 }
 @keyframes dd-pop{
   from{opacity:0;transform:translateY(14px) scale(.97)}

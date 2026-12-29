@@ -8,6 +8,14 @@ All notable changes to this project are documented here. Format based on [Keep a
 - Two deep links, so the install shortcuts have somewhere to land: `/?new=1` opens straight into a new room, and `/?game=<key>` opens a new room already set to that game (`ld` كذّاب الزهر, `ab` أتوبيس كومبليت, and the rest of the keys in `MODE_TILES`). Both sit behind the normal boot: a plain visit, an unknown game key, or a device with no profile saved yet leaves the home screen exactly as it is, and the query is dropped from the URL once the room starts so a refresh does not open a second one.
 - `manifest.json` now carries install shortcuts (غرفة جديدة, كذّاب الزهر, أتوبيس كومبليت) and a phone screenshot taken from the build itself, in the lime theme, at 1236x2745.
 
+## [3.3.30] - 2026-12-29
+
+### Fixed
+- The bottom bar is two tabs again: الرئيسية and حسابي. الألعاب is in the bar only while a room exists - it appears when he creates one and is gone outside a room, which is the rule he set on Dec 19.
+- The games grid no longer pops in and then snaps back. `.dd-pop` was `animation-fill-mode: backwards` while the resting card style is `opacity:0; transform:translateY(16px) scale(.96)`, so the moment the 0.45s pop-in ended every card dropped 16px and shrank 4%. The fill mode is `both` now and the resting transform is explicit, so the end of the animation is the state it keeps.
+- The games screen paints sooner. The six cards' artwork was 268KB of base64 inside `js/ui/emblems.js` and about 200KB of card markup rebuilt on every visit: the emblems are real PNGs in `assets/emblems/` now (emblems.js 338KB -> 64KB), the grid markup is built once and warmed in an idle callback at boot, the card images are pre-decoded there, and the tap tone plays after the frame instead of inside it - the first gesture also builds the WebAudio context, which was the biggest JS cost on that tap.
+- The question-bank loader yields between files (`requestIdleCallback`) instead of queueing 45 scripts back to back, so a tap during the first seconds is not stuck behind the whole queue.
+
 ## [3.3.29] - 2026-12-29
 
 ### Removed

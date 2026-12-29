@@ -498,7 +498,9 @@ window.addEventListener('popstate',()=>{if(SKIP>0){SKIP--;return;}NXDIR='back';H
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   NXDIR=t.dataset.tab?'fade':(t.dataset.act==='back'?'back':'fwd');
-  if(!t.dataset.pick&&!t.dataset.bv&&!t.dataset.o)sfx.tap();
+  /* The tap tone waits for the frame: on a phone the first gesture also builds the
+     WebAudio context, and doing that inline delayed the screen it was announcing. */
+  if(!t.dataset.pick&&!t.dataset.bv&&!t.dataset.o){var _tp=function(){try{sfx.tap()}catch(e){}};if(window.requestAnimationFrame)requestAnimationFrame(function(){setTimeout(_tp,0)});else setTimeout(_tp,0);}
   if(t.dataset.pf)return pfClick(t);
   if(t.dataset.squad!==undefined)return squadSay(t);
   if(t.dataset.tab){const k=t.dataset.tab;if(window.__ddRoomGuard&&document.querySelector('.dd-sec,.mfl')){window.__ddRoomGuard(()=>{if(window.__ONL)__ONL.leave();const b=document.querySelector('[data-tab="'+k+'"]');if(b&&b!==t)b.click();else if(k==='home')home();else if(k==='me')profileView();else if(k==='games')games();});return;}if(k==='home')return home();if(k==='cats')return catsBrowser({get:()=>CFG.cats,set:c=>{CFG.cats=c;store.set('cats',c);},onDone:()=>home(),tab:'cats'});if(k==='online')return openOnline();if(k==='friends')return FR.open();if(k==='me')return profileView();if(k==='games')return games();return;}
@@ -716,10 +718,15 @@ const V3_BOT=['GG','كله تمام','مين الغدار؟','دغدغها','ي�
 function v3track(cls,list){let o='';for(let r=0;r<4;r++)for(const p of list)o+='<span class="tk">'+p+'<b aria-hidden="true">•</b></span>';return '<div class="'+cls+'">'+o+'</div>';}
 function v3nav(active){
   if(active==='profile'||active==='login')active='me';
-  let items=[['home','الرئيسية','<path d="M12 3l9 8h-3v10h-5v-6h-2v6H6V11H3l9-8z"/>'],
-               ['games','الألعاب','<path d="M6 8h12a4 4 0 014 4v4a3 3 0 01-5.2 2l-2-2H9.2l-2 2A3 3 0 012 16v-4a4 4 0 014-4zm2 3v2H6v2h2v2h2v-2h2v-2h-2v-2H8zm8 1a1.25 1.25 0 100 2.5A1.25 1.25 0 0016 12zm2 2.5a1.25 1.25 0 100 2.5 1.25 1.25 0 000-2.5z"/>'],
-               ['me','حسابي','<path d="M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9zm-8 9c0-3.9 3.6-7 8-7s8 3.1 8 7H4z"/>']];
   var _inRoom=false;try{_inRoom=!!(typeof ONL!=='undefined'&&ONL&&ONL.meta&&ONL.meta().code)}catch(e){}
+  let items=[['home','الرئيسية','<path d="M12 3l9 8h-3v10h-5v-6h-2v6H6V11H3l9-8z"/>'],
+               ['me','حسابي','<path d="M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9zm-8 9c0-3.9 3.6-7 8-7s8 3.1 8 7H4z"/>']];
+  /* His rule: the bar is two tabs (الرئيسية and حسابي). الألعاب only belongs in the bar
+     while a room exists - it appears when he creates one and goes away outside a room. */
+  if(_inRoom){items.splice(1,0,['games','الألعاب','<path d="M6 8h12a4 4 0 014 4v4a3 3 0 01-5.2 2l-2-2H9.2l-2 2A3 3 0 012 16v-4a4 4 0 014-4zm2 3v2H6v2h2v2h2v-2h2v-2h-2v-2H8zm8 1a1.25 1.25 0 100 2.5A1.25 1.25 0 0016 12zm2 2.5a1.25 1.25 0 100 2.5A1.25 1.25 0 0018 14.5z"/>']);}
+  /* On the games screen with no room yet, الرئيسية is the honest highlight: that screen is
+     reached from the home button, and the games tab is not in the bar to be highlighted. */
+  if(active==='games'&&!_inRoom)active='home';
   return '<div class="bottom-nav-wrap" data-n="'+items.length+'"><nav class="bottom-nav" aria-label="التنقل الرئيسي">'+items.map(([k,label,p])=>
     '<button class="nav-item'+(k===active?' active':'')+'" data-tab="'+k+'" type="button"'+(k===active?' aria-current="page"':'')+'><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">'+p+'</svg><span>'+label+'</span></button>').join('')+'</nav></div>';
 }
@@ -768,16 +775,31 @@ function welcome(){
     <button class="guest-link" data-act="guest" type="button">كمّل من غير حساب</button>
   </div></div>`,{screen:'login'});
 }
-function games(){
-  TAB='';
-  refShell(`<div class="section-head"><h2 class="section-title">اختار <span>لعبتك</span></h2>
-  <p class="section-sub">كل لعبة ليها كود.. ابعته للشلّة وخلي الضحك يضرب في السقف.</p></div>
-  <div class="games-grid">${['classic','qr','rk','cl','kd','ab'].map(k=>V3GAMES.find(g=>g.k===k)).filter(Boolean).map((g,i)=>{
+/* The grid is static: six cards whose art is built once. It is ~200KB of markup
+   (inline SVG plus the emblem data URIs) and building it on every visit was the
+   bulk of this screen's cost, so it is built once and reused. buildGridMarkup()
+   is also called from an idle callback at boot (main.js), so the first tap paints
+   instead of assembling the markup on the spot. */
+let V3GRID='';
+function buildGridMarkup(){
+  if(V3GRID)return V3GRID;
+  V3GRID=['classic','qr','rk','cl','kd','ab'].map(k=>V3GAMES.find(g=>g.k===k)).filter(Boolean).map((g,i)=>{
     const cls='game-card dd-pop'+(g.lime?' lime-card':'')+(g.fullWidth?' full-width shimmer-fx':'');
     const top='<div class="card-top"><span class="sticker-sm">'+g.badge+'</span><span class="player-badge">'+g.players+'</span></div>';
     const art=(window.ddEmblem&&ddEmblem(g.k))||g.svg(!g.lime);
     return '<button type="button" class="'+cls+'" style="animation-delay:'+(i*70)+'ms" data-act="pickmode" data-v="'+g.k+'"><div>'+top+'<h3 class="card-title">'+g.title+'</h3><p class="card-desc">'+g.desc+'</p></div><div class="card-art">'+art+'</div></button>';
-  }).join('')}</div>`,{screen:'games'});
+  }).join('');
+  /* The card art is six small PNGs now; warming them here means the first tap on
+     الألعاب paints with the artwork already decoded instead of filling in. */
+  try{['classic','qr','rk','cl','kd','ab'].forEach(k=>{var src=(window.DD_EMBLEMS||{})[k];if(src){var im=new Image();im.src=src;}});}catch(e){}
+  return V3GRID;
+}
+window.__ddWarmGrid=buildGridMarkup;
+function games(){
+  TAB='';
+  refShell(`<div class="section-head"><h2 class="section-title">اختار <span>لعبتك</span></h2>
+  <p class="section-sub">كل لعبة ليها كود.. ابعته للشلّة وخلي الضحك يضرب في السقف.</p></div>
+  <div class="games-grid">${buildGridMarkup()}</div>`,{screen:'games'});
 }
 const SQUAD=[['king','الملك','يلا بينا!'],['detective','المحقق','مين هيصيح؟'],['astro','رائد الفضاء','جاهزين؟'],['pirate','القرصان','مين هناك؟'],['chef','الشيف','بلاش غش!']];
 let squadRot=null,squadIdx=0;

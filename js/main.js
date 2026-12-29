@@ -5,6 +5,13 @@ boot();
 // ?game=<key> opens a new room already set to that game (keys are the ones in
 // MODE_TILES). A normal visit, an unknown game, or a device with no profile yet
 // leaves the home screen exactly as it is - nothing here runs for them.
+// Build the games grid's markup while the browser is idle, so the first tap on
+// «الألعاب» paints instead of assembling ~200KB of card markup on the spot.
+(function(){
+  var go=function(){try{if(window.__ddWarmGrid)window.__ddWarmGrid()}catch(e){}};
+  if('requestIdleCallback' in window)requestIdleCallback(go,{timeout:2500});else setTimeout(go,1200);
+})();
+
 (function(){
   try{
     var q=new URLSearchParams(location.search);
