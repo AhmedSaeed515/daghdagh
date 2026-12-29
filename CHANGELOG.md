@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.34] - 2026-12-29
+
+### Fixed
+- Creating a room left the screen on home and the room never opened: the lobby render threw `ReferenceError: lobbySig is not defined` on every pass, so the host's lobby never painted even though the room itself was created. `let lobbySig=''` went missing in 3.3.29 when the two removed games took their state block with them; it is back beside the other lobby state.
+
 ## [3.3.33] - 2026-12-29
 
 ### Fixed

@@ -1617,6 +1617,9 @@ const mfLobbyPlus=mfLobbySvg('<path d="M3 8h10M8 3v10"/>');
 const mfLobbyPlay=mfLobbySvg('<path fill="currentColor" stroke="none" d="M3 8l9-5v10z"/>');
 const mfLobbySky=`<svg class="mfl-sky" aria-hidden="true" viewBox="0 0 320 146" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges"><path fill="#29374b" d="M20 26h9v-8h24v8h9v9h8v25h-8v9h-9v8H29v-8h-9v-9h-8V35h8z"/><path fill="#fff0aa" d="M28 29h8v-8h16v8h8v8h8v19h-8v8h-8v8H35v-8h-8v-8h-8V37h9z"/><path fill="#edb766" d="M20 46h16v8h8v10h-9v-8H20zm26-17h13v9H46z"/><path fill="#203244" d="M0 116h10v-15h13v-19h14v19h18v17h11v-13h28v12h12V93h20v-9h19v15h23v15h15V87h9v-8h20v8h14v36h20V91h13V73h7V62h4v11h12v33h13v-7h15v20h10v27H0z"/><path fill="#ab8351" d="M8 113h5v5H8zm18-14h5v5h-5zm90 4h6v4h-6zm14-12h4v5h-4zm64-2h5v4h-5zm19 11h5v5h-5zm46-17h6v5h-6zm14 14h5v5h-5zm31 13h5v5h-5z"/><path fill="#efbd7d" d="M94 22h3v3h-3zm99 3h4v4h-4zm98 17h4v4h-4zM82 56h4v3h-4zm244 1h3v3h-3z"/></svg>`;
 let mfLobbySeen=null,mfLobbyPanel='';
+/* The lobby animation compares this signature between renders; it went missing when the
+   removed games took their state block with it, and every lobby render threw on it. */
+let lobbySig='';
 const mfLobbyNum=n=>String(isFinite(Number(n))?Number(n):0).replace(/\d/g,d=>'0123456789'[d]);
 function lobbyRoom(host){
   const c=lobbyCfg,hc=H?H.cfg:c;
