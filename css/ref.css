@@ -1966,9 +1966,14 @@ html[data-theme="blaze"] svg [stroke="#0B1405"],html[data-theme="cyber"] svg [st
 
 /* ===== ticker: four identical copies, move exactly one copy = seamless ===== */
 .ticker-track,.ticker-bottom .ticker-track-rev{display:flex!important;width:max-content;align-items:center;gap:0!important}
+/* Arabic here was 12px at weight 900, and Alexandria ships 500/700/800 only: the browser
+   faked the 900 and smeared the joined strokes into each other, and the 15px line box in an
+   overflow:hidden strip clipped the ascenders. Real 800, a touch larger, with room to breathe. */
+.ticker-track{font-size:13.5px;font-weight:800;line-height:1.5}
+.ticker-bottom .ticker-track-rev{font-size:11.5px;font-weight:800;line-height:1.5}
 .ticker-track .tk,.ticker-track-rev .tk{display:inline-flex;align-items:center;gap:20px;padding-inline-end:20px;flex:0 0 auto}
 .ticker-track-rev .tk{gap:18px;padding-inline-end:18px}
-.ticker-track .tk b,.ticker-track-rev .tk b{font:inherit;font-weight:900}
+.ticker-track .tk b,.ticker-track-rev .tk b{font:inherit}
 @keyframes tickerScroll{0%{transform:translateX(-25%)}100%{transform:translateX(0)}}
 @keyframes tickerScrollRev{0%{transform:translateX(0)}100%{transform:translateX(-25%)}}
 

@@ -173,8 +173,55 @@ function nxEnter(a){
   sec.addEventListener('animationend',function(){sec.classList.remove(cls)},{once:true});
   NXDIR='fwd';
 }
+/* A re-render must never move what the player is looking at. Every screen is rebuilt by
+   replacing the whole app markup, which throws away the scroll position of the screen box and
+   of any list inside it (the أتوبيس judging list, the category chips). So: remember every
+   scrolled box before the swap and put each one back on its matching box after it. Only when
+   it is the same screen — a real navigation starts at the top, as it should. */
+function scrollSig(sec){
+  if(!sec)return '';
+  const box=sec.querySelector('.scin')||sec;
+  const fc=box.firstElementChild;
+  const cls=String(sec.className||'').replace(/\bnx-[\w-]+\b/g,'').replace(/\s+/g,' ').trim();
+  return (sec.id||'')+'|'+cls+'|'+(fc?(String(fc.className||'').replace(/\s+/g,' ').trim()||fc.tagName):'')+'|'+box.children.length;
+}
+function scrollKeyOf(el){
+  const cls=typeof el.className==='string'?el.className.split(/\s+/).filter(function(c){return c&&!/^nx-/.test(c);}):[];
+  return el.tagName.toLowerCase()+(el.id?'#'+(window.CSS&&CSS.escape?CSS.escape(el.id):el.id):'')+cls.map(function(c){return '.'+(window.CSS&&CSS.escape?CSS.escape(c):c);}).join('');
+}
+/* Only boxes the player has actually scrolled are candidates, so a re-render costs nothing
+   on a screen nobody has moved. */
+const SCROLLED=new Set();
+document.addEventListener('scroll',function(e){
+  const t=e.target;
+  if(!t||t.nodeType!==1)return;
+  if(t.scrollTop||t.scrollLeft)SCROLLED.add(t);else SCROLLED.delete(t);
+},true);
+function scrollSnap(root){
+  const out=[];
+  SCROLLED.forEach(function(el){
+    if(!el.isConnected){SCROLLED.delete(el);return;}
+    if(!root.contains(el))return;
+    if(!el.scrollTop&&!el.scrollLeft)return;
+    const sel=scrollKeyOf(el);
+    const all=root.querySelectorAll(sel);
+    let n=0;for(let i=0;i<all.length;i++){if(all[i]===el){n=i;break;}}
+    out.push({sel:sel,n:n,top:el.scrollTop,left:el.scrollLeft});
+  });
+  return out;
+}
+function scrollPut(root,snap){
+  if(!snap||!snap.length)return;
+  for(let j=0;j<snap.length;j++){
+    const s=snap[j],els=root.querySelectorAll(s.sel),el=els[s.n];
+    if(el){el.scrollTop=s.top;el.scrollLeft=s.left;}
+  }
+}
 function shell(inner,{back=true,nav=false,title='',scrollKey='',toggles=false}={}){
   const _a=app();_a.className='lg-app app-shell';
+  const _snap=SCROLLED.size?scrollSnap(_a):null;
+  const _wy=_snap&&_snap.length?(window.scrollY||0):0;
+  const _sig0=_snap&&_snap.length?scrollSig(_a.querySelector('.screens-wrap>section')):'';
   const snd=store.get('sound',true);
   const _tgl='<div class="top-actions"><button class="toggle-btn active" data-act="themecycle" type="button" aria-label="غيّر ثيم اللعبة"><i class="theme-wheel" aria-hidden="true"></i><span>ثيم</span></button><button class="toggle-btn'+(store.get('arcade',true)?' active':'')+'" data-act="arcade" type="button" aria-pressed="'+!!store.get('arcade',true)+'" aria-label="الحركة"><span>حركة</span></button><button class="toggle-btn'+(snd?' active':'')+'" data-act="sound" type="button" aria-pressed="'+!!snd+'" aria-label="الصوت"><span>صوت</span></button></div>';
   const head=back
@@ -191,6 +238,11 @@ function shell(inner,{back=true,nav=false,title='',scrollKey='',toggles=false}={
   const _arc=_a.querySelector('[data-act=arcade]');
   if(_arc&&!_arc.__wired){_arc.__wired=1;_arc.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const on=!store.get('arcade',true);store.set('arcade',on);if(window.ARC)ARC.set(on);_a.classList.toggle('motion-off',!on);_arc.classList.toggle('active',on);_arc.setAttribute('aria-pressed',on?'true':'false');});}
   nxEnter(_a);
+  if(_snap&&_snap.length&&_sig0&&_sig0===scrollSig(_a.querySelector('.screens-wrap>section'))){
+    scrollPut(_a,_snap);
+    if(_wy)window.scrollTo(0,_wy);
+    requestAnimationFrame(function(){scrollPut(_a,_snap);requestAnimationFrame(function(){scrollPut(_a,_snap);});});
+  }
   const _st=(scrollKey&&scrollKey===LASTSCR)?LASTSCR:null;LASTSCR=scrollKey;
 }
 function fitScr(){const s=document.getElementById('scr'),n=document.getElementById('scin');if(!s||!n)return;n.style.zoom='';s.classList.remove('fit');if(n.querySelector('.search,.catsec,.avgrid,.sbox,.f2')){s.classList.add('free');return;}s.classList.remove('free');const cs=getComputedStyle(s),av=s.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),h=n.getBoundingClientRect().height;if(h>av+1){const z=av/h;if(z<(n.querySelector('.hero,.rgrid,.jgrid,.jlls,.mdp')?.55:.78)){s.classList.add('free');return;}s.classList.add('fit');n.style.zoom=z.toFixed(3);}}
