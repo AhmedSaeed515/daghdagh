@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.39] - 2026-12-31
+
+### Changed
+- The «الشلّة جاهزة» squad stage scales with the screen, as he asked: on a laptop or a wide browser window it fills the width it is given, with the avatars, the speech bubbles, the «100% EGY» and «GG!» stickers, the sparkles, the checkered floor and the gaps all growing together, and on a phone it stays exactly the size it was.
+- One unit, `--u`, drives every length inside the stage: `--u:440px` is the width the stage was drawn at and every value in the block is now a fraction of it (`66px` avatar = `calc(var(--u)*0.15)`), so nothing can stretch out of proportion. `.dd-squad-wrap` is a `container-type:inline-size` container and the stage sets `--u:clamp(440px,100cqw,1000px)`: below 440px of room the clamp holds the old size, so a phone is untouched, and above it the stage grows with the room up to 2.27× at 1000px. A browser without container queries keeps `--u:440px` and sees the old stage.
+- The wrap's own top padding moved onto the stage as a margin, because the wrap is the container and cannot measure itself; the pill above the stage is spaced from the same `--u` and stays fully visible at every width.
+- The stage's width cap (`max-width:440px`) is gone, so it spans the same column as the cards above it. Phone geometry is unchanged (measured: 390 and 430 give the same stage, avatar and bubble sizes as before, and neither scrolls); 768 gives 108px avatars in a 719px stage, 1280 and 1600 give 150px avatars in a ~1155px stage.
+- `css/ref.css` ?v=67 and service worker cache `dd-cache-v33`.
+
 ## [3.3.38] - 2026-12-31
 
 ### Changed
