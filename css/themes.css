@@ -177,3 +177,11 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .art-result-page .pod .pn{ba
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .plist .pl em{color:var(--dd-text)!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .pod .pn{background:var(--dd-accent)!important;color:var(--dd-ink)!important;opacity:1!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.llc,.i,em.count,i){color:var(--dd-accent-text)!important}
+/* The shimmer sweep is a white gradient at .55 alpha that crosses every primary
+   button and the lime invite tile. Where it passes, the label under it washes out
+   to white-on-white for a moment. Same motion, lower peak, so the label always reads. */
+html.art.drb.nx[data-theme] .app-shell .btn.big::after,
+html.art.drb.nx[data-theme] .app-shell .btn.primary::after,
+html.art.drb.nx[data-theme] .app-shell .btn:not(.ghost):not(.link)::after,
+html.art.drb.nx[data-theme] .app-shell .rbb.lime::after,
+html.art.drb.nx[data-theme] .app-shell .shimmer-fx::after{background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.22) 46%,transparent 62%)!important}
