@@ -119,3 +119,13 @@ html.art.drb.nx[data-theme] .lg :is(.sticker-sm,.guest-link,.dd-howto-players,.d
 html.art.drb.nx[data-theme] .lg .lime-card .card-desc,
 html.art.drb.nx[data-theme] .lg .game-card.lime-card .card-desc{color:var(--dd-on-accent)!important}
 html.art.drb.nx[data-theme] .lg .preview-tag{color:var(--dd-text)!important}
+/* --- same rules, at the specificity the legacy sheets use
+   (.app-shell:not(#v3root) carries an id, so a plain .lg rule loses) --- */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .home-greet{color:var(--dd-hi)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .game-card.lime-card .card-desc{color:var(--dd-on-accent)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .ticker-wrap .tk{color:var(--dd-on-accent)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.tab,.nav-item):not(.on) span{color:var(--dd-text)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.sticker-sm,.guest-link){color:var(--dd-accent-text)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .preview-tag{color:var(--dd-text)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .f2 .fempty span{color:rgba(21,21,21,.72)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .f2 .fempty :is(b,i){color:#151515!important}
