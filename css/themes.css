@@ -123,7 +123,8 @@ html.art.drb.nx[data-theme] .lg .preview-tag{color:var(--dd-text)!important}
    (.app-shell:not(#v3root) carries an id, so a plain .lg rule loses) --- */
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .home-greet{color:var(--dd-text)!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .game-card.lime-card .card-desc{color:var(--dd-on-accent)!important}
-html.art.drb.nx[data-theme] .app-shell:not(#v3root) .tk{color:var(--dd-on-accent)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .ticker-wrap .tk{color:var(--dd-on-accent)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .ticker-bottom .tk{color:var(--dd-accent-text)!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.tab,.nav-item):not(.on):not(.active) span{color:var(--dd-text)!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .guest-link{color:var(--dd-accent-text)!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .preview-tag{color:var(--dd-text)!important}
