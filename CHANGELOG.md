@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.38] - 2026-12-31
+
+### Changed
+- The move effects are his v4 file, landed exactly as he sent it. The `dd-moves` script at the end of `index.html` and one new rule in `css/themes.css` (`.fx-ready`) are copied byte for byte from `daghdagh-v4-ahmed.html`; nothing in the script was tidied or renamed.
+- De-duplication is a `WeakMap` of each element's key plus the previous pass's keys instead of a `WeakSet`, so an effect can fire again when the same element's content changes rather than once ever: the question wipe replays when the question text changes mid-round, and the crown is prepended to the winner's emoji only when it is missing, animating only on a fresh result.
+- A «جاهز!» stamp pops over a player's row when they appear in the lobby, and the «ريمونتادا!» lead is cleared when the room or the player list changes instead of carrying over.
+- `css/themes.css` ?v=4 and service worker cache `dd-cache-v32` so installed clients pick up the new rule.
+
 ## [3.3.37] - 2026-12-31
 
 ### Removed

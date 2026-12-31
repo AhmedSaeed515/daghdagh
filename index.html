@@ -151,31 +151,33 @@ t=setTimeout(close,700)}catch(e){clearTimeout(hard);try{el.remove()}catch(_){}}}
 <script src="js/ui/turn-alert.js?v=1"></script>
 <script id="dd-moves">(function(){
 var D=document;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-var seen=new WeakSet(),names=new Set(),lead='',inQ=false,inStop=false,done=false,hot,queued;
+var seen=new WeakMap(),prev=new Set(),live,qText='',room='',names=new Set(),lead='',inQ=false,inStop=false,done=false,hot,queued;
 var pop='cubic-bezier(.22,1.35,.36,1)';
 function an(el,k,o){o=o||{};o.fill=o.fill||'backwards';if(!o.duration)o.duration=450;if(!o.easing)o.easing=pop;return el.animate(k,o)}
-function once(sel,fn){D.querySelectorAll(sel).forEach(function(el,i){if(!seen.has(el)){seen.add(el);fn(el,i)}})}
+function once(sel,fn){D.querySelectorAll(sel).forEach(function(el,i){var k=seen.get(el);if(k===undefined){k=sel+'|'+i+'|'+el.textContent.trim();seen.set(el,k);if(!prev.has(k))fn(el,i)}live.add(k)})}
 function ov(cls,ms,text){var e=D.createElement('div');e.className='fx-ov '+cls;e.setAttribute('aria-hidden','true');if(text){var b=D.createElement('div');b.className='fx-stamp';b.textContent=text;e.appendChild(b);an(b,[{opacity:0,scale:2.6},{opacity:1,scale:.92,offset:.7},{scale:1}],{duration:320})}D.body.appendChild(e);if(ms)setTimeout(function(){e.remove()},ms);return e}
 function drop(el,i){an(el,[{opacity:0,translate:'0 -64px',scale:'1.25 .75',rotate:'-8deg'},{opacity:1,translate:'0 6px',scale:'.92 1.08',rotate:'3deg',offset:.55},{translate:'0 0',scale:'1',rotate:'0deg'}],{duration:620,delay:i*90})}
-function run(){queued=0;
+function run(){queued=0;live=new Set();
 once('.dd-wipe-logo,.brand-badge,.art-welcome h1',drop);
 once('.dd-hero-sticker',function(el,i){an(el,[{opacity:0,scale:2.1},{opacity:1,scale:.92,offset:.75},{scale:1}],{duration:340,delay:320+i*90})});
 var pl=[].slice.call(D.querySelectorAll('.plist .pl'));
-if(pl.length){pl.forEach(function(el){var n=(el.querySelector('b')||el).textContent;if(names.has(n))return;names.add(n);an(el,[{opacity:0,scale:.4,translate:'0 16px'},{opacity:1,scale:1,translate:'0 0'}]);an(el,[{boxShadow:'0 0 0 0 '+getComputedStyle(el).getPropertyValue('--dd-accent')},{boxShadow:'0 0 0 22px transparent'}],{duration:950,easing:'ease-out'})})}
+var now=new Set();pl.forEach(function(el){var n=(el.querySelector('b')||el).textContent;now.add(n);if(names.has(n))return;an(el,[{opacity:0,scale:.4,translate:'0 16px'},{opacity:1,scale:1,translate:'0 0'}]);an(el,[{boxShadow:'0 0 0 0 '+getComputedStyle(el).getPropertyValue('--dd-accent')},{boxShadow:'0 0 0 22px transparent'}],{duration:950,easing:'ease-out'});
+var r=el.getBoundingClientRect(),o=ov('',900),t=D.createElement('div');t.className='fx-ready';t.textContent='جاهز!';t.style.left=r.left+r.width/2+'px';t.style.top=r.top+'px';o.appendChild(t);an(t,[{opacity:0,scale:2},{opacity:1,scale:1}],{duration:280})});names=now;
+var rc=D.querySelector('.rchip'),code=rc?rc.getAttribute('data-c'):room;if(pl.length||code!==room)lead='';room=code;
 once('.dd-result.good',function(){var f=ov('',400);f.style.background='var(--dd-hi)';an(f,[{opacity:.55},{opacity:0}],{duration:380,fill:'forwards',easing:'ease-out'})});
 once('.dd-result.bad',function(){var s=D.querySelector('.app-shell');if(s)an(s,[0,-6,6,-5,5,-2,0].map(function(x){return{translate:x+'px 0'}}),{duration:360,easing:'linear'})});
-var q=!!D.querySelector('.qbox');if(q&&!inQ){var w=ov('fx-wipe',800);for(var i=0;i<32;i++){var c=D.createElement('i');c.style.animationDelay=((i%4)+Math.floor(i/4))*18+'ms';w.appendChild(c)}}inQ=q;
+var qb=D.querySelector('.qbox'),q=!!qb,qt=q?qb.textContent.trim():'';if(q&&(!inQ||(qt!==qText&&D.querySelector('.opts')&&!D.querySelector('.dd-result')))){var w=ov('fx-wipe',800);for(var i=0;i<32;i++){var c=D.createElement('i');c.style.animationDelay=((i%4)+Math.floor(i/4))*18+'ms';w.appendChild(c)}}inQ=q;qText=qt;
 var st=!!D.querySelector('.abscore');if(st&&!inStop)ov('',1100,'ستوب!');inStop=st;
 var end=[].some.call(D.querySelectorAll('.big-emoji'),function(e){return e.textContent.indexOf('🏁')>-1})||!!D.querySelector('.art-result-page');
-if(end){var rows=D.querySelectorAll('.rk:not(.pend)');rows.forEach(function(el,i){if(seen.has(el))return;seen.add(el);an(el,[{opacity:0,translate:'0 110%'},{opacity:1,translate:'0 0'}],{delay:(rows.length-i)*200})});
-once('.big-emoji',function(el){var k=D.createElement('span');k.className='fx-crown';k.textContent='👑';el.prepend(k);an(k,[{opacity:0,translate:'0 -56px',rotate:'-25deg'},{opacity:1,translate:'0 4px',rotate:'6deg',offset:.75},{translate:'0 0',rotate:'-6deg'}],{delay:900})})}
-var top=D.querySelector('.rank .rk:not(.pend) .who');if(top){var n=top.textContent.trim();if(lead&&n!==lead)ov('',1500,'ريمونتادا! '+n);lead=n}
+if(end){var total=D.querySelectorAll('.rk:not(.pend)').length;once('.rk:not(.pend)',function(el,i){an(el,[{opacity:0,translate:'0 110%'},{opacity:1,translate:'0 0'}],{delay:(total-i)*200})});
+var fresh=false;once('.big-emoji',function(){fresh=true});D.querySelectorAll('.big-emoji').forEach(function(el){if(el.querySelector('.fx-crown'))return;var k=D.createElement('span');k.className='fx-crown';k.textContent='👑';el.prepend(k);if(fresh)an(k,[{opacity:0,translate:'0 -56px',rotate:'-25deg'},{opacity:1,translate:'0 4px',rotate:'6deg',offset:.75},{translate:'0 0',rotate:'-6deg'}],{delay:900})})}
+var top=D.querySelector('.rank .rk:not(.pend) .who');if(top){var n=top.textContent.trim();if(lead&&n!==lead)ov('',1500,'ريمونتادا! '+n);lead=n}if(end)lead='';
 once('.rank .rk>span:last-child',function(el){var m=el.childElementCount?null:el.textContent.match(/^\+(\d+)$/);if(!m||+m[1]<2)return;var to=+m[1],t0=performance.now();(function step(t){var p=Math.min(1,(t-t0)/700);el.textContent='+'+Math.round(to*p);if(p<1)requestAnimationFrame(step)})(t0)});
 var tm=D.querySelector('.dd-timer-num'),v=tm?parseInt(tm.textContent.replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}),10):NaN,u=v>0&&v<=5;
-if(tm)tm.classList.toggle('fx-hot',u);if(u&&!hot)hot=ov('fx-urgent');if(!u&&hot){hot.remove();hot=null}}
+if(tm)tm.classList.toggle('fx-hot',u);if(u&&!hot)hot=ov('fx-urgent');if(!u&&hot){hot.remove();hot=null}prev=live}
 new MutationObserver(function(){if(!queued)queued=requestAnimationFrame(run)}).observe(D.body,{subtree:true,childList:true,characterData:true});
 D.addEventListener('click',function(e){var c=e.target.closest('.game-card');if(c)an(c,[{translate:'0 0',scale:1},{translate:'0 8px',scale:.94,offset:.35},{translate:'0 -4px',scale:1.03,offset:.68},{translate:'0 0',scale:1}],{duration:420})},true);
 run();})();</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;700&family=Baloo+Bhaijaan+2:wght@400;700&family=Lalezar&family=El+Messiri:wght@400;700&display=swap"><link id="dd-themes" rel="stylesheet" href="css/themes.css?v=3"><link rel="stylesheet" href="css/gamefix.css?v=4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;700&family=Baloo+Bhaijaan+2:wght@400;700&family=Lalezar&family=El+Messiri:wght@400;700&display=swap"><link id="dd-themes" rel="stylesheet" href="css/themes.css?v=4"><link rel="stylesheet" href="css/gamefix.css?v=4">
 </body>
 </html>
