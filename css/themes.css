@@ -24,7 +24,7 @@
 .avatar-tile.selected img{animation:ddWiggle 1.4s ease-in-out infinite}
 .arcade-btn:not(:disabled){animation:ddPulse 2.2s ease-in-out infinite}
 @keyframes ddBob{50%{translate:0 -4px}}@keyframes ddWiggle{25%{rotate:-8deg}75%{rotate:8deg}}@keyframes ddPulse{50%{scale:1.025}}}
-html[data-theme="neon-gamer"]{--dd-bg:#0B1020;--dd-card:#151D32;--dd-card2:#25304C;--dd-text:#F8FAFC;--dd-muted:#94A3B8;--dd-line:#26324A;--dd-accent:#6366F1;--dd-accent2:#4F46E5;--dd-hi:#22D3EE;--dd-accent-text:#22D3EE;--dd-on-accent:#FFFFFF;--dd-ink:#10131C;--dd-deep:#0B1020;--dd-input:#0B1020;--dd-danger:#EF4444;--dd-success:#22C55E;--dd-warn:#F59E0B;--dd-gold:#22D3EE;--dd-radius:16px;--dd-bw:1px;--dd-glow:0 6px 20px rgba(0,0,0,.18);--dd-hard:none;--dd-sans:"Alexandria","Cairo",system-ui,sans-serif;--drb-display:"Alexandria","Cairo",sans-serif;--ink:#10131C;--forest:#25304C;--olive:#4F46E5;--green:#4F46E5;--lime:#6366F1;--mint:#EEF0FF;color-scheme:dark}
+html[data-theme="neon-gamer"]{--dd-bg:#0B1020;--dd-card:#151D32;--dd-card2:#25304C;--dd-text:#F8FAFC;--dd-muted:#94A3B8;--dd-line:#26324A;--dd-accent:#5A5DE8;--dd-accent2:#4F46E5;--dd-hi:#22D3EE;--dd-accent-text:#22D3EE;--dd-on-accent:#FFFFFF;--dd-ink:#10131C;--dd-deep:#0B1020;--dd-input:#0B1020;--dd-danger:#EF4444;--dd-success:#22C55E;--dd-warn:#F59E0B;--dd-gold:#22D3EE;--dd-radius:16px;--dd-bw:1px;--dd-glow:0 6px 20px rgba(0,0,0,.18);--dd-hard:none;--dd-sans:"Alexandria","Cairo",system-ui,sans-serif;--drb-display:"Alexandria","Cairo",sans-serif;--ink:#10131C;--forest:#25304C;--olive:#4F46E5;--green:#4F46E5;--lime:#6366F1;--mint:#EEF0FF;color-scheme:dark}
 .th-prev.th-neon-gamer{--p-bg:#0B1020;--p-card:#151D32;--p-ac:#6366F1;--p-tx:#F8FAFC}
 .th-sw.th-neon-gamer i:nth-child(1){background:#6366F1}.th-sw.th-neon-gamer i:nth-child(2){background:#0891B2}.th-sw.th-neon-gamer i:nth-child(3){background:#0B1020}
 /* fresh-play is also the :root default, so a stored or hand-set theme name
@@ -110,3 +110,12 @@ html.art.drb.nx[data-theme] .lg .f2 .fempty{color:#151515!important}
 html.art.drb.nx[data-theme] .lg .home-greet{color:var(--dd-hi)!important}
 /* a disabled control is faded toward the page; at .5 the label went under 4.5:1 */
 html[data-theme] :is(button,input,select,textarea):disabled{opacity:.72!important}
+
+/* accent-coloured TEXT on a dark surface takes the theme's accent-text, which
+   every theme already defines for exactly this; accent itself is a surface
+   colour and is too dark to read as text in نيون جيمر */
+html.art.drb.nx[data-theme] .lg :is(.sticker-sm,.guest-link,.dd-howto-players,.dd-hero .sticker.dark){color:var(--dd-accent-text)!important}
+/* text on a filled accent card takes the theme's on-accent ink */
+html.art.drb.nx[data-theme] .lg .lime-card .card-desc,
+html.art.drb.nx[data-theme] .lg .game-card.lime-card .card-desc{color:var(--dd-on-accent)!important}
+html.art.drb.nx[data-theme] .lg .preview-tag{color:var(--dd-text)!important}
