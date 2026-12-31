@@ -100,7 +100,7 @@ html.art.drb.nx #app .abans b.dim{color:var(--dd-muted)!important}
 html.art.drb.nx #app .dd-wait.res{background:var(--dd-card2)!important;background-image:none!important;color:var(--dd-text)!important;box-shadow:none!important}
 html.art.drb.nx #app .dd-wait.res span{color:var(--dd-text)!important}
 /* the اتوبيس action sits on a dark ticket */
-html.art.drb.nx #app .dd-ticket.abb>span{color:var(--dd-text)!important}
+html.art.drb.nx #app .dd-ticket.abb>span{color:var(--dd-on-accent)!important}
 /* marquee separators: follow the strip, do not carry their own accent */
 html.art.drb.nx #app .ticker-wrap b,
 html.art.drb.nx #app .ticker-bottom b{color:inherit!important;opacity:1!important}
@@ -202,3 +202,12 @@ html.art.drb.nx #app .art-board .rsb .rp>span{
 html.art.drb.nx #app .art-board .rsb:has(.rp:nth-child(5)) .rp{
   flex:1 1 calc(50% - 8px)!important;
 }
+
+/* ---- accent-filled surfaces take on-accent ink, not the card's text tokens ----
+   Found by sweeping every in-game screen in all four themes and both modes: an
+   element that paints on the accent fill but takes --dd-text or --dd-muted is
+   light-on-lime in dark mode (1.19:1 on the اتوبيس ticket, 1.81:1 on the filled
+   header subtitle). --dd-on-accent is the ink the theme itself pairs with the
+   accent, so it is correct in light and dark without a mode query. */
+html.art.drb.nx #app .dd-game-head.filled .dd-gh-sub{color:var(--dd-on-accent)!important}
+html.art.drb.nx #app .dd-game-head.filled .dd-gh-txt h1{color:var(--dd-on-accent)!important}
