@@ -175,3 +175,4 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-chip-tag{color:var(--dd-
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .fin2 .pod .pn,
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .art-result-page .pod .pn{background:var(--dd-accent)!important;color:var(--dd-ink)!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .plist .pl em{color:var(--dd-text)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .pod .pn{background:var(--dd-accent)!important;color:var(--dd-ink)!important;opacity:1!important}
