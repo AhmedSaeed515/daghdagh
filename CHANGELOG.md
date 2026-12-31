@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.37] - 2026-12-31
+
+### Removed
+- Light mode is gone. The four themes stay (فريش بلاي default, نيون جيمر, ريترو بيكسل, أناقة داكنة) and each now has exactly one palette: the dark one. Deleted: the four `[data-mode="light"]` palette blocks and their picker previews in `css/themes.css`; the `data-mode` attribute itself (nothing sets it, nothing keys off it); `ddMode()`, the light/dark switch and the eight light/dark preview buttons in the picker (`js/app/app.js`); the boot script no longer reads or writes `dd_mode` and removes the old key; 137 light-only rules plus the light sections' comments in `css/daghdagh-ui.css` (the §7 light theme block, §8.7 light completeness, §9.4 light contrast, the pale-text fixes); the legacy `[data-theme="light"]` colour block, the `.theme-sw.sw-light` swatch, and the `:not([data-theme="light"])` guards, which were always true once no theme is named light; `color-scheme:light` on `html.art`.
+- A player who had light mode stored lands on the dark version of his theme: old `dd_theme` keys (lime, daghdagh, cyber, blaze, light) still map to the four themes, and `dd_mode` is deleted on boot.
+- The theme picker is four cards, one preview each, marked «مختار» on the active theme and «جرّب» on the others. The mode row is gone.
+- `fresh-play`'s palette is now also the `:root` default, so an unknown or hand-set theme name still paints the green dark palette instead of a blank one.
+- Service worker cache `dd-cache-v31`, and `?v=` bumps for `themes.css` (3), `daghdagh-ui.css` (14), `app.js` (203) and `art-shell.css` (68) so installed clients pick up the new build.
+
 ## [3.3.35] - 2026-12-29
 
 ### Changed

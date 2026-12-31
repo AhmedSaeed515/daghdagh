@@ -1,6 +1,6 @@
 /* Art direction: shared tokens; game illustrations keep their own palettes. */
 html.art{--art-frame:#151515;--art-red:#c6371a;--art-paper:#f7f6f9;--art-ink:#080808;--art-raised:#0d0d0d;--art-white:#fff;--art-gap:16px;--art-card:24px;--art-pill:999px;--art-family:Inter,Cairo,system-ui,sans-serif;--art-title:32px;--art-transition:background-color .12s linear}
-html.art,html.art body{color-scheme:light;font-family:var(--art-family)}
+html.art,html.art body{color-scheme:dark;font-family:var(--art-family)}
 html.art .lg{--bg:var(--art-paper);--card:var(--art-white);--card2:var(--art-white);--card3:var(--art-paper);--y:var(--art-red);--y2:var(--art-ink);--p:var(--art-ink);--g:var(--art-ink);--b:var(--art-ink);--v:var(--art-ink);--ac:var(--art-red);--ac2:var(--art-ink);--ok:var(--art-ink);--bad:var(--art-red);--tx:var(--art-ink);--mut:var(--art-raised);--line:var(--art-ink);--ink:var(--art-ink);background:var(--art-paper)!important;color:var(--art-ink);font-family:var(--art-family);border-radius:0;padding:0}
 html.art .lg-app{padding-inline:var(--art-gap)}
 html.art .lg .top{min-height:44px;margin-bottom:var(--art-gap);gap:8px}

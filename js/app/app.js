@@ -265,13 +265,13 @@ function profileOk(){return !!(store.get('myname','')&&store.get('myav',''));}
 const DD_THEMES=['neon-gamer','fresh-play','retro-pixel','elegant-dark'];
 const DD_NAMES={'neon-gamer':'نيون جيمر','fresh-play':'فريش بلاي','retro-pixel':'ريترو بيكسل','elegant-dark':'أناقة داكنة'};
 function ddTheme(){return document.documentElement.getAttribute('data-theme')||'fresh-play'}
-function ddMode(){return document.documentElement.getAttribute('data-mode')==='light'?'light':'dark'}
 function ddStatusColor(){var c=getComputedStyle(document.documentElement).getPropertyValue('--dd-bg').trim(),m=document.querySelector('meta[name="theme-color"]');if(c&&m)m.content=c}
-function setTheme(v,m){if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.startViewTransition(function(){applyTheme(v,m)});return}applyTheme(v,m)}
-function applyTheme(v,m){const d=document.documentElement;if(DD_THEMES.indexOf(v)<0)v=ddTheme();m=m==='light'||m==='dark'?m:ddMode();d.classList.add('th-fade');d.setAttribute('data-theme',v);d.setAttribute('data-mode',m);try{localStorage.setItem('dd_theme',v);localStorage.setItem('dd_mode',m)}catch(e){}
-document.querySelectorAll('[data-act="theme"]').forEach(function(b){var on=(!b.dataset.v||b.dataset.v===v)&&(!b.dataset.m||b.dataset.m===m);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});ddStatusColor();setTimeout(function(){d.classList.remove('th-fade')},300)}
-function ddPicker(){const t=ddTheme(),m=ddMode(),btn=(cls,attr,on,label,inner)=>`<button type="button" class="${cls}${on?' on':''}" data-act="theme" ${attr} aria-pressed="${on}" aria-label="${label}">${inner}</button>`;
-return `<div class="theme-row"><div class="terminal-label">شكل اللعبة</div><div class="th-modes">${btn('th-mode','data-m="light"',m==='light','الوضع الفاتح','فاتح')}${btn('th-mode','data-m="dark"',m==='dark','الوضع الداكن','داكن')}</div><div class="th-grid">${DD_THEMES.map(k=>`<div class="th-card"><b>${DD_NAMES[k]}</b><span class="th-sw th-${k}"><i></i><i></i><i></i></span><div class="th-pair">${['light','dark'].map(x=>btn('th-prev th-'+k+' th-'+x,`data-v="${k}" data-m="${x}"`,k===t&&x===m,DD_NAMES[k]+' '+(x==='light'?'فاتح':'داكن'),`<em></em><em></em><u>${x==='light'?'فاتح':'داكن'}</u>`)).join('')}</div></div>`).join('')}</div></div>`}
+function setTheme(v){if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.startViewTransition(function(){applyTheme(v)});return}applyTheme(v)}
+/* one palette per theme, no light mode: a theme is the whole choice */
+function applyTheme(v){const d=document.documentElement;if(DD_THEMES.indexOf(v)<0)v=ddTheme();d.classList.add('th-fade');d.setAttribute('data-theme',v);d.removeAttribute('data-mode');try{localStorage.setItem('dd_theme',v);localStorage.removeItem('dd_mode')}catch(e){}
+document.querySelectorAll('[data-act="theme"]').forEach(function(b){var on=!b.dataset.v||b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});ddStatusColor();setTimeout(function(){d.classList.remove('th-fade')},300)}
+function ddPicker(){const t=ddTheme(),btn=(cls,attr,on,label,inner)=>`<button type="button" class="${cls}${on?' on':''}" data-act="theme" ${attr} aria-pressed="${on}" aria-label="${label}">${inner}</button>`;
+return `<div class="theme-row"><div class="terminal-label">شكل اللعبة</div><div class="th-grid">${DD_THEMES.map(k=>`<div class="th-card"><b>${DD_NAMES[k]}</b><span class="th-sw th-${k}"><i></i><i></i><i></i></span><div class="th-pair">${btn('th-prev th-'+k,`data-v="${k}"`,k===t,DD_NAMES[k],`<em></em><em></em><u>${k===t?'مختار':'جرّب'}</u>`)}</div></div>`).join('')}</div></div>`}
 setTimeout(ddStatusColor,0);
 function statsBox(){const st=store.get('stats',{gp:0,w:0,l:0,d:0,vs:{}});const vs=Object.entries(st.vs||{}).sort((x,y)=>(y[1].w+y[1].l+y[1].d)-(x[1].w+x[1].l+x[1].d)).slice(0,30);
 return `<div class="sbox"><h3>سجل نتايجي</h3><div class="sg"><div><b>${st.gp}</b><small>لعبت</small></div><div class="w"><b>${st.w}</b><small>فزت</small></div><div class="l"><b>${st.l}</b><small>خسرت</small></div><div><b>${st.d||0}</b><small>تعادل</small></div></div>${vs.length?`<div class="svs">${vs.map(([n,v])=>`<div class="rk"><span class="who">${esc(n)}</span><span>فزت ${v.w} • خسرت ${v.l}${v.d?' • تعادل '+v.d:''}</span></div>`).join('')}</div>`:'<p style="color:var(--mut);font-size:13px">العب أونلاين مع صحابك وهتظهر هنا نتايجك ضد كل واحد. بتتحفظ على جهازك بس.</p>'}</div>`;}
@@ -575,7 +575,7 @@ document.addEventListener('click',e=>{
     case 'lj':{const el=document.getElementById('ljname');const nm=el?el.value.trim().slice(0,14):'';if(!nm){if(el&&window.ddFieldError)return ddFieldError(el,'اكتب اسمك الأول عشان تدخل الغرفة.');return;}store.set('myname',nm);if(!store.get('myav',''))store.set('myav',AVS[Math.floor(Math.random()*AVS.length)]);return enterRoomNav(()=>ONL.joinCode(JR));}
     case 'back2home':return home();
     case 'arcade':{const on=!store.get('arcade',true);store.set('arcade',on);if(window.ARC)ARC.set(on);return profileView();}
-    case 'theme':return setTheme(t.dataset.v,t.dataset.m);
+    case 'theme':return setTheme(t.dataset.v);
     case 'themecycle':{const _i=DD_THEMES.indexOf(ddTheme());const _n=DD_THEMES[(_i+1)%DD_THEMES.length];setTheme(_n);if(window.ddToast)ddToast('الثيم: '+DD_NAMES[_n],'info');return;}
     case 'sound':store.set('sound',!store.get('sound',true));if(TAB==='me')return profileView();t.classList.toggle('active',store.get('sound',true));t.setAttribute('aria-pressed',store.get('sound',true)?'true':'false');return;
     case 'padd':CFG.players.push('لاعب '+(CFG.players.length+1));return setup(CFG.mode);
