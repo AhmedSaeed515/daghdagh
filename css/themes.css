@@ -143,3 +143,11 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .section-title span{color:va
 /* the inactive nav label was faded to .8 on top of an already muted colour */
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .bottom-nav .nav-item:not(.active){opacity:1!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .bottom-nav .nav-item:not(.active) span{color:var(--dd-text)!important}
+/* the hero title's accent word: accent is a surface colour, use the text accent */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) h1.home-title span{color:var(--dd-accent-text)!important}
+/* theme picker: the name needs its own surface instead of sitting on the pale swatch */
+html[data-theme] .lg .th-card{background:var(--dd-card)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .th-card b,
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .th-card u{color:var(--dd-text)!important}
+/* a disabled button was desaturated as well as faded, which collapsed its own contrast */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.arcade-btn,#pfsave):disabled{filter:none!important;opacity:.8!important}
