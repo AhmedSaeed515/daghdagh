@@ -201,4 +201,4 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.rbb.lime,.nav-item.acti
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .pod em,
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .pod em small{color:var(--dd-text)!important;opacity:1!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .plist .pl :is(em,em.rd,em.you,em.ready){color:var(--dd-text)!important;opacity:1!important}
-html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.mpb,.mpg) small{color:var(--dd-on-accent)!important;opacity:1!important}
+html[data-theme] body :is(.mpb,.mpg) small,html[data-theme] body :is(.mpb,.mpg) b{color:var(--dd-on-accent)!important;opacity:1!important}
