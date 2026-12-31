@@ -66,3 +66,37 @@ html[data-theme] .brand-badge{background:var(--dd-accent)!important;color:var(--
 html.th-fade *{transition:background-color .25s,color .25s,border-color .25s!important}
 }
 @media (prefers-reduced-motion:reduce){html.th-fade *{transition:none!important}}
+
+/* ---- contrast pass (2026-12-31) -------------------------------------------
+   Legacy sheets (theme.css / art-shell.css / next.css / ref.css) still paint
+   some text with the old light-page inks (#151515, #3b3a34, --art-ink,
+   --drb-ink) while the surface behind it is now the theme's dark background.
+   These rules move the text colour back onto the theme's own tokens; the few
+   surfaces that are deliberately light (white cards) keep a dark ink.
+   No layout, size, wording or motion is touched. */
+html[data-theme] .lg .panel>h2,
+html[data-theme] .lg .panel>h3{color:var(--dd-text)!important}
+html[data-theme] .lg .panel p,
+html[data-theme] .lg p{color:var(--dd-muted)!important}
+/* lifelines, ghost buttons, chips: ink on a dark surface */
+html[data-theme] .lg .art-round .ll{color:var(--dd-text)!important}
+html[data-theme] .lg .art-round .ll .llc{background:var(--dd-card2)!important;color:var(--dd-accent)!important}
+html[data-theme] .lg .btn.ghost{color:var(--dd-text)!important}
+html[data-theme] .lg .dd-chip-tag{color:var(--dd-on-accent)!important}
+html[data-theme] .lg .link{color:var(--dd-accent-text)!important}
+html[data-theme] .lg .clbd .clword{color:var(--dd-text)!important}
+html[data-theme] .lg .f2 .fhd{color:var(--dd-text)!important}
+/* filled (accent) surfaces: the on-accent ink, never the muted grey */
+html[data-theme] .lg .dd-hero.filled .dd-range{color:var(--dd-on-accent)!important;border-color:color-mix(in srgb,var(--dd-on-accent) 45%,transparent)!important}
+html[data-theme] .lg .dd-hero.filled .desc{color:color-mix(in srgb,var(--dd-on-accent) 82%,transparent)!important}
+html[data-theme] .lg .dd-game-head.filled .dd-gh-round{color:var(--dd-on-accent)!important}
+html[data-theme] .lg .mpb small{color:color-mix(in srgb,var(--dd-on-accent) 78%,transparent)!important}
+html[data-theme] .lg .fin2 .pod .pn{color:var(--dd-ink)!important}
+/* result bars sit on the card surface, not on a light page */
+html[data-theme] .lg .dd-result.res{color:var(--dd-text)!important}
+html[data-theme] .lg .art-round .opt .art-reveal-icon{background:var(--dd-card2)!important;color:var(--dd-text)!important}
+/* deliberately light cards keep dark ink */
+html[data-theme] .lg :is(.fempty,.fempty b,.fempty span,.fempty i){color:#151515!important}
+html[data-theme] .lg .fempty span{color:rgba(21,21,21,.72)!important}
+html[data-theme] .lg :is(.f2,.fcard,.fbox) :is(.fempty,.fempty b,.fempty span,.fempty i){color:#151515!important}
+html[data-theme] .lg .f2 .fempty span{color:rgba(21,21,21,.72)!important}
