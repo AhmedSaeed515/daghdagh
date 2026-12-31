@@ -192,3 +192,8 @@ html.art.drb.nx[data-theme] .app-shell .shimmer-fx::after{background:linear-grad
 /* the round chip sits on the light filled game head, so it takes ink there */
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-game-head.filled .dd-gh-round,
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-game-head.filled .dd-gh-round b{color:var(--dd-ink)!important}
+/* these two plates were resolving to a near-white surface in نيون جيمر (the legacy
+   --mint) while the label took the theme's on-accent: pin the plate to the theme
+   accent so plate and label are always the pair the theme defines */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.rbb.lime,.nav-item.active){background:var(--dd-accent)!important;color:var(--dd-on-accent)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.rbb.lime,.nav-item.active) :is(b,span,small){color:var(--dd-on-accent)!important}
