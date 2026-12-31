@@ -160,8 +160,8 @@ html.art.drb.nx[data-theme="neon-gamer"] .app-shell:not(#v3root) :is(.sticker-sm
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) #pfsave:disabled{background:var(--dd-card2)!important;color:var(--dd-text)!important;opacity:1!important;filter:none!important}
 /* ---- one rule for the whole class: a light/accent plate takes the theme's
    on-accent ink, and text on a dark plate takes the theme's text colour ---- */
-html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.sp.cur,.rbb.lime,.nav-item.active,.dd-ticket){color:var(--dd-on-accent)!important}
-html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.sp.cur,.rbb.lime,.nav-item.active,.dd-ticket) :is(b,span,small){color:var(--dd-on-accent)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.sp.cur,.rbb.lime,.nav-item.active,.dd-ticket){color:var(--dd-ink)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.sp.cur,.rbb.lime,.nav-item.active,.dd-ticket) :is(b,span,small){color:var(--dd-ink)!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.dd-gh-sub,.opt,.kdg b,.kdg span){color:var(--dd-text)!important}
 /* corrections to the plate rule, at full specificity */
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-game-head.filled .dd-gh-sub{color:var(--dd-on-accent)!important}
@@ -176,3 +176,4 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .fin2 .pod .pn,
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .art-result-page .pod .pn{background:var(--dd-accent)!important;color:var(--dd-ink)!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .plist .pl em{color:var(--dd-text)!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .pod .pn{background:var(--dd-accent)!important;color:var(--dd-ink)!important;opacity:1!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.llc,.i,em.count,i){color:var(--dd-accent-text)!important}
