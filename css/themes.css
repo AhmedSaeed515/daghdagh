@@ -130,10 +130,16 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .guest-link{color:var(--dd-a
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .preview-tag{color:var(--dd-text)!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .f2 .fempty span{color:rgba(21,21,21,.72)!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .f2 .fempty :is(b,i){color:#151515!important}
-/* the friends header sits on the white card too */
-html.art.drb.nx[data-theme] .app-shell:not(#v3root) .f2 .fhd{color:#151515!important}
-html.art.drb.nx[data-theme] .app-shell:not(#v3root) .f2 .fhd i{color:rgba(21,21,21,.62)!important}
+/* the friends header is on the page, only its count pill is on the white card */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .f2 .fhd{color:var(--dd-text)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .f2 .fhd i{color:#151515!important}
 /* a dark ink sticker on a dark page takes the theme's light accent */
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .sticker.dark{color:var(--dd-accent-text)!important}
 /* a disabled control still has to read: the legacy .45 fade is too far */
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.arcade-btn,#pfsave):disabled{opacity:.78!important}
+
+/* section titles sit on an accent plate: accent-text, not the accent surface colour */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .section-title span{color:var(--dd-accent-text)!important}
+/* the inactive nav label was faded to .8 on top of an already muted colour */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .bottom-nav .nav-item:not(.active){opacity:1!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .bottom-nav .nav-item:not(.active) span{color:var(--dd-text)!important}
