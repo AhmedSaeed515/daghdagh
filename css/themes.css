@@ -172,3 +172,6 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .opt.right{color:var(--dd-on
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-result.res{color:var(--dd-text)!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .btn.ghost{color:var(--dd-text)!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-chip-tag{color:var(--dd-accent-text)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .fin2 .pod .pn,
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .art-result-page .pod .pn{background:var(--dd-accent)!important;color:var(--dd-ink)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .plist .pl em{color:var(--dd-text)!important}
