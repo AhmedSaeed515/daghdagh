@@ -1,0 +1,54 @@
+/* دغدغ — theme packs: one block per theme, light and dark.
+   Every palette value the app uses lives here and nowhere else, so swapping
+   the set of themes is a single edit in this file. */
+@media screen{
+html[data-theme="neon-gamer"][data-mode="light"]{--dd-bg:#F5F7FF;--dd-card:#FFFFFF;--dd-card2:#EEF0FF;--dd-text:#172033;--dd-muted:#5B6880;--dd-line:#E2E8F0;--dd-accent:#6366F1;--dd-accent2:#4F46E5;--dd-hi:#0891B2;--dd-accent-text:#0E7490;--dd-on-accent:#FFFFFF;--dd-ink:#10131C;--dd-deep:#111318;--dd-input:#FFFFFF;--dd-danger:#EF4444;--dd-success:#22C55E;--dd-warn:#F59E0B;--dd-gold:#0891B2;--dd-radius:16px;--dd-bw:1px;--dd-glow:0 6px 20px rgba(0,0,0,.18);--dd-hard:none;--dd-sans:"Alexandria","Cairo",system-ui,sans-serif;--drb-display:"Alexandria","Cairo",sans-serif;--ink:#10131C;--forest:#EEF0FF;--olive:#4F46E5;--green:#4F46E5;--lime:#6366F1;--mint:#172033;color-scheme:light}
+.th-prev.th-neon-gamer.th-light{--p-bg:#F5F7FF;--p-card:#FFFFFF;--p-ac:#6366F1;--p-tx:#172033}
+html[data-theme="neon-gamer"][data-mode="dark"]{--dd-bg:#0B1020;--dd-card:#151D32;--dd-card2:#25304C;--dd-text:#F8FAFC;--dd-muted:#94A3B8;--dd-line:#26324A;--dd-accent:#6366F1;--dd-accent2:#4F46E5;--dd-hi:#22D3EE;--dd-accent-text:#22D3EE;--dd-on-accent:#FFFFFF;--dd-ink:#10131C;--dd-deep:#0B1020;--dd-input:#0B1020;--dd-danger:#EF4444;--dd-success:#22C55E;--dd-warn:#F59E0B;--dd-gold:#22D3EE;--dd-radius:16px;--dd-bw:1px;--dd-glow:0 6px 20px rgba(0,0,0,.18);--dd-hard:none;--dd-sans:"Alexandria","Cairo",system-ui,sans-serif;--drb-display:"Alexandria","Cairo",sans-serif;--ink:#10131C;--forest:#25304C;--olive:#4F46E5;--green:#4F46E5;--lime:#6366F1;--mint:#EEF0FF;color-scheme:dark}
+.th-prev.th-neon-gamer.th-dark{--p-bg:#0B1020;--p-card:#151D32;--p-ac:#6366F1;--p-tx:#F8FAFC}
+.th-sw.th-neon-gamer i:nth-child(1){background:#6366F1}.th-sw.th-neon-gamer i:nth-child(2){background:#0891B2}.th-sw.th-neon-gamer i:nth-child(3){background:#0B1020}
+html[data-theme="fresh-play"][data-mode="light"]{--dd-bg:#F7FAF7;--dd-card:#FFFFFF;--dd-card2:#EFF7F0;--dd-text:#17251B;--dd-muted:#586A5E;--dd-line:#E1EBE3;--dd-accent:#22C55E;--dd-accent2:#16A34A;--dd-hi:#84CC16;--dd-accent-text:#3F6212;--dd-on-accent:#06210F;--dd-ink:#10131C;--dd-deep:#111318;--dd-input:#FFFFFF;--dd-danger:#EF4444;--dd-success:#22C55E;--dd-warn:#F59E0B;--dd-gold:#84CC16;--dd-radius:22px;--dd-bw:1px;--dd-glow:0 3px 12px rgba(20,60,35,.10);--dd-hard:none;--dd-sans:"Baloo Bhaijaan 2","Cairo",system-ui,sans-serif;--drb-display:"Baloo Bhaijaan 2","Cairo",sans-serif;--ink:#10131C;--forest:#EFF7F0;--olive:#16A34A;--green:#16A34A;--lime:#22C55E;--mint:#17251B;color-scheme:light}
+.th-prev.th-fresh-play.th-light{--p-bg:#F7FAF7;--p-card:#FFFFFF;--p-ac:#22C55E;--p-tx:#17251B}
+html[data-theme="fresh-play"][data-mode="dark"]{--dd-bg:#0A1720;--dd-card:#13232D;--dd-card2:#1C3440;--dd-text:#F8FAFC;--dd-muted:#A1B5AB;--dd-line:#29413A;--dd-accent:#22C55E;--dd-accent2:#16A34A;--dd-hi:#84CC16;--dd-accent-text:#A3E635;--dd-on-accent:#06210F;--dd-ink:#10131C;--dd-deep:#0A1720;--dd-input:#0A1720;--dd-danger:#EF4444;--dd-success:#22C55E;--dd-warn:#F59E0B;--dd-gold:#84CC16;--dd-radius:22px;--dd-bw:1px;--dd-glow:0 3px 12px rgba(20,60,35,.10);--dd-hard:none;--dd-sans:"Baloo Bhaijaan 2","Cairo",system-ui,sans-serif;--drb-display:"Baloo Bhaijaan 2","Cairo",sans-serif;--ink:#10131C;--forest:#1C3440;--olive:#16A34A;--green:#16A34A;--lime:#22C55E;--mint:#DCFCE7;color-scheme:dark}
+.th-prev.th-fresh-play.th-dark{--p-bg:#0A1720;--p-card:#13232D;--p-ac:#22C55E;--p-tx:#F8FAFC}
+.th-sw.th-fresh-play i:nth-child(1){background:#22C55E}.th-sw.th-fresh-play i:nth-child(2){background:#84CC16}.th-sw.th-fresh-play i:nth-child(3){background:#0A1720}
+html[data-theme="retro-pixel"][data-mode="light"]{--dd-bg:#FFF8ED;--dd-card:#FFFFFF;--dd-card2:#FFF1D6;--dd-text:#292524;--dd-muted:#6F6964;--dd-line:#E7DCCB;--dd-accent:#F97316;--dd-accent2:#EA580C;--dd-hi:#F59E0B;--dd-accent-text:#C2410C;--dd-on-accent:#1C1008;--dd-ink:#10131C;--dd-deep:#111318;--dd-input:#FFFFFF;--dd-danger:#EF4444;--dd-success:#22C55E;--dd-warn:#F59E0B;--dd-gold:#F59E0B;--dd-radius:5px;--dd-bw:2px;--dd-glow:none;--dd-hard:4px 4px 0 rgba(0,0,0,.35);--dd-sans:"Lalezar","Cairo",system-ui,sans-serif;--drb-display:"Lalezar","Cairo",sans-serif;--ink:#10131C;--forest:#FFF1D6;--olive:#EA580C;--green:#EA580C;--lime:#F97316;--mint:#292524;color-scheme:light}
+.th-prev.th-retro-pixel.th-light{--p-bg:#FFF8ED;--p-card:#FFFFFF;--p-ac:#F97316;--p-tx:#292524}
+html[data-theme="retro-pixel"][data-mode="dark"]{--dd-bg:#111827;--dd-card:#1F2937;--dd-card2:#374151;--dd-text:#FFF7ED;--dd-muted:#D1D5DB;--dd-line:#4B5563;--dd-accent:#F97316;--dd-accent2:#EA580C;--dd-hi:#FBBF24;--dd-accent-text:#FBBF24;--dd-on-accent:#1C1008;--dd-ink:#10131C;--dd-deep:#111827;--dd-input:#111827;--dd-danger:#EF4444;--dd-success:#22C55E;--dd-warn:#F59E0B;--dd-gold:#FBBF24;--dd-radius:5px;--dd-bw:2px;--dd-glow:none;--dd-hard:4px 4px 0 rgba(0,0,0,.35);--dd-sans:"Lalezar","Cairo",system-ui,sans-serif;--drb-display:"Lalezar","Cairo",sans-serif;--ink:#10131C;--forest:#374151;--olive:#EA580C;--green:#EA580C;--lime:#F97316;--mint:#FFEDD5;color-scheme:dark}
+.th-prev.th-retro-pixel.th-dark{--p-bg:#111827;--p-card:#1F2937;--p-ac:#F97316;--p-tx:#FFF7ED}
+.th-sw.th-retro-pixel i:nth-child(1){background:#F97316}.th-sw.th-retro-pixel i:nth-child(2){background:#F59E0B}.th-sw.th-retro-pixel i:nth-child(3){background:#111827}
+html[data-theme="elegant-dark"][data-mode="light"]{--dd-bg:#F8F6F0;--dd-card:#FFFFFF;--dd-card2:#F1EEE5;--dd-text:#202020;--dd-muted:#66625C;--dd-line:#E5E0D5;--dd-accent:#B99226;--dd-accent2:#A37F1C;--dd-hi:#D4AF37;--dd-accent-text:#7A5E10;--dd-on-accent:#14100A;--dd-ink:#10131C;--dd-deep:#111318;--dd-input:#FFFFFF;--dd-danger:#EF4444;--dd-success:#22C55E;--dd-warn:#F59E0B;--dd-gold:#D4AF37;--dd-radius:10px;--dd-bw:1px;--dd-glow:none;--dd-hard:none;--dd-sans:"El Messiri","Cairo",system-ui,sans-serif;--drb-display:"El Messiri","Cairo",sans-serif;--ink:#10131C;--forest:#F1EEE5;--olive:#A37F1C;--green:#A37F1C;--lime:#B99226;--mint:#202020;color-scheme:light}
+.th-prev.th-elegant-dark.th-light{--p-bg:#F8F6F0;--p-card:#FFFFFF;--p-ac:#B99226;--p-tx:#202020}
+html[data-theme="elegant-dark"][data-mode="dark"]{--dd-bg:#0B0B0F;--dd-card:#17171F;--dd-card2:#1F1F2E;--dd-text:#F8FAFC;--dd-muted:#A0AEC0;--dd-line:#38384A;--dd-accent:#D4AF37;--dd-accent2:#B99226;--dd-hi:#F5D77A;--dd-accent-text:#F5D77A;--dd-on-accent:#14100A;--dd-ink:#10131C;--dd-deep:#0B0B0F;--dd-input:#0B0B0F;--dd-danger:#EF4444;--dd-success:#22C55E;--dd-warn:#F59E0B;--dd-gold:#F5D77A;--dd-radius:10px;--dd-bw:1px;--dd-glow:none;--dd-hard:none;--dd-sans:"El Messiri","Cairo",system-ui,sans-serif;--drb-display:"El Messiri","Cairo",sans-serif;--ink:#10131C;--forest:#1F1F2E;--olive:#B99226;--green:#B99226;--lime:#D4AF37;--mint:#F7E7A8;color-scheme:dark}
+.th-prev.th-elegant-dark.th-dark{--p-bg:#0B0B0F;--p-card:#17171F;--p-ac:#D4AF37;--p-tx:#F8FAFC}
+.th-sw.th-elegant-dark i:nth-child(1){background:#B99226}.th-sw.th-elegant-dark i:nth-child(2){background:#D4AF37}.th-sw.th-elegant-dark i:nth-child(3){background:#0B0B0F}
+html.art[data-theme][data-mode] body,html.art.drb.nx.arc[data-theme][data-mode] body{background:var(--dd-bg)!important;color:var(--dd-text)}
+html[data-theme][data-mode] .ticker-wrap.ticker-wrap{background:var(--dd-accent)!important;color:var(--dd-on-accent)!important}
+html[data-theme][data-mode] .screen .section-title span{color:var(--dd-accent-text)!important}
+html[data-theme][data-mode] :is(.btn,.mode-btn,.seg,.chip,input,select,textarea,.opt,.pl,.srow,.rbb){border-radius:calc(var(--dd-radius)*.7)!important}
+html[data-theme][data-mode] :is(.game-card,.panel,.roomc,.ldcard,.qbox,.sbox,.mfl-sheet){border-radius:var(--dd-radius)!important;border-width:var(--dd-bw)!important}
+html[data-theme][data-mode] :is(input,select,textarea){background:var(--dd-input)!important;color:var(--dd-text)!important;border:var(--dd-bw) solid var(--dd-line)!important}
+html[data-theme][data-mode] :is(button,a,input,select,textarea):focus-visible{outline:3px solid var(--dd-hi);outline-offset:2px}
+html[data-theme][data-mode] :is(button,input):disabled{opacity:.5;cursor:not-allowed}
+html[data-theme][data-mode="light"].art.drb.nx .app-shell:not(#v3root) :is(.panel,.game-card,.roomc,.avatar-tile,input,.dd-hero,.mode-btn){border-color:var(--dd-line)!important}
+html[data-theme][data-mode] .dd-hero :is(.desc,small,p,span){color:var(--dd-muted)!important}
+html[data-theme="neon-gamer"][data-mode] .game-card:hover{border-color:var(--dd-hi)!important}
+html[data-theme="retro-pixel"][data-mode] :is(.btn,.game-card,.panel){box-shadow:var(--dd-hard)!important;border-style:solid;border-width:2px!important}
+html[data-theme="retro-pixel"][data-mode] .btn:active{transform:translate(3px,3px);box-shadow:none!important}
+html[data-theme="retro-pixel"][data-mode] .section-title::before{content:"";display:inline-block;width:6px;height:6px;margin-inline-end:14px;background:var(--dd-accent);box-shadow:6px 0 var(--dd-hi),0 6px var(--dd-hi),6px 6px var(--dd-accent)}
+html[data-theme="elegant-dark"][data-mode] :is(.btn,.game-card,.panel){box-shadow:none!important}
+html[data-theme][data-mode] .theme-row{display:block}
+html[data-theme][data-mode] .app-shell .top-bar{background:color-mix(in srgb,var(--dd-card) 92%,transparent)!important}
+html[data-theme][data-mode] .brand-badge{background:var(--dd-accent)!important;color:var(--dd-on-accent)!important}
+.th-modes,.th-pair,.th-sw{display:flex;gap:8px}.th-modes{margin:8px 0}
+.th-mode{flex:1;min-height:44px;background:var(--dd-card2);color:var(--dd-text);border:1px solid var(--dd-line);border-radius:10px;font:inherit}
+.th-mode.on{background:var(--dd-accent);color:var(--dd-on-accent)}
+.th-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.th-card{display:grid;gap:6px;padding:8px;border:1px solid var(--dd-line);border-radius:12px;color:var(--dd-text)}
+.th-sw i{width:16px;height:16px;border-radius:50%}
+.th-prev{flex:1;min-width:0;min-height:76px;display:grid;gap:4px;align-content:start;padding:6px;background:var(--p-bg);color:var(--p-tx);border:2px solid transparent;border-radius:9px;font:inherit;cursor:pointer}
+.th-prev em{height:14px;border-radius:4px;background:var(--p-card);box-shadow:0 0 0 1px rgba(127,127,127,.25)}.th-prev em+em{background:var(--p-ac);width:65%}
+.th-prev u{text-decoration:none;font-size:11px}.th-prev.on{border-color:var(--dd-text)}.th-prev.on u::before{content:"✓ "}
+html.th-fade *{transition:background-color .25s,color .25s,border-color .25s!important}
+}
+@media (prefers-reduced-motion:reduce){html.th-fade *{transition:none!important}}
