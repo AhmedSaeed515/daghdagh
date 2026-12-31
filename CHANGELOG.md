@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.40] - 2026-12-31
+
+### Changed
+- The games grid («اختار لعبتك») uses a wide screen, as he asked on a laptop: six equal cards, three to a row and two even rows, filling the width and the height the screen has instead of four-plus-two small cards in the corner.
+- Three columns from 701px up (`repeat(3,minmax(0,1fr))`), so six cards are always two full rows whatever the window width. The phone rule is untouched: every rule added is inside `@media (min-width:701px)`, and a phone renders exactly the grid it renders today (measured at 390 and 430: same card widths, heights, type sizes and art sizes as before, and neither scrolls).
+- Each card is its own `container-type:inline-size` container and everything inside it is a fraction of the card's width, the same approach as the squad stage: title `clamp(18px,7.4cqw,30px)`, description `clamp(12px,4cqw,16px)`, the badge and player count `clamp(10.5px,3.2cqw,16px)`, the art panel `clamp(76px,26cqw,130px)` tall, its two radar rings `clamp(112px,40cqw,240px)` and `clamp(76px,27cqw,160px)`, and the emblem `clamp(66px,23cqw,124px)`. Nothing about the cards is redesigned: same markup, same badges, same player counts, same descriptions, same art, same pop-in animation and the same hover/press.
+- On a landscape screen (`min-aspect-ratio:5/4`) `#screen-games` is a flex column at `height:100%` and the grid takes the leftover height with `grid-template-rows:repeat(2,minmax(190px,1fr))`, so the second row ends where the bottom bar starts instead of leaving a dead band under the cards. A portrait screen (a tablet held upright) keeps width-driven card heights, because filling a 1024px column with two rows would make the cards tall and thin.
+- A short landscape window (`max-height:760px`) shrinks the same fractions one notch and keeps the art panel's floor, so the cards stay inside their row and nothing is clipped.
+- `css/daghdagh-ui.css` ?v=19 and service worker cache `dd-cache-v34`.
+
 ## [3.3.39] - 2026-12-31
 
 ### Changed

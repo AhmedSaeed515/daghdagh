@@ -2579,3 +2579,71 @@ body,.app-shell,button,input,select,textarea{font-family:Alexandria,system-ui,-a
 .catc{color:var(--dd-text)!important}
 .catc .em{color:var(--dd-accent)!important}
 .catc.on .em{color:var(--dd-on-accent)!important}
+
+/* 17. The games grid on a wide screen: six equal cards, three to a row.
+   He asked for this on a laptop (Dec 31): six rectangles, three on top and three below,
+   all exactly the same size, using the screen instead of a small block in the corner.
+   Nothing above 700px is re-drawn here - the card, its badge, its player count, its
+   description, its title and its art are the same markup and the same rules as on a
+   phone. Only how many columns there are, how big a card is, and therefore how big the
+   things inside it are drawn. The phone block is untouched: everything below lives
+   inside @media (min-width:701px), so a phone renders the grid it renders today. */
+@media (min-width:701px){
+  /* three columns, so six cards are two full rows with no half-empty one */
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .games-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:clamp(12px,1.5vw,26px)!important;
+  }
+  /* one card size for all six: the row decides the height, so nothing is taller
+     because its title wraps. Each card is its own container, so the type and the
+     emblem inside it can be measured against the card rather than the window. */
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .game-card{
+    container-type:inline-size;
+    min-height:clamp(190px,26vw,300px)!important;
+    padding:clamp(12px,1.5vw,20px)!important;
+  }
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .card-top{margin-bottom:clamp(6px,.9vw,14px)}
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .sticker-sm,
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .player-badge{font-size:clamp(10.5px,3.2cqw,16px)!important}
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .card-title{font-size:clamp(18px,7.4cqw,30px)!important}
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .card-desc{font-size:clamp(12px,4cqw,16px)!important}
+  /* the emblem takes whatever room the text leaves and is drawn as large as fits,
+     so six different artworks all sit at the same size inside equal cards */
+  /* the framed art panel, its two radar rings and the emblem inside it are all a
+     fraction of the card's width, so a wide card gets a panel in proportion to
+     itself instead of a small icon in a long empty band */
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .card-art{
+    flex:0 0 auto!important;
+    height:clamp(76px,26cqw,130px)!important;
+    min-height:0!important;
+    margin-top:auto!important;
+  }
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .card-art::before{width:clamp(112px,40cqw,240px)!important;height:clamp(112px,40cqw,240px)!important}
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .card-art::after{width:clamp(76px,27cqw,160px)!important;height:clamp(76px,27cqw,160px)!important}
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .card-art .dd-emblem,
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .card-art svg{
+    height:clamp(66px,23cqw,124px)!important;width:auto!important;max-width:100%!important;
+  }
+}
+/* A landscape screen has the height to give: the two rows share it, so the grid ends
+   where the bottom bar starts instead of leaving a dead band under the cards. The
+   190px floor keeps the cards usable in a short window, where the page scrolls
+   instead of squashing them. */
+@media (min-width:701px) and (min-aspect-ratio:5/4){
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games{display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important}
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .games-grid{flex:1 1 auto!important;min-height:0!important;grid-template-rows:repeat(2,minmax(190px,1fr))!important}
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .game-card{min-height:0!important}
+}
+/* A short landscape window (a laptop at 700px tall, or a split screen) has less room
+   for the same six cards, so the same fractions shrink a notch and the art panel keeps
+   its floor instead of pushing the card past its row. */
+@media (min-width:701px) and (max-height:760px){
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .game-card{padding:clamp(10px,1vw,14px)!important}
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .card-title{font-size:clamp(17px,6.2cqw,24px)!important}
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .card-desc{font-size:clamp(11px,3.4cqw,13px)!important}
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .card-art{height:clamp(64px,21cqw,100px)!important}
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .card-art::before{width:clamp(96px,32cqw,180px)!important;height:clamp(96px,32cqw,180px)!important}
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .card-art::after{width:clamp(64px,22cqw,120px)!important;height:clamp(64px,22cqw,120px)!important}
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .card-art .dd-emblem,
+  html.art.drb.nx .app-shell:not(#v3root) #screen-games .card-art svg{height:clamp(56px,18cqw,92px)!important}
+}
