@@ -100,3 +100,13 @@ html[data-theme] .lg :is(.fempty,.fempty b,.fempty span,.fempty i){color:#151515
 html[data-theme] .lg .fempty span{color:rgba(21,21,21,.72)!important}
 html[data-theme] .lg :is(.f2,.fcard,.fbox) :is(.fempty,.fempty b,.fempty span,.fempty i){color:#151515!important}
 html[data-theme] .lg .f2 .fempty span{color:rgba(21,21,21,.72)!important}
+/* the friends empty-state card is deliberately white: keep its own dark ink
+   (the muted-line list above is more specific, so match its shape) */
+html.art.drb.nx[data-theme] .lg .f2 .fempty span{color:rgba(21,21,21,.72)!important}
+html.art.drb.nx[data-theme] .lg .f2 .fempty b,
+html.art.drb.nx[data-theme] .lg .f2 .fempty{color:#151515!important}
+/* the greeting sits on the dark hero, not on an accent plate: step it up to the
+   theme's light accent so 11px still reads */
+html.art.drb.nx[data-theme] .lg .home-greet{color:var(--dd-hi)!important}
+/* a disabled control is faded toward the page; at .5 the label went under 4.5:1 */
+html[data-theme] :is(button,input,select,textarea):disabled{opacity:.72!important}
