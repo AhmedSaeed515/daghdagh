@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.3.41] - 2026-12-31
+
+### Changed
+- The art inside a game card grows with the card, as he asked after the grid went wide: the framed art panel is no longer a fixed `clamp(76px,26cqw,130px)` strip but takes every pixel of height the title and description above it leave, and the emblem is drawn to the panel's height instead of a fixed 66px. Nothing inside the panel is clipped and nothing is stretched: the panel is a flex box with the emblem at `height:min(100%,60cqw)` and `object-fit:contain`, and the panel keeps a 52px floor so a very short window cannot collapse it. At his window (measured at 2133x1200: cards 366.7x411.8) the panel goes from 84px to 284px tall and the emblem from 76px to 199px; at a literal 1280x720 window the card is only 190px tall, so the same rule gives 81px / 71px (it was 73px / 63px) - the card's own height is the only limit there.
+- The two dashed rings behind the art keep their phone ratio to the emblem at every size (1.53x and 1.04x of it), so the bigger emblem can never swallow them: each ring takes the smaller of a fraction of the panel's height and the same fraction of its width, exactly the emblem's own rule. Centring moved to the `translate` property so the existing rotation keyframes still turn each ring around its own middle.
+- The rings now read the same on all six cards. They were already animating on every card, but on the four dark cards they were drawn in lime at 55% / 34% opacity on a dark panel while the two lime cards showed them at full strength, so the motion only registered on the gold ones. The dark cards now draw their rings in their own accent at 1 / 0.8 opacity; the lime cards are unchanged.
+- Every rule here lives inside `@media (min-width:701px)`: measured at 390 and 430, card, panel, emblem, ring, title and description boxes are identical to 3.3.40 and neither width scrolls.
+- `css/daghdagh-ui.css` ?v=20 and service worker cache `dd-cache-v35`.
+
 ## [3.3.40] - 2026-12-31
 
 ### Changed
