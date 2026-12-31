@@ -1,0 +1,204 @@
+/* ==========================================================================
+   In-game fix pass — 31 Dec 2026
+   Two problems this sheet solves, both measured on the live build at 360x800:
+
+   1. Reachability. The shell is height:100dvh with overflow:hidden and the
+      bottom nav (fixed, bottom:12px) plus the bottom marquee (fixed,
+      bottom:90px) are painted over the live play area. At 360x800 the
+      lifelines, the report button, the اتوبيس مكان/وظيفة inputs, the
+      "أتوبيس كومبليت!" action and the host's stop control could not be hit.
+      Fix: the screens area becomes the scroll container, with clearance
+      under the fixed chrome.
+
+   2. Text colour. The in-game layer (css/next.css, css/drb.css) paints its
+      text with --drb-ink, which is the *light-panel* ink (#0B1405). Anything
+      that sits on the dark shell or on a dark card inside a light board then
+      paints near-black on near-black. The app already carries the right
+      tokens for a dark surface (--dd-text, --dd-muted, --dd-on-accent);
+      these rules point the in-game text at them. Lime surfaces keep ink.
+   ========================================================================== */
+
+/* ---- 1. shell: live play content scrolls, chrome stops covering it ---- */
+html.art.drb.nx #app .app-shell .screens-wrap{
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  margin-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important;
+  padding-bottom:12px!important;
+  scroll-padding-bottom:24px!important;
+}
+/* the board itself may be taller than the phone: let it grow, do not clip it */
+html.art.drb.nx #app .art-board,
+html.art.drb.nx #app .art-round{min-height:0!important}
+html.art.drb.nx #app .art-board.tight{height:auto!important;max-height:none!important}
+
+/* ---- 2. text on the dark shell ---- */
+html.art.drb.nx #app .art-round .q{color:var(--dd-text)!important}
+html.art.drb.nx #app .art-round .qmeta,
+html.art.drb.nx #app .art-round .qmeta>span{color:var(--dd-muted)!important}
+html.art.drb.nx #app .art-round .qmeta .dp i{background:var(--dd-deep)!important;color:var(--dd-accent)!important}
+html.art.drb.nx #app .art-round>.rep{color:var(--dd-muted)!important}
+html.art.drb.nx #app .art-round>.rep::before{background:var(--dd-muted)!important}
+
+/* player chips: lime for the current player keeps ink, everyone else gets shell text */
+html.art.drb.nx #app .art-round .sb .sp b{color:var(--dd-text)!important}
+html.art.drb.nx #app .art-round .sb .sp.cur b{color:var(--dd-on-accent)!important}
+html.art.drb.nx #app .art-board .rp span,
+html.art.drb.nx #app .art-board .rp b{color:var(--dd-text)!important}
+html.art.drb.nx #app .art-board .rp.cur span,
+html.art.drb.nx #app .art-board .rp.cur b{color:var(--dd-on-accent)!important}
+
+/* lifelines: the count badge is a dark chip on a light pill */
+html.art.drb.nx #app .art-round .ll .llc{background:var(--dd-deep)!important;color:var(--dd-accent)!important}
+
+/* header card: only the unfilled (dark) variant needs light text */
+html.art.drb.nx #app .dd-game-head:not(.filled) .dd-gh-txt h1{color:var(--dd-text)!important}
+html.art.drb.nx #app .dd-game-head:not(.filled) .dd-gh-sub{color:var(--dd-muted)!important}
+html.art.drb.nx #app .dd-game-head:not(.filled) .dd-gh-round{color:var(--dd-muted)!important}
+html.art.drb.nx #app .dd-game-head:not(.filled) .dd-gh-round b{color:var(--dd-text)!important}
+
+/* rank-the-list slots and letters board */
+html.art.drb.nx #app .art-board .rs span{color:var(--dd-text)!important}
+html.art.drb.nx #app .clbd .clword{color:var(--dd-text)!important}
+html.art.drb.nx #app .clbd .clword .ph{color:var(--dd-muted)!important}
+
+/* كولدر: hint lock and the lime current-score pill */
+html.art.drb.nx #app .art-board .kdhlock{color:var(--dd-muted)!important}
+html.art.drb.nx #app .art-board .kdhlock b{color:var(--dd-text)!important}
+html.art.drb.nx #app .ldpills .ldp b,
+html.art.drb.nx #app .ldb .ldp b{color:var(--dd-text)!important}
+html.art.drb.nx #app .ldpills .ldp.on b{color:var(--dd-on-accent)!important}
+
+/* اتوبيس: field labels, per-answer points, the totals pill */
+html.art.drb.nx #app .abscore .abh{color:var(--dd-text)!important}
+html.art.drb.nx #app .abans .pts{color:var(--dd-text)!important}
+html.art.drb.nx #app .ldpills.abtot .ldp{background:var(--dd-card2)!important}
+html.art.drb.nx #app .ldpills.abtot .ldp b,
+html.art.drb.nx #app .ldpills.abtot .ldp span{color:var(--dd-text)!important}
+
+/* قرّب: the unit hint under the input */
+html.art.drb.nx #app .qrs .qunit{color:var(--dd-muted)!important}
+
+/* the wait line sits on a light box, so it needs ink, not mint */
+html.art.drb.nx #app .dd-wait.res span{color:var(--dd-on-accent)!important}
+
+/* marquee separators follow their strip's own colour instead of a fixed ink */
+html.art.drb.nx #app .app-shell>.ticker-wrap .ticker-track .tk b,
+html.art.drb.nx #app .app-shell>.ticker-bottom .ticker-track-rev .tk b{color:inherit!important}
+
+/* ---- round 2: selectors the first pass missed (verified by computed style) ---- */
+/* the current player's chip is .on, not .cur: lime fill, so it takes ink */
+html.art.drb.nx #app .art-board .rp.on span,
+html.art.drb.nx #app .art-board .rp.on b{color:var(--dd-on-accent)!important}
+/* كولدر score pills: the highlighted one is a lime fill */
+html.art.drb.nx #app .ldpills>.ldp.on>b,
+html.art.drb.nx #app .ldpills>.ldp.on>span{color:var(--dd-on-accent)!important}
+/* اتوبيس: "محدش كتب" sits on the light card */
+html.art.drb.nx #app .abans b.dim{color:var(--dd-muted)!important}
+/* the wait chip: one class, two backgrounds in the build, so pin it to one dark chip */
+html.art.drb.nx #app .dd-wait.res{background:var(--dd-card2)!important;background-image:none!important;color:var(--dd-text)!important;box-shadow:none!important}
+html.art.drb.nx #app .dd-wait.res span{color:var(--dd-text)!important}
+/* the اتوبيس action sits on a dark ticket */
+html.art.drb.nx #app .dd-ticket.abb>span{color:var(--dd-text)!important}
+/* marquee separators: follow the strip, do not carry their own accent */
+html.art.drb.nx #app .ticker-wrap b,
+html.art.drb.nx #app .ticker-bottom b{color:inherit!important;opacity:1!important}
+/* empty rank slots: the "؟" was drawn at partial opacity, so it read as a smudge */
+html.art.drb.nx #app .art-board .rgrid .rs>span,
+html.art.drb.nx #app .art-board .rs>span{opacity:1!important;color:var(--dd-text)!important}
+
+/* ---- 3. the games grid ends cleanly under the marquee ---- */
+html.art.drb.nx #app .screens-wrap>.screen>.scr>.scin{padding-bottom:28px!important}
+html.art.drb.nx #app .ggrid,
+html.art.drb.nx #app .cards{margin-bottom:20px!important}
+/* tighter tiles so the grid is less likely to hide its own last row */
+html.art.drb.nx #app .gcard{min-height:0!important;padding:9px!important}
+html.art.drb.nx #app .gcard .gcard-art,
+html.art.drb.nx #app .gcard svg{max-height:104px!important}
+
+/* ---- 4. the toast stack sits above the marquee instead of on the players card ---- */
+.dd-toasts{
+  top:calc(96px + env(safe-area-inset-top,0px))!important;
+  bottom:auto!important;
+  width:min(300px,calc(100vw - 40px))!important;
+}
+.dd-toast{background:var(--dd-card)!important;box-shadow:0 8px 24px rgba(0,0,0,.55)!important}
+
+/* ---- 5. the host's players-panel button no longer sits on the back arrow ---- */
+#hpb{top:104px!important}
+
+/* ---- 6. a claimed رتّب القايمة slot holds two lines: the item, then who claimed it ---- */
+html.art.drb.nx #app .art-board .rgrid .rs{
+  display:grid!important;
+  grid-template-columns:auto 1fr!important;
+  align-items:center!important;
+  height:auto!important;
+  min-height:40px!important;
+  column-gap:6px!important;
+  row-gap:1px!important;
+  padding:5px 9px!important;
+}
+html.art.drb.nx #app .art-board .rgrid .rs>em{grid-column:1!important;grid-row:1!important}
+html.art.drb.nx #app .art-board .rgrid .rs>span{grid-column:2!important;grid-row:1!important}
+html.art.drb.nx #app .art-board .rgrid .rs>b.rsw{grid-column:1/-1!important;grid-row:2!important}
+html.art.drb.nx #app .art-board .rgrid .rs>em{flex:0 0 auto!important}
+html.art.drb.nx #app .art-board .rgrid .rs>span{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  overflow-wrap:anywhere!important;
+  line-height:1.15!important;
+}
+html.art.drb.nx #app .art-board .rgrid .rs>b.rsw{
+  flex:1 1 100%!important;
+  font-size:10px!important;
+  line-height:1.2!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:start!important;
+  white-space:normal!important;
+  text-overflow:clip!important;
+  overflow-wrap:anywhere!important;
+}
+
+/* ---- 7. the claimant line is text on a dark slot, so it takes the shell text tokens ---- */
+html.art.drb.nx #app .art-board .rgrid .rs>b.rsw{
+  color:var(--dd-muted)!important;
+  font-weight:800!important;
+}
+/* the item may use the full width now that the claimant is on its own line */
+html.art.drb.nx #app .art-board .rgrid .rs>span{
+  white-space:normal!important;
+  text-overflow:clip!important;
+}
+
+/* ---- 8. a long player name in the رتّب score chip stays identifiable ---- */
+html.art.drb.nx #app .art-board .rsb{flex-wrap:wrap!important}
+html.art.drb.nx #app .art-board .rsb .rp{
+  height:53px!important;
+  min-height:53px!important;
+  max-height:53px!important;
+  flex:1 1 calc(33.333% - 8px)!important;
+  align-items:center!important;
+  overflow:hidden!important;
+}
+html.art.drb.nx #app .art-board .rsb .rp>span{
+  white-space:normal!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  overflow-wrap:break-word!important;
+  word-break:normal!important;
+  hyphens:none!important;
+  font-size:12px!important;
+  line-height:1.15!important;
+  min-width:0!important;
+  max-height:2.3em!important;
+  display:-webkit-box!important;
+  -webkit-line-clamp:2!important;
+  -webkit-box-orient:vertical!important;
+}
+
+/* five or more players: two chips per row, so a long name is never cut mid-word */
+html.art.drb.nx #app .art-board .rsb:has(.rp:nth-child(5)) .rp{
+  flex:1 1 calc(50% - 8px)!important;
+}
