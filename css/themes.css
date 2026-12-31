@@ -85,7 +85,7 @@ html[data-theme] .lg .btn.ghost{color:var(--dd-text)!important}
 html[data-theme] .lg .dd-chip-tag{color:var(--dd-on-accent)!important}
 html[data-theme] .lg .link{color:var(--dd-accent-text)!important}
 html[data-theme] .lg .clbd .clword{color:var(--dd-text)!important}
-html[data-theme] .lg .f2 .fhd{color:var(--dd-text)!important}
+
 /* filled (accent) surfaces: the on-accent ink, never the muted grey */
 html[data-theme] .lg .dd-hero.filled .dd-range{color:var(--dd-on-accent)!important;border-color:color-mix(in srgb,var(--dd-on-accent) 45%,transparent)!important}
 html[data-theme] .lg .dd-hero.filled .desc{color:color-mix(in srgb,var(--dd-on-accent) 82%,transparent)!important}
@@ -130,3 +130,10 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .guest-link{color:var(--dd-a
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .preview-tag{color:var(--dd-text)!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .f2 .fempty span{color:rgba(21,21,21,.72)!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .f2 .fempty :is(b,i){color:#151515!important}
+/* the friends header sits on the white card too */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .f2 .fhd{color:#151515!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .f2 .fhd i{color:rgba(21,21,21,.62)!important}
+/* a dark ink sticker on a dark page takes the theme's light accent */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .sticker.dark{color:var(--dd-accent-text)!important}
+/* a disabled control still has to read: the legacy .45 fade is too far */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.arcade-btn,#pfsave):disabled{opacity:.78!important}
