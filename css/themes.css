@@ -153,4 +153,8 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .th-card u{color:var(--dd-te
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.arcade-btn,#pfsave):disabled{filter:none!important;opacity:.8!important}
 /* نيون جيمر: the small badge text is the accent on the card's ink plate, which is
    too dark to read there; this theme already has a light text accent */
-html[data-theme="neon-gamer"] .app-shell:not(#v3root) .sticker-sm{color:var(--dd-accent-text)!important}
+html.art.drb.nx[data-theme="neon-gamer"] .app-shell:not(#v3root) :is(.sticker-sm,.game-card .sticker-sm,.game-card.lime-card .sticker-sm){color:var(--dd-accent-text)!important}
+
+/* a disabled primary action gets a plain neutral plate so its label always reads,
+   instead of an accent plate faded into the page */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) #pfsave:disabled{background:var(--dd-card2)!important;color:var(--dd-text)!important;opacity:1!important;filter:none!important}
