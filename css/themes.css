@@ -163,3 +163,12 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) #pfsave:disabled{background:
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.sp.cur,.rbb.lime,.nav-item.active,.dd-ticket){color:var(--dd-on-accent)!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.sp.cur,.rbb.lime,.nav-item.active,.dd-ticket) :is(b,span,small){color:var(--dd-on-accent)!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.dd-gh-sub,.opt,.kdg b,.kdg span){color:var(--dd-text)!important}
+/* corrections to the plate rule, at full specificity */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-game-head.filled .dd-gh-sub{color:var(--dd-on-accent)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-game-head:not(.filled) .dd-gh-sub{color:var(--dd-muted)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .clbd .clword,
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .clword{color:var(--dd-text)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .opt.right{color:var(--dd-on-accent)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-result.res{color:var(--dd-text)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .btn.ghost{color:var(--dd-text)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-chip-tag{color:var(--dd-accent-text)!important}
