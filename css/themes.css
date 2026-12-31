@@ -151,3 +151,6 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .th-card b,
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .th-card u{color:var(--dd-text)!important}
 /* a disabled button was desaturated as well as faded, which collapsed its own contrast */
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.arcade-btn,#pfsave):disabled{filter:none!important;opacity:.8!important}
+/* نيون جيمر: the small badge text is the accent on the card's ink plate, which is
+   too dark to read there; this theme already has a light text accent */
+html[data-theme="neon-gamer"] .app-shell:not(#v3root) .sticker-sm{color:var(--dd-accent-text)!important}
