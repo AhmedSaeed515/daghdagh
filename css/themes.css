@@ -14,6 +14,9 @@
 @keyframes ddUrgent{0%,100%{opacity:.25}50%{opacity:.9}}
 @keyframes ddCell{0%,100%{transform:scale(0)}45%,60%{transform:scale(1.05)}}
 .dd-timer-num.fx-hot{animation:ddTimerShake .26s linear infinite;color:var(--dd-danger)!important}
+/* the classic quiz and rank games count down in .art-time, not .dd-timer-num:
+   the same shake has to reach that number too, or the timer never moves in play. */
+.art-time.low b{animation:ddTimerShake .26s linear infinite;color:var(--dd-danger)}
 @keyframes ddTimerShake{25%{transform:translateX(-3px) rotate(-4deg)}75%{transform:translateX(3px) rotate(4deg)}}
 .rank .rk:first-child:not(.pend){animation:ddGlow 1.2s ease-in-out infinite}
 @keyframes ddGlow{0%,100%{box-shadow:0 0 0 0 var(--dd-accent)}50%{box-shadow:0 0 0 6px transparent}}
