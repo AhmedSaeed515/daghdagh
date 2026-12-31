@@ -264,10 +264,11 @@ const pfValid=()=>!!(PF&&PF.name&&PF.av);
 function profileOk(){return !!(store.get('myname','')&&store.get('myav',''));}
 const DD_THEMES=['neon-gamer','fresh-play','retro-pixel','elegant-dark'];
 const DD_NAMES={'neon-gamer':'نيون جيمر','fresh-play':'فريش بلاي','retro-pixel':'ريترو بيكسل','elegant-dark':'أناقة داكنة'};
-function ddTheme(){return document.documentElement.getAttribute('data-theme')||'neon-gamer'}
+function ddTheme(){return document.documentElement.getAttribute('data-theme')||'fresh-play'}
 function ddMode(){return document.documentElement.getAttribute('data-mode')==='light'?'light':'dark'}
 function ddStatusColor(){var c=getComputedStyle(document.documentElement).getPropertyValue('--dd-bg').trim(),m=document.querySelector('meta[name="theme-color"]');if(c&&m)m.content=c}
-function setTheme(v,m){const d=document.documentElement;if(DD_THEMES.indexOf(v)<0)v=ddTheme();m=m==='light'||m==='dark'?m:ddMode();d.classList.add('th-fade');d.setAttribute('data-theme',v);d.setAttribute('data-mode',m);try{localStorage.setItem('dd_theme',v);localStorage.setItem('dd_mode',m)}catch(e){}
+function setTheme(v,m){if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.startViewTransition(function(){applyTheme(v,m)});return}applyTheme(v,m)}
+function applyTheme(v,m){const d=document.documentElement;if(DD_THEMES.indexOf(v)<0)v=ddTheme();m=m==='light'||m==='dark'?m:ddMode();d.classList.add('th-fade');d.setAttribute('data-theme',v);d.setAttribute('data-mode',m);try{localStorage.setItem('dd_theme',v);localStorage.setItem('dd_mode',m)}catch(e){}
 document.querySelectorAll('[data-act="theme"]').forEach(function(b){var on=(!b.dataset.v||b.dataset.v===v)&&(!b.dataset.m||b.dataset.m===m);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});ddStatusColor();setTimeout(function(){d.classList.remove('th-fade')},300)}
 function ddPicker(){const t=ddTheme(),m=ddMode(),btn=(cls,attr,on,label,inner)=>`<button type="button" class="${cls}${on?' on':''}" data-act="theme" ${attr} aria-pressed="${on}" aria-label="${label}">${inner}</button>`;
 return `<div class="theme-row"><div class="terminal-label">شكل اللعبة</div><div class="th-modes">${btn('th-mode','data-m="light"',m==='light','الوضع الفاتح','فاتح')}${btn('th-mode','data-m="dark"',m==='dark','الوضع الداكن','داكن')}</div><div class="th-grid">${DD_THEMES.map(k=>`<div class="th-card"><b>${DD_NAMES[k]}</b><span class="th-sw th-${k}"><i></i><i></i><i></i></span><div class="th-pair">${['light','dark'].map(x=>btn('th-prev th-'+k+' th-'+x,`data-v="${k}" data-m="${x}"`,k===t&&x===m,DD_NAMES[k]+' '+(x==='light'?'فاتح':'داكن'),`<em></em><em></em><u>${x==='light'?'فاتح':'داكن'}</u>`)).join('')}</div></div>`).join('')}</div></div>`}
