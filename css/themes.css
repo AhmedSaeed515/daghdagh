@@ -281,3 +281,7 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.pl>e
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.empty{opacity:1!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-hero.filled .desc{color:var(--dd-on-accent)!important;opacity:1!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-hero.filled .dd-range{color:var(--dd-on-accent)!important;opacity:1!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.empty{
+  grid-column:auto!important;min-height:104px!important;align-self:stretch!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .toggle-btn .tgl-ic{
+  width:19px;height:19px;flex:0 0 19px;stroke-width:2.4;opacity:1}
