@@ -431,3 +431,11 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .games-grid .game-card .play
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist{
   grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.pl{min-width:0!important}
+/* header fits a 390px phone without clipping the third toggle */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .toggle-btn{
+  min-height:34px!important;height:34px!important;padding:0 10px!important;
+  gap:5px!important;font-size:12px!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .toggle-btn .tgl-ic{width:16px!important;height:16px!important;flex:0 0 16px!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .top-actions{gap:6px!important;flex-wrap:nowrap!important;min-width:0!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .brand-badge{padding:6px 12px!important;font-size:13px!important;flex:none!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .top-bar{padding-inline:10px!important}
