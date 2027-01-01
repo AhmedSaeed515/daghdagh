@@ -285,3 +285,108 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.empt
   grid-column:auto!important;min-height:104px!important;align-self:stretch!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .toggle-btn .tgl-ic{
   width:19px;height:19px;flex:0 0 19px;stroke-width:2.4;opacity:1}
+
+/* ---- room page spec pass (2027-01-01): alignment, borders, spacing, icons ---- */
+/* header: one dark pill for the wordmark, three equal toggles, no dots or rings */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .brand-badge{
+  background:var(--dd-card2)!important;color:var(--dd-text)!important;
+  border:1px solid var(--dd-line)!important;border-radius:999px!important;
+  box-shadow:none!important;transform:none!important;
+  padding:7px 15px!important;line-height:1;font-weight:900!important;
+  display:inline-flex!important;align-items:center!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .brand-badge::before,
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .brand-badge::after{content:none!important;display:none!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .top-bar{gap:10px!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .top-actions{
+  gap:8px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .toggle-btn{
+  background:var(--dd-card2)!important;color:var(--dd-text)!important;
+  border:1px solid var(--dd-line)!important;border-radius:999px!important;
+  box-shadow:none!important;min-height:38px!important;height:38px!important;
+  padding:0 13px!important;gap:6px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  opacity:1!important;filter:none!important;font-weight:800!important;font-size:13px!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .toggle-btn::before,
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .toggle-btn::after{content:none!important;display:none!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .toggle-btn span{text-decoration:none!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .toggle-btn:not(.active){color:var(--dd-muted)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .toggle-btn.active{border-color:var(--dd-accent-text)!important;color:var(--dd-text)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .toggle-btn .tgl-ic{width:18px!important;height:18px!important;flex:0 0 18px!important;stroke-width:2.2!important}
+
+/* marquees: one line height, centred, even spacing between phrases */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.ticker-wrap,.ticker-bottom){
+  display:flex!important;align-items:center!important;height:34px!important;overflow:hidden!important;padding:0!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.ticker-track,.ticker-track-rev){
+  display:flex!important;align-items:center!important;height:100%!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.ticker-wrap,.ticker-bottom) .tk{
+  display:inline-flex!important;align-items:center!important;gap:14px!important;
+  line-height:1!important;height:100%!important;padding:0 7px!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.ticker-wrap,.ticker-bottom) .tk b{
+  font-size:7px!important;line-height:1!important;opacity:.55}
+
+/* game card: hairline border, badge lifted above the top corner, title and subtitle */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .game-card{
+  position:relative!important;border:1px solid var(--dd-line)!important;
+  border-radius:var(--dd-radius)!important;box-shadow:none!important;overflow:visible!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .game-card .card-top{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;margin:0 0 8px!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .game-card .sticker-sm{
+  position:absolute!important;top:-11px!important;inset-inline-end:12px!important;
+  margin:0!important;z-index:4!important;border-radius:999px!important;
+  background:var(--dd-hi)!important;color:var(--dd-ink)!important;
+  border:1px solid var(--dd-line)!important;padding:3px 10px!important;
+  font-size:11px!important;font-weight:900!important;line-height:1.25!important;
+  box-shadow:none!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .game-card .card-title{
+  color:var(--dd-text)!important;font-weight:900!important;line-height:1.2!important;
+  letter-spacing:0!important;margin:0 0 4px!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .game-card .card-desc{
+  color:var(--dd-muted)!important;font-weight:700!important;line-height:1.35!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .game-card.lime-card .card-title{color:var(--dd-on-accent)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .game-card.lime-card .card-desc{color:var(--dd-on-accent)!important;opacity:.82}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .game-card .card-art{
+  display:flex!important;align-items:center!important;justify-content:center!important;overflow:visible!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .game-card .card-art img{
+  max-height:100%!important;height:auto!important;width:auto!important;object-fit:contain}
+
+/* room-code card: icons on the caption, the copy chip, both pills */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rc-label{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rc-label svg{opacity:.85;flex:none}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rc-copy{
+  display:inline-flex!important;align-items:center!important;gap:4px!important;white-space:nowrap}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rc-copy svg{flex:none}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rbb{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rbb svg{flex:none;opacity:.9}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rbb.qrb{
+  background:transparent!important;border:1px solid var(--dd-line)!important}
+
+/* players card: one bordered card, equal cells, the seat placeholder, the crown, a bare pencil */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec{
+  border:1px solid var(--dd-line)!important;border-radius:var(--dd-radius)!important;
+  background:var(--dd-card)!important;padding:14px!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.pl{position:relative!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.pl>em{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.pl>em.host svg{
+  color:var(--dd-gold)!important;flex:none}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.pl .kx{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  width:26px!important;height:26px!important;min-width:26px!important;padding:0!important;
+  position:absolute!important;top:6px!important;inset-inline-end:6px!important;
+  color:var(--dd-muted)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.empty{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:6px!important;text-align:center!important;
+  border:1.5px dashed var(--dd-line)!important;border-radius:var(--dd-radius)!important;
+  background:transparent!important;color:var(--dd-muted)!important;
+  font-size:12px!important;font-weight:700!important;padding:10px!important;line-height:1.35}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.empty svg{opacity:.8;flex:none}
+
+/* bottom marquee and nav: room to breathe, one icon size */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .bottom-nav-wrap{padding:0 12px 8px!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .nav-item{gap:3px!important;padding:7px 10px!important;line-height:1.15!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .nav-item svg{width:20px!important;height:20px!important;flex:none!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .nav-item span{font-size:11px!important;font-weight:800!important}
