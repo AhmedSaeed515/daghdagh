@@ -447,3 +447,37 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .toggle-btn span{white-space
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .top-bar{overflow:hidden!important}
 /* the dashed hero aura bled into the header band as a distorted circle: it is decoration, so it goes */
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .hero-aura{display:none!important}
+
+/* ---- room page follow-up (2027-01-01, his six notes) ---- */
+/* 1. the name sits centred under the avatar, above the status line */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.pl>b{
+  text-align:center!important;width:100%!important;align-self:center!important;
+  display:block!important;unicode-bidi:plaintext!important}
+/* 2. the code is centred in the card; نسخ floats beside it without pushing it */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rc-code{
+  position:relative!important;justify-content:center!important;direction:ltr!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rc-code .rc-codeline{
+  display:block!important;width:100%!important;text-align:center!important;unicode-bidi:isolate!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rc-code .rc-copy{
+  position:absolute!important;inset-inline-end:0!important;top:50%!important;
+  transform:translateY(-50%)!important;direction:rtl!important}
+/* 3. latin text with punctuation lays out left to right everywhere it appears */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.card-flag,.player-badge,.dd-sticker,.dd-stage-sticker,.sticker,.sticker-sm,.sticker-alt){
+  direction:ltr!important;unicode-bidi:isolate!important}
+/* 4. نيون جيمر: white title, white subtitle, white badge edge */
+html.art.drb.nx[data-theme="neon-gamer"] .app-shell:not(#v3root) .games-grid .game-card .card-title,
+html.art.drb.nx[data-theme="neon-gamer"] .app-shell:not(#v3root) .games-grid .game-card.lime-card .card-title{
+  color:#FFFFFF!important}
+html.art.drb.nx[data-theme="neon-gamer"] .app-shell:not(#v3root) .games-grid .game-card .card-desc,
+html.art.drb.nx[data-theme="neon-gamer"] .app-shell:not(#v3root) .games-grid .game-card.lime-card .card-desc{
+  color:#FFFFFF!important;opacity:.92}
+html.art.drb.nx[data-theme="neon-gamer"] .app-shell:not(#v3root) .games-grid .game-card .player-badge{
+  border:1px solid #FFFFFF!important;color:#FFFFFF!important}
+/* 5. the waiting card spans the row when it sits alone, and sits lower */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.empty:nth-child(odd){
+  grid-column:1/-1!important;min-height:84px!important}
+/* 6. icon and label side by side, and room under the players card */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rbb{
+  flex-direction:row!important;min-height:42px!important;padding:0 12px!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rbb b{display:inline!important;line-height:1!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec{padding-bottom:22px!important;margin-bottom:14px!important}
