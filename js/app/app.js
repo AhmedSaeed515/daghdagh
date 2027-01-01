@@ -813,7 +813,8 @@ function buildGridMarkup(){
     const cls='game-card dd-pop'+(g.lime?' lime-card':'')+(g.fullWidth?' full-width shimmer-fx':'');
     const top='<div class="card-top"><span class="sticker-sm">'+g.badge+'</span><span class="player-badge">'+g.players+'</span></div>';
     const art=(window.ddEmblem&&ddEmblem(g.k))||g.svg(!g.lime);
-    var flag=(window.DD_STICKER&&DD_STICKER[g.k])?'<span class="card-flag">'+DD_STICKER[g.k]+'</span>':'';
+    var _stk=(typeof DD_STICKER!=='undefined')?DD_STICKER[g.k]:'';
+    var flag=_stk?'<span class="card-flag">'+_stk+'</span>':'';
     return '<button type="button" class="'+cls+'" style="animation-delay:'+(i*70)+'ms" data-act="pickmode" data-v="'+g.k+'">'+flag+'<div>'+top+'<h3 class="card-title">'+g.title+'</h3><p class="card-desc">'+g.desc+'</p></div><div class="card-art">'+art+'</div></button>';
   }).join('');
   /* The card art is six small PNGs now; warming them here means the first tap on
