@@ -403,3 +403,12 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .games-grid .game-card.lime-
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .games-grid .game-card .sticker-sm,
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .games-grid .game-card.lime-card .sticker-sm{
   left:auto!important;right:12px!important;inset-inline-start:auto!important;inset-inline-end:12px!important}
+/* the card carries two labels only, so both sit on the one row above the title,
+   the badge leading on the right in this rtl card */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .games-grid .game-card .sticker-sm,
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .games-grid .game-card.lime-card .sticker-sm{
+  position:static!important;top:auto!important;left:auto!important;right:auto!important;
+  inset:auto!important;transform:none!important;margin:0!important;order:0!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .games-grid .game-card .card-top{
+  justify-content:space-between!important;align-items:center!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .games-grid .game-card .player-badge{order:1!important}
