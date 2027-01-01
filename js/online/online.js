@@ -1071,7 +1071,7 @@ function clHp(hp,max){
 }
 function clStart(){
   const h=H;h.players=h.players.filter(p=>!p.bot);
-  if(h.players.length<3)return;
+  if(h.players.length<2)return;
   h.players.forEach(p=>{p.hp4=CL_HEARTS;p.alive=1;p.score=0;p.right=0;});
   h.cl={prefix:'',turn:0,step:'letter',last:null,round:0,cap:null,by:0};
   h.ph='cl';clBegin('letter');
@@ -1634,7 +1634,7 @@ function lobbyRoom(host){
   ${host&&H.pending.length?`<h3>طلبات انضمام </h3><div class="rank">${H.pending.map(p=>`<div class="rk pend"><span class="who">${avh(p.av)}${esc(p.name)}</span><span style="display:flex;gap:6px"><button class="btn sm" data-o="ok" data-v="${esc(p.id)}">قبول</button><button class="btn sm ghost" data-o="no" data-v="${esc(p.id)}">رفض</button></span></div>`).join('')}</div>`:''}
   ${window.FR&&FR.box?FR.box():''}
   </section>${ddCrew()}${host?`<section class="dd-sec dd-settings-sec"><h3 class="hrow">إعدادات اللعبة والغرفة</h3>${cfgHtml}</section>`:`<section class="dd-sec dd-waiting"><div class="dd-wait-dots"><span></span><span></span><span></span></div><h3>مستني صاحب الغرفة يبدأ...</h3>${cfgHtml}</section>`}
-  ${host?`<section class="dd-sec dd-start-sec"><div class="warn">${S.mode==='cl'&&S.pl.length<3?'حروف الدول محتاجة 3 لاعبين على الأقل':S.mode==='imp'&&S.pl.length<3?'اللعبة دي محتاجة 3 لاعبين على الأقل':S.pl.length<2?'استنى لاعب واحد على الأقل يدخل':S.tn&&new Set(S.pl.map(p=>p.tm)).size<2?'لازم فريقين فيهم لاعبين':!['imp','rk','qr','ab'].includes(S.mode)&&S.cats.length<1?'اختار فئة واحدة على الأقل':''}</div><button class="btn big" data-o="start" ${S.pl.length<2||(S.mode==='imp'&&S.pl.length<3)||(S.mode==='cl'&&S.pl.length<3)||(!['imp','rk','cl','kd','qr','ab'].includes(S.mode)&&S.cats.length<1)||(S.tn&&new Set(S.pl.map(p=>p.tm)).size<2)?'disabled':''}>ابدأ اللعبة</button><p style="color:var(--mut);font-size:13px">خلّي شاشتك مفتوحة طول اللعبة، لأن موبايلك هو اللي بيدير الغرفة.</p>`:ddWait('مستني صاحب الغرفة يبدأ...')}
+  ${host?`<section class="dd-sec dd-start-sec"><div class="warn">${S.mode==='imp'&&S.pl.length<3?'اللعبة دي محتاجة 3 لاعبين على الأقل':S.pl.length<2?'استنى لاعب واحد على الأقل يدخل':S.tn&&new Set(S.pl.map(p=>p.tm)).size<2?'لازم فريقين فيهم لاعبين':!['imp','rk','qr','ab'].includes(S.mode)&&S.cats.length<1?'اختار فئة واحدة على الأقل':''}</div><button class="btn big" data-o="start" ${S.pl.length<2||(S.mode==='imp'&&S.pl.length<3)||(!['imp','rk','cl','kd','qr','ab'].includes(S.mode)&&S.cats.length<1)||(S.tn&&new Set(S.pl.map(p=>p.tm)).size<2)?'disabled':''}>ابدأ اللعبة</button><p style="color:var(--mut);font-size:13px">خلّي شاشتك مفتوحة طول اللعبة، لأن موبايلك هو اللي بيدير الغرفة.</p>`:ddWait('مستني صاحب الغرفة يبدأ...')}
   ${host?'</section>':''}<section class="dd-sec dd-secondary">${host?'<button class="btn ghost" data-o="closeall">اقفل الغرفة</button>':''}<button class="btn ghost" data-o="leave">خروج</button></section>`);
   if(window.FR&&FR.fill)setTimeout(FR.fill,0);
   if(window.squadCycle)try{squadCycle()}catch(e){}
