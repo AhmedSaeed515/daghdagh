@@ -209,7 +209,8 @@ html[data-theme] body :is(.mpb,.mpg) small,html[data-theme] body :is(.mpb,.mpg) 
 
 /* the three header toggles: designed icons, not unicode glyphs */
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .toggle-btn .tgl-ic{
-  width:17px;height:17px;flex:0 0 17px;margin-inline-end:6px;vertical-align:-3px;opacity:.95}
+  width:18px;height:18px;flex:0 0 18px;margin-inline-end:6px;vertical-align:-4px;
+  opacity:1;stroke-width:2.3}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .toggle-btn{
   display:inline-flex;align-items:center;gap:0;padding:7px 11px;border-radius:999px}
 
@@ -275,3 +276,8 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.empt
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.pl>em,
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.pl>em.rd,
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.pl>em.you{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;color:var(--dd-muted)!important;font-size:11px!important}
+/* the two lines he pointed at, measured under 4.5: the hero description and the
+   empty-seat line, both faded on top of an already dim colour */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.empty{opacity:1!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-hero.filled .desc{color:var(--dd-on-accent)!important;opacity:1!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-hero.filled .dd-range{color:var(--dd-on-accent)!important;opacity:1!important}
