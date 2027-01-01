@@ -11,7 +11,7 @@ const MODE_TILES={
   ab:{name:'أتوبيس كومبليت',tag:'حرف واحد و8 خانات',svg:'<svg viewBox="0 0 32 32" class="pvBus" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="4" y="7" width="24" height="15" rx="3"/><path d="M4 14h24M9 7V5M23 7V5"/><circle cx="10" cy="25" r="2.2"/><circle cx="22" cy="25" r="2.2"/></svg>'},
  };
 window.MODE_TILES=MODE_TILES;
-const DD_META={classic:{badge:'مولّعة',range:'2-16',desc:'سرعة + أدرينالين',filled:1},qr:{badge:'بالـ vibes',range:'2-8',desc:'خمّنها بالحبّ'},rk:{badge:'تحدّي',range:'2-8',desc:'مخّك صاحي؟'},cl:{badge:'كلاسيك',range:'3-8',desc:'حرف واحد ويقلب',filled:1},kd:{badge:'الشلّة كلها',range:'2-8',desc:'ساقع ولا مولّع؟ قرّب تكسب'},ab:{badge:'الشلّة كلها',range:'2-16',desc:'حرف واحد و8 خانات'}};
+const DD_META={classic:{badge:'مولّعة',range:'2-16',desc:'سرعة + أدرينالين',filled:1},qr:{badge:'بالـ vibes',range:'2-8',desc:'خمّنها بالحبّ'},rk:{badge:'تحدّي',range:'2-8',desc:'مخّك صاحي؟'},cl:{badge:'كلاسيك',range:'2-8',desc:'حرف واحد ويقلب',filled:1},kd:{badge:'الشلّة كلها',range:'2-8',desc:'ساقع ولا مولّع؟ قرّب تكسب'},ab:{badge:'الشلّة كلها',range:'2-16',desc:'حرف واحد و8 خانات'}};
 const DD_STICKER={classic:'GG!',qr:'قرّيب!',rk:'يلا!',cl:'100% EGY',kd:'ساقع؟',ab:'يلا بينا'};
 function ddHero(mode){
   const t=MODE_TILES[mode]||{},m=DD_META[mode]||{};
@@ -519,7 +519,7 @@ function hostStart(){
   const h=H;if(!h||h.ph!=='lobby')return;if(h.cfg.mode==='qr'){if(h.players.length<2){hostBroadcast();return;}return qrStart();}
   if(h.cfg.mode==='kd'){if(h.players.filter(p=>!p.bot).length<2){hostBroadcast();return;}return kdStart();}
   if(h.cfg.mode==='ab'){if(h.players.filter(p=>!p.bot).length<2){hostBroadcast();return;}return abStart();}
-  if(h.cfg.mode==='cl'){if(h.players.filter(p=>!p.bot).length<3){hostBroadcast();return;}return clStart();}
+  if(h.cfg.mode==='cl'){if(h.players.filter(p=>!p.bot).length<2){hostBroadcast();return;}return clStart();}
   if(h.cfg.mode==='rk'){h.players=h.players.filter(p=>!p.bot);if(h.players.length<2){hostBroadcast();return;}return rkStart();}
   if(h.cfg.mode==='imp'){h.players=h.players.filter(p=>!p.bot);if(h.players.length<3){hostBroadcast();return;}return impStart();}
   if(h.players.length<2||h.cfg.cats.length<1){return;}if((h.cfg.teams|0)&&new Set(h.players.map(p=>p.tm)).size<2){return;}
