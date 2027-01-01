@@ -489,3 +489,19 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rc-code .rc-c
   box-shadow:none!important;color:var(--dd-muted)!important;font-size:10.5px!important;font-weight:700!important;
   padding:3px 8px!important;line-height:1!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rc-code .rc-copy svg{opacity:.9}
+/* ---- his three notes on the live نيون جيمر build ---- */
+/* 1. the three toggles take their own end of the header, equal pills, clear of the logo */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .top-bar{column-gap:14px!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .top-bar .top-actions{
+  flex:0 0 auto!important;margin-inline-start:auto!important;gap:8px!important;justify-content:flex-end!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .top-bar .toggle-btn{
+  flex:0 0 auto!important;min-width:72px!important;justify-content:center!important}
+/* 2. the room-page card's title reads against the card, not against its background */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-hero h1{color:var(--dd-text)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-hero.filled h1{color:var(--dd-on-accent)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-game-head h1{color:var(--dd-text)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-game-head.filled h1{color:var(--dd-on-accent)!important}
+/* 3. the flag sits above the card's corner with a small gap instead of eating the top edge */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-hero{margin-top:30px!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-hero .dd-hero-sticker{
+  top:-6px!important;right:14px!important;left:auto!important;translate:0 -100%!important}
