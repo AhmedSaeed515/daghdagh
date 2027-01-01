@@ -462,7 +462,7 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rc-code .rc-c
   position:absolute!important;inset-inline-end:0!important;top:50%!important;
   transform:translateY(-50%)!important;direction:rtl!important}
 /* 3. latin text with punctuation lays out left to right everywhere it appears */
-html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.card-flag,.player-badge,.dd-sticker,.dd-stage-sticker,.sticker,.sticker-sm,.sticker-alt){
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) :is(.card-flag,.player-badge,.dd-sticker,.dd-hero-sticker,.dd-stage-sticker,.sticker,.sticker-sm,.sticker-alt){
   direction:ltr!important;unicode-bidi:isolate!important}
 /* 4. نيون جيمر: white title, white subtitle, white badge edge */
 html.art.drb.nx[data-theme="neon-gamer"] .app-shell:not(#v3root) .games-grid .game-card .card-title,
