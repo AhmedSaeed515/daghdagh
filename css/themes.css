@@ -272,3 +272,6 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.empt
   border:1.5px dashed var(--dd-line)!important;border-radius:calc(var(--dd-radius)*.72)!important;
   background:transparent!important;color:var(--dd-muted)!important;
   font-size:12.5px!important;font-weight:800!important;opacity:1!important;margin:0!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.pl>em,
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.pl>em.rd,
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.pl>em.you{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;color:var(--dd-muted)!important;font-size:11px!important}
