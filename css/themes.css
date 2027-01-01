@@ -424,3 +424,7 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .games-grid .game-card .stic
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .games-grid .game-card.lime-card .sticker-sm{
   background:var(--dd-card2)!important;color:var(--dd-text)!important;
   border:1px solid var(--dd-line)!important}
+/* bidi: the flag and the count read left to right even inside the rtl card */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .games-grid .game-card .card-flag,
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .games-grid .game-card .player-badge{
+  direction:ltr!important;unicode-bidi:isolate!important}
