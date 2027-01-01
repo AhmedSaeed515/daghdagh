@@ -445,3 +445,5 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .top-actions{flex:1 1 auto!i
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .toggle-btn span{white-space:nowrap!important}
 /* nothing decorative may render past the header band */
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .top-bar{overflow:hidden!important}
+/* the dashed hero aura bled into the header band as a distorted circle: it is decoration, so it goes */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .hero-aura{display:none!important}
