@@ -396,3 +396,7 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .games-grid .game-card .stic
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .games-grid .game-card.lime-card .sticker-sm{
   background:var(--dd-hi)!important;color:var(--dd-ink)!important;
   border:1px solid var(--dd-line)!important;box-shadow:none!important}
+/* the badge belongs above the physical top-right corner in this rtl layout */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .games-grid .game-card .sticker-sm,
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .games-grid .game-card.lime-card .sticker-sm{
+  inset-inline-start:12px!important;inset-inline-end:auto!important;right:auto!important;left:12px!important}
