@@ -481,3 +481,4 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rbb{
   flex-direction:row!important;min-height:42px!important;padding:0 12px!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rbb b{display:inline!important;line-height:1!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec{padding-bottom:22px!important;margin-bottom:14px!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rc-code{font-size:clamp(30px,9.5vw,38px)!important;padding-inline:34px!important}
