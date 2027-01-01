@@ -443,3 +443,5 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .toggle-btn{
   padding:0 8px!important;gap:4px!important;font-size:11px!important;min-width:0!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .top-actions{flex:1 1 auto!important;justify-content:flex-start!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .toggle-btn span{white-space:nowrap!important}
+/* nothing decorative may render past the header band */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .top-bar{overflow:hidden!important}
