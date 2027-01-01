@@ -483,3 +483,9 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rbb b{display
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec{padding-bottom:22px!important;margin-bottom:14px!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rc-code{font-size:clamp(30px,9.5vw,38px)!important;padding-inline:34px!important}
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rc-code{width:100%!important}
+/* the copy chip is a light button: thin border, no plate, no hard shadow */
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rc-code .rc-copy{
+  background:transparent!important;border:1px solid var(--dd-line)!important;border-radius:999px!important;
+  box-shadow:none!important;color:var(--dd-muted)!important;font-size:10.5px!important;font-weight:700!important;
+  padding:3px 8px!important;line-height:1!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-code-card .rc-code .rc-copy svg{opacity:.9}
