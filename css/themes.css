@@ -428,3 +428,6 @@ html.art.drb.nx[data-theme] .app-shell:not(#v3root) .games-grid .game-card.lime-
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .games-grid .game-card .card-flag,
 html.art.drb.nx[data-theme] .app-shell:not(#v3root) .games-grid .game-card .player-badge{
   direction:ltr!important;unicode-bidi:isolate!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+html.art.drb.nx[data-theme] .app-shell:not(#v3root) .dd-players-sec .plist>.pl{min-width:0!important}
